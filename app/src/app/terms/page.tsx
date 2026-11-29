@@ -103,7 +103,7 @@ export default function TermsPage() {
         {
           heading: '12. Changes and contact',
           body: [
-            'These Terms may change as the protocol approaches production; material changes will be reflected on this page with a new date. Questions: nextblock@financier.com.',
+            'These Terms may change as the protocol approaches production; material changes will be reflected on this page with a new date. Questions: info@nextblock.finance.',
           ],
         },
       ]}

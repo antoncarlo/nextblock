@@ -5,7 +5,7 @@ permissioned ERC-4626 vaults (`nbUSDC`), on-chain RBAC, ERC-3643-style
 compliance, UPR accounting, committee-gated claims and UMA-style bordereau
 attestations.
 
-**Author:** Anton Carlo Santoro — NextBlock Group Ltd.
+**Author:** Anton Carlo Santoro
 **Status:** MVP phases 1-12 complete, plus the post-MVP institutional
 workstreams (RedemptionQueue live on staging, permissioned lending market,
 one-way real-time lock, governance timelock). Internal checks passed

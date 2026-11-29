@@ -135,4 +135,4 @@ allocation) ships in the repo and is deployed via the
 
 ## Author
 
-**Anton Carlo Santoro** — NextBlock Group Ltd.
+**Anton Carlo Santoro** — NextBlock

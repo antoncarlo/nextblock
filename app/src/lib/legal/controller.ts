@@ -22,8 +22,8 @@ export interface DataController {
 
 export const DATA_CONTROLLER: DataController | null = null;
 
-/** The address already published on the legal pages and in the site footer. */
-export const PRIVACY_CONTACT_EMAIL = 'nextblock@financier.com';
+/** The general address, published on the legal pages and in the site footer. */
+export const PRIVACY_CONTACT_EMAIL = 'info@nextblock.finance';
 
 /** Change it whenever the notice changes: applicants sign the version they were shown. */
 export const PRIVACY_NOTICE_VERSION = '2026-11-29';

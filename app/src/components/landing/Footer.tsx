@@ -41,7 +41,7 @@ const Footer = () => {
   const socialLinks = [
     { icon: XIcon, href: "https://x.com/NextBlockRWA", label: "X" },
     { icon: Linkedin, href: "https://www.linkedin.com/company/next-block", label: "LinkedIn" },
-    { icon: Mail, href: "mailto:nextblock@financier.com", label: "Email" },
+    { icon: Mail, href: "mailto:info@nextblock.finance", label: "Email" },
   ];
 
   const linkStyle = {
