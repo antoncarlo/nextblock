@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAccount, useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
 import { useApplicantApplications } from '@/hooks/useApplicantApplications';
+import { AppIcon } from '@/components/shared/AppIcon';
 import { verificationReminder, VERIFICATION_ACTION_LABELS } from '@/lib/kyb/applicant-journey';
 
 /**
@@ -167,7 +168,7 @@ export function NotificationBell() {
           cursor: 'pointer',
         }}
       >
-        <span aria-hidden style={{ fontSize: 16 }}>🔔</span>
+        <AppIcon name="notification" size={18} />
         {pending.length > 0 && (
           <span
             aria-hidden

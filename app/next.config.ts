@@ -65,6 +65,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The site's icons come from Icons8: this server fetches and caches them and serves them
+  // from our own address, so visitors do not contact Icons8 (src/lib/icons/icons8.ts).
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "img.icons8.com", pathname: "/" }],
+  },
   // Public protocol documentation: a static build served from
   // public/docs (index.html + self-hosted fonts, so the CSP above needs no
   // external font or style host). /docs maps to its index page.

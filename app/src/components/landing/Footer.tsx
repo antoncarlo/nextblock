@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
-import { Linkedin, Mail } from "lucide-react";
+import { AppIcon } from "@/components/shared/AppIcon";
+import { IconsCredit } from "@/components/shared/IconsCredit";
 import WaitlistSection from "./WaitlistSection";
 const footerFriezeVideo = "/assets/footer-frieze.mp4";
 const logoBlack = "/assets/logo-black.svg";
@@ -9,13 +10,6 @@ const logoBlack = "/assets/logo-black.svg";
 // inside a component, and this only needs to be right per deployment. Every
 // deploy refreshes it, so the notice cannot silently rot the way a literal did.
 const COPYRIGHT_YEAR = new Date().getFullYear();
-
-// Custom X (Twitter) icon since lucide doesn't have the new X logo
-const XIcon = ({ size = 20 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-  </svg>
-);
 
 const Footer = () => {
   const protocolLinks = [
@@ -39,9 +33,9 @@ const Footer = () => {
   ];
 
   const socialLinks = [
-    { icon: XIcon, href: "https://x.com/NextBlockRWA", label: "X" },
-    { icon: Linkedin, href: "https://www.linkedin.com/company/next-block", label: "LinkedIn" },
-    { icon: Mail, href: "mailto:info@nextblock.finance", label: "Email" },
+    { icon: "x" as const, href: "https://x.com/NextBlockRWA", label: "X" },
+    { icon: "linkedin" as const, href: "https://www.linkedin.com/company/next-block", label: "LinkedIn" },
+    { icon: "mail" as const, href: "mailto:info@nextblock.finance", label: "Email" },
   ];
 
   const linkStyle = {
@@ -125,12 +119,9 @@ const Footer = () => {
                     key={social.label}
                     href={social.href}
                     aria-label={social.label}
-                    className="transition-colors duration-200"
-                    style={{ color: '#8A8A8A' }}
-                    onMouseEnter={(e) => e.currentTarget.style.color = '#1B3A6B'}
-                    onMouseLeave={(e) => e.currentTarget.style.color = '#8A8A8A'}
+                    className="opacity-60 transition-opacity duration-200 hover:opacity-100"
                   >
-                    <social.icon size={20} />
+                    <AppIcon name={social.icon} size={22} />
                   </a>
                 ))}
               </div>
@@ -236,7 +227,7 @@ const Footer = () => {
                 color: '#9A9A9A',
               }}
             >
-              © {COPYRIGHT_YEAR} NextBlock. All rights reserved.
+              © {COPYRIGHT_YEAR} NextBlock. All rights reserved. · <IconsCredit />
             </p>
             <p
               style={{

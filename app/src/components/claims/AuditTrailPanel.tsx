@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAccount, useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
+import { AppIcon } from '@/components/shared/AppIcon';
 
 /**
  * Append-only audit trail for one claim — every on-chain Claim* / Receipt*
@@ -155,7 +156,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
                       rel="noopener noreferrer"
                       className="text-violet-700 hover:underline"
                     >
-                      block {r.block_number} · log {r.log_index} ↗
+                      block {r.block_number} · log {r.log_index} <AppIcon name="externalLink" size={12} color="6D28D9" />
                     </a>
                   </div>
                   <div className="mt-0.5 text-gray-500">

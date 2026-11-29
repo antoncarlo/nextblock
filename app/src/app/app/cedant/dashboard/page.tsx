@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAccount } from 'wagmi';
+import { AppIcon } from '@/components/shared/AppIcon';
 import { useVaultInfo } from '@/hooks/useVaultData';
 import { formatUSDC } from '@/lib/formatting';
 import { PremiumPaymentPanel } from '@/components/cedant/PremiumPaymentPanel';
@@ -220,7 +221,7 @@ export default function CedantDashboardPage() {
                   rel="noopener noreferrer"
                   className="text-violet-700 hover:underline"
                 >
-                  block {r.block_number} · {new Date(r.ts).toLocaleString()} ↗
+                  block {r.block_number} · {new Date(r.ts).toLocaleString()} <AppIcon name="externalLink" size={12} color="6D28D9" />
                 </a>
               </li>
             ))}

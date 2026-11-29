@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Lock, Unlock, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AppIcon } from "@/components/shared/AppIcon";
 import ProtocolStackCards from "./ProtocolStackCards";
 import { SectionConnector } from "./FlowchartLines";
 import DecorativeGrid from "./DecorativeGrid";
@@ -22,19 +23,19 @@ const solutionCards: SolutionCardData[] = [{
   label: "Premium Collection",
   title: "Yield From Insurance Premiums",
   content: "Returns come from premiums written on real reinsurance portfolios — a source that does not move with equity markets or crypto.",
-  icon: <Lock />
+  icon: <AppIcon name="premium" size={28} />
 }, {
   id: "settlement",
   label: "On-Chain Settlement",
   title: "Real-Time Transparency",
   content: "Every premium, claim, and distribution settles on Base. Real-time. Transparent. Automated.",
-  icon: <Unlock />
+  icon: <AppIcon name="onChain" size={28} />
 }, {
   id: "access",
   label: "Institutional Access",
   title: "Compliant Custody",
   content: "Qualified custody. Compliant. Built for institutional capital.",
-  icon: <Lock />
+  icon: <AppIcon name="custody" size={28} />
 }];
 const FeaturesSection = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -138,10 +139,10 @@ const FeaturesSection = () => {
                       {/* Icon */}
                       <div
                         style={{
-                          color: isActive ? '#1B3A6B' : 'rgba(27, 58, 107, 0.5)',
+                          opacity: isActive ? 1 : 0.5,
                           width: '28px',
                           height: '28px',
-                          transition: 'color 0.3s ease-out'
+                          transition: 'opacity 0.3s ease-out'
                         }}
                       >
                         <div style={{ width: '100%', height: '100%' }}>

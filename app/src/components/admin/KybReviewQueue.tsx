@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccount, useSignMessage } from 'wagmi';
 import { encodeFunctionData } from 'viem';
+import { AppIcon } from '@/components/shared/AppIcon';
 import { NEXTBLOCK_ADDRESSES } from '@/config/generated/addressBook';
 import {
   operatorAuthMessage,
@@ -309,7 +310,8 @@ export function KybReviewQueue() {
           {pendingApps.length > 0 && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
               <p className="text-sm font-semibold text-amber-900">
-                🔔 {pendingApps.length} application{pendingApps.length > 1 ? 's' : ''} awaiting your review
+                <AppIcon name="notification" size={18} color="78350F" style={{ marginRight: 6 }} />
+                {pendingApps.length} application{pendingApps.length > 1 ? 's' : ''} awaiting your review
               </p>
               {pendingBreakdown && (
                 <p className="mt-0.5 text-xs text-amber-700">{pendingBreakdown}</p>

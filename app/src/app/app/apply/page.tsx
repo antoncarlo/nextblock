@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAccount } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { AppIcon } from '@/components/shared/AppIcon';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { DataSourceBadge, UnavailableNotice } from '@/components/shared/DataSourceBadge';
 import {
@@ -488,8 +489,10 @@ export default function ApplyPage() {
               style={{ marginBottom: '32px' }}
             >
               {/* Insurance Company Card */}
+              {/* A button centres its content: these cards read from the top. */}
               <button
                 onClick={() => { setRole('insurance'); setStep('form'); }}
+                className="flex flex-col items-stretch justify-start"
                 style={{
                   background: role === 'insurance' ? 'rgba(27,58,107,0.06)' : '#FFFFFF',
                   border: `2px solid ${role === 'insurance' ? '#1B3A6B' : 'rgba(27,58,107,0.15)'}`,
@@ -502,9 +505,7 @@ export default function ApplyPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
                   <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(27,58,107,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" strokeWidth="1.5">
-                      <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2M5 21H3M9 7h1m-1 4h1m4-4h1m-1 4h1M9 21v-3.5a.5.5 0 01.5-.5h5a.5.5 0 01.5.5V21" />
-                    </svg>
+                    <AppIcon name="reinsurer" size={26} color="1B3A6B" />
                   </div>
                   <div>
                     <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Reinsurer</p>
@@ -535,6 +536,7 @@ export default function ApplyPage() {
               {/* Syndicate Card */}
               <button
                 onClick={() => { setRole('syndicate manager'); setStep('form'); }}
+                className="flex flex-col items-stretch justify-start"
                 style={{
                   background: role === 'syndicate manager' ? 'rgba(201,168,76,0.06)' : '#FFFFFF',
                   border: `2px solid ${role === 'syndicate manager' ? '#C9A84C' : 'rgba(201,168,76,0.3)'}`,
@@ -547,9 +549,7 @@ export default function ApplyPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
                   <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" strokeWidth="1.5">
-                      <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-                    </svg>
+                    <AppIcon name="syndicate" size={26} color="C9A84C" />
                   </div>
                   <div>
                     <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Syndicate</p>
@@ -580,6 +580,7 @@ export default function ApplyPage() {
               {/* Institutional Liquidity Provider Card */}
               <button
                 onClick={() => { setRole('lp'); setStep('form'); }}
+                className="flex flex-col items-stretch justify-start"
                 style={{
                   background: role === 'lp' ? 'rgba(22,101,52,0.06)' : '#FFFFFF',
                   border: `2px solid ${role === 'lp' ? '#166534' : 'rgba(22,101,52,0.25)'}`,
@@ -592,9 +593,7 @@ export default function ApplyPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
                   <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(22,101,52,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="1.5">
-                      <path d="M3 21h18M5 21V7l8-4 8 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" />
-                    </svg>
+                    <AppIcon name="liquidityProvider" size={26} color="166534" />
                   </div>
                   <div>
                     <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Institutional Liquidity Provider</p>
