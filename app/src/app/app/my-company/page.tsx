@@ -155,7 +155,7 @@ export default function MyCompanyPage() {
         <div
           style={{
             position: 'absolute', inset: 0, opacity: 0.06,
-            backgroundImage: 'url(/assets/ships-illustration.jpg)',
+            backgroundImage: 'url(/ships-illustration.jpg)',
             backgroundSize: 'cover', backgroundPosition: 'center',
           }}
         />

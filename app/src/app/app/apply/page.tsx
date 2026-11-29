@@ -1,7 +1,8 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAccount } from 'wagmi';
+import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { DataSourceBadge, UnavailableNotice } from '@/components/shared/DataSourceBadge';
 import {
@@ -9,11 +10,13 @@ import {
   KYB_CHAIN_ID,
   isKybPending,
   type KybApplicationPayload,
-  type KybStatus,
   type KybApplicantType,
 } from '@/lib/kyb/schema';
 import { IdentityVerificationAction } from '@/components/kyb/IdentityVerificationAction';
-import type { ApplicantIdentityProvider, IdentityStatus } from '@/lib/identity/types';
+import { VerificationBeforeSubmit } from '@/components/kyb/VerificationBeforeSubmit';
+import { useApplicantApplications } from '@/hooks/useApplicantApplications';
+import { useStartVerification } from '@/hooks/useStartVerification';
+import { sameWallet, submitBlocker, type SubmitBlocker } from '@/lib/kyb/applicant-journey';
 
 // Phase 9: the hardcoded frontend whitelists were removed. Authorization is
 // resolved ON-CHAIN via ProtocolRoles (AUTHORIZED_CEDANT_ROLE /
@@ -58,6 +61,8 @@ const JURISDICTIONS = [
   'Singapore',
   'Other',
 ];
+
+const OPENING_LABEL = 'Confirm in your wallet: Didit opens next…';
 
 export default function ApplyPage() {
   const { address, isConnected } = useAccount();
@@ -123,54 +128,49 @@ export default function ApplyPage() {
 
   // Real submit pipeline state. 'unavailable' = backend not configured/down:
   // shown explicitly, never silently faked as success.
-  type SubmitState = 'idle' | 'submitting' | 'error' | 'unavailable';
+  // 'opening': the application is saved and the verification is on its way.
+  type SubmitState = 'idle' | 'submitting' | 'opening' | 'error' | 'unavailable';
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Existing applications for the connected wallet (status only, no PII).
-  type MyApp = { applicantType: KybApplicantType; status: KybStatus; createdAt: string; verification: IdentityStatus | null };
-  type MyAppsState =
-    | { kind: 'loading' }
-    | { kind: 'unavailable' }
-    | { kind: 'ready'; apps: MyApp[]; identity?: ApplicantIdentityProvider };
-  const [myApps, setMyApps] = useState<MyAppsState>({ kind: 'loading' });
+  // Applications of the connected wallet (status only, no PII), shared with the
+  // app-wide reminder and the notification bell.
+  const applicant = useApplicantApplications();
+  const { openConnectModal } = useConnectModal();
 
-  const refreshMyApps = useCallback(async () => {
-    if (!address) return;
-    try {
-      const res = await fetch(`/api/kyb/applications/status?wallet=${address}`);
-      if (!res.ok) {
-        setMyApps({ kind: 'unavailable' });
-        return;
-      }
-      const data = await res.json();
-      setMyApps({ kind: 'ready', apps: data.applications ?? [], identity: data.identity });
-    } catch {
-      setMyApps({ kind: 'unavailable' });
-    }
-  }, [address]);
+  // Sending a form goes straight on to the company verification.
+  const verification = useStartVerification();
+  const [noticesRead, setNoticesRead] = useState(false);
+  const [sent, setSent] = useState<{ applicantType: KybApplicantType; walletAddress: string } | null>(null);
+  const connectedWallet = isConnected ? address : undefined;
+  const blockerFor = (formWallet: string): SubmitBlocker | null =>
+    submitBlocker({
+      identity: applicant.identity,
+      loading: applicant.state === 'loading',
+      connectedWallet,
+      formWallet: formWallet || address || '',
+      acknowledged: noticesRead,
+    });
+  const insBlocker = blockerFor(insForm.walletAddress);
+  const curBlocker = blockerFor(curForm.walletAddress);
+  const lpBlocker = blockerFor(lpForm.walletAddress);
+  const verificationOffered = applicant.identity?.available === true;
 
+  const sending = submitState === 'submitting' || submitState === 'opening';
+
+  // Coming back from the provider with the Back button can restore the form as it was
+  // left: show where the application stands instead.
+  const leftForProvider = useRef(false);
   useEffect(() => {
-    if (!isConnected || !address) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/api/kyb/applications/status?wallet=${address}`);
-        if (cancelled) return;
-        if (!res.ok) {
-          setMyApps({ kind: 'unavailable' });
-          return;
-        }
-        const data = await res.json();
-        if (!cancelled) setMyApps({ kind: 'ready', apps: data.applications ?? [], identity: data.identity });
-      } catch {
-        if (!cancelled) setMyApps({ kind: 'unavailable' });
-      }
-    })();
-    return () => {
-      cancelled = true;
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted || !leftForProvider.current) return;
+      leftForProvider.current = false;
+      setSubmitState('idle');
+      setStep('submitted');
     };
-  }, [isConnected, address]);
+    window.addEventListener('pageshow', restored);
+    return () => window.removeEventListener('pageshow', restored);
+  }, []);
 
   const submitApplication = async (payload: KybApplicationPayload) => {
     const parsed = kybApplicationPayloadSchema.safeParse(payload);
@@ -203,9 +203,22 @@ export default function ApplyPage() {
         );
         return;
       }
+      const { applicantType, walletAddress } = parsed.data;
+      setSent({ applicantType, walletAddress });
+      // The direct path: from the form to the provider's page, with only the wallet's
+      // confirmation in between.
+      if (verificationOffered && noticesRead && sameWallet(walletAddress, connectedWallet)) {
+        setSubmitState('opening');
+        leftForProvider.current = true;
+        const result = await verification.start(applicantType, walletAddress);
+        if (result?.kind === 'redirect') return;
+        leftForProvider.current = false;
+      }
+      // Reached only when the verification did not open (signature refused, a failure,
+      // nothing to open, or not offered): this screen says so and keeps the button.
       setSubmitState('idle');
       setStep('submitted');
-      void refreshMyApps();
+      void applicant.refetch();
     } catch {
       setSubmitState('error');
       setSubmitError('Network error while reaching the KYB backend.');
@@ -324,39 +337,51 @@ export default function ApplyPage() {
       )}
 
       {/* Existing applications for the connected wallet (real backend state) */}
-      {isConnected && !isLpApproved && (
-        <div style={{ padding: '16px 32px 0' }}>
+      {isConnected && step !== 'submitted' && submitState !== 'opening' && (!isLpApproved || applicant.pending.length > 0) && (
+        <div id="verification" style={{ padding: '16px 32px 0' }}>
           <div style={{ background: '#FFFFFF', border: '1px solid rgba(27,58,107,0.15)', borderRadius: '10px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#1B3A6B' }}>
               Your applications:
             </span>
-            {myApps.kind === 'loading' && (
+            {applicant.state === 'loading' && (
               <span style={{ fontSize: '12px', color: '#9CA3AF' }}>checking...</span>
             )}
-            {myApps.kind === 'unavailable' && (
+            {applicant.state === 'unavailable' && (
               <>
                 <span style={{ fontSize: '12px', color: '#9CA3AF' }}>status unavailable (KYB backend not reachable)</span>
                 <DataSourceBadge source="unavailable" />
               </>
             )}
-            {myApps.kind === 'ready' && myApps.apps.length === 0 && (
+            {applicant.state === 'ready' && applicant.applications.length === 0 && (
               <>
                 <span style={{ fontSize: '12px', color: '#6B7280' }}>none on record for this wallet</span>
                 <DataSourceBadge source="backend" />
               </>
             )}
-            {myApps.kind === 'ready' && myApps.apps.map((a, i) => (
-              <span key={i} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+            {applicant.state === 'ready' && applicant.applications.map((a, i) => (
+              // A row with a step to take uses the full width.
+              <span key={i} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', ...(isKybPending(a.status) && verificationOffered ? { flexBasis: '100%' } : {}) }}>
                 <span style={{ fontSize: '12px', color: '#374151', background: '#F3F4F6', borderRadius: '9999px', padding: '3px 10px' }}>
                   {a.applicantType === 'lp' ? 'Institutional LP' : a.applicantType === 'cedant' ? 'Reinsurer (Cedant)' : 'Syndicate'}: <strong>{a.status.replace('_', ' ')}</strong>
                 </span>
-                {myApps.identity?.available && address && isKybPending(a.status) && (
-                  <IdentityVerificationAction
-                    walletAddress={address}
-                    applicantType={a.applicantType}
-                    verification={a.verification}
-                    testMode={myApps.identity.testMode}
-                  />
+                {applicant.identity?.available && address && isKybPending(a.status) && (
+                  <span
+                    className={
+                      applicant.pending.some((p) => p.applicantType === a.applicantType)
+                        ? 'flex basis-full flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4'
+                        : 'flex basis-full flex-col gap-2'
+                    }
+                  >
+                    {applicant.pending.some((p) => p.applicantType === a.applicantType) && (
+                      <strong className="text-sm text-amber-900">One step left: verify your company</strong>
+                    )}
+                    <IdentityVerificationAction
+                      walletAddress={address}
+                      applicantType={a.applicantType}
+                      verification={a.verification}
+                      testMode={applicant.identity.testMode}
+                    />
+                  </span>
                 )}
                 {/* Approved → hand the applicant straight to the next step of their path. */}
                 {a.status === 'approved' && a.applicantType === 'cedant' && (
@@ -376,7 +401,7 @@ export default function ApplyPage() {
                 )}
               </span>
             ))}
-            {myApps.kind === 'ready' && myApps.apps.length > 0 && <DataSourceBadge source="backend" />}
+            {applicant.state === 'ready' && applicant.applications.length > 0 && <DataSourceBadge source="backend" />}
           </div>
         </div>
       )}
@@ -392,7 +417,7 @@ export default function ApplyPage() {
         <div
           style={{
             position: 'absolute', inset: 0,
-            backgroundImage: "url('/assets/ships-illustration.jpg')",
+            backgroundImage: "url('/ships-illustration.jpg')",
             backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.07,
           }}
         />
@@ -697,11 +722,12 @@ export default function ApplyPage() {
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '14px' }}>Review Process</p>
               <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                 {[
-                  { step: '01', title: 'Application Submitted', time: 'Immediate' },
-                  { step: '02', title: 'KYB & License Review', time: '2–5 business days' },
-                  { step: '03', title: 'Compliance Check', time: '1–3 business days' },
-                  { step: '04', title: 'On-chain role granted', time: 'Upon approval' },
-                ].map((s) => (
+                  { title: 'Application Submitted', time: 'Immediate' },
+                  ...(verificationOffered ? [{ title: 'Company verification', time: 'Right after sending' }] : []),
+                  { title: 'KYB & License Review', time: '2–5 business days' },
+                  { title: 'Compliance Check', time: '1–3 business days' },
+                  { title: 'On-chain role granted', time: 'Upon approval' },
+                ].map((s, index) => ({ ...s, step: String(index + 1).padStart(2, '0') })).map((s) => (
                   <div key={s.step} style={{ flex: '1', minWidth: '140px' }}>
                     <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '22px', fontWeight: 400, color: 'rgba(27,58,107,0.3)', margin: '0 0 4px' }}>{s.step}</p>
                     <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#1B3A6B', margin: '0 0 2px' }}>{s.title}</p>
@@ -727,6 +753,14 @@ export default function ApplyPage() {
               </label>
             </div>
 
+            <VerificationBeforeSubmit
+              identity={applicant.identity}
+              blocker={insBlocker}
+              connectedWallet={connectedWallet}
+              acknowledged={noticesRead}
+              onAcknowledge={setNoticesRead}
+            />
+
             {submitState === 'error' && submitError && (
               <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'rgba(127,29,29,0.06)', border: '1px solid rgba(127,29,29,0.2)', color: '#7F1D1D', fontSize: '13px', fontFamily: "'Inter', sans-serif" }}>
                 Submission failed: {submitError}
@@ -739,7 +773,7 @@ export default function ApplyPage() {
             )}
             <button
               type="submit"
-              disabled={submitState === 'submitting' || !insForm.agreedTerms}
+              disabled={sending || !insForm.agreedTerms || insBlocker !== null}
               style={{
                 background: 'linear-gradient(135deg, #1B3A6B 0%, #2D5A9E 100%)',
                 color: '#FFFFFF',
@@ -749,12 +783,12 @@ export default function ApplyPage() {
                 fontFamily: "'Inter', sans-serif",
                 fontSize: '14px',
                 fontWeight: 600,
-                cursor: submitState === 'submitting' ? 'wait' : 'pointer',
+                cursor: sending ? 'wait' : 'pointer',
                 letterSpacing: '0.02em',
-                opacity: submitState === 'submitting' || !insForm.agreedTerms ? 0.6 : 1,
+                opacity: sending || !insForm.agreedTerms || insBlocker !== null ? 0.6 : 1,
               }}
             >
-              {submitState === 'submitting' ? 'Submitting...' : 'Submit Cedant Application'}
+              {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit Cedant Application'}
             </button>
           </form>
         )}
@@ -873,9 +907,17 @@ export default function ApplyPage() {
               </label>
             </div>
 
+            <VerificationBeforeSubmit
+              identity={applicant.identity}
+              blocker={curBlocker}
+              connectedWallet={connectedWallet}
+              acknowledged={noticesRead}
+              onAcknowledge={setNoticesRead}
+            />
+
             <button
               type="submit"
-              disabled={submitState === 'submitting' || !curForm.agreedTerms}
+              disabled={sending || !curForm.agreedTerms || curBlocker !== null}
               style={{
                 background: 'linear-gradient(135deg, #92400E 0%, #C9A84C 100%)',
                 color: '#FFFFFF',
@@ -885,12 +927,12 @@ export default function ApplyPage() {
                 fontFamily: "'Inter', sans-serif",
                 fontSize: '14px',
                 fontWeight: 600,
-                cursor: submitState === 'submitting' ? 'wait' : 'pointer',
+                cursor: sending ? 'wait' : 'pointer',
                 letterSpacing: '0.02em',
-                opacity: submitState === 'submitting' || !curForm.agreedTerms ? 0.6 : 1,
+                opacity: sending || !curForm.agreedTerms || curBlocker !== null ? 0.6 : 1,
               }}
             >
-              {submitState === 'submitting' ? 'Submitting...' : 'Submit Curator Application'}
+              {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit Curator Application'}
             </button>
             {submitState === 'error' && submitError && (
               <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '8px', background: 'rgba(127,29,29,0.06)', border: '1px solid rgba(127,29,29,0.2)', color: '#7F1D1D', fontSize: '13px', fontFamily: "'Inter', sans-serif" }}>
@@ -1007,6 +1049,14 @@ export default function ApplyPage() {
               </label>
             </div>
 
+            <VerificationBeforeSubmit
+              identity={applicant.identity}
+              blocker={lpBlocker}
+              connectedWallet={connectedWallet}
+              acknowledged={noticesRead}
+              onAcknowledge={setNoticesRead}
+            />
+
             {submitState === 'error' && submitError && (
               <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'rgba(127,29,29,0.06)', border: '1px solid rgba(127,29,29,0.2)', color: '#7F1D1D', fontSize: '13px', fontFamily: "'Inter', sans-serif" }}>
                 Submission failed: {submitError}
@@ -1019,7 +1069,7 @@ export default function ApplyPage() {
             )}
             <button
               type="submit"
-              disabled={submitState === 'submitting' || !lpForm.agreedTerms || !lpForm.qualifiedInvestor}
+              disabled={sending || !lpForm.agreedTerms || !lpForm.qualifiedInvestor || lpBlocker !== null}
               style={{
                 background: 'linear-gradient(135deg, #166534 0%, #15803D 100%)',
                 color: '#FFFFFF',
@@ -1029,12 +1079,12 @@ export default function ApplyPage() {
                 fontFamily: "'Inter', sans-serif",
                 fontSize: '14px',
                 fontWeight: 600,
-                cursor: submitState === 'submitting' ? 'wait' : 'pointer',
+                cursor: sending ? 'wait' : 'pointer',
                 letterSpacing: '0.02em',
-                opacity: submitState === 'submitting' || !lpForm.agreedTerms || !lpForm.qualifiedInvestor ? 0.6 : 1,
+                opacity: sending || !lpForm.agreedTerms || !lpForm.qualifiedInvestor || lpBlocker !== null ? 0.6 : 1,
               }}
             >
-              {submitState === 'submitting' ? 'Submitting...' : 'Submit LP Application'}
+              {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit LP Application'}
             </button>
           </form>
         )}
@@ -1046,15 +1096,47 @@ export default function ApplyPage() {
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </div>
             <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '26px', fontWeight: 400, color: '#0F1218', marginBottom: '12px' }}>
-              Application Submitted
+              {verificationOffered ? 'Application sent: now verify your company' : 'Application Submitted'}
             </h2>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: '#6B7280', maxWidth: '480px', margin: '0 auto 8px', lineHeight: 1.6 }}>
               Thank you for applying to NextBlock. Our team will review your{' '}
               {role === 'lp' ? 'Institutional LP' : role === 'insurance' ? 'Reinsurer' : 'Syndicate'} application and contact you at the provided email address.
+              {verificationOffered && !applicant.identity?.testMode && ' It can be approved only once your company is verified.'}
             </p>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#9A9A9A', marginBottom: '32px' }}>
-              Review typically takes <strong>3–7 business days</strong>.
-            </p>
+            {!verificationOffered && (
+              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#9A9A9A', marginBottom: '32px' }}>
+                Review typically takes <strong>3–7 business days</strong>.
+              </p>
+            )}
+            {verificationOffered && sent && (
+              <div className="mx-auto my-6 flex max-w-[520px] flex-col items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-5 text-left">
+                {sameWallet(sent.walletAddress, connectedWallet) ? (
+                  <IdentityVerificationAction
+                    walletAddress={sent.walletAddress}
+                    applicantType={sent.applicantType}
+                    verification={applicant.applications.find((a) => a.applicantType === sent.applicantType && isKybPending(a.status))?.verification ?? null}
+                    testMode={applicant.identity?.testMode ?? false}
+                    runner={verification}
+                    initiallyAcknowledged={noticesRead}
+                  />
+                ) : (
+                  <>
+                    <p className="break-all text-[13px] leading-relaxed text-amber-900">
+                      To verify your company, connect the wallet of this application: <strong>{sent.walletAddress}</strong>
+                    </p>
+                    {!isConnected && (
+                      <button type="button" onClick={openConnectModal} className="rounded-lg bg-[#1B3A6B] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90">
+                        Connect Wallet
+                      </button>
+                    )}
+                  </>
+                )}
+                <p className="text-[13px] leading-relaxed text-gray-600">
+                  You can also do it later: you can browse the site meanwhile, and a reminder stays at the top of the
+                  pages and in the notifications until it is done.
+                </p>
+              </div>
+            )}
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link
                 href="/app"

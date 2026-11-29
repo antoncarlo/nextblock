@@ -4,9 +4,11 @@ import { logApiError } from '@/lib/api-log';
 import { identityForApplicant } from '@/lib/identity/views';
 
 /**
- * Minimal public status lookup for the apply page: given a wallet, returns
- * ONLY applicant type, status, identity-verification status and timestamps. No PII (company, contacts,
- * documents) ever leaves this endpoint; full records are operator-only.
+ * Minimal public status lookup for the apply page and the app-wide reminder: given a
+ * wallet, returns ONLY applicant type, status, identity-verification status and
+ * timestamps. No PII (company, contacts, documents) ever leaves this endpoint; full
+ * records are operator-only. Without a wallet it only says whether company verification
+ * is offered, which the application form needs before anyone connects.
  */
 export async function GET(request: NextRequest) {
   const supabase = getSupabaseServerClient();
@@ -15,7 +17,11 @@ export async function GET(request: NextRequest) {
   }
 
   const wallet = request.nextUrl.searchParams.get('wallet');
-  if (!wallet || !/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
+  if (wallet === null) {
+    const { provider } = await identityForApplicant(supabase, []);
+    return NextResponse.json({ available: true, identity: provider, applications: [] });
+  }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
     return NextResponse.json({ error: 'invalid wallet' }, { status: 400 });
   }
 

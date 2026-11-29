@@ -152,7 +152,7 @@ export default function CreateVaultPage() {
     return (
       <div style={{ backgroundColor: '#FAFAF8', minHeight: '100vh' }}>
         <div style={{ background: 'linear-gradient(135deg, #1B3A6B 0%, #0F2447 100%)', padding: '64px 40px 56px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/assets/ships-illustration.jpg)', backgroundSize: 'cover', backgroundPosition: 'center 30%', opacity: 0.08 }} />
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/ships-illustration.jpg)', backgroundSize: 'cover', backgroundPosition: 'center 30%', opacity: 0.08 }} />
           <div style={{ position: 'relative', maxWidth: '1200px', margin: '0 auto' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
               <Link href="/app" style={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', textDecoration: 'none' }}>Vaults</Link>
@@ -242,7 +242,7 @@ export default function CreateVaultPage() {
 
       {/* Hero */}
       <div style={{ background: 'linear-gradient(135deg, #1B3A6B 0%, #0F2447 100%)', padding: '64px 40px 56px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/assets/ships-illustration.jpg)', backgroundSize: 'cover', backgroundPosition: 'center 30%', opacity: 0.08 }} />
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/ships-illustration.jpg)', backgroundSize: 'cover', backgroundPosition: 'center 30%', opacity: 0.08 }} />
         <div style={{ position: 'relative', maxWidth: '1200px', margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
             <Link href="/app" style={{ color: 'rgba(255,255,255,0.5)', fontSize: '13px', textDecoration: 'none' }}>Vaults</Link>

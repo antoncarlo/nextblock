@@ -12,7 +12,9 @@ It does not cover, and nothing here does: approving an application automatically
 
 ## Flow
 
-An applicant with an open application sees **Verify your company** next to its status on the apply page. The applicant is told who collects what, gets NextBlock's privacy notice and Didit's two notices, and has to tick that they have read them. Starting then needs a signature from the application's wallet over a message that binds the wallet, the role, the time, a single-use nonce and the version of the privacy notice. The server opens a Didit session with the application id as `vendor_data` and sends the applicant to Didit's hosted page. Nothing else about the application is sent to Didit.
+**The direct path.** The application form tells the applicant who collects what, gives NextBlock's privacy notice and Didit's two notices, and asks to tick that they have been read; it can be sent only with the application's wallet connected. Sending it saves the application and at once asks that wallet to sign a message that binds the wallet, the role, the time, a single-use nonce and the version of the privacy notice. The server opens a Didit session with the application id as `vendor_data` and the browser goes to Didit's hosted page, with no screen in between. Nothing else about the application is sent to Didit.
+
+**Finishing later.** If the signature is refused, something fails or the applicant leaves, the application stays. Browsing stays free. While a step is left, a reminder under the header of the app pages, the notification bell (no signature needed) and a mark on the **Apply** menu entry lead back to the apply page, where **Verify your company** (or **Continue verification**) asks for the notices again and starts the same steps. What needs an approved application stays locked by the on-chain roles, which are granted only after approval.
 
 Didit posts status changes to `/api/kyb/identity/webhook`. The KYC operator sees the status in the review queue, next to the company name, registration number and country as the registry reports them. A different name, or company data typed in by the applicant instead of read from a register, is flagged.
 
@@ -37,7 +39,8 @@ When the gate applies, the newest session opened under the current environment a
 | - | - | - |
 | Only the application's wallet can start its verification | `api/kyb/identity/session` | signature rules: `wallet-signature-smoke.ts`; the route itself not yet against a database |
 | Nobody is verified live without a notice naming the controller | `diditConfigFromEnv` | `identity-smoke.ts`, `providers-smoke.ts` |
-| The applicant starts only after ticking the notices, and signs the notice version | `IdentityVerificationAction`, `identityAuthMessage`, session route | `identity-smoke.ts`, `privacy-notice-smoke.ts` |
+| The applicant starts only after ticking the notices, and signs the notice version | `IdentityNoticeCheckbox`, `submitBlocker`, `identityAuthMessage`, session route | `identity-smoke.ts`, `privacy-notice-smoke.ts` |
+| Sending the form opens the verification, and a step left to do is announced across the app | `lib/kyb/applicant-journey.ts`, apply page, `VerificationReminder`, `NotificationBell`, `Header` | `applicant-journey-smoke.ts` (rules and wiring; screens checked by hand in a local build) |
 | A webhook is accepted only if a signature over the whole body is valid | `verifyDiditWebhook` | `identity-smoke.ts`, plus a check against Didit's published reference code |
 | The envelope-only `X-Signature-Simple` is never accepted | `verifyDiditWebhook` | `identity-smoke.ts` |
 | A replayed webhook is refused, even with a fresh `X-Timestamp` header | signed `timestamp` check | `identity-smoke.ts` |

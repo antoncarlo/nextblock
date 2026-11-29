@@ -24,6 +24,7 @@ const pillStyle: React.CSSProperties = {
   fontSize: '12px',
   fontWeight: 600,
   padding: '7px 12px',
+  whiteSpace: 'nowrap',
 };
 
 export function EmailAuthControls() {

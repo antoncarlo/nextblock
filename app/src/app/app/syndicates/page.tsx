@@ -28,7 +28,7 @@ export default function CuratorsPage() {
 
       {/* ── Hero banner ── */}
       <div style={{ background: 'linear-gradient(135deg, #1B3A6B 0%, #0F2447 60%, #0A1628 100%)', position: 'relative', overflow: 'hidden', padding: '64px 40px 56px' }}>
-        <div style={{ position:'absolute', inset:0, backgroundImage:'url(/assets/ships-illustration.jpg)', backgroundSize:'cover', backgroundPosition:'center 30%', opacity:0.08 }} />
+        <div style={{ position:'absolute', inset:0, backgroundImage:'url(/ships-illustration.jpg)', backgroundSize:'cover', backgroundPosition:'center 30%', opacity:0.08 }} />
         <div style={{ position:'relative', maxWidth:'1200px', margin:'0 auto' }}>
           <div style={{ display:'flex', alignItems:'center', gap:'8px', marginBottom:'24px' }}>
             <Link href="/app" style={{ color:'rgba(255,255,255,0.5)', fontSize:'13px', textDecoration:'none' }}>Vaults</Link>
