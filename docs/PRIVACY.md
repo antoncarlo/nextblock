@@ -39,6 +39,7 @@ row counts only) and the providers' published documents.
 | What a browser can reach | row-level security on every public table; policies exist for the waitlist, a user's own account rows and the administrator role |
 | 13 months, then deletion; temporary rows after a day | `api/admin/retention`, daily job `data-retention` (needs the `CRON_SECRET` repository secret) |
 | What NextBlock stores from a verification | table `kyb_identity_verifications`, `lib/identity/` |
+| What is checked on the company and its people, who gets a face check, face search off | the live workflows in the Didit account, read back on 2026-11-29; see [IDENTITY_VERIFICATION.md](IDENTITY_VERIFICATION.md) |
 | Didit: processor role, EU (Ireland), sub-processors, transfers | https://didit.me/terms/business (data processing addendum, part of the terms accepted at registration), https://didit.me/terms/sub-processors, https://docs.didit.me/console/data-retention |
 | Didit: biometric data and consent | https://didit.me/terms/biometric-data-policy, https://docs.didit.me/getting-started/biometric-consent |
 
@@ -57,6 +58,7 @@ These are choices, not facts. The notice states a position on the first two.
 
 | Point | Why it is open |
 | - | - |
+| Criminal-offence data | The person screening includes criminal and adverse media sources (https://docs.didit.me/business-verification/aml). Under Article 10 GDPR, data about offences may be processed only under official authority or where Union or Member State law authorises it, and Italy lists the cases. The workflow settings read through the API list no option to leave those sources out; the rest of the Didit console was not checked for one. Counsel to confirm a basis, or the screening has to change, before real people are screened. |
 | A natural person as controller | No company stands between the controller and the responsibility for the data, biometric data of other people included. Counsel to confirm this before real verifications, the address published (a postal address is given), and whether anyone else decides on the processing. When a company takes over, change the controller, the notice, its version and the Didit account. |
 | Legal bases | Proposed by the engineering side from what each processing does. In particular, whether NextBlock is bound by anti-money-laundering law changes the basis for screening and verification. |
 | Consent for the face check | When an approval requires verification and there is no other way to be reviewed, consent may not count as freely given (Article 7(4) and recital 43 GDPR). Either offer a review without biometrics or rely on a different exception of Article 9(2). |
