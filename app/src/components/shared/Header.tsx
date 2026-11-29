@@ -10,9 +10,12 @@ import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useEmailSession } from '@/hooks/useEmailSession';
 import { useCedantStatus } from '@/hooks/useCedantStatus';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
+import { useApplicantApplications } from '@/hooks/useApplicantApplications';
+import { showApplyEntry } from '@/lib/kyb/applicant-journey';
 
 const navLinkStyle = (active: boolean): React.CSSProperties => ({
-  padding: '6px 18px',
+  // Narrower between 1024 and 1280px, where the full menu is tight.
+  padding: '6px clamp(10px, 1.4vw, 18px)',
   borderRadius: '50px',
   fontSize: '13px',
   fontWeight: active ? 600 : 500,
@@ -43,11 +46,12 @@ export function Header() {
   const showSyndicates        = role === 'syndicate' || role === 'admin' || isAppAdmin;
   const showSyndicateDashboard = role === 'syndicate' || role === 'admin' || isAppAdmin;
   const showMyCompany         = role === 'insurance' || role === 'admin' || isAppAdmin;
-  // Apply is an ONBOARDING entry: it disappears the moment the wallet is an
-  // approved LP (or holds any protocol role) — asking an approved investor to
-  // "apply" again is the defect the owner reported.
+  // Apply is the ONBOARDING entry: not for an approved LP or a wallet that holds a
+  // role — asking an approved investor to "apply" again is a defect the owner
+  // reported — but always there while an application has a step left to take.
   const isApprovedLp          = access.status === 'onchain' && access.isCompliantLP;
-  const showApply             = !isAppAdmin && !isApprovedLp && (!isConnected || role === 'investor');
+  const { pending }           = useApplicantApplications();
+  const showApply             = showApplyEntry({ isAppAdmin, isApprovedLp, isConnected, role, hasPending: pending.length > 0 });
   // Portfolio (positions + withdraw) replaces the standalone Redeem entry.
   const showPortfolio         = isConnected;
   const showAdmin             = role === 'admin' || isAppAdmin || canOperateKyb;
@@ -82,11 +86,12 @@ export function Header() {
         borderBottom: '1px solid rgba(0,0,0,0.06)',
       }}
     >
-      {/* flex-wrap is MOBILE-ONLY (the nav strip drops to its own row);
+      {/* flex-wrap is for narrow screens (the nav strip drops to its own row);
           desktop must stay a single fixed-height row, otherwise the pill
-          wraps under the logo and overlaps the page content. */}
+          wraps under the logo and overlaps the page content. Below 1024px the
+          menu and the account controls do not fit on one row. */}
       <div
-        className="mx-auto flex flex-wrap items-center justify-between px-4 sm:h-20 sm:flex-nowrap sm:px-8"
+        className="mx-auto flex flex-wrap items-center justify-between px-4 sm:px-8 lg:h-20 lg:flex-nowrap"
         style={{ maxWidth: '1280px' }}
       >
         {/* Logo */}
@@ -95,7 +100,7 @@ export function Header() {
           <img
             src="/assets/logo-black.svg"
             alt="NextBlock"
-            className="h-20 w-auto sm:h-40"
+            className="h-20 w-auto lg:h-40"
           />
         </Link>
 
@@ -103,7 +108,7 @@ export function Header() {
             (the links are role-aware, so we reuse the SAME element instead of
             duplicating the gating logic in a separate mobile menu). */}
         <nav
-          className="order-3 -mx-1 mb-2 flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:mx-0 sm:mb-0 sm:w-auto sm:overflow-visible"
+          className="order-3 -mx-1 mb-2 flex w-full items-center gap-1 overflow-x-auto md:justify-center md:overflow-visible lg:order-none lg:mx-0 lg:mb-0 lg:w-auto"
           style={{
             background: 'rgba(255,255,255,0.85)',
             border: '1px solid rgba(0,0,0,0.06)',
@@ -296,6 +301,12 @@ export function Header() {
               className="hover:bg-black/5"
             >
               Apply
+              {pending.length > 0 && (
+                <span
+                  aria-label="one step left"
+                  style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, background: '#DC2626', marginLeft: 5, verticalAlign: 'middle' }}
+                />
+              )}
             </Link>
           )}
 
@@ -328,7 +339,9 @@ export function Header() {
           <EmailAuthControls />
           {isConnected && <NotificationBell />}
           <WalletRoleIndicator />
-          <WalletButton />
+          <div className="whitespace-nowrap">
+            <WalletButton />
+          </div>
         </div>
       </div>
     </header>

@@ -3,6 +3,7 @@ import { AutoDisconnect } from '@/components/shared/AutoDisconnect';
 import { ActiveRoleProvider } from '@/components/shared/WalletRoleIndicator';
 import { NetworkAvailabilityNotice } from '@/components/shared/NetworkAvailabilityNotice';
 import { DeployerWalletWarning } from '@/components/shared/DeployerWalletWarning';
+import { VerificationReminder } from '@/components/kyb/VerificationReminder';
 
 // Evaluated at module scope, once per deployment — see the landing Footer.
 const COPYRIGHT_YEAR = new Date().getFullYear();
@@ -16,6 +17,7 @@ export default function AppLayout({
     <ActiveRoleProvider>
       <AutoDisconnect />
       <Header />
+      <VerificationReminder />
       <NetworkAvailabilityNotice />
       <DeployerWalletWarning />
       <main>{children}</main>

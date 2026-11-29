@@ -1,18 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useAccount, useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
+import { useApplicantApplications } from '@/hooks/useApplicantApplications';
+import { verificationReminder, VERIFICATION_ACTION_LABELS } from '@/lib/kyb/applicant-journey';
 
 /**
  * In-app notification bell.
  *
- * UX: the bell is a click-to-open dropdown. We don't auto-poll behind the
- * scenes because every read needs a wallet signature, and prompting the user
- * on every poll would be hostile. On click we ask for one signature, render
- * the list, and reuse the same signed credential (held only in memory) for
- * the "mark all read" action within the same panel open. Closing and
- * reopening prompts again.
+ * UX: the bell is a click-to-open dropdown. What the wallet still has to do (the
+ * company verification) comes from the public status lookup: it shows at once, with a
+ * dot on the bell, and needs no signature. Claim notifications are private, so reading
+ * them needs one: it is asked only when the person asks for them. We don't auto-poll
+ * them, because prompting on every poll would be hostile. Closing and reopening asks
+ * again.
  *
  * Backend status is checked at mount and again on open; when unavailable, the
  * panel renders a degraded message instead of inventing state.
@@ -44,6 +47,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [state, setState] = useState<PanelState>({ phase: 'idle' });
+  const { pending } = useApplicantApplications();
 
   useEffect(() => {
     let cancelled = false;
@@ -139,7 +143,6 @@ export function NotificationBell() {
       setState({ phase: 'idle' });
     } else {
       setOpen(true);
-      void loadList();
     }
   };
 
@@ -148,9 +151,11 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={handleToggle}
-        aria-label="Notifications"
+        aria-label={pending.length > 0 ? `Notifications: ${pending.length} to do` : 'Notifications'}
+        aria-expanded={open}
         title="Notifications"
         style={{
+          position: 'relative',
           width: 32,
           height: 32,
           borderRadius: 16,
@@ -163,15 +168,21 @@ export function NotificationBell() {
         }}
       >
         <span aria-hidden style={{ fontSize: 16 }}>🔔</span>
+        {pending.length > 0 && (
+          <span
+            aria-hidden
+            style={{ position: 'absolute', top: 1, right: 1, width: 10, height: 10, borderRadius: 5, background: '#DC2626', border: '2px solid #FAFAF8' }}
+          />
+        )}
       </button>
 
       {open && (
+        // On a phone the bell is not at the edge, so the panel takes the width of the
+        // screen; from 640px up it hangs from the bell.
         <div
+          data-notification-panel
+          className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-[340px]"
           style={{
-            position: 'absolute',
-            top: 40,
-            right: 0,
-            width: 340,
             maxHeight: 420,
             overflowY: 'auto',
             background: 'white',
@@ -194,12 +205,40 @@ export function NotificationBell() {
             )}
           </div>
           <div style={{ padding: 8 }}>
+            {pending.map((item) => (
+              <Link
+                key={item.applicantType}
+                href="/app/apply"
+                onClick={handleToggle}
+                style={{ display: 'block', padding: 10, borderRadius: 8, marginBottom: 6, background: '#FFFBEB', border: '1px solid #FCD34D', textDecoration: 'none' }}
+              >
+                <span style={{ display: 'block', fontSize: 12, color: '#78350F', lineHeight: 1.5 }}>{verificationReminder(item)}</span>
+                <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#1B3A6B', marginTop: 4 }}>
+                  {VERIFICATION_ACTION_LABELS[item.action]} →
+                </span>
+              </Link>
+            ))}
+            {state.phase === 'idle' && available === false && (
+              <p style={{ fontSize: 12, color: '#6b7280', padding: 8 }}>Claim notifications are not configured yet.</p>
+            )}
+            {state.phase === 'idle' && available !== false && (
+              <div style={{ padding: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => void loadList()}
+                  style={{ fontSize: 12, fontWeight: 600, color: '#1B3A6B', background: 'none', border: '1px solid rgba(27,58,107,0.25)', borderRadius: 8, padding: '6px 10px', cursor: 'pointer' }}
+                >
+                  Show claim notifications
+                </button>
+                <p style={{ fontSize: 11, color: '#6b7280', marginTop: 6 }}>Your wallet asks for a signature to read them.</p>
+              </div>
+            )}
             {state.phase === 'signing' && <p style={{ fontSize: 12, color: '#6b7280', padding: 8 }}>Sign in your wallet to view notifications…</p>}
             {state.phase === 'loading' && <p style={{ fontSize: 12, color: '#6b7280', padding: 8 }}>Loading…</p>}
             {state.phase === 'unavailable' && <p style={{ fontSize: 12, color: '#6b7280', padding: 8 }}>Notification backend not configured yet.</p>}
             {state.phase === 'error' && <p style={{ fontSize: 12, color: '#b91c1c', padding: 8 }}>{state.message}</p>}
             {state.phase === 'ready' && state.items.length === 0 && (
-              <p style={{ fontSize: 12, color: '#6b7280', padding: 8 }}>No notifications.</p>
+              <p style={{ fontSize: 12, color: '#6b7280', padding: 8 }}>No claim notifications.</p>
             )}
             {state.phase === 'ready' &&
               state.items.map((n) => (

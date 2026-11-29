@@ -120,8 +120,19 @@ check('the application forms link the notice', (applyPage.match(/href="\/privacy
 check('no legal link in the application forms points to the home page', !/<Link href="\/"[^>]*>\s*(Privacy|Terms)/.test(applyPage));
 check('the waitlist form links the notice', repoFile('app/src/components/landing/WaitlistForm.tsx').includes('href="/privacy"'));
 const identityAction = repoFile('app/src/components/kyb/IdentityVerificationAction.tsx');
-check('the identity step links the notice', identityAction.includes('href="/privacy"'));
-check('and does not start before the box is ticked', /disabled=\{busy \|\| !acknowledged\}/.test(identityAction));
+const beforeSubmit = repoFile('app/src/components/kyb/VerificationBeforeSubmit.tsx');
+const noticeBox = repoFile('app/src/components/kyb/IdentityNoticeCheckbox.tsx');
+check('the box that says the notices were read links ours', noticeBox.includes('href="/privacy"'));
+check(
+  "and the provider's own notice and terms",
+  noticeBox.includes('DIDIT_LEGAL_LINKS.verificationPrivacyNotice') && noticeBox.includes('DIDIT_LEGAL_LINKS.verificationTerms'),
+);
+check(
+  'both places that can start a verification show it',
+  identityAction.includes('<IdentityNoticeCheckbox') && beforeSubmit.includes('<IdentityNoticeCheckbox'),
+);
+check('the identity step does not start before the box is ticked', /disabled=\{busy \|\| !acknowledged\}/.test(identityAction));
+check('and the form does not start it either', /return input\.acknowledged \? null : 'notices';/.test(repoFile('app/src/lib/kyb/applicant-journey.ts')));
 
 console.log(failures === 0 ? '\nprivacy notice smoke: all checks passed' : `\nprivacy notice smoke: ${failures} FAILED`);
 process.exit(failures === 0 ? 0 : 1);
