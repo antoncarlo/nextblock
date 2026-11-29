@@ -7,9 +7,13 @@ import { DataSourceBadge, UnavailableNotice } from '@/components/shared/DataSour
 import {
   kybApplicationPayloadSchema,
   KYB_CHAIN_ID,
+  isKybPending,
   type KybApplicationPayload,
   type KybStatus,
+  type KybApplicantType,
 } from '@/lib/kyb/schema';
+import { IdentityVerificationAction } from '@/components/kyb/IdentityVerificationAction';
+import type { ApplicantIdentityProvider, IdentityStatus } from '@/lib/identity/types';
 
 // Phase 9: the hardcoded frontend whitelists were removed. Authorization is
 // resolved ON-CHAIN via ProtocolRoles (AUTHORIZED_CEDANT_ROLE /
@@ -124,8 +128,11 @@ export default function ApplyPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Existing applications for the connected wallet (status only, no PII).
-  type MyApp = { applicantType: string; status: KybStatus; createdAt: string };
-  type MyAppsState = { kind: 'loading' } | { kind: 'unavailable' } | { kind: 'ready'; apps: MyApp[] };
+  type MyApp = { applicantType: KybApplicantType; status: KybStatus; createdAt: string; verification: IdentityStatus | null };
+  type MyAppsState =
+    | { kind: 'loading' }
+    | { kind: 'unavailable' }
+    | { kind: 'ready'; apps: MyApp[]; identity?: ApplicantIdentityProvider };
   const [myApps, setMyApps] = useState<MyAppsState>({ kind: 'loading' });
 
   const refreshMyApps = useCallback(async () => {
@@ -137,7 +144,7 @@ export default function ApplyPage() {
         return;
       }
       const data = await res.json();
-      setMyApps({ kind: 'ready', apps: data.applications ?? [] });
+      setMyApps({ kind: 'ready', apps: data.applications ?? [], identity: data.identity });
     } catch {
       setMyApps({ kind: 'unavailable' });
     }
@@ -155,7 +162,7 @@ export default function ApplyPage() {
           return;
         }
         const data = await res.json();
-        if (!cancelled) setMyApps({ kind: 'ready', apps: data.applications ?? [] });
+        if (!cancelled) setMyApps({ kind: 'ready', apps: data.applications ?? [], identity: data.identity });
       } catch {
         if (!cancelled) setMyApps({ kind: 'unavailable' });
       }
@@ -343,6 +350,14 @@ export default function ApplyPage() {
                 <span style={{ fontSize: '12px', color: '#374151', background: '#F3F4F6', borderRadius: '9999px', padding: '3px 10px' }}>
                   {a.applicantType === 'lp' ? 'Institutional LP' : a.applicantType === 'cedant' ? 'Reinsurer (Cedant)' : 'Syndicate'}: <strong>{a.status.replace('_', ' ')}</strong>
                 </span>
+                {myApps.identity?.available && address && isKybPending(a.status) && (
+                  <IdentityVerificationAction
+                    walletAddress={address}
+                    applicantType={a.applicantType}
+                    verification={a.verification}
+                    testMode={myApps.identity.testMode}
+                  />
+                )}
                 {/* Approved → hand the applicant straight to the next step of their path. */}
                 {a.status === 'approved' && a.applicantType === 'cedant' && (
                   <a href="/app/cedant/onboard" style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline' }}>

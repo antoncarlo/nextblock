@@ -76,7 +76,7 @@ check('ai: production with braino configured', outcome(() => getAIAssessorProvid
 // ── what the status page says ────────────────────────────────────────────────
 const status = (env: Record<string, string>) => {
   const m = new Map(readProviderStatus(env).map((s) => [s.surface, s]));
-  return (surface: 'sanctions' | 'wallet' | 'email' | 'ai') => m.get(surface)!;
+  return (surface: 'sanctions' | 'wallet' | 'email' | 'ai' | 'identity') => m.get(surface)!;
 };
 {
   const s = status(PROD);
@@ -84,6 +84,7 @@ const status = (env: Record<string, string>) => {
   check('status, production untouched: wallet screening live', s('wallet').state === 'live');
   check('status, production untouched: e-mail idle, not mock', s('email').state === 'idle' && s('email').selected === 'none');
   check('status, production untouched: AI idle, not mock', s('ai').state === 'idle' && s('ai').selected === 'none');
+  check('status, production untouched: identity verification idle', s('identity').state === 'idle' && s('identity').selected === 'none');
   check('status, production untouched: nothing reports a fixture', readProviderStatus(PROD).every((x) => x.state !== 'dev-fixture' && x.selected !== 'mock'));
   check('status: every surface says what it does', readProviderStatus(PROD).every((x) => x.detail.length > 10));
 }
@@ -98,6 +99,16 @@ const status = (env: Record<string, string>) => {
   check('status: resend without settings is misconfigured', v('email').state === 'misconfigured');
   const w = status({ ...PROD, EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.test' });
   check('status: resend with settings is live', w('email').state === 'live');
+}
+{
+  const DIDIT = { DIDIT_API_KEY: 'k', DIDIT_WEBHOOK_SECRET: 'w', DIDIT_KYB_WORKFLOW_ID: 'f', DIDIT_ENVIRONMENT: 'sandbox' };
+  const sandbox = status({ ...PROD, ...DIDIT })('identity');
+  check('status: Didit sandbox is not reported as live', sandbox.state === 'dev-fixture' && /not evidence/.test(sandbox.detail));
+  check('status: Didit live is live', status({ ...PROD, ...DIDIT, DIDIT_ENVIRONMENT: 'live' })('identity').state === 'live');
+  const half = status({ ...PROD, DIDIT_API_KEY: 'k' })('identity');
+  check('status: Didit partly set is misconfigured', half.state === 'misconfigured');
+  check('status: Didit lists its variables, never their values',
+    half.requiredVars.length === 4 && !JSON.stringify(status({ ...PROD, ...DIDIT, DIDIT_API_KEY: 'secret-value' })('identity')).includes('secret-value'));
 }
 {
   const s = status({});

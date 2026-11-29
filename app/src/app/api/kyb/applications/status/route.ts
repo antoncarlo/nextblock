@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 import { logApiError } from '@/lib/api-log';
+import { identityForApplicant } from '@/lib/identity/views';
 
 /**
  * Minimal public status lookup for the apply page: given a wallet, returns
- * ONLY applicant type, status and timestamps. No PII (company, contacts,
+ * ONLY applicant type, status, identity-verification status and timestamps. No PII (company, contacts,
  * documents) ever leaves this endpoint; full records are operator-only.
  */
 export async function GET(request: NextRequest) {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
 
   const { data, error } = await supabase
     .from('kyb_applications')
-    .select('applicant_type, status, created_at, updated_at')
+    .select('id, applicant_type, status, created_at, updated_at')
     .ilike('wallet_address', wallet)
     .order('created_at', { ascending: false })
     .limit(10);
@@ -29,11 +30,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ available: false, applications: [] }, { status: 502 });
   }
 
+  const identity = await identityForApplicant(supabase, (data ?? []).map(a => a.id as string));
+
+  // Application ids are used server-side only; none is returned.
   return NextResponse.json({
     available: true,
+    identity: identity.provider,
     applications: (data ?? []).map(a => ({
       applicantType: a.applicant_type,
       status: a.status,
+      verification: identity.statusOf(a.id as string),
       createdAt: a.created_at,
       updatedAt: a.updated_at,
     })),
