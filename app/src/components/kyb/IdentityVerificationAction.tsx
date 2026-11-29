@@ -38,8 +38,8 @@ export function IdentityVerificationAction({
   return (
     <span className="flex basis-full flex-col items-start gap-2 text-[13px] leading-relaxed">
       {verification !== null && (
-        <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-700">
-          Company check: <strong>{IDENTITY_STATUS_LABELS[verification]}</strong>
+        <span className="glass-pill">
+          Company check: <strong className="font-semibold text-[color:var(--ink)]">{IDENTITY_STATUS_LABELS[verification]}</strong>
         </span>
       )}
       {action && (
@@ -49,7 +49,8 @@ export function IdentityVerificationAction({
             type="button"
             onClick={() => void start(applicantType, walletAddress)}
             disabled={busy || !acknowledged}
-            className="rounded-lg bg-[#1B3A6B] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            data-busy={busy}
+            className="glass-btn glass-btn-primary"
           >
             {busy ? 'Opening…' : VERIFICATION_ACTION_LABELS[action]}
           </button>

@@ -109,7 +109,7 @@ for (const [where, file] of [
 const covered = (f: string) =>
   f.startsWith('src/app/app/') ||
   f.startsWith('src/components/landing/') ||
-  ['src/components/shared/', 'src/components/admin/', 'src/components/claims/', 'src/components/notifications/'].some((p) => f.startsWith(p));
+  ['src/components/shared/', 'src/components/admin/', 'src/components/claims/', 'src/components/notifications/', 'src/components/kyb/'].some((p) => f.startsWith(p));
 const uncovered = files('src').filter((f) => f.endsWith('.tsx') && /<AppIcon\b/.test(read(f)) && !covered(f));
 check('and nowhere is an icon used outside the pages that carry it', uncovered.length === 0, uncovered.map((f) => relative('src', f)).join());
 

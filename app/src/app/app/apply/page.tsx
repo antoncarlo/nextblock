@@ -5,7 +5,7 @@ import { useAccount } from 'wagmi';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { AppIcon } from '@/components/shared/AppIcon';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
-import { DataSourceBadge, UnavailableNotice } from '@/components/shared/DataSourceBadge';
+import { UnavailableNotice } from '@/components/shared/DataSourceBadge';
 import {
   kybApplicationPayloadSchema,
   KYB_CHAIN_ID,
@@ -340,7 +340,7 @@ export default function ApplyPage() {
       {/* Existing applications for the connected wallet (real backend state) */}
       {isConnected && step !== 'submitted' && submitState !== 'opening' && (!isLpApproved || applicant.pending.length > 0) && (
         <div id="verification" style={{ padding: '16px 32px 0' }}>
-          <div style={{ background: '#FFFFFF', border: '1px solid rgba(27,58,107,0.15)', borderRadius: '10px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <div className="glass flex flex-wrap items-center gap-3 p-4 sm:p-5">
             <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#1B3A6B' }}>
               Your applications:
             </span>
@@ -349,32 +349,41 @@ export default function ApplyPage() {
             )}
             {applicant.state === 'unavailable' && (
               <>
-                <span style={{ fontSize: '12px', color: '#9CA3AF' }}>status unavailable (KYB backend not reachable)</span>
-                <DataSourceBadge source="unavailable" />
+                <span className="text-[13px] text-[color:var(--ink-soft)]">Status unavailable right now. Retry in a moment.</span>
               </>
             )}
             {applicant.state === 'ready' && applicant.applications.length === 0 && (
               <>
-                <span style={{ fontSize: '12px', color: '#6B7280' }}>none on record for this wallet</span>
-                <DataSourceBadge source="backend" />
+                <span className="text-[13px] text-[color:var(--ink-soft)]">none on record for this wallet</span>
               </>
             )}
             {applicant.state === 'ready' && applicant.applications.map((a, i) => (
               // A row with a step to take uses the full width.
               <span key={i} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', ...(isKybPending(a.status) && verificationOffered ? { flexBasis: '100%' } : {}) }}>
-                <span style={{ fontSize: '12px', color: '#374151', background: '#F3F4F6', borderRadius: '9999px', padding: '3px 10px' }}>
+                <span className="glass-pill">
                   {a.applicantType === 'lp' ? 'Institutional LP' : a.applicantType === 'cedant' ? 'Reinsurer (Cedant)' : 'Syndicate'}: <strong>{a.status.replace('_', ' ')}</strong>
                 </span>
                 {applicant.identity?.available && address && isKybPending(a.status) && (
                   <span
                     className={
                       applicant.pending.some((p) => p.applicantType === a.applicantType)
-                        ? 'flex basis-full flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4'
+                        ? 'mt-1 flex basis-full flex-col gap-3 border-t border-[color:var(--glass-line)] pt-4'
                         : 'flex basis-full flex-col gap-2'
                     }
                   >
                     {applicant.pending.some((p) => p.applicantType === a.applicantType) && (
-                      <strong className="text-sm text-amber-900">One step left: verify your company</strong>
+                      <span className="flex items-center gap-3">
+                        <span className="glass-chip">
+                          <AppIcon name="compliance" size={24} />
+                        </span>
+                        <span className="flex flex-col leading-snug">
+                          <strong className="text-[15px] font-semibold text-[color:var(--ink)]">Verify your company</strong>
+                          <span className="text-[13px] text-[color:var(--ink-soft)]">One step left to complete your application.</span>
+                        </span>
+                        <span className="glass-pill ml-auto !hidden sm:!inline-flex">
+                          <span className="glass-dot" aria-hidden /> 1 step left
+                        </span>
+                      </span>
                     )}
                     <IdentityVerificationAction
                       walletAddress={address}
@@ -402,7 +411,6 @@ export default function ApplyPage() {
                 )}
               </span>
             ))}
-            {applicant.state === 'ready' && applicant.applications.length > 0 && <DataSourceBadge source="backend" />}
           </div>
         </div>
       )}
@@ -492,19 +500,12 @@ export default function ApplyPage() {
               {/* A button centres its content: these cards read from the top. */}
               <button
                 onClick={() => { setRole('insurance'); setStep('form'); }}
-                className="flex flex-col items-stretch justify-start"
-                style={{
-                  background: role === 'insurance' ? 'rgba(27,58,107,0.06)' : '#FFFFFF',
-                  border: `2px solid ${role === 'insurance' ? '#1B3A6B' : 'rgba(27,58,107,0.15)'}`,
-                  borderRadius: '16px',
-                  padding: '28px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
+                className="glass glass-hover flex flex-col items-stretch justify-start"
+                data-selected={role === 'insurance'}
+                style={{ padding: '28px', textAlign: 'left', cursor: 'pointer' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(27,58,107,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div className="glass-chip">
                     <AppIcon name="reinsurer" size={26} color="1B3A6B" />
                   </div>
                   <div>
@@ -528,27 +529,18 @@ export default function ApplyPage() {
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: '20px', padding: '8px 14px', background: 'rgba(27,58,107,0.08)', borderRadius: '8px', display: 'inline-block' }}>
-                  <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, color: '#1B3A6B', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Requires KYB + License Verification</span>
-                </div>
+                <span className="glass-pill mt-5 self-start !whitespace-normal">Requires KYB and license verification</span>
               </button>
 
               {/* Syndicate Card */}
               <button
                 onClick={() => { setRole('syndicate manager'); setStep('form'); }}
-                className="flex flex-col items-stretch justify-start"
-                style={{
-                  background: role === 'syndicate manager' ? 'rgba(201,168,76,0.06)' : '#FFFFFF',
-                  border: `2px solid ${role === 'syndicate manager' ? '#C9A84C' : 'rgba(201,168,76,0.3)'}`,
-                  borderRadius: '16px',
-                  padding: '28px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
+                className="glass glass-hover flex flex-col items-stretch justify-start"
+                data-selected={role === 'syndicate manager'}
+                style={{ padding: '28px', textAlign: 'left', cursor: 'pointer' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div className="glass-chip">
                     <AppIcon name="syndicate" size={26} color="C9A84C" />
                   </div>
                   <div>
@@ -572,27 +564,18 @@ export default function ApplyPage() {
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: '20px', padding: '8px 14px', background: 'rgba(201,168,76,0.1)', borderRadius: '8px', display: 'inline-block' }}>
-                  <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, color: '#92400E', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Requires KYC + Strategy Review</span>
-                </div>
+                <span className="glass-pill mt-5 self-start !whitespace-normal">Requires KYC and strategy review</span>
               </button>
 
               {/* Institutional Liquidity Provider Card */}
               <button
                 onClick={() => { setRole('lp'); setStep('form'); }}
-                className="flex flex-col items-stretch justify-start"
-                style={{
-                  background: role === 'lp' ? 'rgba(22,101,52,0.06)' : '#FFFFFF',
-                  border: `2px solid ${role === 'lp' ? '#166534' : 'rgba(22,101,52,0.25)'}`,
-                  borderRadius: '16px',
-                  padding: '28px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
+                className="glass glass-hover flex flex-col items-stretch justify-start"
+                data-selected={role === 'lp'}
+                style={{ padding: '28px', textAlign: 'left', cursor: 'pointer' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(22,101,52,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div className="glass-chip">
                     <AppIcon name="liquidityProvider" size={26} color="166534" />
                   </div>
                   <div>
@@ -616,9 +599,7 @@ export default function ApplyPage() {
                     </div>
                   ))}
                 </div>
-                <div style={{ marginTop: '20px', padding: '8px 14px', background: 'rgba(22,101,52,0.08)', borderRadius: '8px', display: 'inline-block' }}>
-                  <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, color: '#166534', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Requires KYC/KYB + Whitelist (ComplianceRegistry)</span>
-                </div>
+                <span className="glass-pill mt-5 self-start !whitespace-normal">Requires KYC/KYB and the on-chain whitelist</span>
               </button>
             </div>
           </>
@@ -773,19 +754,8 @@ export default function ApplyPage() {
             <button
               type="submit"
               disabled={sending || !insForm.agreedTerms || insBlocker !== null}
-              style={{
-                background: 'linear-gradient(135deg, #1B3A6B 0%, #2D5A9E 100%)',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '14px 32px',
-                fontFamily: "'Inter', sans-serif",
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: sending ? 'wait' : 'pointer',
-                letterSpacing: '0.02em',
-                opacity: sending || !insForm.agreedTerms || insBlocker !== null ? 0.6 : 1,
-              }}
+              data-busy={sending}
+              className="glass-btn glass-btn-primary w-full sm:w-auto"
             >
               {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit Cedant Application'}
             </button>
@@ -917,19 +887,8 @@ export default function ApplyPage() {
             <button
               type="submit"
               disabled={sending || !curForm.agreedTerms || curBlocker !== null}
-              style={{
-                background: 'linear-gradient(135deg, #92400E 0%, #C9A84C 100%)',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '14px 32px',
-                fontFamily: "'Inter', sans-serif",
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: sending ? 'wait' : 'pointer',
-                letterSpacing: '0.02em',
-                opacity: sending || !curForm.agreedTerms || curBlocker !== null ? 0.6 : 1,
-              }}
+              data-busy={sending}
+              className="glass-btn glass-btn-primary w-full sm:w-auto"
             >
               {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit Curator Application'}
             </button>
@@ -1069,19 +1028,8 @@ export default function ApplyPage() {
             <button
               type="submit"
               disabled={sending || !lpForm.agreedTerms || !lpForm.qualifiedInvestor || lpBlocker !== null}
-              style={{
-                background: 'linear-gradient(135deg, #166534 0%, #15803D 100%)',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '14px 32px',
-                fontFamily: "'Inter', sans-serif",
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: sending ? 'wait' : 'pointer',
-                letterSpacing: '0.02em',
-                opacity: sending || !lpForm.agreedTerms || !lpForm.qualifiedInvestor || lpBlocker !== null ? 0.6 : 1,
-              }}
+              data-busy={sending}
+              className="glass-btn glass-btn-primary w-full sm:w-auto"
             >
               {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit LP Application'}
             </button>
@@ -1108,7 +1056,7 @@ export default function ApplyPage() {
               </p>
             )}
             {verificationOffered && sent && (
-              <div className="mx-auto my-6 flex max-w-[520px] flex-col items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-5 text-left">
+              <div className="glass mx-auto my-6 flex max-w-[520px] flex-col items-start gap-3 p-6 text-left">
                 {sameWallet(sent.walletAddress, connectedWallet) ? (
                   <IdentityVerificationAction
                     walletAddress={sent.walletAddress}
@@ -1120,11 +1068,11 @@ export default function ApplyPage() {
                   />
                 ) : (
                   <>
-                    <p className="break-all text-[13px] leading-relaxed text-amber-900">
+                    <p className="break-all text-[13px] leading-relaxed text-[color:var(--ink)]">
                       To verify your company, connect the wallet of this application: <strong>{sent.walletAddress}</strong>
                     </p>
                     {!isConnected && (
-                      <button type="button" onClick={openConnectModal} className="rounded-lg bg-[#1B3A6B] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90">
+                      <button type="button" onClick={openConnectModal} className="glass-btn glass-btn-primary">
                         Connect Wallet
                       </button>
                     )}
@@ -1137,35 +1085,10 @@ export default function ApplyPage() {
               </div>
             )}
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link
-                href="/app"
-                style={{
-                  background: '#1B3A6B',
-                  color: '#FFFFFF',
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  fontFamily: "'Inter', sans-serif",
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                }}
-              >
+              <Link href="/app" className="glass-btn glass-btn-primary">
                 Browse Vaults
               </Link>
-              <Link
-                href="/app/syndicates"
-                style={{
-                  background: 'transparent',
-                  color: '#1B3A6B',
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  border: '1px solid rgba(27,58,107,0.3)',
-                  fontFamily: "'Inter', sans-serif",
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                }}
-              >
+              <Link href="/app/syndicates" className="glass-btn glass-btn-secondary">
                 View Syndicates
               </Link>
             </div>
