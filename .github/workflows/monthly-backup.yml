@@ -1,14 +1,18 @@
-# Monthly snapshot backup — code tag + optional DB dump artifact.
+# Monthly snapshot — code tag + optional database STRUCTURE artifact.
 #
 # 1. Tags main as backup-YYYY-MM (immutable point-in-time reference; the git
 #    history itself is the code backup).
 # 2. If the repo secret SUPABASE_DB_URL is set (Postgres connection string
-#    from Supabase → Project Settings → Database), runs pg_dump of the public
-#    schema and uploads it as a workflow artifact (90-day retention).
-#    Fail-soft: without the secret the dump step is skipped with a notice —
-#    the tag still lands.
+#    from Supabase → Project Settings → Database), saves the structure of the
+#    public schema (tables, policies, functions) as a workflow artifact kept
+#    90 days. Without the secret the step is skipped with a notice and the tag
+#    still lands.
 #
-# OWNER-GATED activation for the dump: add secret SUPABASE_DB_URL once.
+# NEVER ADD ROWS TO THIS. The repository is public and its artifacts can be
+# downloaded by other people: a data dump here would publish names, e-mail and
+# IP addresses. This workflow is NOT a data backup. A data backup has to go to a
+# private destination. app/scripts/privacy-notice-smoke.ts fails CI if a dump
+# without --schema-only comes back.
 
 name: monthly-backup
 
@@ -61,21 +65,21 @@ jobs:
           curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
 
-      - name: Dump database (public schema)
+      - name: Save database structure, no rows (public schema)
         if: env.SUPABASE_DB_URL != ''
         run: |
-          pg_dump "$SUPABASE_DB_URL" --schema=public --no-owner --no-privileges \
-            -f "nextblock-db-$(date -u +%Y-%m).sql"
-          ls -lh nextblock-db-*.sql
+          pg_dump "$SUPABASE_DB_URL" --schema-only --schema=public --no-owner --no-privileges \
+            -f "nextblock-schema-$(date -u +%Y-%m).sql"
+          ls -lh nextblock-schema-*.sql
 
-      - name: Upload dump artifact (90-day retention)
+      - name: Upload structure artifact (90-day retention)
         if: env.SUPABASE_DB_URL != ''
         uses: actions/upload-artifact@v4
         with:
-          name: nextblock-db-backup
-          path: nextblock-db-*.sql
+          name: nextblock-db-schema
+          path: nextblock-schema-*.sql
           retention-days: 90
 
-      - name: Notice when DB dump is unarmed
+      - name: Notice when the structure snapshot is unarmed
         if: env.SUPABASE_DB_URL == ''
-        run: echo "::notice::SUPABASE_DB_URL secret not set — code tag created, DB dump skipped. Arm it once to include monthly DB dumps."
+        run: echo "::notice::SUPABASE_DB_URL secret not set — code tag created, database structure snapshot skipped."

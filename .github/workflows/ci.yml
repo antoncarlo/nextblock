@@ -70,6 +70,7 @@ jobs:
           node --experimental-strip-types app/scripts/bordereau-bond-smoke.ts
           node --experimental-strip-types app/scripts/identity-smoke.ts
           node --experimental-strip-types app/scripts/wallet-signature-smoke.ts
+          node --experimental-strip-types app/scripts/privacy-notice-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build

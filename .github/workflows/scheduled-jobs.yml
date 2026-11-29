@@ -22,6 +22,7 @@ on:
     - cron: '*/5 * * * *' # notifications + claims audit refresh
     - cron: '*/15 * * * *' # AI assessor refresh
     - cron: '30 4 1 * *' # monthly sanctions rescreen
+    - cron: '10 3 * * *' # daily data-retention purge
   workflow_dispatch: {} # manual trigger: runs every job
 
 permissions:
@@ -115,6 +116,20 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "$APP_URL/api/sanctions/rescreen"
 
+  # The privacy notice promises these deletions, so they run every day and in a job of
+  # their own: a failing rescreen must not postpone them.
+  data-retention:
+    name: data-retention purge (daily)
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '10 3 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Guard — CRON_SECRET must be armed
+        run: |
+          if [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "::error::CRON_SECRET repo secret is not set — arm it once (same value as the Vercel env var)."
+            exit 1
+          fi
       - name: Data-retention purge (analytics 13m, ephemeral rows 24h)
         run: |
           curl -sS -X POST --fail-with-body --max-time 120 --retry 2 --retry-delay 10 \

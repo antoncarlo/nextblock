@@ -63,7 +63,9 @@ export default function AppLayout({
                 color: '#9A9A9A',
               }}
             >
-              © {COPYRIGHT_YEAR} NextBlock. All rights reserved.
+              © {COPYRIGHT_YEAR} NextBlock. All rights reserved. ·{' '}
+              <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy</a> ·{' '}
+              <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms</a>
             </p>
             <p
               style={{

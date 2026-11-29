@@ -346,7 +346,7 @@ export default function ApplyPage() {
               </>
             )}
             {myApps.kind === 'ready' && myApps.apps.map((a, i) => (
-              <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <span key={i} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '12px', color: '#374151', background: '#F3F4F6', borderRadius: '9999px', padding: '3px 10px' }}>
                   {a.applicantType === 'lp' ? 'Institutional LP' : a.applicantType === 'cedant' ? 'Reinsurer (Cedant)' : 'Syndicate'}: <strong>{a.status.replace('_', ' ')}</strong>
                 </span>
@@ -722,8 +722,8 @@ export default function ApplyPage() {
               />
               <label htmlFor="terms-ins" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.5, cursor: 'pointer' }}>
                 I confirm that the information provided is accurate and that my entity holds a valid insurance or reinsurance license. I agree to NextBlock&apos;s{' '}
-                <Link href="/" style={{ color: '#1B3A6B', textDecoration: 'underline' }}>Terms of Service</Link> and{' '}
-                <Link href="/" style={{ color: '#1B3A6B', textDecoration: 'underline' }}>Privacy Policy</Link>.
+                <Link href="/terms" target="_blank" style={{ color: '#1B3A6B', textDecoration: 'underline' }}>Terms of Service</Link> and I have read the{' '}
+                <Link href="/privacy" target="_blank" style={{ color: '#1B3A6B', textDecoration: 'underline' }}>Privacy Policy</Link>.
               </label>
             </div>
 
@@ -868,8 +868,8 @@ export default function ApplyPage() {
               />
               <label htmlFor="terms-cur" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.5, cursor: 'pointer' }}>
                 I confirm that the information provided is accurate and complete. I agree to NextBlock&apos;s{' '}
-                <Link href="/" style={{ color: '#C9A84C', textDecoration: 'underline' }}>Terms of Service</Link> and{' '}
-                <Link href="/" style={{ color: '#C9A84C', textDecoration: 'underline' }}>Privacy Policy</Link>.
+                <Link href="/terms" target="_blank" style={{ color: '#C9A84C', textDecoration: 'underline' }}>Terms of Service</Link> and I have read the{' '}
+                <Link href="/privacy" target="_blank" style={{ color: '#C9A84C', textDecoration: 'underline' }}>Privacy Policy</Link>.
               </label>
             </div>
 
@@ -1002,8 +1002,8 @@ export default function ApplyPage() {
               <input type="checkbox" id="terms-lp" required checked={lpForm.agreedTerms} onChange={e => setLpForm(f => ({ ...f, agreedTerms: e.target.checked }))} style={{ marginTop: '2px', accentColor: '#166534' }} />
               <label htmlFor="terms-lp" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.5, cursor: 'pointer' }}>
                 I confirm that the information provided is accurate. I agree to NextBlock&apos;s{' '}
-                <Link href="/" style={{ color: '#166534', textDecoration: 'underline' }}>Terms of Service</Link> and{' '}
-                <Link href="/" style={{ color: '#166534', textDecoration: 'underline' }}>Privacy Policy</Link>.
+                <Link href="/terms" target="_blank" style={{ color: '#166534', textDecoration: 'underline' }}>Terms of Service</Link> and I have read the{' '}
+                <Link href="/privacy" target="_blank" style={{ color: '#166534', textDecoration: 'underline' }}>Privacy Policy</Link>.
               </label>
             </div>
 

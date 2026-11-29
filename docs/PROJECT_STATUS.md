@@ -78,7 +78,7 @@ The full register of what is not real, what closed it and what is left is [NOT_R
 | Mobile responsiveness (landing + app nav) and desktop header regression fix | #63, #65 |
 | Internal analytics: pageviews + behavioral events + admin dashboard → v2 (all-time history, cities, click geo, Vercel Analytics) → client pageview fallback | #64, #69, #70 |
 | Braino v2 oracle & AI-services specification (ready for the Braino team) | #66 |
-| Site polish: legal pages (privacy/terms), SEO (robots/sitemap), data-retention purge, monthly backup workflow | #67 |
+| Site polish: legal pages (privacy/terms), SEO (robots/sitemap), data-retention purge, monthly snapshot workflow (code tag and database structure only) | #67 |
 | 100% NatSpec coverage of the contracts public surface + CI gate | #68 |
 | Docs author-attribution cleanup | #72 |
 | CI hard gates: gas ratchet (concrete tests), 95% coverage floor, Slither fail-on-high; monthly-backup phantom-run fix | #74, #82 |

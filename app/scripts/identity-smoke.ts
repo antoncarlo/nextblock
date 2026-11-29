@@ -23,6 +23,7 @@ import {
   type DiditConfig,
   type IdentityRecord,
 } from '../src/lib/identity/didit.ts';
+import { identityAuthMessage, kybIdentityRequestSchema } from '../src/lib/kyb/schema.ts';
 
 let failures = 0;
 function check(name: string, cond: boolean): void {
@@ -209,7 +210,32 @@ check('another application\'s session -> blocked', !gate({ decision: { ...decisi
 check('another workflow -> blocked', !gate({ decision: { ...decision, workflowId: 'other' } }).allowed);
 check('a personal (KYC) session is not a company check', !gate({ decision: { ...decision, sessionKind: 'user' } }).allowed);
 
-const liveState = diditConfigFromEnv({ ...FULL_ENV, DIDIT_ENVIRONMENT: 'live' });
+const LIVE_ENV = { ...FULL_ENV, DIDIT_ENVIRONMENT: 'live' };
+// Test fixture only: never rendered.
+const CONTROLLER = { legalName: 'Fixture Controller Ltd', address: '1 Fixture Street, Fixtureland' };
+
+// --- real people are verified only under a notice that says who is responsible ---
+const liveWithoutController = diditConfigFromEnv(LIVE_ENV, null);
+check('live without a named data controller -> blocked', liveWithoutController.state === 'misconfigured');
+check(
+  'and the reason says what is missing',
+  liveWithoutController.state === 'misconfigured' && /data controller/.test(liveWithoutController.problems.join(' ')),
+);
+check('sandbox does not need one', diditConfigFromEnv(FULL_ENV, null).state === 'ready');
+check('so no approval passes in that state', !gate({ configState: liveWithoutController, production: true }).allowed);
+
+// --- the signature covers the notice the applicant was shown ---
+const signedText = identityAuthMessage('cedant', '0x' + 'a'.repeat(40), 1_700_000_000, 'ab'.repeat(16), '2026-01-31');
+check('the signed message names the privacy notice version', signedText.includes('privacy notice: 2026-01-31'));
+const requestBody = {
+  applicantType: 'cedant', walletAddress: '0x' + 'a'.repeat(40), timestamp: 1_700_000_000,
+  nonce: 'ab'.repeat(16), signature: '0x' + 'b'.repeat(130),
+};
+check('a request without the notice version is refused', !kybIdentityRequestSchema.safeParse(requestBody).success);
+check('with it, it is accepted', kybIdentityRequestSchema.safeParse({ ...requestBody, noticeVersion: '2026-01-31' }).success);
+
+const liveState = diditConfigFromEnv(LIVE_ENV, CONTROLLER);
+check('live with a named data controller -> ready', liveState.state === 'ready');
 const liveRecord = record('approved', { environment: 'live', observedEnvironment: 'live' });
 check('live and confirmed live -> allowed on production', gate({ configState: liveState, production: true, record: liveRecord }).allowed);
 check(

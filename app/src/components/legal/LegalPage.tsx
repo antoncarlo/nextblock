@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import { PRIVACY_CONTACT_EMAIL } from '@/lib/legal/controller';
 
 /**
  * Shared shell for the public legal pages (/privacy, /terms). Institutional
  * styling consistent with the landing (Playfair headings, navy accents).
- * Content is passed as structured sections so the pages stay maintainable;
- * the canonical source texts live in docs/PRIVACY.md and docs/TERMS.md and
- * must be kept in sync (both files link here as the live version).
+ * Content is passed as structured sections so the pages stay maintainable.
+ * The privacy text lives in lib/legal/privacy-notice.ts; the terms text is in
+ * app/terms/page.tsx and must be kept in sync with docs/TERMS.md.
  */
 
 export interface LegalSection {
@@ -14,6 +15,8 @@ export interface LegalSection {
   body: string[];
   /** Anchor id, so a section can be linked to directly (e.g. /terms#risk). */
   id?: string;
+  /** Outside documents the section refers to, listed under its paragraphs. */
+  links?: { label: string; href: string }[];
 }
 
 export function LegalPage({
@@ -21,13 +24,11 @@ export function LegalPage({
   updated,
   intro,
   sections,
-  anchorFirstSection,
 }: {
   title: string;
   updated: string;
   intro: string[];
   sections: LegalSection[];
-  anchorFirstSection?: string;
 }) {
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8' }}>
@@ -47,7 +48,7 @@ export function LegalPage({
           {title}
         </h1>
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#6B7280', marginBottom: 28 }}>
-          Last updated: {updated} · Base Sepolia staging deployment
+          Last updated: {updated} · Base Sepolia testnet
         </p>
 
         {intro.map((p, i) => (
@@ -57,7 +58,7 @@ export function LegalPage({
         ))}
 
         {sections.map((s, i) => (
-          <section key={i} id={s.id ?? (i === 0 ? anchorFirstSection : undefined)}>
+          <section key={i} id={s.id}>
             {s.heading && (
               <h2
                 style={{
@@ -72,14 +73,25 @@ export function LegalPage({
               </h2>
             )}
             {renderBody(s.body)}
+            {s.links && (
+              <ul style={{ ...paragraphStyle, paddingLeft: 22, listStyle: 'disc' }}>
+                {s.links.map((link) => (
+                  <li key={link.href} style={{ marginBottom: 6 }}>
+                    <a href={link.href} target="_blank" rel="noreferrer" style={{ color: '#1B3A6B' }}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
 
         <p style={{ ...paragraphStyle, marginTop: 40, fontSize: 13, color: '#6B7280' }}>
           This document is maintained under version control; the version shown here is the one in
           force. Questions:{' '}
-          <a href="mailto:nextblock@financier.com" style={{ color: '#1B3A6B' }}>
-            nextblock@financier.com
+          <a href={`mailto:${PRIVACY_CONTACT_EMAIL}`} style={{ color: '#1B3A6B' }}>
+            {PRIVACY_CONTACT_EMAIL}
           </a>
           .
         </p>
