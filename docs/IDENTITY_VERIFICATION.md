@@ -72,13 +72,28 @@ In this order. Keys go only into Vercel, never into the repository or a message.
 3. **Settings > Data and privacy > Biometric consent: Always.** The default, Auto, shows the explicit consent step only to people covered by Illinois, Texas or Colorado law.
 4. **App settings > Data retention:** 12 months or less. Leave biometric-template retention off.
 5. **Organization settings > General > Privacy and data use:** turn off "Allow Didit to use my organization's verification data to improve models". It is on by default. Do not turn on fraud-signal sharing.
-6. Create a **Business Verification** workflow with company registry lookup, company AML and key people. Copy its workflow id.
-7. Add a webhook destination `https://www.nextblock.finance/api/kyb/identity/webhook` subscribed to `status.updated` and `data.updated`. Copy its signing secret.
+6. The **Business Verification** workflow: company registry, company AML, key people. Its configuration is described below. Its id is not written here: see the warning below.
+7. The webhook destination `https://www.nextblock.finance/api/kyb/identity/webhook`, subscribed to `status.updated` and `data.updated` (version v3). Its signing secret is read in the console.
 8. In Vercel, add `DIDIT_API_KEY` (the live application's key), `DIDIT_WEBHOOK_SECRET`, `DIDIT_KYB_WORKFLOW_ID` and `DIDIT_ENVIRONMENT=live`, then redeploy.
 9. The admin system status page then shows `identity` as `live`.
 10. First live verification: use a real company and real people who agreed to take part, because it is real processing and it is billed. In the Didit console, check that each person's session records the biometric consent as given.
 
 Steps 3 to 5 are what the published notice says about the account. If one of them is changed later, the notice has to change with it.
+
+## The workflows, as configured on 2026-11-29
+
+Both are published in the live application and were read back after saving.
+
+| Workflow | What it does |
+| - | - |
+| Business verification | Company registry with beneficial owners (the UBOs tier) in AE, BB, BM, BS, CH, DE, ES, FR, GB, GG, GI, IE, IM, IT, JE, KN, KY, LI, LU, MT, NL, SE, US, VG, and the Lite tier in SG; **only these countries are accepted**. Company AML screening. Key people: pre-filled from the register; beneficial owners holding 25% or more must pass the person flow and are e-mailed their link; the parent waits for all of them and is declined if one is; officers are not asked for documents. A company typed in by hand goes to review. |
+| Key person check | Identity document, passive liveness, face match. No IP analysis. **Face search is switched off** on the liveness step, so no face template is kept for matching other verifications. |
+
+Didit screens each officer and beneficial owner against AML sources as part of the business flow. Adding a country, a check or the face search changes what the privacy notice has to say.
+
+**Keep the workflow ids private.** A workflow's public link is its id in another encoding, and whoever has it can start verifications on the account. The ids go into Vercel, not into this repository.
+
+Prices in Didit's registry catalog that day: UBOs USD 9.00 per company in the countries above (SG Lite USD 3.00, manual entry USD 0.75). Screening and the person flow are billed on top, per check and per person. The console's price summary for the business workflow showed USD 2.20, which does not match the catalog tier: confirm on the first real session.
 
 A **sandbox** application (its own key, workflow and webhook secret, with `DIDIT_ENVIRONMENT=sandbox`) can be used outside production to exercise the flow. Use Didit's sample documents there: Didit stores what is uploaded as in live. Sandbox sessions never count in live.
 

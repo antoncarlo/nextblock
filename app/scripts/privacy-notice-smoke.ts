@@ -72,6 +72,12 @@ for (const [label, needle] of [
   ['where the provider stores data', 'Ireland'],
   ['the provider retention ceiling', '12 months'],
   ['that approval is not automatic', 'No application is approved automatically'],
+  // What the configured verification actually does with the people behind a company.
+  ['that officers and owners are read from company registers', 'official company registers'],
+  ['screening of officers and owners', 'politically exposed persons'],
+  ['criminal and adverse media sources', 'criminal and adverse media'],
+  ['who is asked for a document and a face check', '25%'],
+  ['that faces are not searched across verifications', 'search for the same face in other verifications is switched off'],
 ] as const) {
   check(`identity section describes ${label}`, (section(withController, 'identity')?.body.join('\n') ?? '').includes(needle));
 }
