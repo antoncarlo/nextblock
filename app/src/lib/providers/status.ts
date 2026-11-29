@@ -11,12 +11,13 @@
  */
 
 import { brainoConfigFromEnv } from '../braino/client.ts';
+import { DIDIT_ENV_VARS, diditConfigFromEnv } from '../identity/didit.ts';
 import { isProduction, type Env } from './production.ts';
 
 export type SurfaceState = 'live' | 'idle' | 'dev-fixture' | 'misconfigured';
 
 export interface SurfaceStatus {
-  surface: 'sanctions' | 'wallet' | 'email' | 'ai';
+  surface: 'sanctions' | 'wallet' | 'email' | 'ai' | 'identity';
   selected: string;
   state: SurfaceState;
   detail: string;
@@ -141,6 +142,47 @@ export function readProviderStatus(env: Env): SurfaceStatus[] {
           requiredVars: vars(env, ['BRAINO_BASE_URL', 'BRAINO_HMAC_SECRET']),
         });
       }
+    }
+  }
+
+  // Company identity verification (KYB)
+  {
+    const didit = diditConfigFromEnv(env);
+    const requiredVars = vars(env, [...DIDIT_ENV_VARS]);
+    if (didit.state === 'off') {
+      out.push({
+        surface: 'identity',
+        selected: 'none',
+        state: 'idle',
+        detail: 'no identity provider connected: applications are reviewed by hand',
+        requiredVars,
+      });
+    } else if (didit.state === 'misconfigured') {
+      out.push({
+        surface: 'identity',
+        selected: 'didit',
+        state: 'misconfigured',
+        detail: `${didit.problems.join('; ')}; approvals are blocked until fixed`,
+        requiredVars,
+      });
+    } else if (didit.config.environment === 'sandbox') {
+      out.push({
+        surface: 'identity',
+        selected: 'didit',
+        state: 'dev-fixture',
+        detail: production
+          ? 'Didit sandbox: outcomes are simulated, not evidence, and approvals do not depend on them'
+          : 'Didit sandbox: outcomes are simulated, not evidence',
+        requiredVars,
+      });
+    } else {
+      out.push({
+        surface: 'identity',
+        selected: 'didit',
+        state: 'live',
+        detail: 'Didit business verification: an approval requires an approved result, re-read at approval time',
+        requiredVars,
+      });
     }
   }
 

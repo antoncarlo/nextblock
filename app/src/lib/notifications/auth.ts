@@ -1,4 +1,4 @@
-import { verifyMessage } from 'viem';
+import { verifyWalletSignature } from '@/lib/auth/wallet-signature';
 import { operatorAuthMessage, isTimestampWithinWindow } from '@/lib/kyb/schema';
 
 /**
@@ -34,7 +34,7 @@ export async function verifyOwnerSignature(
     return { ok: false, status: 401, error: 'expired signature' };
   }
   try {
-    const ok = await verifyMessage({
+    const ok = await verifyWalletSignature({
       address: auth.address,
       message: operatorAuthMessage(action, auth.timestamp, auth.nonce),
       signature: auth.signature,

@@ -7,6 +7,7 @@ import { clientIp, createSupabaseRateLimitStore, rateLimit } from '@/lib/rate-li
 import { getEmailProvider } from '@/lib/email/provider';
 import { renderKybApplicationEmail } from '@/lib/email/templates';
 import { logApiError } from '@/lib/api-log';
+import { identityForQueue } from '@/lib/identity/views';
 
 /**
  * KYB applications collection.
@@ -168,5 +169,7 @@ export async function GET(request: NextRequest) {
     .order('created_at', { ascending: true })
     .limit(1000);
 
-  return NextResponse.json({ applications: applications ?? [], events: events ?? [] });
+  const identity = await identityForQueue(supabase, (applications ?? []).map(a => a.id as string));
+
+  return NextResponse.json({ applications: applications ?? [], events: events ?? [], identity });
 }

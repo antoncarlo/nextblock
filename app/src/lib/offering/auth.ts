@@ -1,4 +1,5 @@
-import { createPublicClient, verifyMessage, keccak256, toBytes } from 'viem';
+import { createPublicClient, keccak256, toBytes } from 'viem';
+import { verifyWalletSignature } from '@/lib/auth/wallet-signature';
 import { baseSepolia } from 'viem/chains';
 import { rpcTransport } from '@/lib/server/chain-client';
 import { NEXTBLOCK_ADDRESSES, NEXTBLOCK_CHAIN_ID } from '@/config/generated/addressBook';
@@ -51,7 +52,7 @@ export async function verifyOfferingCurator(
   }
   let signatureOk = false;
   try {
-    signatureOk = await verifyMessage({
+    signatureOk = await verifyWalletSignature({
       address: auth.address,
       message: operatorAuthMessage(action, auth.timestamp, auth.nonce),
       signature: auth.signature,

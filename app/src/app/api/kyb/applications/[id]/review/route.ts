@@ -12,6 +12,8 @@ import { clientIp, createSupabaseRateLimitStore, rateLimit } from '@/lib/rate-li
 import { logApiError } from '@/lib/api-log';
 import { getSanctionsProvider } from '@/lib/sanctions/provider';
 import { getWalletScreeningProvider } from '@/lib/sanctions/wallet-provider';
+import { checkIdentityForApproval } from '@/lib/identity/approval';
+import { updateIdentityRow } from '@/lib/identity/store';
 
 // The first screening on a cold instance downloads and indexes the official lists
 // (about 9 MB, 7-10 s); later calls reuse them. Give the function room for it.
@@ -136,6 +138,23 @@ export async function POST(
       { error: `invalid transition ${fromStatus} -> ${toStatus}` },
       { status: 422 },
     );
+  }
+
+  // Identity gate: with Didit configured, an approval needs the company verified, judged
+  // on the answer Didit gives now rather than on a stored webhook status. Without Didit
+  // this changes nothing. It runs before screening because it writes no audit rows.
+  let approvedOnSession: string | null = null;
+  if (toStatus === 'approved') {
+    try {
+      const identity = await checkIdentityForApproval(supabase, id);
+      if (!identity.gate.allowed) {
+        return NextResponse.json({ error: `identity check: ${identity.gate.reason}` }, { status: 422 });
+      }
+      approvedOnSession = identity.sessionId;
+    } catch (error) {
+      logApiError('kyb/review', 'identity_check_storage_error', { code: error instanceof Error ? error.name : 'unknown' });
+      return NextResponse.json({ error: 'identity verification records unavailable' }, { status: 502 });
+    }
   }
 
   // Sanctions gate: the `under_review → approved` step is the moment the
@@ -294,6 +313,15 @@ export async function POST(
   if (updateError) {
     logApiError('kyb/review', 'transition_storage_error', { code: updateError.code });
     return NextResponse.json({ error: 'storage error' }, { status: 502 });
+  }
+
+  if (approvedOnSession) {
+    try {
+      await updateIdentityRow(supabase, approvedOnSession, { used_for_approval_at: new Date().toISOString() });
+    } catch (error) {
+      // The approval stands and is audited below; only the back-reference is missing.
+      logApiError('kyb/review', 'identity_reference_failed', { code: error instanceof Error ? error.name : 'unknown' });
+    }
   }
 
   const { error: eventError } = await supabase.from('kyb_review_events').insert({

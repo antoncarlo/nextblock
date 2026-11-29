@@ -126,3 +126,33 @@ export function isTimestampWithinWindow(
   if (signedAt > now + 60) return false;
   return now - signedAt <= window;
 }
+
+/**
+ * Message an applicant signs to start the identity verification of their own application.
+ * It binds the wallet, the role applied for, the time and a single-use nonce, so a captured
+ * request cannot be replayed and a signature for one role cannot start another.
+ */
+export function identityAuthMessage(
+  applicantType: KybApplicantType,
+  walletAddress: string,
+  timestamp: number,
+  nonce: string,
+): string {
+  return [
+    'NextBlock identity verification',
+    `wallet: ${walletAddress.toLowerCase()}`,
+    `role: ${applicantType}`,
+    `timestamp: ${timestamp}`,
+    `nonce: ${nonce}`,
+  ].join('\n');
+}
+
+export const kybIdentityRequestSchema = z.object({
+  applicantType: z.enum(KYB_APPLICANT_TYPES),
+  walletAddress: z.string().regex(EVM_ADDRESS_RE, 'invalid EVM address'),
+  timestamp: z.number().int().positive(),
+  nonce: z.string().regex(/^[0-9a-f]{16,64}$/),
+  signature: z.string().regex(/^0x[0-9a-fA-F]+$/).max(8192),
+});
+
+export type KybIdentityRequest = z.infer<typeof kybIdentityRequestSchema>;

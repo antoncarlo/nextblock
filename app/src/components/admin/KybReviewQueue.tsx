@@ -14,6 +14,8 @@ import {
   type KybApplicantType,
 } from '@/lib/kyb/schema';
 import { DataSourceBadge } from '@/components/shared/DataSourceBadge';
+import { IdentityVerificationPanel } from '@/components/admin/IdentityVerificationPanel';
+import type { QueueIdentity } from '@/lib/identity/types';
 import { useEmailSession } from '@/hooks/useEmailSession';
 import { useSetWhitelist, useSetKycExpiry } from '@/hooks/useComplianceAdmin';
 import { useWhitelistStatuses, eligibilityLabel, type Eligibility } from '@/hooks/useWhitelistStatuses';
@@ -73,7 +75,7 @@ type QueueState =
   | { kind: 'loading' }
   | { kind: 'unavailable' }
   | { kind: 'denied'; error: string }
-  | { kind: 'ready'; apps: KybAppRow[]; events: KybEventRow[] };
+  | { kind: 'ready'; apps: KybAppRow[]; events: KybEventRow[]; identity?: QueueIdentity };
 
 const SET_WHITELIST_ABI = [
   {
@@ -146,7 +148,7 @@ export function KybReviewQueue() {
         setQueue({ kind: 'denied', error: typeof data.error === 'string' ? data.error : `HTTP ${res.status}` });
         return;
       }
-      setQueue({ kind: 'ready', apps: data.applications ?? [], events: data.events ?? [] });
+      setQueue({ kind: 'ready', apps: data.applications ?? [], events: data.events ?? [], identity: data.identity });
     },
     [address, emailSession.accessToken],
   );
@@ -418,6 +420,13 @@ export function KybReviewQueue() {
                       <span className="col-span-2">Wallet: <code>{app.wallet_address}</code></span>
                       {app.description && <span className="col-span-2">Notes: {app.description}</span>}
                     </div>
+
+                    <IdentityVerificationPanel
+                      identity={queue.identity}
+                      applicationId={app.id}
+                      declaredName={app.company_name}
+                      declaredJurisdiction={app.jurisdiction}
+                    />
 
                     {appEvents.length > 0 && (
                       <div className="mb-3">

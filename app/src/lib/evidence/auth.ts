@@ -1,4 +1,5 @@
-import { createPublicClient, verifyMessage, keccak256, toBytes } from 'viem';
+import { createPublicClient, keccak256, toBytes } from 'viem';
+import { verifyWalletSignature } from '@/lib/auth/wallet-signature';
 import { baseSepolia } from 'viem/chains';
 import { rpcTransport } from '@/lib/server/chain-client';
 import { NEXTBLOCK_ADDRESSES, NEXTBLOCK_CHAIN_ID } from '@/config/generated/addressBook';
@@ -78,7 +79,7 @@ export type EvidenceAuthResult =
 async function verifySignature(action: string, auth: EvidenceAuthInput): Promise<boolean> {
   if (!isTimestampWithinWindow(auth.timestamp, Math.floor(Date.now() / 1000))) return false;
   try {
-    return await verifyMessage({
+    return await verifyWalletSignature({
       address: auth.address,
       message: operatorAuthMessage(action, auth.timestamp, auth.nonce),
       signature: auth.signature,
