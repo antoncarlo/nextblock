@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Compass, Key, Handshake, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { AppIcon } from "@/components/shared/AppIcon";
 import WaitlistForm from "./WaitlistForm";
 import { SectionConnector } from "./FlowchartLines";
 import DecorativeGrid from "./DecorativeGrid";
@@ -23,21 +24,21 @@ const roleCards: RoleCardData[] = [
     label: "Reinsurer · Cedant",
     title: "Cede a portfolio, tokenize the risk",
     content: "Transfer ceded premium on-chain and tokenize your reinsurance portfolio. You bring the risk; the protocol handles settlement, compliance and access to global institutional capital.",
-    icon: <Handshake />,
+    icon: <AppIcon name="reinsurer" size={28} />,
   },
   {
     id: "syndicate curator",
     label: "Syndicate · Underwriting",
     title: "Deploy & manage insurance vaults",
     content: "Design compliant vault strategies, set risk parameters, select policies and underwrite. You control underwriting — the protocol handles infrastructure (Lloyd's-style managing agent).",
-    icon: <Compass />,
+    icon: <AppIcon name="syndicate" size={28} />,
   },
   {
     id: "institutional lp",
     label: "Institutional Liquidity Provider · LP",
     title: "Provide capital, earn reinsurance yield",
     content: "Deposit USDC into institutional vaults, hold restricted nbUSDC shares, and earn reinsurance-backed yield, driven by insured events rather than market direction. Continuous NAV.",
-    icon: <Key />,
+    icon: <AppIcon name="liquidityProvider" size={28} />,
   },
 ];
 
@@ -146,7 +147,7 @@ const WaitlistSection = () => {
                         {/* Icon */}
                         <motion.div
                           animate={{
-                            color: isActive ? '#1B3A6B' : 'rgba(27, 58, 107, 0.6)',
+                            opacity: isActive ? 1 : 0.6,
                           }}
                           transition={{ duration: 0.4 }}
                           className="flex-shrink-0"

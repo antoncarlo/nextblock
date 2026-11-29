@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RainbowKitProvider, lightTheme } from '@rainbow-me/rainbowkit';
 import '@rainbow-me/rainbowkit/styles.css';
 import { wagmiConfig } from '@/config/wagmi';
+import { WalletAvatar } from '@/components/shared/WalletAvatar';
 import { EmailSessionProvider } from '@/hooks/useEmailSession';
 
 const queryClient = new QueryClient({
@@ -23,6 +24,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider
+          avatar={WalletAvatar}
           theme={lightTheme({
             accentColor: '#1e293b',
             accentColorForeground: 'white',

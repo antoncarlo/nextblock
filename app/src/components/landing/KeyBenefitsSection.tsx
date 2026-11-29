@@ -1,3 +1,5 @@
+import { AppIcon } from "@/components/shared/AppIcon";
+
 const baseLogo = "/assets/base-logo.webp";
 const ethereumLogo = "/assets/ethereum-logo.png";
 
@@ -12,31 +14,15 @@ const techBadges = [
   },
   {
     name: "Compliant Infrastructure",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-        <path d="M10 2L3 5V11C3 14.87 6.13 18.43 10 19C13.87 18.43 17 14.87 17 11V5L10 2Z" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M7 10L9 12L13 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    icon: <AppIcon name="compliance" size={20} />,
   },
   {
     name: "Institutional Custody",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-        <rect x="3" y="8" width="14" height="10" rx="1" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M6 8V5C6 3.34 7.79 2 10 2C12.21 2 14 3.34 14 5V8" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-    ),
+    icon: <AppIcon name="custody" size={20} />,
   },
   {
     name: "On-Chain Settlement",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-        <circle cx="7" cy="7" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="13" cy="13" r="3" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M9.5 9.5L10.5 10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <AppIcon name="settlement" size={20} />,
   },
 ];
 

@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "icons": {
+    "pack": "ios7",
+    "sizes": [12, 18, 20, 22, 28],
+    "color": "per use, six hexadecimal digits",
+    "items": {
+      "reinsurer": { "id": "Vull6bP79jrQ", "commonName": "buildings-insurance" },
+      "syndicate": { "id": "123803", "commonName": "organization-chart-people" },
+      "liquidityProvider": { "id": "59049", "commonName": "bank-building" },
+      "premium": { "id": "484", "commonName": "money-bag" },
+      "onChain": { "id": "86079", "commonName": "blockchain-technology" },
+      "custody": { "id": "7156", "commonName": "safe" },
+      "compliance": { "id": "2606", "commonName": "security-checked" },
+      "settlement": { "id": "61743", "commonName": "exchange" },
+      "notification": { "id": "11642", "commonName": "appointment-reminders" },
+      "externalLink": { "id": "742", "commonName": "external-link" },
+      "wallet": { "id": "209", "commonName": "wallet" },
+      "mail": { "id": "53388", "commonName": "mail" },
+      "linkedin": { "id": "447", "commonName": "linkedin" },
+      "x": { "id": "6Fsj3rv2DCmG", "commonName": "twitterx" }
+    }
+  }
+}

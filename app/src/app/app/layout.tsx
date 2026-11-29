@@ -4,6 +4,7 @@ import { ActiveRoleProvider } from '@/components/shared/WalletRoleIndicator';
 import { NetworkAvailabilityNotice } from '@/components/shared/NetworkAvailabilityNotice';
 import { DeployerWalletWarning } from '@/components/shared/DeployerWalletWarning';
 import { VerificationReminder } from '@/components/kyb/VerificationReminder';
+import { IconsCredit } from '@/components/shared/IconsCredit';
 
 // Evaluated at module scope, once per deployment — see the landing Footer.
 const COPYRIGHT_YEAR = new Date().getFullYear();
@@ -67,7 +68,8 @@ export default function AppLayout({
             >
               © {COPYRIGHT_YEAR} NextBlock. All rights reserved. ·{' '}
               <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy</a> ·{' '}
-              <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms</a>
+              <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms</a> ·{' '}
+              <IconsCredit />
             </p>
             <p
               style={{
