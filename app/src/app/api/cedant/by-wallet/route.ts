@@ -1,21 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 import { logApiError } from '@/lib/api-log';
+import { authorizeCedantRead } from '@/lib/cedant/access';
+import { verifyWalletSignature } from '@/lib/auth/wallet-signature';
 
 /**
  * Look up the cedant application that belongs to a wallet.
  *
- * Used by:
- *   - the Header to decide whether to show the cedant nav link
- *   - the /app/cedant/dashboard route to load the cedant's own profile
+ * Used by the /app/cedant/dashboard route to load the cedant's own profile.
  *
- * Auth posture: same as /api/cedant/[id]?wallet — bound to the wallet that
- * the kyb row was submitted with. We don't require a signature because the
- * surface is intentionally narrow (read-only, scoped to the caller's own
- * application) and pre-signature flows must remain accessible during
- * onboarding.
+ * Private: the caller proves it controls the wallet with a recent signature, sent in
+ * headers (lib/cedant/access). No contact details are returned. Whether a wallet has a
+ * cedant application at all is in the public status lookup, which holds no personal data.
  *
- * Returns 404 when no cedant application exists for the wallet.
+ * Returns 401 without that proof, 404 when no cedant application exists for the wallet.
  */
 export async function GET(request: NextRequest) {
   const supabase = getSupabaseServerClient();
@@ -26,9 +24,18 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'wallet required' }, { status: 400 });
   }
 
+  // The record is private: only the wallet it belongs to may read it, by signing.
+  const access = await authorizeCedantRead({
+    wallet,
+    headers: request.headers,
+    now: Math.floor(Date.now() / 1000),
+    verifySignature: verifyWalletSignature,
+  });
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: 401 });
+
   const { data: app, error: appErr } = await supabase
     .from('kyb_applications')
-    .select('id, status, company_name, jurisdiction, contact_name, contact_email, created_at')
+    .select('id, status, company_name, jurisdiction, created_at')
     .eq('applicant_type', 'cedant')
     .ilike('wallet_address', wallet)
     .order('created_at', { ascending: false })
@@ -92,13 +99,11 @@ export async function GET(request: NextRequest) {
       status: app.status,
       companyName: app.company_name,
       jurisdiction: app.jurisdiction,
-      contactName: app.contact_name,
-      contactEmail: app.contact_email,
       createdAt: app.created_at,
     },
     profile,
     sanctions: screening?.[0] ?? null,
     auditFeed,
     vaultProvisioned: !!profile?.primary_vault_address,
-  });
+  }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

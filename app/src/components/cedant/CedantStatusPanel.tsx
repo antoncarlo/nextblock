@@ -1,14 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
+import { CedantRecordGate } from '@/components/cedant/CedantRecordGate';
+import { useCedantRecord } from '@/hooks/useCedantRecord';
 
 /**
  * Cedant onboarding status panel.
  *
- * Polls /api/cedant/[id] every 30s and renders the right step based on
+ * Reads /api/cedant/[id] with the wallet's signature, refreshing every 30s while that
+ * signature is still accepted, and renders the right step based on
  *   - application.status        (submitted → under_review → approved/rejected)
  *   - sanctions.result_code     (clear / match / null = not run yet)
  *   - profile.primary_vault_address  (null = vault not provisioned yet)
@@ -52,44 +55,41 @@ export function CedantStatusPanel({
   applicationId: string;
   walletAddress: `0x${string}`;
 }) {
-  const [state, setState] = useState<CedantState | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const { signMessageAsync } = useSignMessage();
-
-  const refresh = useCallback(async () => {
-    try {
-      const qs = new URLSearchParams({ wallet: walletAddress });
-      const r = await fetch(`/api/cedant/${applicationId}?${qs}`);
-      if (!r.ok) {
-        setError(`HTTP ${r.status}`);
-        return;
-      }
-      const j = (await r.json()) as CedantState;
-      setState(j);
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'fetch failed');
-    }
-  }, [applicationId, walletAddress]);
+  const { record, signing, unlock, refresh } = useCedantRecord<CedantState>(
+    `/api/cedant/${applicationId}?${new URLSearchParams({ wallet: walletAddress })}`,
+    walletAddress,
+  );
 
   useEffect(() => {
-    // eslint-disable-next-line
-    void refresh();
     const t = window.setInterval(() => void refresh(), 30_000);
     return () => window.clearInterval(t);
   }, [refresh]);
 
-  if (error && !state) {
-    return <div className="mt-6 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>;
+  if (record.state === 'locked') {
+    return (
+      <div className="mt-6">
+        <CedantRecordGate message={record.message} signing={signing} onUnlock={() => void unlock()} />
+      </div>
+    );
   }
-  if (!state) {
+  if (record.state === 'none') {
+    return <p className="mt-6 text-sm text-gray-700">No cedant application found for this wallet.</p>;
+  }
+  if (record.state === 'loading') {
     return <p className="mt-6 text-sm text-gray-500">Loading status…</p>;
   }
+  const state = record.data;
 
   const s = state.application.status;
 
   return (
     <div className="mt-6 space-y-4">
+      {record.stale && (
+        <button type="button" onClick={() => void unlock()} disabled={signing} className="text-xs font-semibold text-[#1B3A6B] underline disabled:opacity-50">
+          {signing ? 'Check your wallet…' : 'Sign again to refresh'}
+        </button>
+      )}
       <div className="rounded-lg border border-gray-200 bg-white p-4">
         <div className="text-xs uppercase tracking-wide text-gray-400">Application</div>
         <div className="mt-1 text-sm font-medium text-gray-900">{state.application.companyName}</div>
