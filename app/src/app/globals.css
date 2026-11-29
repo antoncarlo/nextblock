@@ -143,20 +143,22 @@ body {
     text-transform: uppercase;
   }
   
-  /* Institutional card styles */
+  /* Institutional card styles: the glass material, with its older class name */
   .card-institutional {
-    background: var(--bg-card);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    box-shadow: var(--card-shadow);
-    transition: all 0.3s ease;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
   }
-  
+
   .card-institutional:hover {
-    box-shadow: var(--card-shadow-hover);
-    border-color: rgba(27, 58, 107, 0.15);
+    box-shadow: var(--glass-rim), var(--glass-shadow-raised);
+    border-color: rgba(27, 58, 107, 0.2);
   }
-  
+
   /* Institutional button styles */
   .btn-primary {
     background: var(--accent-navy);
@@ -199,6 +201,260 @@ body {
     color: var(--accent-navy);
     font-size: 13px;
     letter-spacing: 0.05em;
+  }
+}
+
+/*
+ * Glass: the one material for cards, panels and buttons. A translucent surface that blurs
+ * what is behind it, with a bright upper rim and a soft shadow, and capsule buttons.
+ * It turns solid where blur is not supported or transparency is turned off (below).
+ * Checked by app/scripts/glass-ui-smoke.ts.
+ */
+:root {
+  --ink: #0F1218;
+  --ink-soft: #3B4252;
+  --tint-top: #2B5390;
+  --tint-bottom: #1B3A6B;
+  --tint-hover-top: #315C9E;
+  --tint-hover-bottom: #21457D;
+  --backdrop-base: #F3F5F8;
+  --glass-blur: blur(22px) saturate(180%);
+  --glass-line: rgba(27, 58, 107, 0.11);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 1px 2px rgba(15, 24, 40, 0.05), 0 18px 40px -24px rgba(27, 58, 107, 0.38);
+  --glass-shadow-raised: 0 1px 2px rgba(15, 24, 40, 0.05), 0 26px 48px -24px rgba(27, 58, 107, 0.46);
+  --radius-card: 22px;
+}
+
+@layer components {
+  /* Soft light behind the app pages, so the glass has something to show. */
+  .app-backdrop {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .app-backdrop::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(52rem 34rem at 6% -4%, rgba(43, 83, 144, 0.17), transparent 68%),
+      radial-gradient(44rem 32rem at 98% 14%, rgba(96, 156, 226, 0.2), transparent 66%),
+      radial-gradient(50rem 36rem at 68% 106%, rgba(201, 168, 76, 0.13), transparent 68%),
+      var(--backdrop-base);
+  }
+
+  .glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+  }
+
+  .glass-hover {
+    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  .glass-hover:hover {
+    border-color: rgba(27, 58, 107, 0.22);
+    box-shadow: var(--glass-rim), var(--glass-shadow-raised);
+    transform: translateY(-2px);
+  }
+
+  .glass[data-selected='true'] {
+    border-color: var(--tint-bottom);
+  }
+
+  /* Menus that open over content: more opaque, so the text under them never competes. */
+  .glass-panel {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.93));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-line);
+    border-radius: 20px;
+    box-shadow: var(--glass-rim), var(--glass-shadow-raised);
+  }
+
+  .glass-nav {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.55));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-line);
+    border-radius: 999px;
+    box-shadow: var(--glass-rim), 0 10px 26px -20px rgba(27, 58, 107, 0.45);
+  }
+
+  /*
+   * The header's blur sits on a layer of its own. On the header itself it would stop the
+   * menus that open from it blurring the page behind them.
+   */
+  .glass-header {
+    border-bottom: 1px solid var(--glass-line);
+  }
+
+  .glass-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(244, 246, 250, 0.7);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /* The rounded square an icon sits in. */
+  .glass-chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(222, 232, 247, 0.76));
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 16px -12px rgba(27, 58, 107, 0.55);
+  }
+
+  /* A small capsule: a status, or a quiet control. */
+  .glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.68));
+    border: 1px solid var(--glass-line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 14px -12px rgba(27, 58, 107, 0.45);
+    white-space: nowrap;
+  }
+
+  /* The only warm colour of a pending step. */
+  .glass-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #D97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+  }
+
+  .glass-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+
+  .glass-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .glass-btn:focus-visible {
+    outline: 2px solid var(--tint-bottom);
+    outline-offset: 3px;
+  }
+
+  .glass-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .glass-btn:disabled[data-busy='true'] {
+    cursor: wait;
+    opacity: 0.75;
+  }
+
+  .glass-btn-primary {
+    color: #FFFFFF;
+    background: linear-gradient(180deg, var(--tint-top), var(--tint-bottom));
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 12px 24px -12px rgba(27, 58, 107, 0.7);
+  }
+
+  .glass-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, var(--tint-hover-top), var(--tint-hover-bottom));
+  }
+
+  .glass-btn-secondary {
+    color: var(--tint-bottom);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.66));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-color: var(--glass-line);
+    box-shadow: var(--glass-rim), 0 8px 18px -14px rgba(27, 58, 107, 0.5);
+  }
+
+  .glass-btn-secondary:hover:not(:disabled) {
+    background: #FFFFFF;
+  }
+}
+
+/* The app pages paint their own flat background: the light behind them must show. */
+.app-backdrop main > * {
+  background-color: transparent !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-header::before {
+    background: rgba(244, 246, 250, 0.97);
+  }
+
+  .glass,
+  .glass-panel,
+  .glass-nav,
+  .card-institutional {
+    background: rgba(255, 255, 255, 0.97);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-header::before {
+    background: #F4F6FA;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass,
+  .glass-panel,
+  .glass-nav,
+  .glass-chip,
+  .glass-pill,
+  .glass-btn-secondary,
+  .card-institutional {
+    background: #FFFFFF;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-btn,
+  .glass-hover {
+    transition: none;
+  }
+
+  .glass-btn:active:not(:disabled),
+  .glass-hover:hover {
+    transform: none;
   }
 }
 

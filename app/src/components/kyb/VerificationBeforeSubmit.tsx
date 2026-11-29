@@ -1,6 +1,7 @@
 'use client';
 
 import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { AppIcon } from '@/components/shared/AppIcon';
 import type { SubmitBlocker } from '@/lib/kyb/applicant-journey';
 import type { ApplicantIdentityProvider } from '@/lib/identity/types';
 import { IdentityNoticeCheckbox } from './IdentityNoticeCheckbox';
@@ -26,21 +27,22 @@ export function VerificationBeforeSubmit({
   if (!identity?.available) return null;
 
   return (
-    <div className="mb-6 flex flex-col items-start gap-3 rounded-xl border border-[#1B3A6B]/20 bg-[#1B3A6B]/[0.04] p-5 text-[13px] leading-relaxed">
-      <p className="text-sm font-semibold text-[#1B3A6B]">Next step: company verification</p>
-      <p className="text-gray-700">
+    <div className="glass mb-6 flex flex-col items-start gap-3 p-5 text-[13px] leading-relaxed sm:p-6">
+      <p className="flex items-center gap-3 text-[15px] font-semibold text-[color:var(--ink)]">
+        <span className="glass-chip">
+          <AppIcon name="compliance" size={24} />
+        </span>
+        Next step: company verification
+      </p>
+      <p className="text-[color:var(--ink-soft)]">
         When you send this form your wallet asks for a signature, which costs no gas, and the verification opens
         straight away. You can also finish it later: until then you can browse the site, and your application waits.
       </p>
       <IdentityNoticeCheckbox checked={acknowledged} onChange={onAcknowledge} />
       {blocker === 'connect' && (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-medium text-amber-800">Connect the wallet of this application before sending.</span>
-          <button
-            type="button"
-            onClick={openConnectModal}
-            className="rounded-lg bg-[#1B3A6B] px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-          >
+          <span className="font-medium text-[color:var(--ink)]">Connect the wallet of this application before sending.</span>
+          <button type="button" onClick={openConnectModal} className="glass-btn glass-btn-primary">
             Connect Wallet
           </button>
         </div>

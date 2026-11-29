@@ -245,7 +245,7 @@ function InvestorView() {
         ctas={[]}
       />
       {/* How It Works */}
-      <div data-track-section="app_how_it_works" style={{ backgroundColor: "#F2F1EE", borderBottom: "1px solid rgba(0,0,0,0.06)", padding: "40px 32px" }}>
+      <div data-track-section="app_how_it_works" style={{ padding: "40px 32px 8px" }}>
         <div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-6" style={{ maxWidth: "1200px" }}>
           {[
             { step: "01", title: "Tokenized Policies", body: "Insurance policies are tokenized on-chain with transparent terms, coverage amounts, and three verification paths." },
@@ -276,11 +276,11 @@ function InvestorView() {
         <VaultList />
       </div>
       {/* CTA Apply */}
-      <div data-track-section="insurer_cta" style={{ backgroundColor: "#F2F1EE", borderTop: "1px solid rgba(0,0,0,0.06)", padding: "48px 32px", textAlign: "center" }}>
+      <div data-track-section="insurer_cta" style={{ padding: "48px 32px", textAlign: "center" }}>
         <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", color: "#1B3A6B", marginBottom: "8px" }}>Are you an insurer or asset manager?</p>
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#6B7280", marginBottom: "24px" }}>Apply to become a Syndicate or list your insurance portfolio on NextBlock.</p>
-        <Link href="/app/apply" style={{ display: "inline-block", padding: "12px 32px", background: "#1B3A6B", color: "#FFFFFF", borderRadius: "50px", fontFamily: "'Inter', sans-serif", fontSize: "14px", fontWeight: 600, textDecoration: "none" }}>
-          Apply Now →
+        <Link href="/app/apply" className="glass-btn glass-btn-primary">
+          Apply now
         </Link>
       </div>
     </div>

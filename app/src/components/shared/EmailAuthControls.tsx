@@ -12,19 +12,13 @@ import { useEmailSession } from '@/hooks/useEmailSession';
  * No inline credential form in the header: credentials belong to /auth.
  */
 
+/** On top of the glass-pill class: the header's size and the account colour. */
 const pillStyle: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
   gap: '8px',
-  borderRadius: '999px',
-  border: '1px solid rgba(27,58,107,0.16)',
-  background: '#FFFFFF',
   color: '#1B3A6B',
   fontFamily: "'Inter', sans-serif",
-  fontSize: '12px',
   fontWeight: 600,
-  padding: '7px 12px',
-  whiteSpace: 'nowrap',
+  padding: '8px 14px',
 };
 
 export function EmailAuthControls() {
@@ -39,14 +33,14 @@ export function EmailAuthControls() {
   } = useEmailSession();
 
   if (loading) {
-    return <span style={pillStyle}>…</span>;
+    return <span className="glass-pill" style={pillStyle}>…</span>;
   }
 
   if (isEmailAuthenticated && profile) {
     const roleLabel = isAppAdmin ? 'Admin email' : canOperateKyb ? 'KYB email' : 'Email';
     return (
       <div className="relative group">
-        <button type="button" style={pillStyle} aria-label="Email session active">
+        <button type="button" className="glass-pill" style={pillStyle} aria-label="Email session active">
           <span>{roleLabel}</span>
           <span style={{ color: '#6B7280', maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {profile.user.email}
@@ -115,7 +109,7 @@ export function EmailAuthControls() {
 
   // Signed out: one entry point, every breakpoint — like every other site.
   return (
-    <Link href="/auth" style={pillStyle} aria-label="Sign in or register">
+    <Link href="/auth" className="glass-pill" style={pillStyle} aria-label="Sign in or register">
       Sign in
     </Link>
   );

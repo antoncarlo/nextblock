@@ -16,12 +16,14 @@ export default function AppLayout({
 }) {
   return (
     <ActiveRoleProvider>
+      <div className="app-backdrop">
       <AutoDisconnect />
       <Header />
       <VerificationReminder />
       <NetworkAvailabilityNotice />
       <DeployerWalletWarning />
       <main>{children}</main>
+      </div>
 
       {/* Venetian footer frieze */}
       <footer

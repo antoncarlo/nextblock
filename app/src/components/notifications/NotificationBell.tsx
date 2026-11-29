@@ -155,20 +155,10 @@ export function NotificationBell() {
         aria-label={pending.length > 0 ? `Notifications: ${pending.length} to do` : 'Notifications'}
         aria-expanded={open}
         title="Notifications"
-        style={{
-          position: 'relative',
-          width: 32,
-          height: 32,
-          borderRadius: 16,
-          border: '1px solid rgba(27,58,107,0.18)',
-          background: open ? 'rgba(27,58,107,0.08)' : 'transparent',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-        }}
+        className="glass-pill"
+        style={{ position: 'relative', width: 38, height: 38, padding: 0, justifyContent: 'center', cursor: 'pointer' }}
       >
-        <AppIcon name="notification" size={18} />
+        <AppIcon name="notification" size={20} />
         {pending.length > 0 && (
           <span
             aria-hidden
@@ -182,18 +172,10 @@ export function NotificationBell() {
         // screen; from 640px up it hangs from the bell.
         <div
           data-notification-panel
-          className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-[340px]"
-          style={{
-            maxHeight: 420,
-            overflowY: 'auto',
-            background: 'white',
-            border: '1px solid #e5e7eb',
-            borderRadius: 12,
-            boxShadow: '0 10px 24px rgba(0,0,0,0.08)',
-            zIndex: 50,
-          }}
+          className="glass-panel fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[360px]"
+          style={{ maxHeight: 420, overflowY: 'auto', zIndex: 50 }}
         >
-          <div style={{ padding: '10px 12px', borderBottom: '1px solid #f3f4f6', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--glass-line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong style={{ fontSize: 13, color: '#111827' }}>Notifications</strong>
             {state.phase === 'ready' && state.unreadCount > 0 && (
               <button
@@ -211,11 +193,16 @@ export function NotificationBell() {
                 key={item.applicantType}
                 href="/app/apply"
                 onClick={handleToggle}
-                style={{ display: 'block', padding: 10, borderRadius: 8, marginBottom: 6, background: '#FFFBEB', border: '1px solid #FCD34D', textDecoration: 'none' }}
+                className="glass glass-hover mb-2 flex items-start gap-3 p-3 no-underline"
               >
-                <span style={{ display: 'block', fontSize: 12, color: '#78350F', lineHeight: 1.5 }}>{verificationReminder(item)}</span>
-                <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#1B3A6B', marginTop: 4 }}>
-                  {VERIFICATION_ACTION_LABELS[item.action]} →
+                <span className="glass-chip">
+                  <AppIcon name="compliance" size={22} />
+                </span>
+                <span className="flex flex-col gap-1">
+                  <span className="text-[13px] leading-snug text-[color:var(--ink)]">{verificationReminder(item)}</span>
+                  <span className="text-[13px] font-semibold text-[color:var(--tint-bottom)]">
+                    {VERIFICATION_ACTION_LABELS[item.action]}
+                  </span>
                 </span>
               </Link>
             ))}

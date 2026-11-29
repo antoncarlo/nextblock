@@ -78,13 +78,7 @@ export function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50"
-      style={{
-        background: 'rgba(250, 250, 248, 0.92)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(0,0,0,0.06)',
-      }}
+      className="glass-header sticky top-0 z-50"
     >
       {/* flex-wrap is for narrow screens (the nav strip drops to its own row);
           desktop must stay a single fixed-height row, otherwise the pill
@@ -108,15 +102,8 @@ export function Header() {
             (the links are role-aware, so we reuse the SAME element instead of
             duplicating the gating logic in a separate mobile menu). */}
         <nav
-          className="order-3 -mx-1 mb-2 flex w-full items-center gap-1 overflow-x-auto md:justify-center md:overflow-visible lg:order-none lg:mx-0 lg:mb-0 lg:w-auto"
-          style={{
-            background: 'rgba(255,255,255,0.85)',
-            border: '1px solid rgba(0,0,0,0.06)',
-            borderRadius: '50px',
-            padding: '4px 6px',
-            backdropFilter: 'blur(20px)',
-            scrollbarWidth: 'none',
-          }}
+          className="glass-nav order-3 -mx-1 mb-2 flex w-full items-center gap-1 overflow-x-auto md:justify-center md:overflow-visible lg:order-none lg:mx-0 lg:mb-0 lg:w-auto"
+          style={{ padding: '4px 6px', scrollbarWidth: 'none' }}
         >
           {/* Market — the vault marketplace, always visible */}
           <Link
