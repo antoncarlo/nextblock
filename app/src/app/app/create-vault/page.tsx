@@ -193,7 +193,7 @@ export default function CreateVaultPage() {
               ))}
             </div>
             <a
-              href="mailto:nextblock@financier.com?subject=Syndicate Application"
+              href="mailto:info@nextblock.finance?subject=Syndicate Application"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '14px 32px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, textDecoration: 'none', letterSpacing: '0.02em' }}
             >
               <ExternalLink size={15} />Apply for Syndicate Access
