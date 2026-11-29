@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useAccount } from 'wagmi';
 import { AppIcon } from '@/components/shared/AppIcon';
 import { useVaultInfo } from '@/hooks/useVaultData';
 import { formatUSDC } from '@/lib/formatting';
 import { PremiumPaymentPanel } from '@/components/cedant/PremiumPaymentPanel';
 import { BordereauUploadPanel } from '@/components/cedant/BordereauUploadPanel';
+import { CedantRecordGate } from '@/components/cedant/CedantRecordGate';
+import { useCedantRecord } from '@/hooks/useCedantRecord';
 
 /**
  * Cedant dashboard — the single landing page for an approved cedant.
@@ -29,8 +30,6 @@ interface DashboardPayload {
     status: string;
     companyName: string;
     jurisdiction: string;
-    contactName: string;
-    contactEmail: string;
     createdAt: string;
   };
   profile: {
@@ -56,35 +55,11 @@ interface DashboardPayload {
 
 export default function CedantDashboardPage() {
   const { address, isConnected } = useAccount();
-  const [payload, setPayload] = useState<DashboardPayload | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isConnected || !address) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/api/cedant/by-wallet?wallet=${address}`);
-        if (cancelled) return;
-        if (res.status === 404) {
-          setError('No cedant application found for this wallet.');
-          return;
-        }
-        if (!res.ok) {
-          setError(`HTTP ${res.status}`);
-          return;
-        }
-        const j = (await res.json()) as DashboardPayload;
-        setPayload(j);
-        setError(null);
-      } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'fetch failed');
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [address, isConnected]);
+  const { record, signing, unlock } = useCedantRecord<DashboardPayload>(
+    isConnected && address ? `/api/cedant/by-wallet?wallet=${address}` : null,
+    address,
+  );
+  const payload = record.state === 'ready' ? record.data : null;
 
   const vaultAddress =
     (payload?.profile?.primary_vault_address as `0x${string}` | undefined) ?? undefined;
@@ -98,11 +73,18 @@ export default function CedantDashboardPage() {
     );
   }
 
-  if (error) {
+  if (record.state === 'locked') {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          {error}{' '}
+        <CedantRecordGate message={record.message} signing={signing} onUnlock={() => void unlock()} />
+      </div>
+    );
+  }
+  if (record.state === 'none') {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-8">
+        <div className="card-institutional p-5 text-sm text-gray-700">
+          No cedant application found for this wallet.{' '}
           <Link href="/app/cedant/onboard" className="font-medium underline">
             Start onboarding →
           </Link>

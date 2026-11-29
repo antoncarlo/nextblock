@@ -70,6 +70,7 @@ jobs:
           node --experimental-strip-types app/scripts/bordereau-bond-smoke.ts
           node --experimental-strip-types app/scripts/identity-smoke.ts
           node --experimental-strip-types app/scripts/wallet-signature-smoke.ts
+          node --experimental-strip-types app/scripts/cedant-access-smoke.ts
           node --experimental-strip-types app/scripts/privacy-notice-smoke.ts
           node --experimental-strip-types app/scripts/public-claims-smoke.ts
           node --experimental-strip-types app/scripts/welcome-email-smoke.ts

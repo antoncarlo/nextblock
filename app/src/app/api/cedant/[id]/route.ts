@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 import { logApiError } from '@/lib/api-log';
+import { authorizeCedantRead } from '@/lib/cedant/access';
+import { verifyWalletSignature } from '@/lib/auth/wallet-signature';
 
 /**
  * Read a cedant application + profile snapshot.
  *
- * Public-ish: the orchestrator UI polls this from the cedant's own browser
- * while waiting for KYB + sanctions to clear. We bind reads to the wallet
- * address that submitted the KYB row, surfaced via the `wallet` query param —
- * a client claiming a different wallet sees nothing. This is intentionally
- * lower-friction than a signed read because the cedant has not yet been
- * onboarded (they may not have a stable signature flow set up); the data
- * exposed is just their own KYB status + their own profile they just submitted.
+ * Private: the onboarding page reads it from the cedant's own browser. The caller proves
+ * it controls the wallet named in the `wallet` query param with a recent signature, sent
+ * in headers (lib/cedant/access), and only the application submitted from that wallet is
+ * returned. No contact details are returned.
  *
  * For the Curator-facing review of cedant applications, use the
  * existing /api/kyb/applications listing (role-gated).
@@ -29,6 +28,15 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!wallet || !/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
     return NextResponse.json({ error: 'wallet required' }, { status: 400 });
   }
+
+  // The record is private: only the wallet it belongs to may read it, by signing.
+  const access = await authorizeCedantRead({
+    wallet,
+    headers: request.headers,
+    now: Math.floor(Date.now() / 1000),
+    verifySignature: verifyWalletSignature,
+  });
+  if (!access.ok) return NextResponse.json({ error: access.error }, { status: 401 });
 
   const { data: app, error: appErr } = await supabase
     .from('kyb_applications')
@@ -78,5 +86,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     // Convenience flag for the orchestrator UI: ready to provision a vault?
     readyForVault: app.status === 'approved' && !profile?.primary_vault_address,
     vaultProvisioned: !!profile?.primary_vault_address,
-  });
+  }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
