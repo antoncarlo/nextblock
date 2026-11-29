@@ -14,6 +14,7 @@ import { getEmailProvider } from '../src/lib/email/provider.ts';
 import { getAIAssessorProvider } from '../src/lib/ai-assessor/provider.ts';
 import { MockProviderForbiddenError, isProduction } from '../src/lib/providers/production.ts';
 import { readProviderStatus } from '../src/lib/providers/status.ts';
+import { DATA_CONTROLLER } from '../src/lib/legal/controller.ts';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -104,7 +105,13 @@ const status = (env: Record<string, string>) => {
   const DIDIT = { DIDIT_API_KEY: 'k', DIDIT_WEBHOOK_SECRET: 'w', DIDIT_KYB_WORKFLOW_ID: 'f', DIDIT_ENVIRONMENT: 'sandbox' };
   const sandbox = status({ ...PROD, ...DIDIT })('identity');
   check('status: Didit sandbox is not reported as live', sandbox.state === 'dev-fixture' && /not evidence/.test(sandbox.detail));
-  check('status: Didit live is live', status({ ...PROD, ...DIDIT, DIDIT_ENVIRONMENT: 'live' })('identity').state === 'live');
+  const live = status({ ...PROD, ...DIDIT, DIDIT_ENVIRONMENT: 'live' })('identity');
+  check(
+    DATA_CONTROLLER
+      ? 'status: Didit live is live'
+      : 'status: Didit live is blocked, and says why, while no data controller is named',
+    DATA_CONTROLLER ? live.state === 'live' : live.state === 'misconfigured' && /data controller/.test(live.detail),
+  );
   const half = status({ ...PROD, DIDIT_API_KEY: 'k' })('identity');
   check('status: Didit partly set is misconfigured', half.state === 'misconfigured');
   check('status: Didit lists its variables, never their values',

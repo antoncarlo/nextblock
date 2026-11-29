@@ -1,105 +1,75 @@
-# NextBlock Privacy Policy
+# NextBlock privacy notice
 
-Last updated: 2026-07-04
 Live version: https://www.nextblock.finance/privacy
-Status: applies to the Base Sepolia STAGING deployment. Subject to review
-by qualified counsel before any mainnet release.
 
-This policy describes what personal data the NextBlock application
-collects, why, where it lives, how long it is kept and how to have it
-removed. It is written to be accurate to the implemented system, not
-aspirational.
+The text has one source: [`app/src/lib/legal/privacy-notice.ts`](../app/src/lib/legal/privacy-notice.ts).
+This file does not repeat it, because the two copies drifted. It records where each statement
+is true, what has to happen before live identity verification, and what a lawyer still has to decide.
+The notice has not been reviewed by external counsel.
 
-## 1. Data we collect
+## Changing it
 
-| Data | When | Why |
-|---|---|---|
-| Wallet address (public by nature) | On connection and in any KYB application | Protocol identity: on-chain role checks, whitelist checks, application records |
-| KYB company data: company name, legal entity type, jurisdiction, license number, declared portfolio figure, website, free-text description | When you submit a KYB application | Institutional onboarding review (KYB / KYC / AML screening) |
-| KYB contact data: contact name, contact email | When you submit a KYB application | Reaching the applicant during review |
-| Review audit trail: reviewer wallet address, status transitions, review notes | When an operator reviews an application | Accountability of compliance decisions (append-only record) |
-| Visit data: IP address, coarse geolocation (country/city/region from CDN headers), referrer, user agent, page path | On each page load of the public site | First-party, self-hosted usage analytics (traffic and product improvement) |
-| Behavioral events: clicks on interface elements, time spent on page sections, scroll depth — keyed to a random session id, never to a name | While browsing | Understanding which parts of the product are used; no advertising, no profiling across sites |
+Change the notice in the same commit as the behaviour it describes, then set
+`PRIVACY_NOTICE_VERSION` in [`controller.ts`](../app/src/lib/legal/controller.ts) to the new
+date. `app/scripts/privacy-notice-smoke.ts` (run in CI) checks what the repository can show:
+the retention job, the backup workflow, the links in the forms and the shape of the text.
 
-<a id="cookies"></a>
-**Cookies and analytics.** We run a first-party, self-hosted analytics
-system (no Google Analytics, no advertising or third-party trackers, no
-fingerprinting). It uses a single httpOnly cookie, `nb_sid`: a random
-session identifier with a rolling 30-minute lifetime, used only to group
-page views and interactions of the same visit. It contains no personal
-data and is not readable by page scripts. Analytics data is stored solely
-in our own database (see section 3), is visible only to the operator on a
-password-protected internal dashboard, and is never shared or sold.
-In addition, Vercel Web Analytics (a service of our hosting processor,
-Vercel) collects aggregated, cookie-less visit statistics on its own
-dashboard. Wallet-connection libraries may set their own strictly
-functional storage.
-Server logs are structured and deliberately PII-free (route name, error
-kind and code only).
+## Where each statement is true
 
-## 2. On-chain data
+Checked on 2026-11-29 against the code, the production database (structure, policies and
+row counts only) and the providers' published documents.
 
-No personally identifiable information is written on-chain by the
-platform. On-chain records consist of wallet addresses, role assignments,
-whitelist flags and protocol accounting. Public blockchain data
-(addresses, transactions) is public and permanent by nature and is outside
-the scope of this policy; do not reuse a wallet you consider linkable to
-your identity if that linkage concerns you.
+| Statement | Where |
+| - | - |
+| Visit data, with the IP address in full | `app/src/middleware.ts`, `api/track/pageview`, `api/track/event` |
+| Interaction data with the label of what was clicked | `components/analytics/TrackerScript.tsx`, table `site_events` |
+| Waitlist name and e-mail, welcome message through Resend | `components/landing/WaitlistForm.tsx`; Supabase function `send-welcome-email` (its source is not in this repository) |
+| Welcome message images come from lovable.app | source of that function as deployed |
+| Application fields and reinsurer onboarding profile | tables `kyb_applications`, `cedant_profiles` |
+| Application details e-mailed to NextBlock when configured | `api/kyb/applications` (`KYB_NOTIFY_EMAIL`) |
+| Review records and sanctions screening | `api/kyb/applications/[id]/review`, `api/sanctions/rescreen`, `lib/sanctions/` |
+| Monthly rescreen of approved applications | `.github/workflows/scheduled-jobs.yml` |
+| E-mail sign-in | `hooks/useEmailSession.tsx`, tables `app_users`, `app_user_roles`, `app_user_wallets` |
+| Documents in private storage | buckets `portfolio-documents`, `bordereau-files`, `claim-evidence`: not public, no browser policy |
+| Public record on IPFS | `lib/ipfs/pinata.ts`, `lib/portfolio/manifest.ts` |
+| Request counters and single-use codes | `lib/rate-limit.ts`, tables `kyb_rate_limit_windows`, `kyb_operator_nonces` |
+| Cookie and browser storage | `app/src/middleware.ts`; `localStorage` and `sessionStorage` uses in `app/src` |
+| Typefaces from Google Fonts | `app/src/app/globals.css` |
+| Database in Frankfurt | Supabase project region `eu-central-1` |
+| What a browser can reach | row-level security on every public table; policies exist for the waitlist, a user's own account rows and the administrator role |
+| 13 months, then deletion; temporary rows after a day | `api/admin/retention`, daily job `data-retention` (needs the `CRON_SECRET` repository secret) |
+| What NextBlock stores from a verification | table `kyb_identity_verifications`, `lib/identity/` |
+| Didit: processor role, EU (Ireland), sub-processors, transfers | https://didit.me/terms/business (data processing addendum, part of the terms accepted at registration), https://didit.me/terms/sub-processors, https://docs.didit.me/console/data-retention |
+| Didit: biometric data and consent | https://didit.me/terms/biometric-data-policy, https://docs.didit.me/getting-started/biometric-consent |
 
-## 3. Where the data lives (processor)
+## Before live identity verification
 
-KYB data is stored in a Supabase (PostgreSQL) project acting as data
-processor (project reference `krycyeiwsplztagajauh`), in tables protected
-by deny-by-default row-level security: browser clients can neither read
-nor write them in any direction. Access flows exclusively through the
-application's server routes, which authenticate operators by wallet
-signature verified against on-chain roles. The public status endpoint
-returns application status and timestamps only - never company or contact
-data. Hosting of the application layer is provided by Vercel.
+The notice describes Didit only when `DATA_CONTROLLER` is set, and while it is not set Didit
+cannot run live. Setting it publishes statements about the Didit account, so the settings in
+[IDENTITY_VERIFICATION.md](IDENTITY_VERIFICATION.md) have to be in place at the same time:
+consent asked of everyone, retention of 12 months or less, model training switched off,
+fraud network not joined, no retention of face templates.
 
-## 4. Retention
+## Open points for counsel
 
-KYB applications and their audit trail are kept until the application
-reaches a terminal status - approved or rejected, including
-applicant-requested withdrawal (recorded as a rejection in the current
-state machine) - plus 90 days, after which they are eligible for deletion.
-Independently of this schedule, the staging database may be wiped at any
-time as part of staging resets.
+These are choices, not facts. The notice states a position on the first two.
 
-Analytics visit and event records are retained for at most 13 months and
-then deleted by an automated monthly job; ephemeral operational rows
-(rate-limit windows, one-time operator nonces) are purged within days.
+| Point | Why it is open |
+| - | - |
+| Legal bases | Proposed by the engineering side from what each processing does. In particular, whether NextBlock is bound by anti-money-laundering law changes the basis for screening and verification. |
+| Consent for the face check | When an approval requires verification and there is no other way to be reviewed, consent may not count as freely given (Article 7(4) and recital 43 GDPR). Either offer a review without biometrics or rely on a different exception of Article 9(2). |
+| Visit statistics without consent | `nb_sid` and the full IP address are used for statistics without asking first. Under the ePrivacy rules and the Italian Garante's cookie guidance, first-party statistics are treated as technical only under conditions that include masking the IP address. Either truncate it before storing or ask for consent. |
+| Retention of applications and documents | No period and no automatic deletion exist. |
+| Processor agreements and transfer safeguards | Not verified for Supabase, Vercel, Resend, Pinata or Google. |
+| Terms of Service and risk text | Not reviewed in this pass. |
+| Data protection impact assessment | Likely required for biometric processing. None exists. |
 
-## 5. Deletion and access requests
+The template in [`legal/04-privacy-notice.md`](legal/04-privacy-notice.md) is an older draft
+with unfilled fields and is not published.
 
-To request access to, correction of, or deletion of your KYB data, contact
-the operations contact documented in `docs/OPERATIONS.md` (see also
-`SECURITY.md`) of the public repository, writing from the contact email
-used in the application or signing a message with the applicant wallet to
-prove control. Requests are honored within 30 days. Deletion removes the
-database record; it cannot remove anything that exists on a public
-blockchain.
+## Requests
 
-## 6. Sharing
-
-KYB data is not sold. It is not shared with any third party except:
-Supabase as storage processor and Vercel as hosting processor (each bound
-by their own data processing terms), and disclosures strictly required by
-applicable law or lawful order. Partner entities involved in reinsurance
-arrangements (see `docs/LEGAL.md`) do not receive applicant PII through
-the platform; any such exchange would occur off-platform under separate
-agreements.
-
-## 7. Security measures
-
-Deny-by-default row-level security on every KYB table; a server-only
-service-role credential that never reaches client code or public
-configuration; fail-closed API behavior when configuration is missing;
-operator actions bound to single-use server nonces inside signed messages;
-IP rate limiting on submission and review endpoints; append-only audit
-trail of review decisions.
-
-## 8. Changes
-
-Material changes to this policy will be reflected in this document with a
-new date before they take effect.
+Requests go to the contact address in the notice. To delete a person's data, remove the rows
+in the tables above and the files in storage; for a Didit session use its deletion with
+`deletion_instruction: "privacy_erasure"`. Blockchain records and IPFS publications cannot
+be deleted.

@@ -3,9 +3,9 @@ import { getSupabaseServerClient } from '@/lib/supabase-server';
 import { logApiError } from '@/lib/api-log';
 
 /**
- * Data-retention purge — driven monthly by the scheduled-jobs workflow.
+ * Data-retention purge — driven daily by the scheduled-jobs workflow.
  *
- * Enforces what the privacy policy promises (/privacy §5):
+ * Enforces what the privacy notice promises (/privacy#retention):
  *   - analytics rows (site_visits, site_events) older than 13 months
  *   - ephemeral operational rows: expired rate-limit windows and consumed/
  *     expired operator nonces older than 24 h

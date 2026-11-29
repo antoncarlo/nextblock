@@ -199,7 +199,9 @@ const WaitlistForm = () => {
         className="text-xs text-center"
         style={{ color: '#8A8A8A' }}
       >
-        By submitting, you agree to our terms of service and privacy policy.
+        By submitting, you ask to receive NextBlock news by e-mail and agree to our{' '}
+        <a href="/terms" target="_blank" rel="noreferrer" className="underline">terms of service</a>. See the{' '}
+        <a href="/privacy" target="_blank" rel="noreferrer" className="underline">privacy policy</a>.
       </p>
     </form>
   );

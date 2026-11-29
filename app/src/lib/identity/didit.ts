@@ -15,6 +15,7 @@
  */
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { DATA_CONTROLLER, type DataController } from '../legal/controller.ts';
 
 export const DIDIT_BASE_URL = 'https://verification.didit.me';
 /** A webhook older or newer than this is refused (Didit's own rule). */
@@ -44,7 +45,14 @@ export const DIDIT_ENV_VARS = [
   'DIDIT_ENVIRONMENT',
 ] as const;
 
-export function diditConfigFromEnv(env: Record<string, string | undefined>): DiditConfigState {
+/**
+ * Live means real people's documents and faces, so it also needs a privacy notice that
+ * names who is responsible. `controller` is a parameter only so the rule can be tested.
+ */
+export function diditConfigFromEnv(
+  env: Record<string, string | undefined>,
+  controller: DataController | null = DATA_CONTROLLER,
+): DiditConfigState {
   const value = (name: (typeof DIDIT_ENV_VARS)[number]) => (env[name] ?? '').trim();
   if (DIDIT_ENV_VARS.every((name) => value(name) === '')) return { state: 'off' };
 
@@ -52,6 +60,9 @@ export function diditConfigFromEnv(env: Record<string, string | undefined>): Did
   const environment = value('DIDIT_ENVIRONMENT');
   if (environment !== '' && environment !== 'sandbox' && environment !== 'live') {
     problems.push('DIDIT_ENVIRONMENT must be "sandbox" or "live"');
+  }
+  if (environment === 'live' && controller === null) {
+    problems.push('live needs a privacy notice that names the data controller (app/src/lib/legal/controller.ts)');
   }
   if (problems.length > 0) return { state: 'misconfigured', problems };
 

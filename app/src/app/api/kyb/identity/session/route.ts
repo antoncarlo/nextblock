@@ -7,6 +7,7 @@ import { clientIp, createSupabaseRateLimitStore, rateLimit } from '@/lib/rate-li
 import { createDiditSession, diditConfigFromEnv, getDiditDecision, planSession } from '@/lib/identity/didit';
 import { insertIdentityRow, loadIdentityRows, saveDecision, toRecord } from '@/lib/identity/store';
 import { logApiError } from '@/lib/api-log';
+import { PRIVACY_NOTICE_VERSION } from '@/lib/legal/controller';
 
 export const maxDuration = 30;
 
@@ -56,14 +57,17 @@ export async function POST(request: NextRequest) {
   }
   const parsed = kybIdentityRequestSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'validation failed' }, { status: 400 });
-  const { applicantType, walletAddress, timestamp, nonce, signature } = parsed.data;
+  const { applicantType, walletAddress, timestamp, nonce, noticeVersion, signature } = parsed.data;
 
+  if (noticeVersion !== PRIVACY_NOTICE_VERSION) {
+    return NextResponse.json({ error: 'the privacy notice has changed: reload the page and read it again' }, { status: 409 });
+  }
   if (!isTimestampWithinWindow(timestamp, Math.floor(Date.now() / 1000))) {
     return NextResponse.json({ error: 'signature expired' }, { status: 401 });
   }
   const signed = await verifyWalletSignature({
     address: walletAddress as `0x${string}`,
-    message: identityAuthMessage(applicantType, walletAddress, timestamp, nonce),
+    message: identityAuthMessage(applicantType, walletAddress, timestamp, nonce, noticeVersion),
     signature: signature as `0x${string}`,
   });
   if (!signed) return NextResponse.json({ error: 'invalid signature' }, { status: 401 });
