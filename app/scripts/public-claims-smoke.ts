@@ -36,6 +36,8 @@ const published = [
   join(root, 'README.md'),
   join(root, 'contracts/README.md'),
   ...walk(join(root, 'app/src')).filter((path) => /\.(ts|tsx)$/.test(path)),
+  // The e-mails the site sends are published too.
+  ...walk(join(root, 'supabase/functions')).filter((path) => path.endsWith('.ts')),
 ].map((path) => ({ name: relative(root, path).replaceAll('\\', '/'), text: decode(readFileSync(path, 'utf8')) }));
 
 const filesMatching = (pattern: RegExp) => published.filter((file) => pattern.test(file.text)).map((file) => file.name);
