@@ -72,6 +72,7 @@ jobs:
           node --experimental-strip-types app/scripts/wallet-signature-smoke.ts
           node --experimental-strip-types app/scripts/privacy-notice-smoke.ts
           node --experimental-strip-types app/scripts/public-claims-smoke.ts
+          node --experimental-strip-types app/scripts/welcome-email-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build
