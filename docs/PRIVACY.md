@@ -23,7 +23,7 @@ row counts only) and the providers' published documents.
 | - | - |
 | Visit data, with the IP address in full | `app/src/middleware.ts`, `api/track/pageview`, `api/track/event` |
 | Interaction data with the label of what was clicked | `components/analytics/TrackerScript.tsx`, table `site_events` |
-| Waitlist name and e-mail, welcome message through Resend | `components/landing/WaitlistForm.tsx`; `supabase/functions/send-welcome-email/` (deployed with the Supabase tools, not by a merge) |
+| Waitlist name and e-mail, welcome message through Resend | `components/landing/WaitlistForm.tsx`; `supabase/functions/send-welcome-email/` (a merge to `main` publishes it, through the Supabase integration with GitHub, as seen on 2026-11-29) |
 | Welcome message images come from lovable.app | `supabase/functions/send-welcome-email/message.ts` |
 | Application fields and reinsurer onboarding profile | tables `kyb_applications`, `cedant_profiles` |
 | Application details e-mailed to NextBlock when configured | `api/kyb/applications` (`KYB_NOTIFY_EMAIL`) |
