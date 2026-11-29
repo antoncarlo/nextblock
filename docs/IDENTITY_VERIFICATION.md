@@ -65,9 +65,9 @@ An application can open at most three sessions per environment and workflow, an 
 
 ## Switching it on (live)
 
-In this order. Keys go only into Vercel, never into the repository or a message.
+In this order. Keys go only into Vercel, never into the repository or a message. Steps 2 to 5 come **before** merging the change that names the data controller, because from that merge on the published notice says they are in place.
 
-1. Name the data controller in `app/src/lib/legal/controller.ts` (legal name, address, registration number if there is one), set `PRIVACY_NOTICE_VERSION`, merge and deploy. Check `/privacy` shows who is responsible and describes the verification.
+1. The data controller is named in `app/src/lib/legal/controller.ts`. After the merge and deploy, check that `/privacy` shows who is responsible and describes the verification. A later change of controller also needs a new `PRIVACY_NOTICE_VERSION`.
 2. In the Didit console, use a **live** application, with its data location in the European Union.
 3. **Settings > Data and privacy > Biometric consent: Always.** The default, Auto, shows the explicit consent step only to people covered by Illinois, Texas or Colorado law.
 4. **App settings > Data retention:** 12 months or less. Leave biometric-template retention off.

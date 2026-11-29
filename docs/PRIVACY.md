@@ -45,8 +45,9 @@ row counts only) and the providers' published documents.
 ## Before live identity verification
 
 The notice describes Didit only when `DATA_CONTROLLER` is set, and while it is not set Didit
-cannot run live. Setting it publishes statements about the Didit account, so the settings in
-[IDENTITY_VERIFICATION.md](IDENTITY_VERIFICATION.md) have to be in place at the same time:
+cannot run live. The controller is a natural person. Naming one publishes statements about the
+Didit account, so the settings in [IDENTITY_VERIFICATION.md](IDENTITY_VERIFICATION.md) have
+to be in place before that change is merged:
 consent asked of everyone, retention of 12 months or less, model training switched off,
 fraud network not joined, no retention of face templates.
 
@@ -56,6 +57,7 @@ These are choices, not facts. The notice states a position on the first two.
 
 | Point | Why it is open |
 | - | - |
+| A natural person as controller | No company stands between the controller and the responsibility for the data, biometric data of other people included. Counsel to confirm this before real verifications, the address published (a postal address is given), and whether anyone else decides on the processing. When a company takes over, change the controller, the notice, its version and the Didit account. |
 | Legal bases | Proposed by the engineering side from what each processing does. In particular, whether NextBlock is bound by anti-money-laundering law changes the basis for screening and verification. |
 | Consent for the face check | When an approval requires verification and there is no other way to be reviewed, consent may not count as freely given (Article 7(4) and recital 43 GDPR). Either offer a review without biometrics or rely on a different exception of Article 9(2). |
 | Visit statistics without consent | `nb_sid` and the full IP address are used for statistics without asking first. Under the ePrivacy rules and the Italian Garante's cookie guidance, first-party statistics are treated as technical only under conditions that include masking the IP address. Either truncate it before storing or ask for consent. |
