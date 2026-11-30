@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useAccount, useChainId, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { parseUnits, formatUnits } from 'viem';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
-import { REDEMPTION_QUEUE_ABI, REDEMPTION_CHAIN_ID } from '@/config/redemption';
+import { REDEMPTION_QUEUE_ABI, REDEMPTION_CHAIN_ID, describeQueueRefusal } from '@/config/redemption';
+import { ExitHoldNotice, useExitHold } from '@/components/deposit/ExitHoldNotice';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import { formatUSDC } from '@/lib/formatting';
 import { SHARE_SYMBOL, SHARE_DISCLAIMER } from '@/lib/disclosure';
@@ -33,6 +34,10 @@ export function RedemptionPanel({ queueAddress }: RedemptionPanelProps) {
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const q = useRedemptionQueue(queueAddress);
+  const hold = useExitHold(q.vault);
+  // Said only when the vault in use is really bound to this queue.
+  const servedFirst =
+    Boolean(queueAddress) && hold.servedFirst?.toLowerCase() === queueAddress?.toLowerCase();
 
   const [amount, setAmount] = useState('');
   const wrongChain = chainId !== REDEMPTION_CHAIN_ID;
@@ -113,6 +118,13 @@ export function RedemptionPanel({ queueAddress }: RedemptionPanelProps) {
           <Metric label="Notice period" value={`${Math.round(q.epochDurationSec / 86_400)}d`} />
         </div>
 
+        <ExitHoldNotice hold={hold} />
+        {hold.held && q.openEpochRequested > 0n && (
+          <p className="text-[11px] leading-snug text-gray-500">
+            Your queued request keeps its place: the epoch is settled as soon as withdrawals reopen.
+          </p>
+        )}
+
         {/* Claim of a prior settled epoch */}
         {q.claimable && (
           <div className="rounded-lg border border-gray-100 px-3 py-2">
@@ -170,7 +182,7 @@ export function RedemptionPanel({ queueAddress }: RedemptionPanelProps) {
               <ActionButton
                 label="Instant Redeem (in buffer)"
                 onClick={instantRedeem}
-                disabled={wrongChain || parsedShares <= 0n || !withinBuffer || busy}
+                disabled={wrongChain || parsedShares <= 0n || !withinBuffer || hold.held || busy}
                 primary={withinBuffer}
               />
               <div className="grid grid-cols-2 gap-2">
@@ -193,10 +205,16 @@ export function RedemptionPanel({ queueAddress }: RedemptionPanelProps) {
                 </button>
               </p>
             )}
-            {error && <p className="p-2 text-xs glass-note glass-note-error">{error.message.slice(0, 140)}</p>}
+            {error && (
+              <p className="p-2 text-xs glass-note glass-note-error">
+                {describeQueueRefusal(error.message) ?? error.message.slice(0, 140)}
+              </p>
+            )}
             <p className="text-[11px] text-gray-400">
               Queued exits settle pro-rata at epoch close — under scarcity everyone receives the same
               fraction in USDC and the unsettled remainder returns as {SHARE_SYMBOL}.
+              {servedFirst &&
+                ' Requests in the queue are served before instant exits: the instant amount above already leaves out what the queue is waiting for.'}
             </p>
           </div>
         )}

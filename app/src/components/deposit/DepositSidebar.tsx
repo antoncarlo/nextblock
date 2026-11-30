@@ -405,8 +405,9 @@ function WithdrawTab({
 
       {maxWithdraw === 0n && !hold.held && (
         <div className="p-3 text-xs glass-note glass-note-warn">
-          No buffer available for withdrawal. Capital is deployed to back
-          policies.
+          {hold.servedFirst
+            ? 'Nothing can be withdrawn at once right now. The liquid part of the vault is committed to the portfolios it covers, or kept for the redemptions already in the queue, which are served first.'
+            : 'Nothing can be withdrawn at once right now: the capital of the vault is committed to the portfolios it covers.'}
         </div>
       )}
 

@@ -23,6 +23,15 @@ interface IComplianceRegistry {
     function approvedVenue(address venue) external view returns (bool);
     /// @notice True when the Sentinel has paused `vault`: it moves no funds in or out.
     function vaultPaused(address vault) external view returns (bool);
+    /// @notice The redemption queue of `vault`, served before any exit that skipped it (zero when none).
+    function exitQueue(address vault) external view returns (address);
+}
+
+/// @title IExitQueue
+/// @notice What the registry asks a redemption queue before binding it to a vault.
+interface IExitQueue {
+    /// @notice The vault whose redemptions the queue serves.
+    function vault() external view returns (address);
 }
 
 /// @title ComplianceRegistry
@@ -71,6 +80,12 @@ contract ComplianceRegistry is ProtocolRoleConstants, IComplianceRegistry {
     ///         reserves or pays no claim; what reduces risk stays open.
     mapping(address => bool) public vaultPaused;
 
+    /// @notice The redemption queue of each vault. Liquidity Providers who gave
+    ///         notice through it are served before any exit that skipped it: the
+    ///         vault keeps for the queue the part of its buffer the queued shares
+    ///         are worth.
+    mapping(address => address) public exitQueue;
+
     // --- Events ---
     /// @notice Emitted when a wallet is whitelisted or de-whitelisted.
     event WhitelistUpdated(address indexed user, bool allowed);
@@ -86,6 +101,8 @@ contract ComplianceRegistry is ProtocolRoleConstants, IComplianceRegistry {
     event ApprovedVenueUpdated(address indexed venue, bool approved);
     /// @notice Emitted when a vault is paused or unpaused.
     event VaultPausedSet(address indexed vault, address indexed by, bool paused);
+    /// @notice Emitted when a vault is bound to its redemption queue, or unbound.
+    event ExitQueueSet(address indexed vault, address indexed queue);
 
     // --- Errors ---
     /// @notice Caller lacks the required ProtocolRoles role.
@@ -152,6 +169,23 @@ contract ComplianceRegistry is ProtocolRoleConstants, IComplianceRegistry {
         if (venue == address(0)) revert ComplianceRegistry__InvalidParams();
         approvedVenue[venue] = approved;
         emit ApprovedVenueUpdated(venue, approved);
+    }
+
+    /// @notice Bind a vault to its redemption queue, or unbind it with the zero
+    ///         address. Only OWNER_ROLE.
+    /// @dev The queue gave no priority: who skipped it emptied the buffer before
+    ///      the epoch settled (review N-04). The queue must already be an approved
+    ///      venue and must itself name `vault` as the vault it serves, so the
+    ///      binding cannot point at an address that merely holds shares.
+    /// @param vault Vault whose exits the queue serves
+    /// @param queue Its redemption queue, or the zero address to unbind
+    function setExitQueue(address vault, address queue) external onlyProtocolRole(OWNER_ROLE) {
+        if (vault == address(0)) revert ComplianceRegistry__InvalidParams();
+        if (queue != address(0) && (!approvedVenue[queue] || IExitQueue(queue).vault() != vault)) {
+            revert ComplianceRegistry__InvalidParams();
+        }
+        exitQueue[vault] = queue;
+        emit ExitQueueSet(vault, queue);
     }
 
     // --- Sentinel Actions ---

@@ -8,6 +8,28 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 import {ProtocolRoles, ProtocolRoleConstants} from "./ProtocolRoles.sol";
 
+/// @title IQueuedVault
+/// @notice What the queue reads from the vault it serves: where its gates live.
+interface IQueuedVault {
+    /// @notice The registry that screens holders and carries the vault's pause.
+    function complianceRegistry() external view returns (address);
+    /// @notice The claim manager that holds the vault's exits while a claim is undecided.
+    function claimManager() external view returns (address);
+}
+
+/// @title IExitGates
+/// @notice The questions the queue asks those gates.
+interface IExitGates {
+    /// @notice True when the Sentinel has paused `vault`.
+    function vaultPaused(address vault) external view returns (bool);
+    /// @notice True when the Sentinel has blocked `user`.
+    function isBlocked(address user) external view returns (bool);
+    /// @notice True while a claim against `vault` awaits a decision.
+    function exitsHeld(address vault) external view returns (bool);
+    /// @notice The redemption queue `vault` serves before any other exit.
+    function exitQueue(address vault) external view returns (address);
+}
+
 /// @title RedemptionQueue
 /// @author Anton Carlo Santoro
 /// @notice Periodic-window redemption queue for Institutional LP exits that
@@ -115,6 +137,14 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
     error RQ__BadEpochDuration(uint64 provided);
     /// @notice Caller lacks the required ProtocolRoles role.
     error RQ__Unauthorized(bytes32 role, address caller);
+    /// @notice The vault lets no capital out now (a pause, or a claim awaiting a
+    ///         decision): the epoch waits instead of being settled at zero.
+    error RQ__ExitsHeld();
+    /// @notice The Sentinel has blocked this LP: what it is owed stays here.
+    error RQ__Blocked(address lp);
+    /// @notice The vault is not bound to this queue, so notice given here would
+    ///         earn no priority: the queue takes no requests.
+    error RQ__NotBound();
 
     modifier onlyRole(bytes32 role) {
         if (!protocolRoles.hasRole(role, msg.sender)) revert RQ__Unauthorized(role, msg.sender);
@@ -141,6 +171,11 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
     function requestRedemption(uint256 shares) external nonReentrant returns (uint256 epochId) {
         if (paused) revert RQ__QueuePaused();
         if (shares == 0) revert RQ__ZeroShares();
+        // Notice is worth giving only where the vault serves the queue first
+        // (review N-04). Until governance binds the vault to this queue, an LP
+        // waiting here could be passed by anyone calling the vault directly.
+        address v = address(vault);
+        if (IExitGates(IQueuedVault(v).complianceRegistry()).exitQueue(v) != address(this)) revert RQ__NotBound();
 
         epochId = currentEpochId;
         // Pull escrow first (queue is an approvedVenue, so canReceive passes).
@@ -174,6 +209,10 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
         }
 
         uint256 requested = e.totalSharesRequested;
+        // While the vault holds its exits it would hand back nothing, and those
+        // in this epoch would be settled at zero and lose their place. The epoch
+        // waits for the exits to reopen instead.
+        if (requested > 0 && exitsHeld()) revert RQ__ExitsHeld();
         uint256 settleShares = 0;
         uint256 settleAssets = 0;
         if (requested > 0) {
@@ -216,6 +255,11 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
 
         uint256 userShares = sharesRequested[epochId][msg.sender];
         if (userShares == 0) revert RQ__NothingToClaim();
+        // USDC does not leave to an address the Sentinel has blocked (review
+        // N-03). What it is owed stays here until the block is lifted.
+        if (IExitGates(IQueuedVault(address(vault)).complianceRegistry()).isBlocked(msg.sender)) {
+            revert RQ__Blocked(msg.sender);
+        }
 
         claimed[epochId][msg.sender] = true;
 
@@ -266,6 +310,17 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
     }
 
     // --- Views -------------------------------------------------------------
+
+    /// @notice True while the vault lets no capital out: the Sentinel has paused
+    ///         it, or a claim against it awaits a decision. A matured epoch is
+    ///         not settled meanwhile.
+    /// @return True when settlement has to wait
+    function exitsHeld() public view returns (bool) {
+        address v = address(vault);
+        if (IExitGates(IQueuedVault(v).complianceRegistry()).vaultPaused(v)) return true;
+        address claimManager = IQueuedVault(v).claimManager();
+        return claimManager != address(0) && IExitGates(claimManager).exitsHeld(v);
+    }
 
     /// @notice Timestamp at which the current epoch can be settled.
     function currentEpochMaturesAt() external view returns (uint64) {

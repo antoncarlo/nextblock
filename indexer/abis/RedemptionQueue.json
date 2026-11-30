@@ -356,6 +356,19 @@
   },
   {
     "type": "function",
+    "name": "exitsHeld",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "paused",
     "inputs": [],
     "outputs": [
@@ -652,6 +665,17 @@
   },
   {
     "type": "error",
+    "name": "RQ__Blocked",
+    "inputs": [
+      {
+        "name": "lp",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "RQ__EpochNotMatured",
     "inputs": [
       {
@@ -665,6 +689,16 @@
         "internalType": "uint64"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "RQ__ExitsHeld",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "RQ__NotBound",
+    "inputs": []
   },
   {
     "type": "error",

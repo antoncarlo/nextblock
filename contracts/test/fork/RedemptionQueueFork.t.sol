@@ -103,6 +103,8 @@ contract RedemptionQueueForkTest is Test {
 
         queue = new RedemptionQueue(address(roles), address(vault), EPOCH);
         compliance.setApprovedVenue(address(queue), true);
+        // Bound to its vault, as the deploy does: who gives notice is served first.
+        compliance.setExitQueue(address(vault), address(queue));
         vm.stopPrank();
 
         _fundAndDeposit(lpA);

@@ -77,4 +77,26 @@ export const REDEMPTION_QUEUE_ABI = [
     inputs: [{ name: 'epochId', type: 'uint256' }],
     outputs: [{ name: 'assetsPaid', type: 'uint256' }, { name: 'sharesReturned', type: 'uint256' }],
   },
+  // --- errors a wallet may meet, so a refusal is named instead of shown as raw data ---
+  { type: 'error', name: 'RQ__ZeroShares', inputs: [] },
+  { type: 'error', name: 'RQ__QueuePaused', inputs: [] },
+  { type: 'error', name: 'RQ__NotSettled', inputs: [{ name: 'epochId', type: 'uint256' }] },
+  { type: 'error', name: 'RQ__NothingToClaim', inputs: [] },
+  { type: 'error', name: 'RQ__AlreadyClaimed', inputs: [{ name: 'epochId', type: 'uint256' }] },
+  { type: 'error', name: 'RQ__Blocked', inputs: [{ name: 'lp', type: 'address' }] },
+  { type: 'error', name: 'RQ__NotBound', inputs: [] },
 ] as const;
+
+/** A refusal of the queue in plain words; undefined when the error is not one of its own. */
+export function describeQueueRefusal(message: string): string | undefined {
+  if (message.includes('RQ__NotBound')) {
+    return 'This queue is not bound to its vault yet, so a request here would earn no priority. Requests open once governance binds it.';
+  }
+  if (message.includes('RQ__Blocked')) {
+    return 'This wallet is blocked by the Sentinel. What the queue owes it stays in the queue until the block is lifted.';
+  }
+  if (message.includes('RQ__QueuePaused')) return 'The queue is paused by the Sentinel.';
+  if (message.includes('RQ__AlreadyClaimed')) return 'This epoch has already been claimed.';
+  if (message.includes('RQ__NothingToClaim')) return 'This wallet has no request in that epoch.';
+  return undefined;
+}

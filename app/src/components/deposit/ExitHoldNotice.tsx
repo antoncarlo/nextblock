@@ -5,6 +5,8 @@ import { CLAIM_MANAGER_ABI, COMPLIANCE_REGISTRY_ABI } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
 import { formatDate } from '@/hooks/usePortfolioRegistry';
 
+const ZERO = '0x0000000000000000000000000000000000000000' as const;
+
 export interface ExitHold {
   /** The Sentinel has paused the vault. */
   paused: boolean;
@@ -16,6 +18,11 @@ export interface ExitHold {
   holdUntil: bigint;
   /** True when capital cannot leave the vault for either reason. */
   held: boolean;
+  /**
+   * The redemption queue the vault serves before any direct exit, when the vault is bound
+   * to one. Undefined when it is not, or when the contracts in use do not have the rule.
+   */
+  servedFirst?: `0x${string}`;
 }
 
 /**
@@ -25,47 +32,58 @@ export interface ExitHold {
  * on-chain. When the answer cannot be read (a vault deployed before these rules has
  * neither) nothing is reported as held.
  */
-export function useExitHold(vaultAddress: `0x${string}`): ExitHold {
+export function useExitHold(vaultAddress: `0x${string}` | undefined): ExitHold {
   const { claimManager, complianceRegistry } = useAddresses();
+  const vault = vaultAddress ?? ZERO;
 
+  const registryQuery = { enabled: Boolean(complianceRegistry) && Boolean(vaultAddress) };
   const paused = useReadContract({
     address: complianceRegistry,
     abi: COMPLIANCE_REGISTRY_ABI,
     functionName: 'vaultPaused',
-    args: [vaultAddress],
-    query: { enabled: Boolean(complianceRegistry) },
+    args: [vault],
+    query: registryQuery,
   });
-  const claimQuery = { enabled: Boolean(claimManager) };
+  const queue = useReadContract({
+    address: complianceRegistry,
+    abi: COMPLIANCE_REGISTRY_ABI,
+    functionName: 'exitQueue',
+    args: [vault],
+    query: registryQuery,
+  });
+  const claimQuery = { enabled: Boolean(claimManager) && Boolean(vaultAddress) };
   const heldByClaim = useReadContract({
     address: claimManager,
     abi: CLAIM_MANAGER_ABI,
     functionName: 'exitsHeld',
-    args: [vaultAddress],
+    args: [vault],
     query: claimQuery,
   });
   const open = useReadContract({
     address: claimManager,
     abi: CLAIM_MANAGER_ABI,
     functionName: 'openClaims',
-    args: [vaultAddress],
+    args: [vault],
     query: claimQuery,
   });
   const until = useReadContract({
     address: claimManager,
     abi: CLAIM_MANAGER_ABI,
     functionName: 'holdUntil',
-    args: [vaultAddress],
+    args: [vault],
     query: claimQuery,
   });
 
   const isPaused = paused.data === true;
   const claimHold = heldByClaim.data === true;
+  const boundQueue = typeof queue.data === 'string' && queue.data !== ZERO ? (queue.data as `0x${string}`) : undefined;
   return {
     paused: isPaused,
     claimHold,
     openClaims: typeof open.data === 'bigint' ? open.data : 0n,
     holdUntil: typeof until.data === 'bigint' ? until.data : 0n,
     held: isPaused || claimHold,
+    servedFirst: boundQueue,
   };
 }
 

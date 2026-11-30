@@ -4,7 +4,12 @@ out = "out"
 libs = ["lib"]
 solc = "0.8.24"
 optimizer = true
-optimizer_runs = 200
+# 100 rather than the usual 200: VaultDeployer carries the whole creation code of
+# InsuranceVault and has to stay under the 24,576-byte limit of EIP-170. A lower
+# figure makes every contract a little smaller to deploy and a little dearer to
+# call; on Base the second is negligible and the first is what keeps the vault
+# deployable. `forge build --sizes` in CI fails the build if the margin is gone.
+optimizer_runs = 100
 via_ir = false
 evm_version = "cancun"
 

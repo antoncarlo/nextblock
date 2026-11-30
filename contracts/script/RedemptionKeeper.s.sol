@@ -22,7 +22,8 @@ contract RedemptionKeeper is Script {
         NONE, // settled
         ALREADY_SETTLED,
         NO_REQUESTS,
-        NOT_MATURED
+        NOT_MATURED,
+        EXITS_HELD // the vault lets no capital out now: the epoch waits
     }
 
     function run() external {
@@ -51,6 +52,8 @@ contract RedemptionKeeper is Script {
         if (queue.currentEpochMaturesAt() > uint64(block.timestamp)) {
             return (false, SkipReason.NOT_MATURED);
         }
+        // A pause, or a claim awaiting a decision: settling now would revert.
+        if (queue.exitsHeld()) return (false, SkipReason.EXITS_HELD);
 
         vm.broadcast(pk);
         queue.settleEpoch();

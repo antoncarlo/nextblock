@@ -14,7 +14,9 @@ import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 /// @notice Deploys the periodic-window, pro-rata RedemptionQueue on top of a
 ///         fresh NextBlock stack generation (whose ComplianceRegistry supports
 ///         `approvedVenue`): one queue bound to the deployed vault, plus the
-///         KYC-operator venue approval so the queue can custody escrowed nbUSDC.
+///         KYC-operator venue approval so the queue can custody escrowed nbUSDC,
+///         and the binding that makes the vault serve the queue before any
+///         exit that skipped it.
 ///
 ///         The queue serves only ABOVE-buffer LP exits — within-buffer
 ///         redemptions stay instant on the vault itself. Settlement is driven
@@ -107,6 +109,11 @@ contract DeployRedemptionQueue is Script {
         if (!deployerWasOperator) protocolRoles.grantRole(kycRole, deployer);
         compliance.setApprovedVenue(address(queue), true);
         if (!deployerWasOperator) protocolRoles.revokeRole(kycRole, deployer);
+
+        // 4. Bind the vault to its queue, so who gives notice is served before
+        //    who skips it. Only OWNER_ROLE may do this; the deployer still holds
+        //    it at this point of the staging deploy.
+        compliance.setExitQueue(address(stack.vault()), address(queue));
 
         vm.stopBroadcast();
 

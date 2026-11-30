@@ -5376,6 +5376,25 @@ export const COMPLIANCE_REGISTRY_ABI = [
   },
   {
     "type": "function",
+    "name": "exitQueue",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "investorLimit",
     "inputs": [
       {
@@ -5530,6 +5549,24 @@ export const COMPLIANCE_REGISTRY_ABI = [
         "name": "blocked_",
         "type": "bool",
         "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setExitQueue",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "queue",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "outputs": [],
@@ -5697,6 +5734,25 @@ export const COMPLIANCE_REGISTRY_ABI = [
         "type": "bool",
         "indexed": false,
         "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ExitQueueSet",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "queue",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
       }
     ],
     "anonymous": false
@@ -10837,6 +10893,17 @@ export const CLAIM_MANAGER_ABI = [
         "name": "portfolioId",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ClaimManager__PayeeBlocked",
+    "inputs": [
+      {
+        "name": "payee",
+        "type": "address",
+        "internalType": "address"
       }
     ]
   },

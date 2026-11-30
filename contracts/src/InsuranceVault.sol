@@ -464,6 +464,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         ) return 0;
         uint256 userAssets = _convertToAssets(balanceOf(owner_), Math.Rounding.Floor);
         uint256 available = _availableBuffer();
+        // Who gave notice is served first: the part of the buffer the queued
+        // shares are worth is kept for the redemption queue (review N-04).
+        address queue = complianceRegistry.exitQueue(address(this));
+        if (owner_ != queue) {
+            uint256 kept = _convertToAssets(balanceOf(queue), Math.Rounding.Ceil);
+            available = available > kept ? available - kept : 0;
+        }
         return Math.min(userAssets, available);
     }
 
@@ -484,6 +491,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         override
         checkExpiredPolicies
     {
+        // Money enters only from a screened address. maxDeposit screens the
+        // receiver; a payer who is somebody else is screened here (review N-03).
+        if (caller != receiver) complianceRegistry.requireCanReceive(caller);
+
         _accrueFeesInternal();
 
         super._deposit(caller, receiver, assets, shares);
@@ -495,6 +506,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         override
         checkExpiredPolicies
     {
+        // Proceeds go to the holder or to a screened address, never to one that
+        // was not screened or that the Sentinel has blocked (review N-03).
+        if (receiver != owner_) complianceRegistry.requireCanReceive(receiver);
+
         _accrueFeesInternal();
 
         uint256 available = _availableBuffer();
