@@ -15,12 +15,12 @@ application or otherwise using the platform you accept these Terms.
 ## 1. What NextBlock is
 
 NextBlock is an institutional protocol for tokenizing reinsurance
-portfolios: an insurance tokenization yield layer in which whitelisted
+portfolios: a reinsurance yield layer in which whitelisted
 cedants transfer premium flows into ERC-4626-style USDC vaults whose
 restricted shares (nbUSDC) are held by whitelisted institutional liquidity
 providers. The vault share is a NAV-bearing token; not a stablecoin; not legal
 tender; not redeemable at a fixed 1:1 value; subject to eligibility, vault terms,
-NAV, fees, claims, liquidity and risk of loss (production symbol `nbRV`).
+NAV, fees, claims, liquidity and risk of loss (production symbol nbUSDC).
 Underwriting decisions, capital allocation, claim handling and
 emergency response are separated into distinct on-chain roles bounded by a
 timelock. NextBlock is a technology platform; it is not itself an insurer,
@@ -136,10 +136,9 @@ process.
 
 ## 11. Governing law and disputes
 
-These Terms are governed by the laws of the Federation of Saint Kitts and
-Nevis, without regard to conflict-of-law rules. Any dispute arising out of
+These Terms are governed by the laws of the Commonwealth of The Bahamas, without regard to conflict-of-law rules. Any dispute arising out of
 or in connection with these Terms shall be subject to the exclusive
-jurisdiction of the courts of Saint Kitts and Nevis, unless mandatory law
+jurisdiction of the courts of The Bahamas, unless mandatory law
 of your jurisdiction provides otherwise.
 
 ## 12. Changes and contact

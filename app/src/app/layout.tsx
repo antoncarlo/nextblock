@@ -6,9 +6,9 @@ import { TrackerScript } from '@/components/analytics/TrackerScript';
 import { Analytics } from '@vercel/analytics/react';
 
 export const metadata: Metadata = {
-  title: 'NextBlock | Tokenized Insurance Vaults',
+  title: 'NextBlock | Tokenized Reinsurance Vaults',
   description:
-    'Open infrastructure for tokenized insurance. Diversified vaults backed by on-chain, oracle, and off-chain verified policies.',
+    'Institutional protocol for tokenizing reinsurance portfolios on Base. Syndicate-managed USDC vaults for whitelisted Liquidity Providers.',
   // Base App domain-ownership verification (renders as
   // <meta name="base:app_id" content="…"> in the homepage head).
   other: {

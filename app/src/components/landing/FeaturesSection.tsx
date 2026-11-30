@@ -27,14 +27,14 @@ const solutionCards: SolutionCardData[] = [{
 }, {
   id: "settlement",
   label: "On-Chain Settlement",
-  title: "Real-Time Transparency",
-  content: "Every premium, claim, and distribution settles on Base. Real-time. Transparent. Automated.",
+  title: "On-Chain Transparency",
+  content: "Every premium, claim, and distribution settles on Base. Transparent. Auditable.",
   icon: <AppIcon name="onChain" size={28} />
 }, {
   id: "access",
   label: "Institutional Access",
-  title: "Compliant Custody",
-  content: "Qualified custody. Compliant. Built for institutional capital.",
+  title: "Permissioned by Design",
+  content: "Permissioned access. On-chain compliance. Built for institutional capital.",
   icon: <AppIcon name="custody" size={28} />
 }];
 const FeaturesSection = () => {

@@ -351,7 +351,7 @@ contract DeployStack is Script, ProtocolRoleConstants {
             // Share symbol intentionally avoids a "USDC"/stable connotation: the
             // share is a NAV-bearing reinsurance vault token, not a 1:1 stablecoin.
             factory.createVault(
-                "NextBlock Reinsurance Vault - Balanced", "nbRV-BAL", "Balanced Core", curatorAddr, 2000, 0
+                "NextBlock Reinsurance Vault - Balanced", "nbUSDC-BAL", "Balanced Core", curatorAddr, 2000, 0
             )
         );
         // The deployer held the curator role only to create the vault above.

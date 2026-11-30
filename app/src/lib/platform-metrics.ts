@@ -18,7 +18,7 @@ export interface VaultSnapshot {
   name: string;
   /** Vault NAV in USDC (6dp): balance − UPR − claim reserves − fees, floored. */
   totalAssets: bigint;
-  /** nbRV shares outstanding (18dp). */
+  /** nbUSDC shares outstanding (18dp). */
   totalSupply: bigint;
   /** Free liquidity available for immediate exit, USDC (6dp). */
   availableBuffer: bigint;

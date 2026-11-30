@@ -28,7 +28,7 @@ function CompanyVaultCard({ address }: { address: string }) {
             {vaultName ?? address.slice(0, 10) + '...'}
           </h3>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#9CA3AF', margin: 0 }}>
-            Insurance Vault
+            Reinsurance Vault
           </p>
         </div>
         <span style={{
@@ -109,7 +109,7 @@ export default function MyCompanyPage() {
             Cedant / Reinsurer Authorization Required
           </h2>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', color: '#6B7280', lineHeight: 1.6, marginBottom: '28px' }}>
-            This section is reserved for approved Insurance Companies. Apply to list your insurance portfolio on NextBlock.
+            This section is reserved for approved Reinsurers. Apply to cede a reinsurance portfolio on NextBlock.
           </p>
           <Link className="glass-btn glass-btn-primary"
             href="/app/apply"
@@ -176,7 +176,7 @@ export default function MyCompanyPage() {
                 </svg>
               ),
               title: 'Create Vault',
-              desc: 'Deploy a new ERC-4626 insurance vault',
+              desc: 'Deploy a new ERC-4626 reinsurance vault',
               href: '/app/create-vault',
             },
             {
@@ -247,7 +247,7 @@ export default function MyCompanyPage() {
               No vaults yet
             </p>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: '#9CA3AF', marginBottom: '24px' }}>
-              Create your first insurance vault to start tokenizing your portfolio.
+              Create your first reinsurance vault to start tokenizing your portfolio.
             </p>
             <Link className="glass-btn glass-btn-primary"
               href="/app/create-vault"

@@ -460,7 +460,7 @@ export default function ApplyPage() {
             <div>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#1B3A6B', margin: 0 }}>Your wallet holds UNDERWRITING_CURATOR_ROLE on-chain (Syndicate)</p>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#1B3A6B', opacity: 0.8, margin: '2px 0 0' }}>
-                You can deploy insurance vaults. <Link href="/app/create-vault" style={{ color: '#1B3A6B', fontWeight: 600 }}>Create a vault</Link>
+                You can deploy reinsurance vaults. <Link href="/app/create-vault" style={{ color: '#1B3A6B', fontWeight: 600 }}>Create a vault</Link>
               </p>
             </div>
           </div>
@@ -510,11 +510,11 @@ export default function ApplyPage() {
                   </div>
                 </div>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Tokenize your existing insurance portfolio. Upload policies, set coverage parameters, and access institutional liquidity through NextBlock vaults.
+                  Cede a reinsurance portfolio to a Syndicate-managed vault. Submit the portfolio and its documents, pay ceded premium in USDC, and access institutional capacity.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[
-                    'Create and manage insurance vaults',
+                    'Submit reinsurance portfolios for Syndicate review',
                     'Register and tokenize policy portfolios',
                     'Deposit premiums and manage claims',
                     'Access co-insurance liquidity',
@@ -541,7 +541,7 @@ export default function ApplyPage() {
                   </div>
                   <div>
                     <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Syndicate</p>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>Underwriting — managing agent</p>
+                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>Underwriting manager of a vault</p>
                   </div>
                 </div>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
@@ -549,7 +549,7 @@ export default function ApplyPage() {
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[
-                    'Deploy custom insurance vault strategies',
+                    'Deploy custom reinsurance vault strategies',
                     'Set risk parameters and allocation',
                     'Earn management fees on AUM',
                     'Build track record on-chain',
@@ -580,7 +580,7 @@ export default function ApplyPage() {
                   </div>
                 </div>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Provide capital to tokenized reinsurance vaults. Deposit USDC, receive restricted nbUSDC shares, and earn reinsurance-backed yield with continuous NAV.
+                  Provide capital to tokenized reinsurance vaults. Deposit USDC, receive restricted nbUSDC shares, and earn reinsurance-backed yield with on-chain NAV.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[

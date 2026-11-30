@@ -18,7 +18,7 @@ const ZERO_ADDR = '0x0000000000000000000000000000000000000000' as const;
 
 /**
  * Borrower/lender panel for a permissioned LendingMarket: borrow USDC against
- * restricted nbRV collateral. Renders an explicit "not deployed" state until a
+ * restricted nbUSDC collateral. Renders an explicit "not deployed" state until a
  * market address is configured. The vault share is NAV-bearing, not a stablecoin
  * (see disclaimer).
  */

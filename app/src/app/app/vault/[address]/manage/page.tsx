@@ -32,7 +32,7 @@ interface VerificationOption {
 }
 
 const VERIFICATION_TYPES: VerificationOption[] = [
-  { value: 0, label: 'Permissionless (legacy)', description: 'Legacy verification type — on-chain auto-settlement was removed in Phase 9.5' },
+  { value: 0, label: 'Automatic on-chain (legacy)', description: 'Legacy verification type — on-chain auto-settlement was removed in Phase 9.5' },
   { value: 1, label: 'Oracle Reporter', description: 'Settled by a trusted oracle address' },
   { value: 2, label: 'Insurer Admin', description: 'Manual settlement by the insurer admin' },
 ];
@@ -264,7 +264,7 @@ function RegisterPolicyTab() {
             style={inputStyle}
             type="number"
             step="1"
-            placeholder="0 (permissionless) or oracle value"
+            placeholder="0 (automatic) or oracle value"
             value={form.triggerThreshold}
             onChange={e => setForm(f => ({ ...f, triggerThreshold: e.target.value }))}
           />
@@ -797,7 +797,7 @@ export default function ManageVaultPage() {
           Access Restricted
         </h2>
         <p style={{ fontSize: '14px', color: '#6B7280', fontFamily: "'Inter', sans-serif", marginBottom: '4px' }}>
-          Only the vault manager can access this page.
+          Only the Syndicate of this vault can access this page.
         </p>
         <p style={{ fontSize: '12px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginBottom: '24px' }}>
           Manager: <code>{vaultManager}</code>

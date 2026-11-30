@@ -63,13 +63,13 @@ const OurVisionSection = () => {
 
           {/* Feature Cards Grid */}
           <div className="grid grid-cols-2 gap-4 mb-8">
-            {/* Fully Compliant */}
+            {/* Permissioned Access */}
             <div className="glass-tile" style={{ padding: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#0F1218', marginBottom: '8px' }}>
-                Fully Compliant
+                Permissioned Access
               </h3>
               <p style={{ fontSize: '13px', lineHeight: 1.5, color: '#6A6A6A' }}>
-                Regulatory compliance, whitelisting, transfer restrictions
+                Whitelisting and transfer restrictions, enforced on-chain
               </p>
             </div>
 
@@ -79,7 +79,7 @@ const OurVisionSection = () => {
                 Automated Settlement
               </h3>
               <p style={{ fontSize: '13px', lineHeight: 1.5, color: '#6A6A6A' }}>
-                90-day cycles → seconds. On Base.
+                From 90-day cycles to seconds, on Base
               </p>
             </div>
 
@@ -89,17 +89,17 @@ const OurVisionSection = () => {
                 Transparent Accounting
               </h3>
               <p style={{ fontSize: '13px', lineHeight: 1.5, color: '#6A6A6A' }}>
-                Real-time NAV on-chain
+                Premiums, claims and NAV recorded on-chain
               </p>
             </div>
 
-            {/* Qualified Custody */}
+            {/* Segregated Vaults */}
             <div className="glass-tile" style={{ padding: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#0F1218', marginBottom: '8px' }}>
-                Qualified Custody
+                Segregated Vaults
               </h3>
               <p style={{ fontSize: '13px', lineHeight: 1.5, color: '#6A6A6A' }}>
-                Institutional asset segregation
+                Each vault is its own contract and holds its own assets
               </p>
             </div>
           </div>

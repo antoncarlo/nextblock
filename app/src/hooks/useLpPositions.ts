@@ -10,7 +10,7 @@ export interface LpPosition {
   address: `0x${string}`;
   /** Human vault name; falls back to the share symbol, then the address. */
   name: string;
-  /** nbRV shares held by the wallet in this vault. */
+  /** nbUSDC shares held by the wallet in this vault. */
   shares: bigint;
   /** Shares redeemable right now within the vault's free liquidity buffer. */
   instantRedeemable: bigint;
