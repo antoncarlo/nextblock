@@ -130,7 +130,7 @@ contract ClaimsKeeperTest is Test {
         // the sweep arithmetic below is unchanged.
         vm.startPrank(admin);
         vault.setVaultAllocator(admin);
-        vault.allocateToPortfolio(pid, 1e6);
+        vault.allocateToPortfolio(pid, COVERAGE_150K); // a vault pays claims only up to its line
         vm.stopPrank();
 
         keeper = new ClaimsKeeper();

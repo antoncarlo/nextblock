@@ -110,8 +110,9 @@ contract DemoFlow is Script, ProtocolRoleConstants {
         _step3_kyc();
         _step4_deposit();
         _step5_portfolio();
-        _step6_premium();
-        _step7_allocation();
+        // The vault writes its line first: it takes premium only where it holds one.
+        _step6_allocation();
+        _step7_premium();
         _step8_oracle();
         _step9_claim();
         _step10_bordereau();
@@ -190,16 +191,16 @@ contract DemoFlow is Script, ProtocolRoleConstants {
         console2.log("step 5  portfolio ACTIVE, id:", pid);
     }
 
-    function _step6_premium() internal {
+    function _step7_premium() internal {
         usdc.approve(address(distributor), PREMIUM);
         distributor.receivePremium(pid, PREMIUM);
-        console2.log("step 6  premium received (split + UPR):", PREMIUM);
+        console2.log("step 7  premium received (split + UPR):", PREMIUM);
     }
 
-    function _step7_allocation() internal {
+    function _step6_allocation() internal {
         proposalId = allocator.proposeAllocation(address(vault), pid, ALLOCATION);
         allocator.executeAllocation(proposalId);
-        console2.log("step 7  allocation via VaultAllocator (sole path):", ALLOCATION);
+        console2.log("step 6  allocation via VaultAllocator (sole path):", ALLOCATION);
     }
 
     function _step8_oracle() internal {

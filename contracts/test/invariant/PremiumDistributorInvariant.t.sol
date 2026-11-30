@@ -129,6 +129,10 @@ contract PremiumDistributorInvariantTest is Test {
     address internal managerA = makeAddr("managerA");
     address internal cedant = makeAddr("cedant");
     address internal feeSink = makeAddr("feeSink");
+    address internal lineFunder = makeAddr("lineFunder");
+
+    /// @dev LP capital behind the lines the vault holds on the two books.
+    uint256 internal constant LINE_CAPITAL = 400_000e6;
 
     uint256[] internal portfolioIdsArr;
 
@@ -172,6 +176,24 @@ contract PremiumDistributorInvariantTest is Test {
         portfolioIdsArr.push(_activePortfolio("Premium Marine", 300_000e6));
         distributor.setPortfolioVault(portfolioIdsArr[0], address(vault));
         distributor.setPortfolioVault(portfolioIdsArr[1], address(vault));
+
+        // A vault takes premium only where it holds a line: an LP funds the vault
+        // and the allocator writes a line on each book.
+        roles.grantRole(roles.KYC_OPERATOR_ROLE(), admin);
+        compliance.setWhitelist(lineFunder, true);
+        compliance.setKycExpiry(lineFunder, uint64(block.timestamp + 3650 days));
+        usdc.mint(lineFunder, LINE_CAPITAL);
+        vault.setVaultAllocator(admin);
+        vm.stopPrank();
+
+        vm.startPrank(lineFunder);
+        usdc.approve(address(vault), LINE_CAPITAL);
+        vault.deposit(LINE_CAPITAL, lineFunder);
+        vm.stopPrank();
+
+        vm.startPrank(admin);
+        vault.allocateToPortfolio(portfolioIdsArr[0], 100_000e6);
+        vault.allocateToPortfolio(portfolioIdsArr[1], 100_000e6);
         vm.stopPrank();
 
         handler = new PremiumDistributorHandler(
@@ -262,6 +284,11 @@ contract PremiumDistributorInvariantTest is Test {
     /// @notice The forwarded LP quota fully reconciles with the vault's USDC
     ///         (no LP deposits and zero vault fee in this harness).
     function invariant_lpQuotaReachesVault() public view {
-        assertEq(usdc.balanceOf(address(vault)), handler.ghost_lpForwarded(), "vault USDC != forwarded LP quota");
+        // The vault also holds the LP capital behind its lines, which no handler moves.
+        assertEq(
+            usdc.balanceOf(address(vault)) - LINE_CAPITAL,
+            handler.ghost_lpForwarded(),
+            "vault USDC != forwarded LP quota"
+        );
     }
 }

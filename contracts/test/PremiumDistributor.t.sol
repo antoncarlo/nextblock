@@ -31,6 +31,9 @@ contract PremiumDistributorTest is Test {
     address public managerA = makeAddr("managerA");
     address public cedant = makeAddr("cedant");
     address public lp = makeAddr("institutionalLP");
+
+    /// @dev LP capital behind the line the vault holds on the portfolio.
+    uint256 constant LINE_DEPOSIT = 200_000e6;
     address public attacker = makeAddr("attacker");
     address public feeTreasury = makeAddr("feeTreasury");
     address public syndicateAccount = makeAddr("syndicateAccount");
@@ -117,6 +120,19 @@ contract PremiumDistributorTest is Test {
         vm.startPrank(admin);
         usdc.mint(cedant, 10_000_000e6);
         vm.stopPrank();
+
+        // A vault takes premium only where it holds a line: an LP funds the
+        // vault and the allocator writes a line on the portfolio.
+        vm.startPrank(admin);
+        usdc.mint(lp, LINE_DEPOSIT);
+        vault.setVaultAllocator(admin);
+        vm.stopPrank();
+        vm.startPrank(lp);
+        usdc.approve(address(vault), LINE_DEPOSIT);
+        vault.deposit(LINE_DEPOSIT, lp);
+        vm.stopPrank();
+        vm.prank(admin);
+        vault.allocateToPortfolio(pid, 100_000e6);
     }
 
     function _receive(uint256 amount) internal {
@@ -203,7 +219,7 @@ contract PremiumDistributorTest is Test {
 
         assertEq(distributor.accruedProtocolFees(), 1_500e6);
         assertEq(distributor.accruedUnderwritingFees(), 10_000e6);
-        assertEq(usdc.balanceOf(address(vault)), 88_500e6);
+        assertEq(usdc.balanceOf(address(vault)), LINE_DEPOSIT + 88_500e6);
 
         // Conservation: distributor holds exactly the accrued fees
         assertEq(
@@ -361,9 +377,10 @@ contract PremiumDistributorTest is Test {
         (, uint256 upr,,,,,,) = vault.getVaultAccounting();
         assertEq(upr, 88_500e6);
 
-        // Withdrawals cannot consume premium cash
+        // Withdrawals cannot consume premium cash, nor the capital behind the
+        // line: what can leave is the LP capital outside the 100K line.
         uint256 maxW = vault.maxWithdraw(lp);
-        assertLe(maxW, 50_000e6);
+        assertEq(maxW, LINE_DEPOSIT + 50_000e6 - 100_000e6);
 
         // Half the coverage window elapses -> ~half earned
         vm.warp(uint256(inception) + 182 days + 12 hours); // 182.5 days = half of 365

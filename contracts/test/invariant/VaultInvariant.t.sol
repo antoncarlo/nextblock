@@ -130,6 +130,9 @@ contract VaultHandler is Test {
         usdc.mint(cedant, amount);
         vm.stopPrank();
 
+        // A vault takes premium only where it holds a line.
+        if (!_ensureLine(pid)) return;
+
         uint256 vaultBefore = usdc.balanceOf(address(vault));
 
         vm.startPrank(cedant);
@@ -215,7 +218,9 @@ contract VaultHandler is Test {
         // put the vault on risk here when it is not already: otherwise this
         // handler would revert or silently no-op on most runs, and the claim
         // invariants would quietly stop asserting over anything at all.
-        if (!vault.underwrites(pid)) {
+        // A vault pays only up to the line it holds, and a paid claim uses the
+        // line up: write one whenever there is none.
+        if (vault.portfolioAllocation(pid) == 0) {
             uint256 room = _maxAllocatorRoom(pid);
             if (room == 0) return;
             vm.prank(allocator);
@@ -223,6 +228,9 @@ contract VaultHandler is Test {
             vm.prank(allocator);
             vaultAllocator.executeAllocation(bindProp);
         }
+
+        amount = _withinLineAndCover(pid, amount, pf.coverageLimit);
+        if (amount == 0) return;
 
         if (!claimManager.parametricEligible(pid)) {
             vm.prank(admin);
@@ -240,6 +248,28 @@ contract VaultHandler is Test {
 
         claimManager.executeClaim(claimId);
         ghost_payouts += amount;
+    }
+
+    /// @dev Write a line on the portfolio when the vault holds none. False when
+    ///      the allocator has no room for one.
+    function _ensureLine(uint256 pid) internal returns (bool) {
+        if (vault.portfolioAllocation(pid) != 0) return true;
+        uint256 room = _maxAllocatorRoom(pid);
+        if (room == 0) return false;
+        vm.prank(allocator);
+        uint256 prop = vaultAllocator.proposeAllocation(address(vault), pid, room);
+        vm.prank(allocator);
+        vaultAllocator.executeAllocation(prop);
+        return true;
+    }
+
+    /// @dev The claim stays within the line the vault holds and within what is
+    ///      left of the cover. A helper of its own: the handler has no stack left.
+    function _withinLineAndCover(uint256 pid, uint256 amount, uint256 coverageLimit) internal view returns (uint256) {
+        uint256 line = vault.portfolioAllocation(pid);
+        uint256 coverLeft = coverageLimit - claimManager.approvedByPortfolio(pid);
+        uint256 cap = line < coverLeft ? line : coverLeft;
+        return amount > cap ? cap : amount;
     }
 
     uint256 private claimId_salt = 1;

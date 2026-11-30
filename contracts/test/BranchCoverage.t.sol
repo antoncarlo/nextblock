@@ -49,7 +49,7 @@ contract BranchCoverageTest is Test {
     uint256 constant DEPOSIT_200K = 200_000e6;
     uint256 constant COVERAGE_150K = 150_000e6;
     /// @dev Nominal line that binds the vault to the portfolio in setUp.
-    uint256 internal constant ON_RISK_LINE = 1e6;
+    uint256 internal constant ON_RISK_LINE = 100_000e6; // a vault pays claims only up to its line
     uint256 constant CLAIM_50K = 50_000e6;
     bytes32 constant EVIDENCE = keccak256("evidence");
     bytes32 constant AI_SOURCE = keccak256("ai-source");

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAccount, useReadContract, useWaitForTransactionReceipt, useWriteContract } from 'wagmi';
 import { erc20Abi } from 'viem';
 import {
+  INSURANCE_VAULT_ABI,
   PREMIUM_DISTRIBUTOR_ABI,
 } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
@@ -227,6 +228,26 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
   const boundVault = typeof boundRaw === 'string' ? boundRaw : ZERO;
   const notBound = boundVault === ZERO;
 
+  // A vault covers a portfolio only up to the line it holds on it, and takes premium only
+  // where it holds one. Vaults deployed before that rule do not have `entryAssets`: for
+  // them the check is skipped, because their contract would accept the payment.
+  const vaultRead = {
+    address: notBound ? undefined : (boundVault as `0x${string}`),
+    abi: INSURANCE_VAULT_ABI,
+  } as const;
+  const { data: lineRaw } = useReadContract({
+    ...vaultRead,
+    functionName: 'portfolioAllocation',
+    args: chosen ? [BigInt(chosen)] : undefined,
+    query: { enabled: Boolean(chosen) && !notBound },
+  });
+  const { data: entryAssetsRaw } = useReadContract({
+    ...vaultRead,
+    functionName: 'entryAssets',
+    query: { enabled: !notBound },
+  });
+  const noLine = !notBound && typeof entryAssetsRaw === 'bigint' && lineRaw === 0n;
+
   // The split comes from the contract. Reimplementing its rounding here would
   // eventually disagree with it, and this number is what people act on.
   const { data: splitRaw } = useReadContract({
@@ -291,7 +312,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
 
   const busy = approvePending || payPending;
   const error = payError ?? approveError;
-  const disabled = busy || !chosen || gross <= 0n || notEnough || notBound;
+  const disabled = busy || !chosen || gross <= 0n || notEnough || notBound || noLine;
 
   function pay() {
     if (disabled) return;
@@ -370,6 +391,13 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
         <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
           This portfolio is not bound to a vault yet, so the payment would revert with{' '}
           <code>VaultNotSet</code>. The curator binds it first.
+        </p>
+      )}
+      {noLine && (
+        <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
+          The vault has not written a line on this portfolio yet. A vault takes premium only
+          where it holds a line, so the payment would be refused. It can be paid once the vault
+          has allocated capital to the portfolio.
         </p>
       )}
 

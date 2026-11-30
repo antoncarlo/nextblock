@@ -99,6 +99,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Portfolios on which the cedant may submit PARAMETRIC claims.
     mapping(uint256 => bool) public parametricEligible;
 
+    /// @notice Claims approved on each portfolio, reserved or paid, in USDC. It
+    ///         never exceeds the portfolio's cover. A claim rejected after
+    ///         approval gives its amount back.
+    mapping(uint256 => uint256) public approvedByPortfolio;
+
     // --- Events ---
     /// @notice Emitted when a cedant submits a claim.
     event ClaimSubmitted(
@@ -167,6 +172,10 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     error ClaimManager__VaultDoesNotUnderwrite(address vault, uint256 portfolioId);
     /// @notice The portfolio is not enabled for parametric claims.
     error ClaimManager__ParametricNotEnabled(uint256 portfolioId);
+    /// @notice Approving this claim would take the portfolio's claims past its cover.
+    error ClaimManager__CumulativeExceedsCoverage(uint256 portfolioId, uint256 approvedTotal, uint256 coverageLimit);
+    /// @notice The claim is larger than the line the vault holds on the portfolio.
+    error ClaimManager__ExceedsVaultLine(address vault, uint256 portfolioId, uint256 approvedAmount, uint256 line);
 
     // --- Modifiers ---
     modifier onlyProtocolRole(bytes32 role) {
@@ -375,7 +384,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     ///         PARAMETRIC: limited objective-trigger path; no assessment is
     ///         required, but its own challenge window must have elapsed, and
     ///         committee approval and freeze checks still apply.
+    ///         The claims approved on a portfolio never add up past its cover,
+    ///         and a claim never exceeds the line the paying vault holds on it.
     ///         The vault's reservePortfolioClaim enforces solvency (insolvency guard).
+    /// @param claimId Claim to approve
+    /// @param approvedAmount Amount approved, at most the amount requested
     function approveClaim(uint256 claimId, uint256 approvedAmount) external onlyProtocolRole(CLAIMS_COMMITTEE_ROLE) {
         Claim storage c = _getClaim(claimId);
         if (c.frozen) revert ClaimManager__ClaimFrozenError(claimId);
@@ -398,8 +411,24 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
             revert ClaimManager__DisputeWindowActive(claimId, c.challengeDeadline);
         }
 
+        // Each claim is within the cover on its own; together they must be too,
+        // or a portfolio could be claimed on several times over (review N-02).
+        uint256 coverageLimit = portfolioRegistry.getPortfolio(c.portfolioId).coverageLimit;
+        uint256 approvedTotal = approvedByPortfolio[c.portfolioId] + approvedAmount;
+        if (approvedTotal > coverageLimit) {
+            revert ClaimManager__CumulativeExceedsCoverage(c.portfolioId, approvedTotal, coverageLimit);
+        }
+        // Each vault covers only its share: the line it allocated to the
+        // portfolio. The reserve consumes the line, so a later claim finds only
+        // what is left of it.
+        uint256 line = InsuranceVault(c.vault).portfolioAllocation(c.portfolioId);
+        if (approvedAmount > line) {
+            revert ClaimManager__ExceedsVaultLine(c.vault, c.portfolioId, approvedAmount, line);
+        }
+
         c.status = ClaimStatus.APPROVED;
         c.approvedAmount = approvedAmount;
+        approvedByPortfolio[c.portfolioId] = approvedTotal;
 
         // Vault enforces solvency: reverts if the reserve is not fully backed.
         InsuranceVault(c.vault).reservePortfolioClaim(claimId, c.portfolioId, approvedAmount);
@@ -424,6 +453,7 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
 
         if (c.status == ClaimStatus.APPROVED) {
             InsuranceVault(c.vault).releasePortfolioClaimReserve(claimId, c.portfolioId, c.approvedAmount);
+            approvedByPortfolio[c.portfolioId] -= c.approvedAmount;
             c.approvedAmount = 0;
         }
 

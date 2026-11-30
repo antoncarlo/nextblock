@@ -3012,6 +3012,17 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "error",
+    "name": "InsuranceVault__NoLineOnPortfolio",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "InsuranceVault__NotACurator",
     "inputs": [
       {
@@ -9877,6 +9888,25 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "function",
+    "name": "approvedByPortfolio",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "attachAssessment",
     "inputs": [
       {
@@ -10625,6 +10655,27 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "error",
+    "name": "ClaimManager__CumulativeExceedsCoverage",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "approvedTotal",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "coverageLimit",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "ClaimManager__DisputeWindowActive",
     "inputs": [
       {
@@ -10636,6 +10687,32 @@ export const CLAIM_MANAGER_ABI = [
         "name": "challengeDeadline",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ClaimManager__ExceedsVaultLine",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "approvedAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "line",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ]
   },

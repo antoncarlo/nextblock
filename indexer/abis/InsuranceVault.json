@@ -2409,6 +2409,17 @@
   },
   {
     "type": "error",
+    "name": "InsuranceVault__NoLineOnPortfolio",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "InsuranceVault__NotACurator",
     "inputs": [
       {

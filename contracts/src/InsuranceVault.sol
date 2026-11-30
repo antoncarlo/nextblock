@@ -249,6 +249,8 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     error InsuranceVault__ClaimReserveUnderflow(uint256 requested, uint256 reserved);
     /// @notice Premium portfolio tracking is at MAX_PREMIUM_PORTFOLIOS.
     error InsuranceVault__PremiumQueueFull(uint256 maxItems);
+    /// @notice The vault holds no line on the portfolio, so it takes no premium for it.
+    error InsuranceVault__NoLineOnPortfolio(uint256 portfolioId);
 
     // --- Modifiers ---
     /// @dev Reverts unless msg.sender holds `role` in the central ProtocolRoles manager.
@@ -655,6 +657,9 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
         if (!portfolioRegistry.isAllocatable(portfolioId)) {
             revert InsuranceVault__PortfolioNotAllocatable(portfolioId);
         }
+        // A vault covers only the line it allocated, so it takes premium only
+        // where it holds one: premium with no line would buy no cover.
+        if (portfolioAllocation[portfolioId] == 0) revert InsuranceVault__NoLineOnPortfolio(portfolioId);
 
         _accrueFeesInternal();
 
@@ -667,12 +672,6 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
             _premiumPortfolioIds.push(portfolioId);
         }
         totalPremiumReceived += amount;
-        // Taking premium for a portfolio is the other way a vault goes on risk
-        // for it: the LP quota is consideration for bearing those losses.
-        if (!underwrites[portfolioId]) {
-            underwrites[portfolioId] = true;
-            emit PortfolioUnderwritten(portfolioId);
-        }
 
         IERC20(asset()).safeTransferFrom(msg.sender, address(this), amount);
 

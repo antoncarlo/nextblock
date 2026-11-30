@@ -59,7 +59,14 @@ contract CommitteeAgent is BaseAgent {
         }
 
         bool wasFrozen = c.frozen;
-        uint256 amount = _bounded(amountSeed, 1, c.requestedAmount);
+        // A committee approves what the paying vault covers: its line on the book.
+        uint256 line = InsuranceVault(c.vault).portfolioAllocation(c.portfolioId);
+        uint256 cap = c.requestedAmount < line ? c.requestedAmount : line;
+        if (cap == 0) {
+            _record(this.approveWithin.selector, false);
+            return;
+        }
+        uint256 amount = _bounded(amountSeed, 1, cap);
 
         // A committee decides after the challenge window, never inside it.
         if (block.timestamp <= c.challengeDeadline) vm.warp(uint256(c.challengeDeadline) + 1);

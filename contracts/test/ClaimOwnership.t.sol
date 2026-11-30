@@ -51,7 +51,7 @@ contract ClaimOwnershipTest is Test {
     uint256 internal constant COVERAGE = 1_000_000e6;
     /// @dev Nominal premium: puts the vault on risk for a book so the claim-vault
     ///      binding is satisfied and the role gate is what these tests measure.
-    uint256 internal constant ON_RISK_PREMIUM = 1_000e6;
+    uint256 internal constant ON_RISK_LINE = 1_000e6;
 
     function setUp() public {
         vm.startPrank(governance);
@@ -211,15 +211,25 @@ contract ClaimOwnershipTest is Test {
         vm.prank(curator);
         portfolios.activatePortfolio(pid);
 
-        // The vault takes the book's premium, which is what binds it as the payer
+        // The vault writes a line on the book, which is what binds it as the payer
         // for claims on that book. These tests are about WHO may claim on a
         // portfolio, so both books must be on risk for the role gate — and not
         // the claim-vault binding — to be the thing actually under test.
+        // A line needs capital behind it: an LP funds the vault first.
+        address funder = makeAddr(string.concat("funder-", name));
+        vm.startPrank(kycKey);
+        compliance.setWhitelist(funder, true);
+        compliance.setKycExpiry(funder, uint64(block.timestamp + 3650 days));
+        vm.stopPrank();
+        vm.prank(governance);
+        usdc.mint(funder, 10 * ON_RISK_LINE);
+        vm.startPrank(funder);
+        usdc.approve(address(vault), 10 * ON_RISK_LINE);
+        vault.deposit(10 * ON_RISK_LINE, funder);
+        vm.stopPrank();
         vm.startPrank(governance);
-        roles.grantRole(roles.PREMIUM_DEPOSITOR_ROLE(), governance);
-        usdc.mint(governance, ON_RISK_PREMIUM);
-        usdc.approve(address(vault), ON_RISK_PREMIUM);
-        vault.recordPortfolioPremium(pid, ON_RISK_PREMIUM);
+        vault.setVaultAllocator(governance);
+        vault.allocateToPortfolio(pid, ON_RISK_LINE);
         vm.stopPrank();
     }
 }

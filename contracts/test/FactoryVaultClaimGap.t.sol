@@ -122,8 +122,10 @@ contract FactoryVaultClaimGapTest is Test {
         portfolios.startReview(pid);
         portfolios.approvePortfolio(pid, 6_500);
         portfolios.activatePortfolio(pid);
-        // Premium puts this vault on risk for the portfolio, satisfying the F-07
-        // claim-vault binding.
+        // A line puts this vault on risk for the portfolio, satisfying the F-07
+        // claim-vault binding; with the line in place it takes the premium.
+        newVault.setVaultAllocator(deployer);
+        newVault.allocateToPortfolio(pid, CLAIM);
         roles.grantRole(roles.PREMIUM_DEPOSITOR_ROLE(), deployer);
         deal(address(usdc), deployer, PREMIUM);
         usdc.approve(address(newVault), PREMIUM);
