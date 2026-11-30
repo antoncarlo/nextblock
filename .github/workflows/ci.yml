@@ -187,13 +187,26 @@ jobs:
           version: v1.8.3
 
       # The release download is the one step here that waits on a third party. It has
-      # answered HTTP 500 on a run whose code was fine, so a failure gets one more try.
+      # answered HTTP 500 on a run whose code was fine, and once failed twice half a
+      # minute apart, so a failure gets two more tries, the last after a longer wait.
       - name: Wait before retrying the Foundry download
         if: steps.foundry.outcome == 'failure'
         run: sleep 30
 
       - name: Install Foundry (retry)
+        id: foundry_retry
         if: steps.foundry.outcome == 'failure'
+        uses: foundry-rs/foundry-toolchain@v1
+        continue-on-error: true
+        with:
+          version: v1.8.3
+
+      - name: Wait longer before the last try
+        if: steps.foundry_retry.outcome == 'failure'
+        run: sleep 120
+
+      - name: Install Foundry (last try)
+        if: steps.foundry_retry.outcome == 'failure'
         uses: foundry-rs/foundry-toolchain@v1
         with:
           version: v1.8.3
@@ -250,13 +263,26 @@ jobs:
           version: v1.8.3
 
       # The release download is the one step here that waits on a third party. It has
-      # answered HTTP 500 on a run whose code was fine, so a failure gets one more try.
+      # answered HTTP 500 on a run whose code was fine, and once failed twice half a
+      # minute apart, so a failure gets two more tries, the last after a longer wait.
       - name: Wait before retrying the Foundry download
         if: steps.foundry.outcome == 'failure'
         run: sleep 30
 
       - name: Install Foundry (retry)
+        id: foundry_retry
         if: steps.foundry.outcome == 'failure'
+        uses: foundry-rs/foundry-toolchain@v1
+        continue-on-error: true
+        with:
+          version: v1.8.3
+
+      - name: Wait longer before the last try
+        if: steps.foundry_retry.outcome == 'failure'
+        run: sleep 120
+
+      - name: Install Foundry (last try)
+        if: steps.foundry_retry.outcome == 'failure'
         uses: foundry-rs/foundry-toolchain@v1
         with:
           version: v1.8.3
