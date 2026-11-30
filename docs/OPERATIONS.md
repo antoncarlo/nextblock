@@ -217,6 +217,11 @@ Available levers (contract -> function):
   `acknowledgeDeviation(vault)`.
 - PortfolioRegistry: `pausePortfolio(id)` / `unpausePortfolio(id)`.
 - ComplianceRegistry: `setBlocked(address,true)` (freezes an address).
+- ComplianceRegistry: `setVaultPaused(vault,true)` / `setVaultPaused(vault,false)`
+  (stops a whole vault: no deposit, no withdrawal, no new line, no premium,
+  no claim reserve or payment, no fee withdrawal; taking a line back and
+  releasing the reserve of a rejected claim stay open). Present from the next
+  contract generation: the vault deployed today has no pause.
 - AdapterRegistry: `disableAdapter(adapterId)`.
 - ClaimManager: `disputeClaim(id, reason)`, `freezeClaim(id)` /
   `unfreezeClaim(id)`.
@@ -227,6 +232,8 @@ Verification of pause state (read-only):
 RPC=https://sepolia.base.org
 cast call <navOracle> "vaultFeedPaused(address)(bool)" <vault> --rpc-url $RPC
 cast call <portfolioRegistry> "getPortfolio(uint256)" <id> --rpc-url $RPC   # status enum: 4 = PAUSED
+cast call <complianceRegistry> "vaultPaused(address)(bool)" <vault> --rpc-url $RPC   # next generation only
+cast call <claimManager> "exitsHeld(address)(bool)" <vault> --rpc-url $RPC       # next generation only: true while a claim holds the exits
 ```
 
 Criteria to pause: stale or deviating NAV beyond policy, suspicious claim

@@ -4,7 +4,6 @@ pragma solidity ^0.8.24;
 import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
@@ -14,6 +13,12 @@ import {ClaimReceipt} from "./ClaimReceipt.sol";
 import {ProtocolRoles, ProtocolRoleConstants} from "./ProtocolRoles.sol";
 import {IComplianceRegistry} from "./ComplianceRegistry.sol";
 import {PortfolioRegistry} from "./PortfolioRegistry.sol";
+
+/// @notice What the vault asks its claim manager before letting capital out.
+interface IClaimHold {
+    /// @notice True while a claim against `vault` awaits a decision.
+    function exitsHeld(address vault) external view returns (bool);
+}
 
 /// @title InsuranceVault
 /// @notice ERC-4626 vault holding investor deposits + insurer premiums.
@@ -27,9 +32,9 @@ import {PortfolioRegistry} from "./PortfolioRegistry.sol";
 ///      Access control: every permissioned function is gated on-chain through the
 ///      central ProtocolRoles manager. Per-vault identity bindings (vaultManager,
 ///      insurerAdmin, oracleReporter) are preserved on top of the global roles.
-///      Ownable is retained ONLY for owner() ABI compatibility with the frontend;
-///      no function is gated by onlyOwner.
-contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConstants {
+///      `owner` is a fixed label kept for ABI compatibility: the address named at
+///      creation. It gates nothing and cannot be transferred.
+contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     using SafeERC20 for IERC20;
     using Math for uint256;
 
@@ -166,6 +171,10 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     ///         claims (Phase 7 ClaimManager). Set by OWNER_ROLE.
     address public claimManager;
 
+    /// @notice The address named as owner when the vault was created. A label: it
+    ///         holds no power here, every permission comes from ProtocolRoles.
+    address public immutable owner;
+
     /// @notice The only contract allowed to allocate/deallocate portfolio
     ///         exposure (Phase 9.5 hardening: the VaultAllocator strategy layer).
     ///         Set by OWNER_ROLE. Closes the direct-ALLOCATOR_ROLE bypass: every
@@ -251,6 +260,8 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     error InsuranceVault__PremiumQueueFull(uint256 maxItems);
     /// @notice The vault holds no line on the portfolio, so it takes no premium for it.
     error InsuranceVault__NoLineOnPortfolio(uint256 portfolioId);
+    /// @notice The Sentinel has paused this vault: it moves no funds.
+    error InsuranceVault__Paused();
 
     // --- Modifiers ---
     /// @dev Reverts unless msg.sender holds `role` in the central ProtocolRoles manager.
@@ -308,7 +319,8 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     }
 
     /// @notice Deploys the vault from packed init params (EIP-170-friendly) and wires registries, compliance and roles.
-    constructor(VaultInitParams memory p) ERC4626(p.asset) ERC20(p.name, p.symbol) Ownable(p.owner) {
+    constructor(VaultInitParams memory p) ERC4626(p.asset) ERC20(p.name, p.symbol) {
+        owner = p.owner;
         if (p.protocolRoles == address(0)) revert InsuranceVault__InvalidParams();
         // Compliance and portfolio registries are mandatory: RWA shares cannot be ungated.
         if (p.complianceRegistry == address(0) || p.portfolioRegistry == address(0)) {
@@ -361,7 +373,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     /// @param receiver Address that would receive the shares
     /// @return Maximum USDC the receiver may deposit now
     function maxDeposit(address receiver) public view override returns (uint256) {
-        if (!complianceRegistry.canReceive(receiver)) return 0;
+        if (!complianceRegistry.canReceive(receiver) || _paused()) return 0;
 
         uint256 assetsNow = entryAssets();
         if (assetsNow == 0 && totalSupply() != 0) return 0;
@@ -444,7 +456,12 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
 
     /// @notice Cap withdrawals at available buffer. Blocked addresses are frozen.
     function maxWithdraw(address owner_) public view override returns (uint256) {
-        if (complianceRegistry.isBlocked(owner_)) return 0;
+        // No capital leaves a paused vault, nor one with a claim awaiting a
+        // decision: leaving then would hand the loss to those who stay (N-05).
+        if (
+            complianceRegistry.isBlocked(owner_) || _paused()
+                || (claimManager != address(0) && IClaimHold(claimManager).exitsHeld(address(this)))
+        ) return 0;
         uint256 userAssets = _convertToAssets(balanceOf(owner_), Math.Rounding.Floor);
         uint256 available = _availableBuffer();
         return Math.min(userAssets, available);
@@ -539,6 +556,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
             revert InsuranceVault__PolicyNotInVault(policyId);
         }
         if (amount == 0) revert InsuranceVault__InvalidParams();
+        _notPaused();
 
         _accrueFeesInternal();
 
@@ -584,6 +602,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     /// @param portfolioId Portfolio id in the PortfolioRegistry
     /// @param amount USDC amount to commit (6 decimals)
     function allocateToPortfolio(uint256 portfolioId, uint256 amount) external onlyVaultAllocator checkExpiredPolicies {
+        _notPaused();
         if (amount == 0) revert InsuranceVault__InvalidParams();
         if (!portfolioRegistry.isAllocatable(portfolioId)) {
             revert InsuranceVault__PortfolioNotAllocatable(portfolioId);
@@ -660,6 +679,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
         // A vault covers only the line it allocated, so it takes premium only
         // where it holds one: premium with no line would buy no cover.
         if (portfolioAllocation[portfolioId] == 0) revert InsuranceVault__NoLineOnPortfolio(portfolioId);
+        _notPaused();
 
         _accrueFeesInternal();
 
@@ -739,6 +759,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     ///         released (capital converts from underwriting commitment to reserve).
     function reservePortfolioClaim(uint256 claimId, uint256 portfolioId, uint256 amount) external onlyClaimManager {
         if (amount == 0) revert InsuranceVault__InvalidParams();
+        _notPaused();
 
         _accrueFeesInternal();
 
@@ -789,6 +810,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
         if (amount > totalPendingClaims) {
             revert InsuranceVault__ClaimReserveUnderflow(amount, totalPendingClaims);
         }
+        _notPaused();
 
         _accrueFeesInternal();
 
@@ -811,6 +833,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     /// @notice Withdraw accumulated fees to a recipient. Only OWNER_ROLE.
     /// @param recipient Address to receive the fees
     function claimFees(address recipient) external onlyProtocolRole(OWNER_ROLE) {
+        _notPaused();
         _accrueFeesInternal();
 
         uint256 fees = accumulatedFees;
@@ -1011,6 +1034,17 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
         if (nowTs >= pf.expiryTime) return 0;
         if (nowTs <= pf.inceptionTime) return amt;
         return Math.mulDiv(amt, pf.expiryTime - nowTs, pf.expiryTime - pf.inceptionTime, Math.Rounding.Ceil);
+    }
+
+    /// @dev Reverts while the Sentinel holds this vault paused (review N-06). The
+    ///      switch lives in the ComplianceRegistry, with the Sentinel's controls.
+    function _notPaused() internal view {
+        if (_paused()) revert InsuranceVault__Paused();
+    }
+
+    /// @dev True while the Sentinel holds this vault paused.
+    function _paused() internal view returns (bool) {
+        return complianceRegistry.vaultPaused(address(this));
     }
 
     /// @dev Calculate accrued fees using pre-fee basis to break circularity.
