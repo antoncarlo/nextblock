@@ -26,6 +26,11 @@ export interface PolicyEntry {
   inception: bigint;
   /** Coverage end, unix seconds. */
   expiry: bigint;
+  /**
+   * When the premium was collected, unix seconds. Left out, it was collected by the time
+   * the cover began.
+   */
+  collectedAt?: bigint;
 }
 
 export interface ShadowState {
@@ -58,7 +63,11 @@ export function emptyState(): ShadowState {
  *
  * The rule, stated before any arithmetic: premium belongs to the period it
  * covers. On the day a policy incepts none of it has been earned; at expiry
- * all of it has; in between it accrues with time elapsed. Until it is earned
+ * all of it has; in between it accrues with time elapsed. A premium collected
+ * after the cover began is earned over what remains of the cover from the day
+ * it is collected: none of it is earned on receipt, or the holders of that day
+ * would be handed, in one stroke, a yield for risk they did not all carry —
+ * and a depositor of a moment before would take a part of it. Until it is earned
  * it is a liability — money held against cover still owed — and counting it as
  * yield would report a profit that has not happened and let an early redeemer
  * take capital that is reserved for a later claim.
@@ -68,12 +77,14 @@ export function unearnedPremium(state: ShadowState, now: bigint): bigint {
 
   for (const p of state.policies) {
     if (now >= p.expiry) continue; // fully earned
-    if (now <= p.inception) {
+    // Earning starts with the cover, or with the collection if that came later.
+    const from = p.collectedAt !== undefined && p.collectedAt > p.inception ? p.collectedAt : p.inception;
+    if (now <= from) {
       total += p.premium; // nothing earned yet
       continue;
     }
 
-    const span = p.expiry - p.inception;
+    const span = p.expiry - from;
     if (span <= 0n) continue; // degenerate policy earns immediately
 
     const remaining = p.expiry - now;

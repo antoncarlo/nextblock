@@ -141,8 +141,15 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     mapping(uint256 => bool) private _portfolioTracked;
 
     /// @notice LP-quota premium received per portfolio via the PremiumDistributor.
-    ///         Earned linearly over the portfolio coverage window (UPR accounting).
+    ///         Each amount is earned in a straight line from the moment it is
+    ///         collected to the end of the cover (UPR accounting).
     mapping(uint256 => uint256) public portfolioPremium;
+
+    /// @dev What a portfolio's premium had left to earn when premium was last
+    ///      collected for it, and that moment. From there it is earned in a
+    ///      straight line to the end of the cover.
+    mapping(uint256 => uint256) private _premiumUnearned;
+    mapping(uint256 => uint64) private _premiumUnearnedFrom;
 
     uint256[] private _premiumPortfolioIds;
     mapping(uint256 => bool) private _premiumPortfolioTracked;
@@ -698,6 +705,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
         _accrueFeesInternal();
 
+        // The premium is earned from now to the end of the cover, not from its
+        // start. Earned from the start, a premium collected mid-cover was partly
+        // earned at once: the share price jumped in this transaction, and whoever
+        // had deposited a moment before took part of it (review N-08).
+        _premiumUnearned[portfolioId] = _portfolioUnearned(portfolioId) + amount;
+        _premiumUnearnedFrom[portfolioId] = uint64(block.timestamp);
+
         portfolioPremium[portfolioId] += amount;
         if (!_premiumPortfolioTracked[portfolioId]) {
             if (_premiumPortfolioIds.length >= MAX_PREMIUM_PORTFOLIOS) {
@@ -1039,16 +1053,21 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     }
 
     /// @dev Unearned portion of a portfolio's LP-quota premium. Liability: rounds UP.
-    ///      Uses real block.timestamp (PortfolioRegistry convention).
+    ///      What was left to earn at the last collection is earned in a straight
+    ///      line from then (or from the start of the cover, if it was collected
+    ///      before) to the end of the cover. Uses real block.timestamp
+    ///      (PortfolioRegistry convention).
     function _portfolioUnearned(uint256 portfolioId) internal view returns (uint256) {
-        uint256 amt = portfolioPremium[portfolioId];
+        uint256 amt = _premiumUnearned[portfolioId];
         if (amt == 0) return 0;
 
         PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(portfolioId);
         uint64 nowTs = uint64(block.timestamp);
         if (nowTs >= pf.expiryTime) return 0;
-        if (nowTs <= pf.inceptionTime) return amt;
-        return Math.mulDiv(amt, pf.expiryTime - nowTs, pf.expiryTime - pf.inceptionTime, Math.Rounding.Ceil);
+        uint64 from = _premiumUnearnedFrom[portfolioId];
+        if (from < pf.inceptionTime) from = pf.inceptionTime;
+        if (nowTs <= from) return amt;
+        return Math.mulDiv(amt, pf.expiryTime - nowTs, pf.expiryTime - from, Math.Rounding.Ceil);
     }
 
     /// @dev Reverts while the Sentinel holds this vault paused (review N-06). The
