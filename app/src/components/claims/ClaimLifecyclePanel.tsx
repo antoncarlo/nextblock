@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { useAccount, useReadContract } from 'wagmi';
 import { keccak256, stringToHex, parseUnits } from 'viem';
-import { CLAIM_MANAGER_ABI } from '@/config/contracts';
+import { CLAIM_MANAGER_ABI, PORTFOLIO_REGISTRY_ABI } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
+import { formatDate } from '@/hooks/usePortfolioRegistry';
+import { describeFiling, judgeFiling, lossTimeFromInput } from '@/lib/claims/filing';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import {
   useAllClaims,
@@ -112,15 +114,58 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
   const [amount, setAmount] = useState('');
   const [claimType, setClaimType] = useState<ClaimType>(ClaimType.NON_PARAMETRIC);
   const [evidence, setEvidence] = useState('');
+  // The date of the loss, and the moment it was last entered: the form judges the
+  // filing against the clock as it stood then, the contract against the block.
+  const [lossInput, setLossInput] = useState('');
+  const [checkedAt, setCheckedAt] = useState(0n);
 
   const evmAddress = /^0x[0-9a-fA-F]{40}$/;
+  const hasPortfolio = portfolioId.trim() !== '';
+
+  const { claimManager, portfolioRegistry } = useAddresses();
+
+  // A claim states when the loss happened, and is filed while the cover is in force or
+  // within the filing period from the loss. The period is read from the claim manager:
+  // one deployed before the rule does not answer, and takes the claim without a date.
+  const period = useReadContract({
+    address: claimManager,
+    abi: CLAIM_MANAGER_ABI,
+    functionName: 'FILING_PERIOD',
+    query: { enabled: Boolean(claimManager) },
+  });
+  const filingPeriod = typeof period.data === 'bigint' ? period.data : undefined;
+  const dated = filingPeriod !== undefined;
+  const cover = useReadContract({
+    address: portfolioRegistry,
+    abi: PORTFOLIO_REGISTRY_ABI,
+    functionName: 'getPortfolio',
+    args: [hasPortfolio ? BigInt(portfolioId) : 0n],
+    query: { enabled: Boolean(portfolioRegistry) && dated && hasPortfolio },
+  });
+  const coverDates = cover.data as { inceptionTime: bigint; expiryTime: bigint } | undefined;
+  const lossTime = lossTimeFromInput(lossInput);
+  const verdict =
+    dated && coverDates && lossTime !== null && checkedAt > 0n
+      ? judgeFiling({
+          lossTime,
+          now: checkedAt,
+          inception: coverDates.inceptionTime,
+          expiry: coverDates.expiryTime,
+          filingPeriod,
+        })
+      : undefined;
+  const filingDays = filingPeriod !== undefined ? Number(filingPeriod / 86_400n) : 0;
+
   const valid =
-    evmAddress.test(vault) && portfolioId.trim() !== '' && Number(amount) > 0 && evidence.trim() !== '';
+    evmAddress.test(vault) &&
+    hasPortfolio &&
+    Number(amount) > 0 &&
+    evidence.trim() !== '' &&
+    (!dated || (lossTime !== null && verdict?.inTime !== false));
 
   // The parametric path is granted to a portfolio by the protocol, never chosen by the
   // cedant: the option appears only when the contract says this portfolio has it. If the
   // answer cannot be read, the claim is filed on the ordinary path.
-  const { claimManager } = useAddresses();
   const eligibility = useReadContract({
     address: claimManager,
     abi: CLAIM_MANAGER_ABI,
@@ -140,6 +185,7 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
       parseUnits(amount, 6),
       chosenType,
       evidenceHash,
+      dated && lossTime !== null ? lossTime : undefined,
     );
   };
 
@@ -184,7 +230,38 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
           placeholder="Evidence reference (hashed on submit)"
           className="md:col-span-2 rounded-lg border border-gray-200 px-3 py-2 text-xs"
         />
+        {dated && (
+          <label className="md:col-span-2 flex flex-col gap-1 text-xs text-gray-700">
+            Date and time of the loss
+            <input
+              type="datetime-local"
+              value={lossInput}
+              onChange={e => {
+                setLossInput(e.target.value);
+                setCheckedAt(BigInt(Math.floor(Date.now() / 1000)));
+              }}
+              className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
+            />
+          </label>
+        )}
       </div>
+      {dated && (
+        <p className="mt-2 text-[11px] leading-snug text-gray-500">
+          A claim is filed while the cover is in force, or in any case within {filingDays} days from the
+          date of the loss. The loss must have happened during the cover.
+          {coverDates && hasPortfolio
+            ? ` This cover runs from ${formatDate(coverDates.inceptionTime)} to ${formatDate(coverDates.expiryTime)}.`
+            : ''}
+        </p>
+      )}
+      {verdict && (
+        <p
+          className={`mt-2 p-2 text-xs glass-note ${verdict.inTime ? 'glass-note-ok' : 'glass-note-warn'}`}
+          role="status"
+        >
+          {describeFiling(verdict, formatDate, filingDays)}
+        </p>
+      )}
       <button
         type="button"
         onClick={submit}
@@ -202,6 +279,18 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
   const [approveAmount, setApproveAmount] = useState('');
   const sc = CLAIM_STATUS_COLOR[claim.status];
   const pending = actions.isPending || actions.isConfirming;
+
+  // The date of the loss the cedant stated on filing. A claim manager deployed before
+  // the filing rule has none, and then nothing is shown.
+  const { claimManager } = useAddresses();
+  const loss = useReadContract({
+    address: claimManager,
+    abi: CLAIM_MANAGER_ABI,
+    functionName: 'lossTimeOf',
+    args: [claim.claimId],
+    query: { enabled: Boolean(claimManager) },
+  });
+  const lossTime = typeof loss.data === 'bigint' && loss.data > 0n ? loss.data : undefined;
 
   const canAttach = claim.status === ClaimStatus.SUBMITTED && claim.hasAssessment;
   const canExecute = claim.status === ClaimStatus.APPROVED;
@@ -241,6 +330,7 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
         <span>Approved: ${formatUsdc(claim.approvedAmount)}</span>
         <span>Dispute window: {claim.disputeWindowElapsed ? 'elapsed' : 'active'}</span>
         <span>Frozen: {claim.frozen ? 'yes' : 'no'}</span>
+        {lossTime !== undefined && <span>Loss dated: {formatDate(lossTime)}</span>}
         <span>Assessment: {claim.hasAssessment ? `score ${claim.assessmentScoreBps}bps` : 'none'}</span>
         <span className={claim.anomalous ? 'font-semibold text-red-700' : ''}>
           Anomaly: {claim.anomalous ? 'flagged' : 'no'}

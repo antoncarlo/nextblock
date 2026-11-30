@@ -3,7 +3,7 @@ title: Terms & Conditions — Cedant (DRAFT)
 version: 0.1.0-draft
 status: DRAFT — not legal advice — do not execute
 counsel_review_required: true
-last_technical_review: 2026-06-19
+last_technical_review: 2026-11-30
 ---
 
 # Terms & Conditions — Cedant
@@ -57,15 +57,21 @@ These Terms ("**Agreement**") are entered into between:
 
 4.2 **NAV.** The Cedant Vault's NAV is updated periodically by the Oracle role based on Braino.ai or other approved assessment inputs. The NAV is the authoritative measure of Vault solvency.
 
-4.3 **Claims — non-parametric.** For non-parametric claims, the Cedant submits a claim via `ClaimManager.submitClaim`, supplies an evidence hash, and accepts that:
+4.3 **Claims — non-parametric.** For non-parametric claims, the Cedant submits a claim via `ClaimManager.submitClaim`, supplies an evidence hash and the date of the loss, and accepts that:
 - the **AI assessor** must publish an advisory assessment (`AIAssessor.publishAssessment`);
 - a **dispute window** (default `<N>` days) gives the Sentinel time to challenge;
 - the **Claims Committee** approves or rejects; and
 - `executeClaim` settles the payout in `USDC` on Base.
 
-4.4 **Claims — parametric.** Parametric claims may bypass the dispute window when the on-chain trigger condition is verifiable from approved data sources. The Cedant acknowledges that the trigger logic is final and not subject to discretionary review post-trigger.
+4.4 **Claims — parametric.** The parametric path is available only on a portfolio that the protocol has enabled for it; the Cedant cannot choose it for a portfolio that has not been. A parametric claim needs no AI assessment and waits a **one-day challenge window** before the Claims Committee may approve it.
 
 4.5 **Frozen claims.** A claim may be **frozen** by the Sentinel pending investigation. While frozen, no payout occurs. **`<COUNSEL: align freeze-and-investigate posture with policy-level cedant rights and regulator expectations>`.**
+
+4.6 **Time limit for filing a claim.** A claim states the date and time of the loss. The loss must have occurred **while the cover was in force**. A claim is filed **while the cover is in force or, in any case, within fifteen days from the date of the loss**. A claim filed later, or for a loss outside the cover, is refused on-chain. **`<COUNSEL: align the notification period with the treaty wording and any mandatory rule on late notice>`.**
+
+4.7 **Limits of a Vault's liability.** Each claim is within the coverage limit of its portfolio, and the claims approved on a portfolio are together within that limit. A Vault answers for a portfolio **only up to the line it has allocated to it**, and accepts premium for a portfolio only where it holds a line.
+
+4.8 **Payment.** An approved claim is paid in `USDC` to the Cedant's address. A Vault paused by the Sentinel pays no claim until it is reopened, and an address blocked by the Sentinel is not paid while the block stands.
 
 ## 5. Compliance — sanctions, KYC operator, audit
 

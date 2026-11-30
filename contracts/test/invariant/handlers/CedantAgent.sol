@@ -104,7 +104,12 @@ contract CedantAgent is BaseAgent {
 
         vm.prank(actors[idx]);
         try claims.submitClaim(
-            address(vault), pid, amount, ClaimManager.ClaimType.PARAMETRIC, keccak256(abi.encode(salt++))
+            address(vault),
+            pid,
+            amount,
+            ClaimManager.ClaimType.PARAMETRIC,
+            keccak256(abi.encode(salt++)),
+            uint64(block.timestamp)
         ) {
             ghostClaimsFiled += 1;
             _record(this.claimOwn.selector, true);
@@ -132,7 +137,12 @@ contract CedantAgent is BaseAgent {
 
         vm.prank(actors[idx]);
         try claims.submitClaim(
-            address(vault), foreignPid, amount, ClaimManager.ClaimType.PARAMETRIC, keccak256(abi.encode(salt++))
+            address(vault),
+            foreignPid,
+            amount,
+            ClaimManager.ClaimType.PARAMETRIC,
+            keccak256(abi.encode(salt++)),
+            uint64(block.timestamp)
         ) {
             claimedOnForeignPortfolio = true;
             _record(this.claimForeign.selector, true);
@@ -157,7 +167,12 @@ contract CedantAgent is BaseAgent {
         // about the coverage ceiling.
         vm.prank(actors[idx]);
         try claims.submitClaim(
-            address(vault), pid, pf.coverageLimit + 1, ClaimManager.ClaimType.PARAMETRIC, keccak256(abi.encode(salt++))
+            address(vault),
+            pid,
+            pf.coverageLimit + 1,
+            ClaimManager.ClaimType.PARAMETRIC,
+            keccak256(abi.encode(salt++)),
+            uint64(block.timestamp)
         ) {
             overCoverageAccepted = true;
             _record(this.claimAboveCoverage.selector, true);

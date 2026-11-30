@@ -3,7 +3,7 @@ title: Terms & Conditions — Institutional LP (DRAFT)
 version: 0.1.0-draft
 status: DRAFT — not legal advice — do not execute
 counsel_review_required: true
-last_technical_review: 2026-06-19
+last_technical_review: 2026-11-30
 ---
 
 # Terms & Conditions — Institutional Liquidity Provider
@@ -53,6 +53,14 @@ These Terms ("**Agreement**") are entered into between:
 4.2 **Asynchronous redemption.** The LP **acknowledges and accepts** that NextBlock's Vaults are **not** atomic mint/redeem systems. The Vault maintains a configurable liquidity buffer (default 20%). Withdrawal requests up to the available buffer settle on-chain on the same transaction; requests above the buffer may enter a redemption queue, be subject to delayed settlement, or be refused until liquidity is restored through premium inflows or matured underwriting allocations.
 
 4.3 **No principal guarantee.** Vault NAV may decrease as a result of approved claim payouts. **The LP may lose part or all of its principal**. See `03-risk-disclosure.md`.
+
+4.4 **Suspension while a claim is being decided.** While a claim against a Vault awaits the decision of the Claims Committee, **no capital leaves that Vault**: withdrawals and redemptions are suspended for every holder alike, so that no holder can leave ahead of a loss the others would then bear. The share price is not changed until the claim is decided, and deposits stay open. The suspension ends when the claim is approved or rejected and, in any case, **fourteen days after the end of the claim's challenge window**. **`<COUNSEL: confirm the disclosure and notice obligations for a suspension of redemptions>`.**
+
+4.5 **Redemption queue.** Where a Vault has a redemption queue, requests lodged in it are **served before direct withdrawals**: the Vault keeps for the queue the part of its liquidity buffer that the queued Shares are worth, and a direct withdrawal can use only the remainder. Queued requests settle pro rata at the end of each period; any unsettled remainder is returned as Shares. A period that ends while withdrawals are suspended or the Vault is paused settles when they reopen. Capital for which a redemption has been requested remains part of the Vault's capital until settlement and may be allocated within the Vault's limits; the queue is served from the liquidity available at settlement.
+
+4.6 **Where proceeds may go, and who may fund a deposit.** `USDC` leaves a Vault only to the holder's own address or to another address whitelisted on `ComplianceRegistry`, and a deposit may be funded only by a whitelisted address. A holder whose whitelist entry or KYC date has lapsed may still redeem to its own address. An address blocked under clause 3.2 receives nothing, from the Vault or from the redemption queue, while the block stands.
+
+4.7 **Emergency pause.** The Sentinel may pause a Vault in response to an incident. While paused, the Vault takes no deposit, lets no capital out, writes no new underwriting line, takes no premium, and reserves or pays no claim. A pause moves no funds and is lifted by the same role. **`<COUNSEL: confirm the notice obligations for a pause>`.**
 
 ## 5. Fees
 

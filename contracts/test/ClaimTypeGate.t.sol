@@ -26,7 +26,7 @@ contract ClaimTypeGateTest is AuditFixture {
 
     function _submit(ClaimManager.ClaimType claimType) internal returns (uint256 id) {
         vm.prank(cedant);
-        id = claims.submitClaim(address(vault), pid, AMOUNT, claimType, EVIDENCE);
+        id = claims.submitClaim(address(vault), pid, AMOUNT, claimType, EVIDENCE, uint64(block.timestamp));
     }
 
     // --- the finding ---------------------------------------------------------------
@@ -35,7 +35,9 @@ contract ClaimTypeGateTest is AuditFixture {
     function test_N01_cedantCannotDeclareItsClaimParametric() public {
         vm.prank(cedant);
         vm.expectRevert(abi.encodeWithSelector(ClaimManager.ClaimManager__ParametricNotEnabled.selector, pid));
-        claims.submitClaim(address(vault), pid, AMOUNT, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE);
+        claims.submitClaim(
+            address(vault), pid, AMOUNT, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
     }
 
     /// @notice N-01: on an enabled portfolio, a parametric claim still cannot be
@@ -120,7 +122,9 @@ contract ClaimTypeGateTest is AuditFixture {
 
         vm.prank(cedant);
         vm.expectRevert(abi.encodeWithSelector(ClaimManager.ClaimManager__ParametricNotEnabled.selector, pid));
-        claims.submitClaim(address(vault), pid, AMOUNT, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE);
+        claims.submitClaim(
+            address(vault), pid, AMOUNT, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
 
         vm.warp(block.timestamp + claims.PARAMETRIC_CHALLENGE_WINDOW() + 1);
         vm.prank(committee);

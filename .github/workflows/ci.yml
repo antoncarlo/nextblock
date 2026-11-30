@@ -73,6 +73,7 @@ jobs:
           node --experimental-strip-types app/scripts/cedant-access-smoke.ts
           node --experimental-strip-types app/scripts/privacy-notice-smoke.ts
           node --experimental-strip-types app/scripts/public-claims-smoke.ts
+          node --experimental-strip-types app/scripts/claim-filing-smoke.ts
           node --experimental-strip-types app/scripts/welcome-email-smoke.ts
           node --experimental-strip-types app/scripts/wallet-connect-smoke.ts
           node --experimental-strip-types app/scripts/applicant-journey-smoke.ts

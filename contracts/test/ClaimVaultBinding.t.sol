@@ -153,7 +153,9 @@ contract ClaimVaultBindingTest is Test {
                 ClaimManager.ClaimManager__VaultDoesNotUnderwrite.selector, address(victimVault), pid
             )
         );
-        claims.submitClaim(address(victimVault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        claims.submitClaim(
+            address(victimVault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
 
         assertEq(usdc.balanceOf(address(victimVault)), VICTIM_BUFFER, "innocent LP capital untouched");
         assertEq(usdc.balanceOf(cedant), 0, "cedant got nothing");
@@ -190,8 +192,14 @@ contract ClaimVaultBindingTest is Test {
         assertTrue(underwritingVault.underwrites(pid), "the line put this vault on risk");
 
         vm.prank(cedant);
-        uint256 claimId =
-            claims.submitClaim(address(underwritingVault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        uint256 claimId = claims.submitClaim(
+            address(underwritingVault),
+            pid,
+            CLAIM,
+            ClaimManager.ClaimType.NON_PARAMETRIC,
+            EVIDENCE,
+            uint64(block.timestamp)
+        );
 
         vm.prank(oracleNode);
         assessor.publishAssessment(claimId, 8_000, 1_000, 9_000, AIAssessor.Recommendation.APPROVE, CLAIM, AI_SOURCE);

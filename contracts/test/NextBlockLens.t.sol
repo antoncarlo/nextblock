@@ -196,7 +196,12 @@ contract NextBlockLensTest is Test {
     function _paidClaim(uint256 amount) internal returns (uint256 claimId) {
         vm.prank(cedant);
         claimId = claimManager.submitClaim(
-            address(vault), pid, amount, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence")
+            address(vault),
+            pid,
+            amount,
+            ClaimManager.ClaimType.NON_PARAMETRIC,
+            keccak256("evidence"),
+            uint64(block.timestamp)
         );
         vm.prank(oracleNode);
         assessor.publishAssessment(claimId, 8_000, 1_000, 9_000, AIAssessor.Recommendation.APPROVE, amount, SOURCE);
@@ -405,7 +410,12 @@ contract NextBlockLensTest is Test {
 
         vm.prank(cedant);
         uint256 claimId = claimManager.submitClaim(
-            address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence")
+            address(vault),
+            pid,
+            CLAIM_50K,
+            ClaimManager.ClaimType.NON_PARAMETRIC,
+            keccak256("evidence"),
+            uint64(block.timestamp)
         );
 
         NextBlockLens.ClaimDashboardView memory v = lens.getClaimDashboard(claimId);

@@ -37,7 +37,7 @@ const ALLOCATOR = parseAbi([
 ]);
 
 const CLAIMS = parseAbi([
-  'function submitClaim(address vault, uint256 portfolioId, uint256 amount, uint8 claimType, bytes32 evidenceHash) returns (uint256)',
+  'function submitClaim(address vault, uint256 portfolioId, uint256 amount, uint8 claimType, bytes32 evidenceHash, uint64 lossTime) returns (uint256)',
   'function approveClaim(uint256 claimId, uint256 approvedAmount)',
   'function rejectClaim(uint256 claimId, string reason)',
   'function freezeClaim(uint256 claimId)',
@@ -137,10 +137,12 @@ export function encodeAction(
       return call(addr.allocator, ALLOCATOR, 'proposeDeallocation', [n(0), n(1), n(2)]);
 
     // --- claims ---
-    // The policy carries vault, portfolio and amount; the type and the evidence
-    // hash are supplied here. Type 0 is the institutional non-parametric path.
+    // The policy carries vault, portfolio and amount; the type, the evidence hash
+    // and the date of the loss are supplied here. Type 0 is the institutional
+    // non-parametric path. The loss is dated at the moment of filing: within the
+    // cover while the book is on risk, which is when a cedant of the roster files.
     case 'submitClaim':
-      return call(addr.claims, CLAIMS, 'submitClaim', [n(0), n(1), n(2), 0, unique(ctx, 'evidence')]);
+      return call(addr.claims, CLAIMS, 'submitClaim', [n(0), n(1), n(2), 0, unique(ctx, 'evidence'), ctx.timestamp]);
     case 'approveClaim':
       return call(addr.claims, CLAIMS, 'approveClaim', [n(0), n(1)]);
     case 'rejectClaim':
