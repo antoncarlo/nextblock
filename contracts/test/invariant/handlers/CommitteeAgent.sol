@@ -61,6 +61,9 @@ contract CommitteeAgent is BaseAgent {
         bool wasFrozen = c.frozen;
         uint256 amount = _bounded(amountSeed, 1, c.requestedAmount);
 
+        // A committee decides after the challenge window, never inside it.
+        if (block.timestamp <= c.challengeDeadline) vm.warp(uint256(c.challengeDeadline) + 1);
+
         vm.prank(actors[0]);
         try claims.approveClaim(id, amount) {
             // A frozen claim reaching approval is a P0: the freeze did nothing.

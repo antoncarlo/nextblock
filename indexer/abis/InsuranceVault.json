@@ -631,6 +631,19 @@
   },
   {
     "type": "function",
+    "name": "entryAssets",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "getAllocatedPortfolios",
     "inputs": [],
     "outputs": [

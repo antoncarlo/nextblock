@@ -23,7 +23,10 @@ contract DemoFlowTest is Test {
 
     function setUp() public {
         demo = new DemoFlow();
-        demo.runWithKey(ANVIL_PK, false); // steps 1-12 incl. lens + conservation checks (revert = fail)
+        demo.runWithKey(ANVIL_PK, false); // steps 1-10: the claim is filed, not yet payable
+        // A claim cannot be approved inside its challenge window.
+        vm.warp(block.timestamp + demo.claimManager().PARAMETRIC_CHALLENGE_WINDOW() + 1);
+        demo.settleWithKey(ANVIL_PK); // approval, payout, then lens + conservation checks (revert = fail)
     }
 
     // =========== CONSERVATION (exact, re-asserted independently) ===========

@@ -224,11 +224,17 @@ contract VaultHandler is Test {
             vaultAllocator.executeAllocation(bindProp);
         }
 
+        if (!claimManager.parametricEligible(pid)) {
+            vm.prank(admin);
+            claimManager.setParametricEligible(pid, true);
+        }
         vm.prank(cedant);
         uint256 claimId = claimManager.submitClaim(
             address(vault), pid, amount, ClaimManager.ClaimType.PARAMETRIC, keccak256(abi.encode(claimId_salt++))
         );
 
+        // The committee cannot approve before the claim's challenge window is over.
+        vm.warp(block.timestamp + claimManager.PARAMETRIC_CHALLENGE_WINDOW() + 1);
         vm.prank(committee);
         claimManager.approveClaim(claimId, amount);
 

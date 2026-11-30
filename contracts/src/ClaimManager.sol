@@ -39,6 +39,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Upper bound for the dispute window configuration.
     uint64 public constant DISPUTE_WINDOW_CEILING = 30 days;
 
+    /// @notice Challenge window of a PARAMETRIC claim: the shortest the protocol
+    ///         allows. A parametric claim skips the assessment gate, not the
+    ///         time the Sentinel needs to freeze or dispute it (review N-01).
+    uint64 public constant PARAMETRIC_CHALLENGE_WINDOW = DISPUTE_WINDOW_FLOOR;
+
     // --- Enums / Structs ---
     /// @notice PARAMETRIC claims rest on objective triggers and may skip the
     ///         dispute window (still committee-approved; explicitly limited path
@@ -91,6 +96,9 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     uint256 public nextClaimId;
     mapping(uint256 => Claim) private _claims;
 
+    /// @notice Portfolios on which the cedant may submit PARAMETRIC claims.
+    mapping(uint256 => bool) public parametricEligible;
+
     // --- Events ---
     /// @notice Emitted when a cedant submits a claim.
     event ClaimSubmitted(
@@ -129,6 +137,8 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     event ClaimPaid(uint256 indexed claimId, address indexed to, uint256 amount, uint256 receiptId);
     /// @notice Emitted when the dispute window is reconfigured.
     event DisputeWindowUpdated(uint64 window);
+    /// @notice Emitted when a portfolio is enabled for, or barred from, parametric claims.
+    event ParametricEligibilitySet(uint256 indexed portfolioId, address indexed by, bool eligible);
 
     // --- Errors ---
     /// @notice Caller lacks the required ProtocolRoles role.
@@ -155,6 +165,8 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     error ClaimManager__ApprovedAmountInvalid(uint256 approvedAmount, uint256 requestedAmount);
     /// @notice The named vault never took on this portfolio's risk, so it cannot pay for it.
     error ClaimManager__VaultDoesNotUnderwrite(address vault, uint256 portfolioId);
+    /// @notice The portfolio is not enabled for parametric claims.
+    error ClaimManager__ParametricNotEnabled(uint256 portfolioId);
 
     // --- Modifiers ---
     modifier onlyProtocolRole(bytes32 role) {
@@ -193,11 +205,35 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         emit DisputeWindowUpdated(window);
     }
 
+    // --- Owner: which portfolios may claim on an objective trigger ---
+
+    /// @notice Enable a portfolio for PARAMETRIC claims, or withdraw the permission.
+    ///         Only OWNER_ROLE (the timelock in production): the parametric path
+    ///         skips the assessment gate, so opening it raises risk.
+    /// @dev The type of a claim used to be the cedant's own statement, which let
+    ///      it choose the path with fewer checks (review N-01). Withdrawing the
+    ///      permission stops new parametric claims; one already submitted follows
+    ///      its course and can still be frozen, disputed or rejected.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @param eligible True to allow parametric claims on it
+    function setParametricEligible(uint256 portfolioId, bool eligible) external onlyProtocolRole(OWNER_ROLE) {
+        parametricEligible[portfolioId] = eligible;
+        emit ParametricEligibilitySet(portfolioId, msg.sender, eligible);
+    }
+
     // --- Cedant: Submission ---
 
     /// @notice Submit a claim against a portfolio. Only the portfolio's cedant
     ///         (holding AUTHORIZED_CEDANT_ROLE). The portfolio must be on risk or
-    ///         recently expired (losses occurred during coverage).
+    ///         recently expired (losses occurred during coverage). A PARAMETRIC
+    ///         claim is accepted only on a portfolio enabled for it, and waits
+    ///         PARAMETRIC_CHALLENGE_WINDOW; any other waits the dispute window.
+    /// @param vault Vault asked to pay; it must underwrite the portfolio
+    /// @param portfolioId Portfolio the loss belongs to
+    /// @param amount Amount claimed in USDC (6 decimals), within the cover
+    /// @param claimType NON_PARAMETRIC, or PARAMETRIC where the portfolio allows it
+    /// @param evidenceHash Hash of the evidence kept off-chain
+    /// @return claimId Id of the new claim
     function submitClaim(address vault, uint256 portfolioId, uint256 amount, ClaimType claimType, bytes32 evidenceHash)
         external
         onlyProtocolRole(AUTHORIZED_CEDANT_ROLE)
@@ -219,6 +255,10 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         if (amount > pf.coverageLimit) {
             revert ClaimManager__AmountExceedsCoverage(amount, pf.coverageLimit);
         }
+        // The path with fewer checks is granted to a portfolio, never claimed.
+        if (claimType == ClaimType.PARAMETRIC && !parametricEligible[portfolioId]) {
+            revert ClaimManager__ParametricNotEnabled(portfolioId);
+        }
         // BINDING: the paying vault must actually have taken on this portfolio's
         // risk. Without it the vault is a free argument from the cedant, and the
         // paying side checks only its own solvency — never the relationship — so
@@ -236,7 +276,7 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
 
         claimId = nextClaimId++;
         uint64 nowTs = uint64(block.timestamp);
-        uint64 deadline = nowTs + disputeWindow;
+        uint64 deadline = nowTs + (claimType == ClaimType.PARAMETRIC ? PARAMETRIC_CHALLENGE_WINDOW : disputeWindow);
 
         _claims[claimId] = Claim({
             claimId: claimId,
@@ -332,8 +372,9 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Approve a claim and reserve funds in the vault.
     ///         NON_PARAMETRIC: requires an AI assessment on file (AI gate) AND an
     ///         elapsed dispute window AND no freeze.
-    ///         PARAMETRIC: limited objective-trigger path; window may be skipped
-    ///         but committee approval and freeze checks still apply.
+    ///         PARAMETRIC: limited objective-trigger path; no assessment is
+    ///         required, but its own challenge window must have elapsed, and
+    ///         committee approval and freeze checks still apply.
     ///         The vault's reservePortfolioClaim enforces solvency (insolvency guard).
     function approveClaim(uint256 claimId, uint256 approvedAmount) external onlyProtocolRole(CLAIMS_COMMITTEE_ROLE) {
         Claim storage c = _getClaim(claimId);
@@ -345,15 +386,16 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         if (c.claimType == ClaimType.NON_PARAMETRIC) {
             // AI gate: advisory assessment must be on file (committee judges it).
             if (c.status != ClaimStatus.ASSESSED) revert ClaimManager__InvalidStatus(claimId, c.status);
-            // Liveness: the claim must have remained challengeable for the full window.
-            if (uint64(block.timestamp) <= c.challengeDeadline) {
-                revert ClaimManager__DisputeWindowActive(claimId, c.challengeDeadline);
-            }
         } else {
-            // PARAMETRIC: limited path — SUBMITTED or ASSESSED, no window required.
+            // PARAMETRIC: limited path — SUBMITTED or ASSESSED, no assessment required.
             if (c.status != ClaimStatus.SUBMITTED && c.status != ClaimStatus.ASSESSED) {
                 revert ClaimManager__InvalidStatus(claimId, c.status);
             }
+        }
+        // Liveness, for every type: the claim must have remained challengeable
+        // for its whole window, so the Sentinel always has time to act.
+        if (uint64(block.timestamp) <= c.challengeDeadline) {
+            revert ClaimManager__DisputeWindowActive(claimId, c.challengeDeadline);
         }
 
         c.status = ClaimStatus.APPROVED;

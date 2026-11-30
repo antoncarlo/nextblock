@@ -352,12 +352,20 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
 
     /// @notice Deposits are capped by compliance eligibility, the vault depositCap
     ///         and the per-investor compliance limit (0 = unlimited for both).
+    ///         The cap is measured before claim reserves (entryAssets), so a
+    ///         reserve opens no room under it. A vault whose capital is gone
+    ///         while shares remain takes no deposits: new money would be priced
+    ///         against nothing.
+    /// @param receiver Address that would receive the shares
+    /// @return Maximum USDC the receiver may deposit now
     function maxDeposit(address receiver) public view override returns (uint256) {
         if (!complianceRegistry.canReceive(receiver)) return 0;
 
+        uint256 assetsNow = entryAssets();
+        if (assetsNow == 0 && totalSupply() != 0) return 0;
+
         uint256 remaining = type(uint256).max;
         if (depositCap != UNCAPPED) {
-            uint256 assetsNow = totalAssets();
             remaining = assetsNow >= depositCap ? 0 : depositCap - assetsNow;
         }
         uint256 limit = complianceRegistry.investorLimit(receiver);
@@ -373,30 +381,63 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     function maxMint(address receiver) public view override returns (uint256) {
         uint256 assets = maxDeposit(receiver);
         if (assets == type(uint256).max) return type(uint256).max;
-        return _convertToShares(assets, Math.Rounding.Floor);
+        return previewDeposit(assets);
+    }
+
+    /// @notice Assets a deposit is priced against: totalAssets() with the claim
+    ///         reserves added back.
+    /// @dev Entry and exit are priced on two sides of an open claim. A deposit
+    ///      pays the price of the vault as if no claim were reserved; a
+    ///      redemption receives the price after the reserve. Shares minted while
+    ///      a claim is open therefore take nothing when its reserve is released,
+    ///      and bear their part of the loss when it is paid. With totalAssets()
+    ///      as the entry price, a deposit made while the whole balance was
+    ///      reserved bought nearly every share for a token amount (review N-14).
+    ///      Fees are taken on the same basis as totalAssets(), so the two values
+    ///      differ by the reserves alone.
+    /// @return Vault assets before claim reserves, net of unearned premium and fees
+    function entryAssets() public view returns (uint256) {
+        return _assets(true);
+    }
+
+    /// @notice Shares minted for a deposit of `assets`, priced before claim reserves.
+    /// @dev Rounds down, in favour of the vault. Same virtual-share offset as the
+    ///      rest of the ERC-4626 math.
+    /// @param assets USDC to deposit
+    /// @return Shares the deposit mints
+    function previewDeposit(uint256 assets) public view override returns (uint256) {
+        return Math.mulDiv(assets, totalSupply() + 10 ** _decimalsOffset(), entryAssets() + 1, Math.Rounding.Floor);
+    }
+
+    /// @notice USDC taken to mint `shares`, priced before claim reserves.
+    /// @dev Rounds up, in favour of the vault.
+    /// @param shares Shares to mint
+    /// @return USDC the mint takes
+    function previewMint(uint256 shares) public view override returns (uint256) {
+        return Math.mulDiv(shares, entryAssets() + 1, totalSupply() + 10 ** _decimalsOffset(), Math.Rounding.Ceil);
     }
 
     /// @notice Custom NAV formula:
     ///         totalAssets = balance - unearnedPremiums - pendingClaims - accruedFees
     ///         Floors at zero, never reverts.
     function totalAssets() public view override returns (uint256) {
+        return _assets(false);
+    }
+
+    /// @dev One computation for both prices. Fees are always taken on the
+    ///      assets after reserves (the pre-fee basis that breaks the circularity);
+    ///      the result is given before or after the claim reserves. Floors at
+    ///      zero, never reverts.
+    function _assets(bool beforeReserves) internal view returns (uint256) {
         uint256 balance = IERC20(asset()).balanceOf(address(this));
         uint256 unearned = _totalUnearnedPremiums();
+        uint256 gross = balance > unearned ? balance - unearned : 0;
         uint256 pending = totalPendingClaims;
+        uint256 net = gross > pending ? gross - pending : 0;
 
-        // Compute pre-fee assets first to break circularity
-        uint256 preFeeAssets;
-        if (balance > unearned + pending) {
-            preFeeAssets = balance - unearned - pending;
-        } else {
-            return 0; // Floor at zero, never revert
-        }
-
-        uint256 fees = _accruedFees(preFeeAssets);
-        if (preFeeAssets > fees) {
-            return preFeeAssets - fees;
-        }
-        return 0;
+        uint256 fees = _accruedFees(net);
+        uint256 base = beforeReserves ? gross : net;
+        return base > fees ? base - fees : 0;
     }
 
     /// @notice Cap withdrawals at available buffer. Blocked addresses are frozen.

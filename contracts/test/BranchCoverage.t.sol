@@ -217,7 +217,10 @@ contract BranchCoverageTest is Test {
     function test_approveParametric_revertsOnSecondApproval() public {
         // Parametric path: first approval is valid from SUBMITTED; a second
         // approval must hit the parametric status guard (not the frozen one).
+        vm.prank(admin);
+        claimManager.setParametricEligible(pid, true);
         uint256 claimId = _submit(ClaimManager.ClaimType.PARAMETRIC);
+        vm.warp(block.timestamp + claimManager.PARAMETRIC_CHALLENGE_WINDOW() + 1);
         vm.prank(committee);
         claimManager.approveClaim(claimId, CLAIM_50K);
         vm.prank(committee);
