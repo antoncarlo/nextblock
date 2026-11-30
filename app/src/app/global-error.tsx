@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { boundaryLogLine, reloadOnceForStaleBuild } from '@/lib/error-boundary';
 
 /**
  * Global error boundary — Next.js app router backstop that catches errors
@@ -8,9 +9,11 @@ import { useEffect } from 'react';
  * catch, since it lives inside the layout it's protecting).
  *
  * Renders a minimal page with its own <html>/<body> because the layout was
- * the thing that broke. Logs a structured PII-free line via console.error so
- * Vercel log search can group these — there's no Sentry SDK wired yet, but
- * the call site is in the right place when one lands.
+ * the thing that broke. Logs one structured line via console.error, with the
+ * name and the message of the error, so Vercel log search can group these and
+ * a failure can be traced — there's no Sentry SDK wired yet, but the call site
+ * is in the right place when one lands. A page left open across a deploy
+ * reloads once on its own.
  */
 export default function GlobalError({
   error,
@@ -20,14 +23,8 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(
-      JSON.stringify({
-        scope: 'global-error-boundary',
-        name: error.name,
-        digest: error.digest ?? null,
-        at: new Date().toISOString(),
-      }),
-    );
+    console.error(boundaryLogLine('global-error-boundary', error));
+    reloadOnceForStaleBuild(error);
   }, [error]);
 
   return (

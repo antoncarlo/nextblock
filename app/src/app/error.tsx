@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
+import { boundaryLogLine, reloadOnceForStaleBuild } from '@/lib/error-boundary';
 
 /**
  * Route-level error boundary (Next.js app router convention). Renders a
- * recoverable fallback instead of a blank page and logs a structured,
- * PII-free line for diagnostics.
+ * recoverable fallback instead of a blank page and logs one structured line
+ * with the name and the message of the error, so a failure can be traced.
+ * A page left open across a deploy reloads once on its own.
  */
 export default function RouteError({
   error,
@@ -15,13 +17,8 @@ export default function RouteError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(
-      JSON.stringify({
-        scope: 'route-error-boundary',
-        name: error.name,
-        digest: error.digest ?? null,
-      }),
-    );
+    console.error(boundaryLogLine('route-error-boundary', error));
+    reloadOnceForStaleBuild(error);
   }, [error]);
 
   return (

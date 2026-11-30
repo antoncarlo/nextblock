@@ -206,8 +206,9 @@ function AuthPageInner() {
         )}
 
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#596072', marginTop: 20, lineHeight: 1.6 }}>
-          Looking for the vaults? <Link href="/app" style={{ color: '#1B3A6B', fontWeight: 600 }}>Browse without an account</Link> —
-          email is only needed for applications and notifications.
+          Prefer not to use e-mail?{' '}
+          <Link href="/app" style={{ color: '#1B3A6B', fontWeight: 600 }}>Enter with your wallet instead</Link>: open the
+          app and choose Connect Wallet. E-mail is only needed for applications and notifications.
         </p>
       </div>
     </div>

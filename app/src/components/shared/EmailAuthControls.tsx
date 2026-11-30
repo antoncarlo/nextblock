@@ -5,7 +5,7 @@ import { useEmailSession } from '@/hooks/useEmailSession';
 
 /**
  * Header email-account control — the standard-site pattern:
- *   signed out → ONE "Sign in" button, linking to the full /auth gateway
+ *   signed out → ONE e-mail button, linking to the full /auth gateway
  *                (magic link, optional password, self-service registration);
  *   signed in  → account pill with the email and a dropdown (roles, account
  *                management, sign out).
@@ -51,11 +51,11 @@ export function EmailAuthControls() {
           style={{ top: 'calc(100% + 8px)', width: '280px', padding: '14px', zIndex: 1000 }}
         >
           <p style={{ margin: '0 0 8px', fontSize: '12px', color: '#374151', lineHeight: 1.5 }}>
-            Sessione email verificata. Le azioni on-chain continuano a richiedere una firma wallet autorizzata.
+            E-mail session verified. On-chain actions still require a signature from an authorised wallet.
           </p>
           <p style={{ margin: '0 0 12px', fontSize: '11px', color: '#6B7280' }}>
-            Ruoli: {profile.roles.join(', ') || 'nessuno'}
-            {profileLoading ? ' · aggiornamento…' : ''}
+            Roles: {profile.roles.join(', ') || 'none'}
+            {profileLoading ? ' · updating…' : ''}
           </p>
           <Link
             href="/auth"
@@ -74,7 +74,7 @@ export function EmailAuthControls() {
               marginBottom: '8px',
             }}
           >
-            Gestisci account / password
+            Manage account and password
           </Link>
           <button
             type="button"
@@ -91,17 +91,20 @@ export function EmailAuthControls() {
               cursor: 'pointer',
             }}
           >
-            Esci dalla sessione email
+            Sign out of the e-mail session
           </button>
         </div>
       </div>
     );
   }
 
-  // Signed out: one entry point, every breakpoint — like every other site.
+  // Signed out. There are two ways in and each button names its own: this one is
+  // e-mail, the one beside it is the wallet. Either is enough to enter. The long
+  // label shows wherever the header has room for it.
   return (
-    <Link href="/auth" className="glass-pill" style={pillStyle} aria-label="Sign in or register">
-      Sign in
+    <Link href="/auth" className="glass-pill" style={pillStyle} aria-label="Sign in or register with e-mail">
+      <span className="md:hidden lg:inline xl:hidden">E-mail</span>
+      <span className="hidden md:inline lg:hidden xl:inline">Sign in with e-mail</span>
     </Link>
   );
 }

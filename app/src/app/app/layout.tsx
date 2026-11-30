@@ -5,6 +5,7 @@ import { NetworkAvailabilityNotice } from '@/components/shared/NetworkAvailabili
 import { DeployerWalletWarning } from '@/components/shared/DeployerWalletWarning';
 import { VerificationReminder } from '@/components/kyb/VerificationReminder';
 import { IconsCredit } from '@/components/shared/IconsCredit';
+import { SiteFooter } from '@/components/shared/SiteFooter';
 
 // Evaluated at module scope, once per deployment — see the landing Footer.
 const COPYRIGHT_YEAR = new Date().getFullYear();
@@ -47,6 +48,8 @@ export default function AppLayout({
             }}
           />
         </div>
+
+        <SiteFooter />
 
         {/* Bottom bar */}
         <div

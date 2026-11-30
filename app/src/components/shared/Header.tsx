@@ -14,8 +14,9 @@ import { useApplicantApplications } from '@/hooks/useApplicantApplications';
 import { showApplyEntry } from '@/lib/kyb/applicant-journey';
 
 const navLinkStyle = (active: boolean): React.CSSProperties => ({
-  // Narrower between 1024 and 1280px, where the full menu is tight.
-  padding: '6px clamp(10px, 1.4vw, 18px)',
+  // Narrower between 1024 and 1280px, where the full menu is tight. Taller in the
+  // phone menu, where each entry is a touch target (the nav sets the variable).
+  padding: 'var(--nav-link-pad-y, 6px) clamp(10px, 1.4vw, 18px)',
   borderRadius: '50px',
   fontSize: '13px',
   fontWeight: active ? 600 : 500,
@@ -32,6 +33,8 @@ export function Header() {
   const { isConnected } = useAccount();
   const pathname = usePathname();
   const [showSyndicateInfo, setShowSyndicateInfo] = useState(false);
+  // Phone only: the menu is a list behind a button, not a strip cut at the edge.
+  const [menuOpen, setMenuOpen] = useState(false);
   const { activeRole } = useActiveRole();
   const { isAppAdmin, canOperateKyb } = useEmailSession();
   const cedant = useCedantStatus();
@@ -63,6 +66,7 @@ export function Header() {
 
   // ─── Active link helpers ────────────────────────────────────────────────────
   const isVaultsActive = pathname === '/app';
+  const isGuideActive = (pathname?.startsWith('/app/start') || pathname?.startsWith('/app/contact')) ?? false;
   const isSyndicatesActive = pathname === '/app/syndicates';
   const isDashboardActive = pathname?.startsWith('/app/syndicates/dashboard') ?? false;
   const isMyCompanyActive = pathname?.startsWith('/app/my-company') ?? false;
@@ -75,6 +79,21 @@ export function Header() {
   const isClaimsActive = pathname?.startsWith('/app/claims') ?? false;
   const isCedantActive = pathname?.startsWith('/app/cedant') ?? false;
   const showCedant = cedant.state === 'present';
+  // The page the visitor is on, named on the phone Menu button.
+  const currentSection =
+    (isVaultsActive && 'Market') ||
+    (isGuideActive && 'Get started') ||
+    (isPortfolioActive && 'Portfolio') ||
+    (isClaimsActive && 'Claims') ||
+    (isBorrowActive && 'Borrow') ||
+    (isTransparencyActive && 'Transparency') ||
+    (isCedantActive && 'Cedant') ||
+    ((isSyndicatesActive || isDashboardActive) && 'Syndicates') ||
+    (isMyCompanyActive && 'My Company') ||
+    (isApplyActive && 'Apply') ||
+    (isAdminActive && 'Admin') ||
+    (isPilotActive && 'Testnet') ||
+    '';
 
   return (
     <header
@@ -89,7 +108,7 @@ export function Header() {
         style={{ maxWidth: '1280px' }}
       >
         {/* Logo */}
-        <Link href="/app" className="flex items-center" style={{ textDecoration: 'none' }}>
+        <Link href="/" aria-label="NextBlock home" className="flex items-center" style={{ textDecoration: 'none' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/assets/logo-black.svg"
@@ -98,12 +117,36 @@ export function Header() {
           />
         </Link>
 
-        {/* Nav pill — centered on desktop; full-width swipeable strip on mobile
-            (the links are role-aware, so we reuse the SAME element instead of
-            duplicating the gating logic in a separate mobile menu). */}
+        {/* Phone only: the button that opens the menu. It takes the row the nav
+            takes on a tablet, so the account controls stay beside the logo. */}
+        <button
+          type="button"
+          className="glass-nav order-3 -mx-1 mb-2 flex w-full items-center justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3A6B] md:hidden"
+          style={{ padding: '10px 18px', fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 600, color: '#1B3A6B' }}
+          aria-expanded={menuOpen}
+          aria-controls="app-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span>{menuOpen ? 'Close menu' : 'Menu'}</span>
+          {!menuOpen && currentSection && (
+            <span style={{ fontWeight: 500, color: '#6B7280' }}>{currentSection}</span>
+          )}
+        </button>
+
+        {/* Nav pill — centered on desktop; on a phone, a list opened by the Menu
+            button (the links are role-aware, so we reuse the SAME element instead
+            of duplicating the gating logic in a separate mobile menu). */}
         <nav
-          className="glass-nav order-3 -mx-1 mb-2 flex w-full items-center gap-1 overflow-x-auto md:justify-center md:overflow-visible lg:order-none lg:mx-0 lg:mb-0 lg:w-auto"
-          style={{ padding: '4px 6px', scrollbarWidth: 'none' }}
+          id="app-nav"
+          aria-label="Application"
+          className={`glass-nav order-3 -mx-1 mb-2 w-full gap-1 ${
+            menuOpen ? 'flex' : 'hidden'
+          } flex-col items-stretch max-md:rounded-2xl max-md:[--nav-link-pad-y:10px] md:flex md:flex-row md:items-center md:justify-center lg:order-none lg:mx-0 lg:mb-0 lg:w-auto`}
+          style={{ padding: '4px 6px' }}
+          onClick={(event) => {
+            // Following a link closes the phone menu; the Syndicates info toggle does not.
+            if ((event.target as HTMLElement).closest('a')) setMenuOpen(false);
+          }}
         >
           {/* Market — the vault marketplace, always visible */}
           <Link
@@ -112,6 +155,15 @@ export function Header() {
             className="hover:bg-black/5"
           >
             Market
+          </Link>
+
+          {/* The per-role guide, always visible */}
+          <Link
+            href="/app/start"
+            style={navLinkStyle(isGuideActive)}
+            className="hover:bg-black/5"
+          >
+            Get started
           </Link>
 
           {/* Portfolio — own positions + withdrawals (absorbs the old Redeem) */}

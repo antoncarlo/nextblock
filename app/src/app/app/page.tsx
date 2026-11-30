@@ -244,8 +244,23 @@ function InvestorView() {
         stats={heroStats}
         ctas={[]}
       />
-      {/* How It Works */}
-      <div data-track-section="app_how_it_works" style={{ padding: "40px 32px 8px" }}>
+      {/* Vault Table */}
+      <div data-track-section="vaults_table" className="mx-auto" style={{ maxWidth: "1200px", padding: "40px 32px 40px" }}>
+        <div className="flex flex-wrap items-end justify-between gap-4" style={{ marginBottom: "24px" }}>
+          <div>
+            <p className="section-label" style={{ marginBottom: "4px" }}>Active Vaults</p>
+            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", fontWeight: 400, color: "#0F1218" }}>Select a vault to deposit</h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <VerificationBadge type={VerificationType.ON_CHAIN} />
+            <VerificationBadge type={VerificationType.ORACLE_DEPENDENT} />
+            <VerificationBadge type={VerificationType.OFF_CHAIN} />
+          </div>
+        </div>
+        <VaultList />
+      </div>
+      {/* How It Works — below the vaults: what the visitor came for is first. */}
+      <div data-track-section="app_how_it_works" style={{ padding: "8px 32px 24px" }}>
         <div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-6" style={{ maxWidth: "1200px" }}>
           {[
             { step: "01", title: "Ceded Portfolios", body: "A Reinsurer cedes a reinsurance portfolio. Its terms, coverage limit and documents are registered on-chain, with the confidential files kept off-chain." },
@@ -260,25 +275,10 @@ function InvestorView() {
           ))}
         </div>
       </div>
-      {/* Vault Table */}
-      <div data-track-section="vaults_table" className="mx-auto" style={{ maxWidth: "1200px", padding: "40px 32px 64px" }}>
-        <div className="flex flex-wrap items-end justify-between gap-4" style={{ marginBottom: "24px" }}>
-          <div>
-            <p className="section-label" style={{ marginBottom: "4px" }}>Active Vaults</p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", fontWeight: 400, color: "#0F1218" }}>Select a vault to deposit</h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <VerificationBadge type={VerificationType.ON_CHAIN} />
-            <VerificationBadge type={VerificationType.ORACLE_DEPENDENT} />
-            <VerificationBadge type={VerificationType.OFF_CHAIN} />
-          </div>
-        </div>
-        <VaultList />
-      </div>
       {/* CTA Apply */}
       <div data-track-section="insurer_cta" style={{ padding: "48px 32px", textAlign: "center" }}>
-        <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", color: "#1B3A6B", marginBottom: "8px" }}>Are you an insurer or asset manager?</p>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#6B7280", marginBottom: "24px" }}>Apply to become a Syndicate or list your insurance portfolio on NextBlock.</p>
+        <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", color: "#1B3A6B", marginBottom: "8px" }}>Are you a reinsurer or an underwriting manager?</p>
+        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#6B7280", marginBottom: "24px" }}>Apply to cede a reinsurance portfolio as a Reinsurer, or to manage a vault as a Syndicate.</p>
         <Link href="/app/apply" className="glass-btn glass-btn-primary">
           Apply now
         </Link>
@@ -295,18 +295,18 @@ function InsuranceCompanyView() {
       <Hero
         label="Reinsurer Portal"
         title={`Welcome back, ${userName}`}
-        subtitle="Tokenize your insurance portfolio, create vaults, register policies and manage your capital on-chain."
+        subtitle="Cede reinsurance portfolios to Syndicate-managed vaults, pay ceded premium in USDC and follow your claims."
         stats={[]}
         ctas={[
-          { label: "Create New Vault", href: "/app/create-vault", primary: true },
-          { label: "My Company", href: "/app/my-company" },
+          { label: "My Company", href: "/app/my-company", primary: true },
+          { label: "Your steps", href: "/app/start#reinsurer" },
         ]}
       />
       <QuickActions actions={[
-        { icon: "", title: "Create Vault", desc: "Deploy a new ERC-4626 reinsurance vault", href: "/app/create-vault" },
-        { icon: "", title: "Register Policy", desc: "Tokenize a new insurance policy", href: "/app/my-company" },
-        { icon: "", title: "Deposit Premium", desc: "Fund your policies with USDC premiums", href: "/app/my-company" },
-        { icon: "", title: "View Analytics", desc: "Monitor your portfolio performance", href: "/app/my-company" },
+        { icon: "", title: "Submit a Portfolio", desc: "Enter the terms and attach the bordereau and treaty", href: "/app/my-company" },
+        { icon: "", title: "Pay Ceded Premium", desc: "Pay premium in USDC for an approved portfolio", href: "/app/my-company" },
+        { icon: "", title: "Claims", desc: "File a claim and follow its review", href: "/app/claims" },
+        { icon: "", title: "SPV and Structuring", desc: "Tell us if you need a vehicle or already have one", href: "/app/contact" },
       ]} />
       <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 32px" }}>
         <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "24px", fontWeight: 400, color: "#1B3A6B", marginBottom: "8px" }}>My Vaults</h2>
@@ -328,8 +328,9 @@ function SyndicateManagerView() {
         subtitle="Deploy and manage reinsurance vaults, define risk strategies, attract USDC liquidity and earn management fees."
         stats={[]}
         ctas={[
-          { label: "Deploy New Vault", href: "/app/create-vault", primary: true },
-          { label: "My Dashboard", href: "/app/syndicates/dashboard" },
+          { label: "My Dashboard", href: "/app/syndicates/dashboard", primary: true },
+          { label: "Deploy New Vault", href: "/app/create-vault" },
+          { label: "Your steps", href: "/app/start#syndicate" },
         ]}
       />
       <QuickActions actions={[
