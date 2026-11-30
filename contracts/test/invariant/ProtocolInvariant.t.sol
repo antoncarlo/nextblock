@@ -426,6 +426,13 @@ contract ProtocolInvariantTest is Test {
         uint256[] memory owned = new uint256[](2);
         owned[0] = portfolioIds[0]; // cedantKey
         owned[1] = portfolioIds[2]; // cedantKeyB
+        // The cedants of this world claim on objective triggers: governance
+        // enabled their two books for it. Without this every claim would be
+        // refused at submission and the claim path would go unexercised.
+        vm.startPrank(governance);
+        claims.setParametricEligible(owned[0], true);
+        claims.setParametricEligible(owned[1], true);
+        vm.stopPrank();
         cedantAgent = new CedantAgent(claims, portfolios, vault, cedants, owned);
 
         kycAgent = new KycAgent(compliance, vault, kycKey, lps);

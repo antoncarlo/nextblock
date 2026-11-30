@@ -116,6 +116,18 @@ contract DemoFlow is Script, ProtocolRoleConstants {
         _step9_claim();
         _step10_bordereau();
         vm.stopBroadcast();
+    }
+
+    /// @notice Second part of the flow: the committee approves the claim filed by
+    ///         the first part, the vault pays it, and the end-to-end checks run.
+    /// @dev A claim cannot be approved inside its challenge window, so filing and
+    ///      paying no longer fit in one run. Call this on the same instance once
+    ///      ClaimManager.PARAMETRIC_CHALLENGE_WINDOW has passed since runWithKey.
+    /// @param pk Key of the actor that ran the first part
+    function settleWithKey(uint256 pk) public {
+        vm.startBroadcast(pk);
+        _step9b_settleClaim();
+        vm.stopBroadcast();
 
         _step11_lensChecks();
         _step12_conservationAndFrontend();
@@ -197,8 +209,10 @@ contract DemoFlow is Script, ProtocolRoleConstants {
     }
 
     function _step9_claim() internal {
-        // PARAMETRIC: single-run friendly on live chains. Committee approval and
-        // vault solvency/reserve checks still fully apply: the AI NEVER pays.
+        // PARAMETRIC: the owner enables the portfolio for it; no assessment is
+        // required, but the claim waits its challenge window. Committee approval
+        // and vault solvency/reserve checks still fully apply: the AI NEVER pays.
+        claimManager.setParametricEligible(pid, true);
         claimId = claimManager.submitClaim(
             address(vault), pid, CLAIM_AMOUNT, ClaimManager.ClaimType.PARAMETRIC, keccak256("demo-evidence")
         );
@@ -212,9 +226,16 @@ contract DemoFlow is Script, ProtocolRoleConstants {
             keccak256("wavenure-claim-demo")
         );
         claimManager.attachAssessment(claimId); // advisory only
+        console2.log("step 9  claim FILED, approvable after its challenge window:", CLAIM_AMOUNT);
+    }
+
+    function _step9b_settleClaim() internal {
+        // The attestations of step 8 are a day old by now: publish current ones.
+        navOracle.publishNav(address(vault), vault.totalAssets(), 9_000, keccak256("braino-nav-demo-settle"));
+        navOracle.publishPortfolioRisk(pid, 6_200, 9_000, keccak256("braino-risk-demo-settle"));
         claimManager.approveClaim(claimId, CLAIM_AMOUNT); // Committee authority
         claimManager.executeClaim(claimId); // vault reserves were taken; vault pays
-        console2.log("step 9  claim PAID via ClaimManager -> InsuranceVault:", CLAIM_AMOUNT);
+        console2.log("step 9b claim PAID via ClaimManager -> InsuranceVault:", CLAIM_AMOUNT);
     }
 
     function _step10_bordereau() internal {

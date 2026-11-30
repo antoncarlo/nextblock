@@ -9781,6 +9781,19 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "function",
+    "name": "PARAMETRIC_CHALLENGE_WINDOW",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "PREMIUM_DEPOSITOR_ROLE",
     "inputs": [],
     "outputs": [
@@ -10059,6 +10072,25 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "function",
+    "name": "parametricEligible",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "portfolioRegistry",
     "inputs": [],
     "outputs": [
@@ -10127,6 +10159,24 @@ export const CLAIM_MANAGER_ABI = [
         "name": "window",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setParametricEligible",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "eligible",
+        "type": "bool",
+        "internalType": "bool"
       }
     ],
     "outputs": [],
@@ -10484,6 +10534,31 @@ export const CLAIM_MANAGER_ABI = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "ParametricEligibilitySet",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "by",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "eligible",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
     "type": "error",
     "name": "ClaimManager__AmountExceedsCoverage",
     "inputs": [
@@ -10598,6 +10673,17 @@ export const CLAIM_MANAGER_ABI = [
         "name": "caller",
         "type": "address",
         "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ClaimManager__ParametricNotEnabled",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ]
   },

@@ -98,7 +98,7 @@ contract ClaimOwnershipTest is Test {
     function test_cedantMayClaimOnItsOwnPortfolio() public {
         vm.prank(cedantA);
         uint256 claimId = claims.submitClaim(
-            address(vault), pidA, 250_000e6, ClaimManager.ClaimType.PARAMETRIC, keccak256("evidence_a")
+            address(vault), pidA, 250_000e6, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence_a")
         );
 
         ClaimManager.Claim memory c = claims.getClaim(claimId);
@@ -111,7 +111,9 @@ contract ClaimOwnershipTest is Test {
     function test_cedantCannotClaimOnAnotherCedantsPortfolio() public {
         vm.prank(cedantB);
         vm.expectRevert(abi.encodeWithSelector(ClaimManager.ClaimManager__NotPortfolioCedant.selector, pidA, cedantB));
-        claims.submitClaim(address(vault), pidA, 250_000e6, ClaimManager.ClaimType.PARAMETRIC, keccak256("evidence_b"));
+        claims.submitClaim(
+            address(vault), pidA, 250_000e6, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence_b")
+        );
     }
 
     /// @notice Holding the cedant role is not the same as owning the book.
@@ -123,13 +125,14 @@ contract ClaimOwnershipTest is Test {
 
         vm.prank(cedantB);
         vm.expectRevert(abi.encodeWithSelector(ClaimManager.ClaimManager__NotPortfolioCedant.selector, pidA, cedantB));
-        claims.submitClaim(address(vault), pidA, 1e6, ClaimManager.ClaimType.PARAMETRIC, keccak256("evidence_c"));
+        claims.submitClaim(address(vault), pidA, 1e6, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence_c"));
 
         // The same party, on its own book, at the same amount: accepted. So the
         // refusal above was about ownership and nothing else.
         vm.prank(cedantB);
-        uint256 claimId =
-            claims.submitClaim(address(vault), pidB, 1e6, ClaimManager.ClaimType.PARAMETRIC, keccak256("evidence_d"));
+        uint256 claimId = claims.submitClaim(
+            address(vault), pidB, 1e6, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence_d")
+        );
         assertEq(claims.getClaim(claimId).claimant, cedantB, "cedant B may claim on cedant B's book");
     }
 
@@ -143,13 +146,13 @@ contract ClaimOwnershipTest is Test {
             abi.encodeWithSelector(ClaimManager.ClaimManager__AmountExceedsCoverage.selector, COVERAGE + 1, COVERAGE)
         );
         claims.submitClaim(
-            address(vault), pidA, COVERAGE + 1, ClaimManager.ClaimType.PARAMETRIC, keccak256("evidence_e")
+            address(vault), pidA, COVERAGE + 1, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence_e")
         );
 
         // Exactly at the limit is inside it.
         vm.prank(cedantA);
         uint256 claimId = claims.submitClaim(
-            address(vault), pidA, COVERAGE, ClaimManager.ClaimType.PARAMETRIC, keccak256("evidence_f")
+            address(vault), pidA, COVERAGE, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence_f")
         );
         assertEq(claims.getClaim(claimId).requestedAmount, COVERAGE, "the coverage limit itself must be claimable");
     }
@@ -182,7 +185,7 @@ contract ClaimOwnershipTest is Test {
 
         vm.prank(cedantA);
         vm.expectRevert(abi.encodeWithSelector(ClaimManager.ClaimManager__PortfolioNotClaimable.selector, pid));
-        claims.submitClaim(address(vault), pid, 1e6, ClaimManager.ClaimType.PARAMETRIC, keccak256("evidence_g"));
+        claims.submitClaim(address(vault), pid, 1e6, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("evidence_g"));
     }
 
     function _activePortfolio(string memory name, address cedant) internal returns (uint256 pid) {

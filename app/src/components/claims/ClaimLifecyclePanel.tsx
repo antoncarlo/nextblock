@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount } from 'wagmi';
+import { useAccount, useReadContract } from 'wagmi';
 import { keccak256, stringToHex, parseUnits } from 'viem';
+import { CLAIM_MANAGER_ABI } from '@/config/contracts';
+import { useAddresses } from '@/hooks/useAddresses';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import {
   useAllClaims,
@@ -115,6 +117,20 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
   const valid =
     evmAddress.test(vault) && portfolioId.trim() !== '' && Number(amount) > 0 && evidence.trim() !== '';
 
+  // The parametric path is granted to a portfolio by the protocol, never chosen by the
+  // cedant: the option appears only when the contract says this portfolio has it. If the
+  // answer cannot be read, the claim is filed on the ordinary path.
+  const { claimManager } = useAddresses();
+  const eligibility = useReadContract({
+    address: claimManager,
+    abi: CLAIM_MANAGER_ABI,
+    functionName: 'parametricEligible',
+    args: [portfolioId.trim() === '' ? 0n : BigInt(portfolioId)],
+    query: { enabled: Boolean(claimManager) && portfolioId.trim() !== '' },
+  });
+  const parametricAllowed = eligibility.data === true;
+  const chosenType = parametricAllowed ? claimType : ClaimType.NON_PARAMETRIC;
+
   const submit = () => {
     if (!valid) return;
     const evidenceHash = keccak256(stringToHex(evidence.trim()));
@@ -122,7 +138,7 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
       vault as `0x${string}`,
       BigInt(portfolioId),
       parseUnits(amount, 6),
-      claimType,
+      chosenType,
       evidenceHash,
     );
   };
@@ -152,12 +168,15 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
           className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
         />
         <select
-          value={claimType}
+          value={chosenType}
           onChange={e => setClaimType(Number(e.target.value) as ClaimType)}
+          aria-label="Claim path"
           className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
         >
-          <option value={ClaimType.NON_PARAMETRIC}>Non-parametric (AI gate + dispute window)</option>
-          <option value={ClaimType.PARAMETRIC}>Parametric (objective trigger)</option>
+          <option value={ClaimType.NON_PARAMETRIC}>Ordinary (assessment and challenge window)</option>
+          {parametricAllowed && (
+            <option value={ClaimType.PARAMETRIC}>Parametric (objective trigger, one-day challenge window)</option>
+          )}
         </select>
         <input
           value={evidence}
@@ -189,9 +208,11 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
   const committeeCanApprove =
     access.isCommittee &&
     !claim.frozen &&
+    // Every claim waits its challenge window; a parametric one needs no assessment.
+    claim.disputeWindowElapsed &&
     (claim.claimType === ClaimType.PARAMETRIC
       ? claim.status === ClaimStatus.SUBMITTED || claim.status === ClaimStatus.ASSESSED
-      : claim.status === ClaimStatus.ASSESSED && claim.disputeWindowElapsed);
+      : claim.status === ClaimStatus.ASSESSED);
   const committeeCanReject =
     access.isCommittee && claim.status !== ClaimStatus.PAID && claim.status !== ClaimStatus.REJECTED;
   const sentinelCanDispute =

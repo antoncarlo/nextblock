@@ -153,6 +153,15 @@ contract ClaimManagerTest is Test {
         claimId = claimManager.submitClaim(address(vault), pid, amount, ctype, EVIDENCE);
     }
 
+    /// @dev A parametric claim on a portfolio the owner enabled for it, with its
+    ///      challenge window already elapsed: ready for the committee.
+    function _submitParametricPastWindow(uint256 amount) internal returns (uint256 claimId) {
+        vm.prank(admin);
+        claimManager.setParametricEligible(pid, true);
+        claimId = _submit(amount, ClaimManager.ClaimType.PARAMETRIC);
+        vm.warp(block.timestamp + claimManager.PARAMETRIC_CHALLENGE_WINDOW() + 1);
+    }
+
     function _assess(uint256 claimId, uint16 anomalyBps) internal {
         vm.prank(oracleNode);
         assessor.publishAssessment(
@@ -309,16 +318,16 @@ contract ClaimManagerTest is Test {
         claimManager.approveClaim(claimId, CLAIM_50K);
     }
 
-    function test_parametric_skipsWindow_butStillNeedsCommittee() public {
-        uint256 claimId = _submit(CLAIM_50K, ClaimManager.ClaimType.PARAMETRIC);
+    function test_parametric_needsNoAssessment_butStillNeedsCommittee() public {
+        uint256 claimId = _submitParametricPastWindow(CLAIM_50K);
 
-        // No window wait, no assessment: committee can approve immediately
+        // No assessment on file: after its own window the committee can approve
         vm.prank(committee);
         claimManager.approveClaim(claimId, CLAIM_50K);
         assertEq(uint8(claimManager.getClaim(claimId).status), uint8(ClaimManager.ClaimStatus.APPROVED));
 
         // But nobody else could have
-        uint256 claimId2 = _submit(10_000e6, ClaimManager.ClaimType.PARAMETRIC);
+        uint256 claimId2 = _submitParametricPastWindow(10_000e6);
         vm.prank(attacker);
         vm.expectRevert();
         claimManager.approveClaim(claimId2, 10_000e6);
@@ -423,12 +432,12 @@ contract ClaimManagerTest is Test {
 
     function test_insolvencyGuard_approveRevertsWithoutBacking() public {
         // Vault has 200K cash; try approving a claim larger than free funds
-        uint256 claimId = _submit(COVERAGE_150K, ClaimManager.ClaimType.PARAMETRIC);
+        uint256 claimId = _submitParametricPastWindow(COVERAGE_150K);
         vm.prank(committee);
         claimManager.approveClaim(claimId, COVERAGE_150K); // 150K <= 200K free: ok
 
         // Second claim: only 50K free remains; 100K must revert at the VAULT level
-        uint256 claimId2 = _submit(100_000e6, ClaimManager.ClaimType.PARAMETRIC);
+        uint256 claimId2 = _submitParametricPastWindow(100_000e6);
         vm.prank(committee);
         vm.expectRevert(
             abi.encodeWithSelector(
@@ -528,7 +537,7 @@ contract ClaimManagerTest is Test {
 
     function testFuzz_payout_neverExceedsReserveOrBalance(uint256 amount) public {
         amount = bound(amount, 1e6, COVERAGE_150K);
-        uint256 claimId = _submit(amount, ClaimManager.ClaimType.PARAMETRIC);
+        uint256 claimId = _submitParametricPastWindow(amount);
         vm.prank(committee);
         claimManager.approveClaim(claimId, amount);
 
