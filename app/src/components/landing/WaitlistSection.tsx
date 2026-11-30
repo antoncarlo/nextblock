@@ -29,15 +29,15 @@ const roleCards: RoleCardData[] = [
   {
     id: "syndicate curator",
     label: "Syndicate · Underwriting",
-    title: "Deploy & manage insurance vaults",
-    content: "Design compliant vault strategies, set risk parameters, select policies and underwrite. You control underwriting — the protocol handles infrastructure (Lloyd's-style managing agent).",
+    title: "Deploy & manage reinsurance vaults",
+    content: "Design compliant vault strategies, set risk parameters, select portfolios and underwrite. You control underwriting — the protocol handles infrastructure (the Lloyd's syndicate model).",
     icon: <AppIcon name="syndicate" size={28} />,
   },
   {
     id: "institutional lp",
     label: "Institutional Liquidity Provider · LP",
     title: "Provide capital, earn reinsurance yield",
-    content: "Deposit USDC into institutional vaults, hold restricted nbUSDC shares, and earn reinsurance-backed yield, driven by insured events rather than market direction. Continuous NAV.",
+    content: "Deposit USDC into institutional vaults, hold restricted nbUSDC shares, and earn reinsurance-backed yield, driven by insured events rather than market direction.",
     icon: <AppIcon name="liquidityProvider" size={28} />,
   },
 ];

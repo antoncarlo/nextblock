@@ -14,7 +14,7 @@ import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 /// @notice Deploys the periodic-window, pro-rata RedemptionQueue on top of a
 ///         fresh NextBlock stack generation (whose ComplianceRegistry supports
 ///         `approvedVenue`): one queue bound to the deployed vault, plus the
-///         KYC-operator venue approval so the queue can custody escrowed nbRV.
+///         KYC-operator venue approval so the queue can custody escrowed nbUSDC.
 ///
 ///         The queue serves only ABOVE-buffer LP exits — within-buffer
 ///         redemptions stay instant on the vault itself. Settlement is driven
@@ -96,7 +96,7 @@ contract DeployRedemptionQueue is Script {
         // 2. One queue for the deployed vault.
         queue = new RedemptionQueue(address(protocolRoles), address(stack.vault()), epochDuration);
 
-        // 3. Approve the queue as a custody venue so it can hold escrowed nbRV
+        // 3. Approve the queue as a custody venue so it can hold escrowed nbUSDC
         //    without tripping the compliance gate. Only KYC_OPERATOR_ROLE may
         //    do this, and with separated roles the deployer is not that
         //    operator. The deployer keeps OWNER_ROLE (the role admin) through

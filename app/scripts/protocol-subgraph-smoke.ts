@@ -39,7 +39,7 @@ const vaults = parseVaults([
   {
     id: '0xabc',
     name: 'NextBlock Balanced Core',
-    symbol: 'nbRV-BC',
+    symbol: 'nbUSDC-BC',
     displayName: 'Balanced Core',
     manager: '0xmgr',
     bufferRatioBps: '2000',

@@ -78,7 +78,7 @@ export const VERIFICATION_CONFIG = {
     bgColor: 'bg-emerald-50',
     borderColor: 'border-emerald-200',
     dotColor: 'bg-emerald-500',
-    description: 'Trustless, permissionless verification',
+    description: 'Automatic on-chain verification',
   },
   [VerificationType.ORACLE_DEPENDENT]: {
     label: 'Oracle',

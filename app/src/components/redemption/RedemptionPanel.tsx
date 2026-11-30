@@ -14,7 +14,7 @@ interface RedemptionPanelProps {
   queueAddress?: `0x${string}`;
 }
 
-/** nbRV shares are 18-decimals (vault `_decimalsOffset() = 12` over 6-dec USDC). */
+/** nbUSDC shares are 18-decimals (vault `_decimalsOffset() = 12` over 6-dec USDC). */
 const SHARE_DECIMALS = 18;
 const fmtShares = (v: bigint) => Number(formatUnits(v, SHARE_DECIMALS)).toFixed(4);
 
@@ -24,7 +24,7 @@ const fmtShares = (v: bigint) => Number(formatUnits(v, SHARE_DECIMALS)).toFixed(
  *  - Instant exit (within the vault's free buffer) → `vault.redeem`, settles now.
  *  - Queued exit (above buffer) → `RedemptionQueue.requestRedemption`, settled
  *    pro-rata at epoch close by a keeper, then `claim`ed (USDC + any unsettled
- *    nbRV returned).
+ *    nbUSDC returned).
  *
  * Surfaces the async lifecycle (Open → Queued → Settled/PartiallySettled →
  * Claimable → Claimed) rather than implying atomic finality.

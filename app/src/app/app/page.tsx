@@ -238,9 +238,9 @@ function InvestorView() {
         </div>
       )}
       <Hero
-        label="Insurance Tokenization Protocol"
-        title="Curated Insurance Vaults"
-        subtitle="Deposit capital into syndicate-managed vaults backed by tokenized insurance policies. Earn premiums as yield, driven by insured events rather than market direction."
+        label="Reinsurance Tokenization Protocol"
+        title="Syndicate-Managed Reinsurance Vaults"
+        subtitle="Whitelisted Liquidity Providers deposit USDC into Syndicate-managed vaults that back ceded reinsurance portfolios. Returns come from earned premium net of claims, driven by insured events rather than market direction."
         stats={heroStats}
         ctas={[]}
       />
@@ -248,8 +248,8 @@ function InvestorView() {
       <div data-track-section="app_how_it_works" style={{ padding: "40px 32px 8px" }}>
         <div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-6" style={{ maxWidth: "1200px" }}>
           {[
-            { step: "01", title: "Tokenized Policies", body: "Insurance policies are tokenized on-chain with transparent terms, coverage amounts, and three verification paths." },
-            { step: "02", title: "Curated Vaults", body: "Independent vault managers build diversified portfolios of tokenized policies, each with distinct risk/return profiles." },
+            { step: "01", title: "Ceded Portfolios", body: "A Reinsurer cedes a reinsurance portfolio. Its terms, coverage limit and documents are registered on-chain, with the confidential files kept off-chain." },
+            { step: "02", title: "Syndicate-Managed Vaults", body: "A Syndicate selects and prices the portfolios its vault backs, within exposure caps and a liquidity buffer." },
             { step: "03", title: "Earn Premiums", body: "Your deposit provides underwriting capacity. Premiums accrue as earned yield over each coverage period. Exit through the liquidity buffer, or via the pro-rata redemption queue when demand exceeds it." },
           ].map(item => (
             <div key={item.step} className="card-institutional" style={{ padding: "24px 28px" }}>
@@ -289,11 +289,11 @@ function InvestorView() {
 
 // ─── Vista Insurance Company ──────────────────────────────────────────────────
 function InsuranceCompanyView() {
-  const userName = 'Insurance Company';
+  const userName = 'Reinsurer';
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
       <Hero
-        label="Insurance Company Portal"
+        label="Reinsurer Portal"
         title={`Welcome back, ${userName}`}
         subtitle="Tokenize your insurance portfolio, create vaults, register policies and manage your capital on-chain."
         stats={[]}
@@ -303,7 +303,7 @@ function InsuranceCompanyView() {
         ]}
       />
       <QuickActions actions={[
-        { icon: "", title: "Create Vault", desc: "Deploy a new ERC-4626 insurance vault", href: "/app/create-vault" },
+        { icon: "", title: "Create Vault", desc: "Deploy a new ERC-4626 reinsurance vault", href: "/app/create-vault" },
         { icon: "", title: "Register Policy", desc: "Tokenize a new insurance policy", href: "/app/my-company" },
         { icon: "", title: "Deposit Premium", desc: "Fund your policies with USDC premiums", href: "/app/my-company" },
         { icon: "", title: "View Analytics", desc: "Monitor your portfolio performance", href: "/app/my-company" },
@@ -325,7 +325,7 @@ function SyndicateManagerView() {
       <Hero
         label="Syndicate Portal"
         title={`Welcome back, ${userName}`}
-        subtitle="Deploy and manage insurance vaults, define risk strategies, attract USDC liquidity and earn management fees."
+        subtitle="Deploy and manage reinsurance vaults, define risk strategies, attract USDC liquidity and earn management fees."
         stats={[]}
         ctas={[
           { label: "Deploy New Vault", href: "/app/create-vault", primary: true },
@@ -333,13 +333,13 @@ function SyndicateManagerView() {
         ]}
       />
       <QuickActions actions={[
-        { icon: "", title: "Deploy Vault", desc: "Create a new insurance vault strategy", href: "/app/create-vault" },
+        { icon: "", title: "Deploy Vault", desc: "Create a new reinsurance vault strategy", href: "/app/create-vault" },
         { icon: "", title: "My Dashboard", desc: "Monitor your syndicates and performance", href: "/app/syndicates/dashboard" },
         { icon: "", title: "All Syndicates", desc: "Browse all approved syndicate managers", href: "/app/syndicates" },
         { icon: "", title: "Strategy Builder", desc: "Configure vault parameters and risk profile", href: "/app/syndicates/dashboard" },
       ]} />
       <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 32px" }}>
-        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "24px", fontWeight: 400, color: "#1B3A6B", marginBottom: "8px" }}>All Insurance Vaults</h2>
+        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "24px", fontWeight: 400, color: "#1B3A6B", marginBottom: "8px" }}>All Reinsurance Vaults</h2>
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#6B7280", marginBottom: "32px" }}>All vaults deployed on the NextBlock protocol</p>
         <VaultList />
       </div>

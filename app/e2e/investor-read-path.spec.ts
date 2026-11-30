@@ -14,7 +14,7 @@ test('vault list renders real vaults from Base Sepolia', async ({ page }) => {
 
   // The hero renders immediately; its figures are counted on-chain by the lens, so
   // they appear once the read lands rather than being fixed text.
-  await expect(page.getByText('Curated Insurance Vaults')).toBeVisible();
+  await expect(page.getByText('Syndicate-Managed Reinsurance Vaults')).toBeVisible();
   await expect(page.getByText('Portfolios', { exact: true })).toBeVisible({ timeout: 45_000 });
 
   // Real chain read: at least one vault row links to its detail page.

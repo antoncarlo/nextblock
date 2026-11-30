@@ -42,7 +42,7 @@ const STRATEGY_TEMPLATES = [
     bufferRange: '15–25%',
     feeRange: '0.8–1.5%',
     apyRange: '8–13%',
-    verificationTypes: ['Permissionless', 'Oracle', 'Admin'],
+    verificationTypes: ['Automatic', 'Oracle', 'Admin'],
     suitableFor: ['Asset Managers', 'Multi-line Insurers'],
     icon: BarChart2,
     color: '#B45309',
@@ -68,11 +68,11 @@ const STRATEGY_TEMPLATES = [
     name: 'Crypto-Native Shield',
     category: 'Higher Risk',
     categoryColor: '#C2410C',
-    description: 'Permissionless on-chain claims only. Smart contract exploit coverage, protocol hack insurance, bridge failure protection. Fully automated settlement.',
+    description: 'Automatic on-chain claims only. Smart contract exploit coverage, protocol hack insurance, bridge failure protection. Fully automated settlement.',
     bufferRange: '10–15%',
     feeRange: '1.2–2.0%',
     apyRange: '10–14%',
-    verificationTypes: ['Permissionless'],
+    verificationTypes: ['Automatic'],
     suitableFor: ['DeFi Specialists', 'Crypto-native Funds'],
     icon: Shield,
     color: '#7C3AED',
@@ -102,7 +102,7 @@ const STRATEGY_TEMPLATES = [
     bufferRange: 'Custom',
     feeRange: 'Custom',
     apyRange: 'Custom',
-    verificationTypes: ['Permissionless', 'Oracle', 'Admin'],
+    verificationTypes: ['Automatic', 'Oracle', 'Admin'],
     suitableFor: ['All Syndicates'],
     icon: Settings,
     color: '#1B3A6B',
@@ -487,7 +487,7 @@ export default function CuratorDashboardPage() {
                   {[
                     { key: 'name', label: 'Vault Name', placeholder: 'Public name of the vault', hint: 'Public name shown to investors.' },
                     { key: 'tokenSymbol', label: 'Share Token Symbol', placeholder: 'e.g. ACFI', hint: 'Max 8 characters. ERC-20 symbol for vault shares.' },
-                    { key: 'jurisdiction', label: 'Jurisdiction', placeholder: 'e.g. Bermuda, Cayman Islands, SKN', hint: 'Regulatory jurisdiction of the vault manager.' },
+                    { key: 'jurisdiction', label: 'Jurisdiction', placeholder: 'e.g. Bermuda, Cayman Islands, SKN', hint: 'Regulatory jurisdiction of the Syndicate.' },
                   ].map(field => (
                     <div key={field.key} style={{ marginBottom: '20px' }}>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#1B3A6B', marginBottom: '6px', letterSpacing: '0.03em', textTransform: 'uppercase' }}>{field.label}</label>
@@ -544,8 +544,8 @@ export default function CuratorDashboardPage() {
                           style={{ accentColor: '#1B3A6B' }}
                         />
                         <div>
-                          <div style={{ fontSize: '13px', fontWeight: 600, color: '#1B3A6B', textTransform: 'capitalize' }}>{v === 'permissionless' ? 'Permissionless (On-Chain)' : v === 'oracle' ? 'Oracle Reporter' : 'Insurer Admin'}</div>
-                          <div style={{ fontSize: '11px', color: '#8A8A8A' }}>{v === 'permissionless' ? 'Automated smart contract verification' : v === 'oracle' ? 'Chainlink or custom data feed' : 'Manual adjudication by vault manager'}</div>
+                          <div style={{ fontSize: '13px', fontWeight: 600, color: '#1B3A6B', textTransform: 'capitalize' }}>{v === 'permissionless' ? 'Automatic (On-Chain)' : v === 'oracle' ? 'Oracle Reporter' : 'Insurer Admin'}</div>
+                          <div style={{ fontSize: '11px', color: '#8A8A8A' }}>{v === 'permissionless' ? 'Automated smart contract verification' : v === 'oracle' ? 'Chainlink or custom data feed' : 'Manual adjudication by the Syndicate'}</div>
                         </div>
                       </label>
                     ))}

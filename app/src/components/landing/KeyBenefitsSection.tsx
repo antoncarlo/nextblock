@@ -13,11 +13,11 @@ const techBadges = [
     icon: <img src={ethereumLogo} alt="Ethereum" className="w-5 h-5 object-contain" />,
   },
   {
-    name: "Compliant Infrastructure",
+    name: "On-Chain Compliance",
     icon: <AppIcon name="compliance" size={20} />,
   },
   {
-    name: "Institutional Custody",
+    name: "Segregated Vaults",
     icon: <AppIcon name="custody" size={20} />,
   },
   {

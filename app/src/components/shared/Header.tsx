@@ -134,7 +134,7 @@ export function Header() {
             Claims
           </Link>
 
-          {/* Borrow against nbRV collateral — sempre visibile */}
+          {/* Borrow against nbUSDC collateral — sempre visibile */}
           <Link
             href="/app/borrow"
             style={navLinkStyle(isBorrowActive)}
@@ -230,13 +230,13 @@ export function Header() {
                       <button onClick={() => setShowSyndicateInfo(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', fontSize: '18px', padding: '0 0 0 10px', lineHeight: 1, flexShrink: 0 }}>×</button>
                     </div>
                     <p style={{ fontSize: '13px', color: '#374151', lineHeight: '1.65', margin: '0 0 12px' }}>
-                      On NextBlock, <strong>Syndicates</strong> are what we call <strong>Vault Curators</strong> — the licensed reinsurers, insurers, and asset managers who deploy and manage insurance vaults on the protocol.
+                      On NextBlock, a <strong>Syndicate</strong> is the underwriting manager of a vault. It selects and prices the reinsurance portfolios the vault backs. The Reinsurer brings the risk; Liquidity Providers bring the capital.
                     </p>
                     <ul style={{ fontSize: '13px', color: '#374151', lineHeight: '1.75', margin: '0 0 16px', paddingLeft: '18px' }}>
-                      <li>Deploys an <strong>ERC-4626 vault</strong> with a defined insurance strategy</li>
-                      <li>Registers and manages <strong>tokenized insurance policies</strong></li>
+                      <li>Deploys an <strong>ERC-4626 vault</strong> with a defined underwriting strategy</li>
+                      <li>Reviews and approves <strong>ceded reinsurance portfolios</strong></li>
                       <li>Sets <strong>risk parameters</strong>: buffer ratio, fees, verification paths</li>
-                      <li>Attracts <strong>USDC liquidity</strong> from investors seeking insurance yield</li>
+                      <li>Attracts <strong>USDC liquidity</strong> from whitelisted Liquidity Providers</li>
                     </ul>
                     <div style={{ backgroundColor: '#F0F4FF', borderRadius: '8px', padding: '10px 14px', marginBottom: '16px', fontSize: '12px', color: '#1D4ED8', lineHeight: '1.6' }}>
                       <strong>KYC required.</strong> Only entities holding the on-chain UNDERWRITING_CURATOR_ROLE (granted after identity and regulatory verification) may operate as Syndicates.
