@@ -701,8 +701,13 @@ contract ProtocolInvariantTest is Test {
             // proves nothing. What must hold is that the exit is computed from
             // the position and the buffer alone — compliance status must not
             // appear in that arithmetic at all.
+            //
+            // A pause, or a claim awaiting a decision, shuts the exit for every
+            // holder alike. That is the vault holding its exits, not compliance
+            // status acting on this holder, so the expected exit is then zero.
             uint256 owed = vault.convertToAssets(shares);
             uint256 expected = owed < buffer ? owed : buffer;
+            if (compliance.vaultPaused(address(vault)) || claims.exitsHeld(address(vault))) expected = 0;
             assertEq(vault.maxWithdraw(lp), expected, "I-37: compliance status reduced a holder's exit");
         }
     }

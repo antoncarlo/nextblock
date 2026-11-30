@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { useAccount } from 'wagmi';
 import { AmountInput } from './AmountInput';
 import { ShareCalculation } from './ShareCalculation';
+import { ExitHoldNotice, useExitHold } from './ExitHoldNotice';
 import { useUSDCBalance, useMaxWithdraw } from '@/hooks/useVaultData';
 import { useDepositFlow, type DepositState } from '@/hooks/useDepositFlow';
 import { useWithdrawFlow, type WithdrawState } from '@/hooks/useWithdrawFlow';
@@ -198,6 +199,7 @@ export function DepositSidebar({
                 totalAssets={totalAssets}
                 totalSupply={totalSupply}
                 flow={withdrawFlow}
+                vaultAddress={vaultAddress}
               />
             )}
           </>
@@ -344,6 +346,8 @@ interface WithdrawTabProps {
   totalAssets: bigint;
   totalSupply: bigint;
   flow: ReturnType<typeof useWithdrawFlow>;
+  /** The vault asked whether its exits are held. */
+  vaultAddress: `0x${string}`;
 }
 
 function WithdrawTab({
@@ -354,7 +358,9 @@ function WithdrawTab({
   totalAssets,
   totalSupply,
   flow,
+  vaultAddress,
 }: WithdrawTabProps) {
+  const hold = useExitHold(vaultAddress);
   if (flow.state === 'SUCCESS') {
     return (
       <div className="py-6 text-center">
@@ -380,6 +386,8 @@ function WithdrawTab({
 
   return (
     <div className="space-y-4">
+      <ExitHoldNotice hold={hold} />
+
       <AmountInput
         value={inputValue}
         onChange={onInputChange}
@@ -395,7 +403,7 @@ function WithdrawTab({
         totalSupply={totalSupply}
       />
 
-      {maxWithdraw === 0n && (
+      {maxWithdraw === 0n && !hold.held && (
         <div className="p-3 text-xs glass-note glass-note-warn">
           No buffer available for withdrawal. Capital is deployed to back
           policies.

@@ -21,6 +21,8 @@ interface IComplianceRegistry {
     function investorLimit(address user) external view returns (uint256);
     /// @notice True when `venue` is an approved custody venue (may hold shares without a whitelist entry).
     function approvedVenue(address venue) external view returns (bool);
+    /// @notice True when the Sentinel has paused `vault`: it moves no funds in or out.
+    function vaultPaused(address vault) external view returns (bool);
 }
 
 /// @title ComplianceRegistry
@@ -64,6 +66,11 @@ contract ComplianceRegistry is ProtocolRoleConstants, IComplianceRegistry {
     ///         checks, but the `blocked` flag still applies (Sentinel can revoke it).
     mapping(address => bool) public approvedVenue;
 
+    /// @notice Vaults the Sentinel has paused. A paused vault takes no deposit,
+    ///         lets no capital out, writes no line, takes no premium and
+    ///         reserves or pays no claim; what reduces risk stays open.
+    mapping(address => bool) public vaultPaused;
+
     // --- Events ---
     /// @notice Emitted when a wallet is whitelisted or de-whitelisted.
     event WhitelistUpdated(address indexed user, bool allowed);
@@ -77,6 +84,8 @@ contract ComplianceRegistry is ProtocolRoleConstants, IComplianceRegistry {
     event InvestorLimitUpdated(address indexed user, uint256 limit);
     /// @notice Emitted when a custody venue is approved or revoked.
     event ApprovedVenueUpdated(address indexed venue, bool approved);
+    /// @notice Emitted when a vault is paused or unpaused.
+    event VaultPausedSet(address indexed vault, address indexed by, bool paused);
 
     // --- Errors ---
     /// @notice Caller lacks the required ProtocolRoles role.
@@ -153,6 +162,18 @@ contract ComplianceRegistry is ProtocolRoleConstants, IComplianceRegistry {
         if (user == address(0)) revert ComplianceRegistry__InvalidParams();
         blocked[user] = blocked_;
         emit BlockedStatusUpdated(user, blocked_);
+    }
+
+    /// @notice Pause or unpause a vault (incident response). Only SENTINEL_ROLE.
+    ///         A risk-reduction power: it stops funds, it cannot move them.
+    /// @dev The Sentinel had no way to stop a vault (review N-06). The switch
+    ///      lives here, with the Sentinel's other controls; the vault reads it.
+    /// @param vault Vault to pause or unpause
+    /// @param paused_ True to pause
+    function setVaultPaused(address vault, bool paused_) external onlyProtocolRole(SENTINEL_ROLE) {
+        if (vault == address(0)) revert ComplianceRegistry__InvalidParams();
+        vaultPaused[vault] = paused_;
+        emit VaultPausedSet(vault, msg.sender, paused_);
     }
 
     // --- Eligibility Views (stable interface for Phase 3 vault) ---

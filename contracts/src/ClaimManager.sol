@@ -44,6 +44,12 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     ///         time the Sentinel needs to freeze or dispute it (review N-01).
     uint64 public constant PARAMETRIC_CHALLENGE_WINDOW = DISPUTE_WINDOW_FLOOR;
 
+    /// @notice How long an undecided claim holds the exits of the paying vault
+    ///         once its challenge window is over. After it the hold ends by
+    ///         itself; the claim stays open and only the committee decides it.
+    ///         A hold must not last for ever.
+    uint64 public constant DECISION_PERIOD = 14 days;
+
     // --- Enums / Structs ---
     /// @notice PARAMETRIC claims rest on objective triggers and may skip the
     ///         dispute window (still committee-approved; explicitly limited path
@@ -103,6 +109,15 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     ///         never exceeds the portfolio's cover. A claim rejected after
     ///         approval gives its amount back.
     mapping(uint256 => uint256) public approvedByPortfolio;
+
+    /// @notice Claims awaiting a decision against each vault: submitted, assessed
+    ///         or disputed, not yet approved or rejected. While it is not zero,
+    ///         and until `holdUntil`, the vault lets no capital out (review N-05).
+    mapping(address => uint256) public openClaims;
+
+    /// @notice Latest moment an undecided claim holds the exits of each vault:
+    ///         the end of the decision period of the last claim filed against it.
+    mapping(address => uint64) public holdUntil;
 
     // --- Events ---
     /// @notice Emitted when a cedant submits a claim.
@@ -303,6 +318,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
             receiptId: 0
         });
 
+        // An LP must not leave between this claim and its decision, at a price
+        // that does not know it yet: the vault lets no capital out meanwhile.
+        openClaims[vault] += 1;
+        if (deadline + DECISION_PERIOD > holdUntil[vault]) holdUntil[vault] = deadline + DECISION_PERIOD;
+
         emit ClaimSubmitted(claimId, portfolioId, vault, msg.sender, amount, claimType, evidenceHash, deadline);
     }
 
@@ -371,6 +391,7 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
 
         if (uphold) {
             c.status = ClaimStatus.REJECTED;
+            openClaims[c.vault] -= 1;
         } else {
             c.status = ClaimStatus.ASSESSED;
             c.frozen = false;
@@ -429,6 +450,8 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         c.status = ClaimStatus.APPROVED;
         c.approvedAmount = approvedAmount;
         approvedByPortfolio[c.portfolioId] = approvedTotal;
+        // Decided: the reserve booked below carries the loss, the exits reopen.
+        openClaims[c.vault] -= 1;
 
         // Vault enforces solvency: reverts if the reserve is not fully backed.
         InsuranceVault(c.vault).reservePortfolioClaim(claimId, c.portfolioId, approvedAmount);
@@ -455,10 +478,20 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
             InsuranceVault(c.vault).releasePortfolioClaimReserve(claimId, c.portfolioId, c.approvedAmount);
             approvedByPortfolio[c.portfolioId] -= c.approvedAmount;
             c.approvedAmount = 0;
+        } else {
+            openClaims[c.vault] -= 1;
         }
 
         c.status = ClaimStatus.REJECTED;
         emit ClaimRejected(claimId, msg.sender, reason);
+    }
+
+    /// @notice True while a claim against `vault` awaits a decision and its
+    ///         decision period is not over: the vault lets no capital out.
+    /// @param vault Vault asked
+    /// @return True when the exits of the vault are held
+    function exitsHeld(address vault) external view returns (bool) {
+        return openClaims[vault] != 0 && uint64(block.timestamp) <= holdUntil[vault];
     }
 
     // --- Settlement (permissionless once approved; vault executes) ---
