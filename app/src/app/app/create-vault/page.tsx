@@ -65,12 +65,8 @@ function InputField({ label, hint, children }: { label: string; hint?: string; c
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 14px',
-  border: '1px solid #E8E4DC',
-  borderRadius: '8px',
   fontSize: '14px',
   color: '#1B3A6B',
-  backgroundColor: '#FFFFFF',
-  outline: 'none',
   fontFamily: "'Inter', sans-serif",
   boxSizing: 'border-box',
 };
@@ -164,7 +160,7 @@ export default function CreateVaultPage() {
           </div>
         </div>
         <div style={{ maxWidth: '640px', margin: '64px auto', padding: '0 40px' }}>
-          <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '16px', padding: '48px', textAlign: 'center' }}>
+          <div className="glass" style={{ padding: '48px', textAlign: 'center' }}>
             <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#FFF7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
               <Lock size={28} color="#C2410C" />
             </div>
@@ -192,9 +188,9 @@ export default function CreateVaultPage() {
                 </div>
               ))}
             </div>
-            <a
+            <a className="glass-btn glass-btn-primary"
               href="mailto:info@nextblock.finance?subject=Syndicate Application"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '14px 32px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, textDecoration: 'none', letterSpacing: '0.02em' }}
+              style={{ alignItems: 'center', gap: '8px' }}
             >
               <ExternalLink size={15} />Apply for Syndicate Access
             </a>
@@ -213,7 +209,7 @@ export default function CreateVaultPage() {
     const newVaultAddress = receipt.logs?.[0]?.address ?? 'unknown';
     return (
       <div style={{ backgroundColor: '#FAFAF8', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '16px', padding: '48px', maxWidth: '560px', textAlign: 'center' }}>
+        <div className="glass" style={{ padding: '48px', maxWidth: '560px', textAlign: 'center' }}>
           <CheckCircle2 size={48} color="#047857" style={{ marginBottom: '20px' }} />
           <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '28px', fontWeight: 700, color: '#1B3A6B', marginBottom: '12px' }}>Vault Deployed</h2>
           <p style={{ fontSize: '14px', color: '#5A5A5A', lineHeight: '1.7', marginBottom: '24px' }}>
@@ -224,7 +220,7 @@ export default function CreateVaultPage() {
             <code style={{ fontSize: '13px', color: '#166534', wordBreak: 'break-all' }}>{newVaultAddress}</code>
           </div>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-            <Link href="/app" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '12px 24px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link className="glass-btn glass-btn-primary glass-btn-sm" href="/app" style={{ alignItems: 'center', gap: '6px' }}>
               View All Vaults
             </Link>
             <button onClick={() => { setForm(INITIAL_FORM); setStep(1); }} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#F5F5F5', color: '#1B3A6B', padding: '12px 24px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, border: 'none', cursor: 'pointer' }}>
@@ -257,7 +253,7 @@ export default function CreateVaultPage() {
       </div>
 
       {/* Step indicator */}
-      <div style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E4DC', padding: '0 40px' }}>
+      <div className="glass-nav" style={{ margin: '12px auto 0', maxWidth: '1200px', padding: '0 16px', overflowX: 'auto' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', gap: '0' }}>
           {[{ n: 1, label: 'Vault Identity' }, { n: 2, label: 'Risk Parameters' }, { n: 3, label: 'Review & Deploy' }].map(s => (
             <button
@@ -283,7 +279,7 @@ export default function CreateVaultPage() {
             <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '24px', fontWeight: 700, color: '#1B3A6B', marginBottom: '8px' }}>Vault Identity</h2>
             <p style={{ fontSize: '14px', color: '#8A8A8A', marginBottom: '32px' }}>Define the name, token symbol, and strategy description for your vault.</p>
 
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '32px' }}>
+            <div className="glass" style={{ padding: '32px' }}>
               <InputField label="Vault Name" hint="The human-readable name shown in the NextBlock interface (e.g. 'Balanced Core')">
                 <input
                   type="text"
@@ -349,9 +345,9 @@ export default function CreateVaultPage() {
               <button
                 onClick={() => setStep(2)}
                 disabled={!isStep1Valid}
-                style={{ backgroundColor: isStep1Valid ? '#1B3A6B' : '#E8E4DC', color: isStep1Valid ? '#FFFFFF' : '#8A8A8A', padding: '12px 32px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, border: 'none', cursor: isStep1Valid ? 'pointer' : 'not-allowed', transition: 'background 0.2s' }}
+                className="glass-btn glass-btn-primary"
               >
-                Continue to Risk Parameters →
+                Continue to Risk Parameters
               </button>
             </div>
           </div>
@@ -363,14 +359,16 @@ export default function CreateVaultPage() {
             <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '24px', fontWeight: 700, color: '#1B3A6B', marginBottom: '8px' }}>Risk Parameters</h2>
             <p style={{ fontSize: '14px', color: '#8A8A8A', marginBottom: '32px' }}>Configure the buffer ratio, management fee, and supported claim verification paths.</p>
 
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#1B3A6B', marginBottom: '16px' }}>Risk Profile Preset</h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '24px' }}>
                 {RISK_PRESETS.map(preset => (
                   <button
                     key={preset.id}
                     onClick={() => applyPreset(preset.id)}
-                    style={{ padding: '16px', border: `2px solid ${form.riskPreset === preset.id ? '#1B3A6B' : '#E8E4DC'}`, borderRadius: '10px', backgroundColor: form.riskPreset === preset.id ? '#EFF6FF' : '#FFFFFF', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s' }}
+                    className="glass-tile glass-choice"
+                    data-selected={form.riskPreset === preset.id}
+                    style={{ padding: '16px', cursor: 'pointer', textAlign: 'left' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                       <span style={{ fontSize: '13px', fontWeight: 600, color: '#1B3A6B' }}>{preset.label}</span>
@@ -403,7 +401,7 @@ export default function CreateVaultPage() {
               </div>
             </div>
 
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '32px' }}>
+            <div className="glass" style={{ padding: '32px' }}>
               <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#1B3A6B', marginBottom: '8px' }}>Claim Verification Paths</h3>
               <p style={{ fontSize: '13px', color: '#8A8A8A', marginBottom: '20px' }}>Select which claim verification methods your vault will support. At least one is required.</p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -411,7 +409,9 @@ export default function CreateVaultPage() {
                   <button
                     key={vt.id}
                     onClick={() => toggleVerification(vt.id)}
-                    style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', padding: '16px', border: `2px solid ${form.verificationTypes.includes(vt.id) ? '#1B3A6B' : '#E8E4DC'}`, borderRadius: '10px', backgroundColor: form.verificationTypes.includes(vt.id) ? '#EFF6FF' : '#FFFFFF', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s' }}
+                    className="glass-tile glass-choice"
+                    data-selected={form.verificationTypes.includes(vt.id)}
+                    style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', padding: '16px', cursor: 'pointer', textAlign: 'left' }}
                   >
                     <div style={{ width: '20px', height: '20px', borderRadius: '4px', border: `2px solid ${form.verificationTypes.includes(vt.id) ? '#1B3A6B' : '#D1D5DB'}`, backgroundColor: form.verificationTypes.includes(vt.id) ? '#1B3A6B' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '1px' }}>
                       {form.verificationTypes.includes(vt.id) && <span style={{ color: '#FFFFFF', fontSize: '12px', fontWeight: 700 }}>✓</span>}
@@ -432,9 +432,9 @@ export default function CreateVaultPage() {
               <button
                 onClick={() => setStep(3)}
                 disabled={!isStep2Valid}
-                style={{ backgroundColor: isStep2Valid ? '#1B3A6B' : '#E8E4DC', color: isStep2Valid ? '#FFFFFF' : '#8A8A8A', padding: '12px 32px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, border: 'none', cursor: isStep2Valid ? 'pointer' : 'not-allowed' }}
+                className="glass-btn glass-btn-primary"
               >
-                Review & Deploy →
+                Review & Deploy
               </button>
             </div>
           </div>
@@ -447,7 +447,7 @@ export default function CreateVaultPage() {
             <p style={{ fontSize: '14px', color: '#8A8A8A', marginBottom: '32px' }}>Review your vault configuration before submitting the on-chain transaction.</p>
 
             {/* Summary card */}
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
                 <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '22px', fontWeight: 700, color: '#1B3A6B', margin: 0 }}>{form.vaultName}</h3>
                 <span style={{ backgroundColor: '#F5F0E8', color: '#6B5B3E', fontSize: '12px', fontWeight: 600, padding: '4px 12px', borderRadius: '20px' }}>ERC-4626 Vault</span>
@@ -512,7 +512,7 @@ export default function CreateVaultPage() {
               <button
                 onClick={handleDeploy}
                 disabled={isPending || isConfirming}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: isPending || isConfirming ? '#6B7280' : '#1B3A6B', color: '#FFFFFF', padding: '14px 36px', borderRadius: '8px', fontSize: '14px', fontWeight: 600, border: 'none', cursor: isPending || isConfirming ? 'not-allowed' : 'pointer', transition: 'background 0.2s' }}
+                className="glass-btn glass-btn-primary"
               >
                 {isPending ? <><Loader2 size={16} className="animate-spin" />Confirm in Wallet...</> :
                  isConfirming ? <><Loader2 size={16} className="animate-spin" />Deploying Vault...</> :

@@ -138,7 +138,7 @@ export default function SanctionsReviewPage() {
             type="button"
             onClick={() => void loadQueue()}
             disabled={!isConnected}
-            className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="text-sm glass-btn glass-btn-primary glass-btn-sm"
           >
             {isConnected ? 'Sign & load queue' : 'Connect wallet to load'}
           </button>
@@ -150,7 +150,7 @@ export default function SanctionsReviewPage() {
       </div>
 
       {phase.kind === 'error' && (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="mt-4 p-3 text-sm glass-note glass-note-error">
           {phase.message}
         </div>
       )}
@@ -199,7 +199,7 @@ function SanctionsMatchRow({
             >
               {row.severity}
             </span>
-            <span className="rounded bg-gray-100 px-2 py-0.5 text-[11px] text-gray-700">
+            <span className="px-2 py-0.5 text-[11px] text-gray-700 glass-pill">
               {row.sanctions_list}
             </span>
             {row.match_score !== null && (
@@ -213,7 +213,7 @@ function SanctionsMatchRow({
           {row.evidence && (
             <details className="mt-2">
               <summary className="cursor-pointer text-xs text-gray-500">Evidence</summary>
-              <pre className="mt-1 max-h-40 overflow-auto rounded bg-gray-50 p-2 text-[10px] text-gray-700">
+              <pre className="mt-1 max-h-40 overflow-auto p-2 text-[10px] text-gray-700 glass-tile">
                 {JSON.stringify(row.evidence, null, 2)}
               </pre>
             </details>
@@ -231,7 +231,7 @@ function SanctionsMatchRow({
           type="button"
           onClick={() => onResolve('false_positive', note)}
           disabled={busy}
-          className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+          className="text-xs glass-btn glass-btn-success glass-btn-sm"
         >
           False positive
         </button>
@@ -239,7 +239,7 @@ function SanctionsMatchRow({
           type="button"
           onClick={() => onResolve('true_match', note)}
           disabled={busy}
-          className="rounded-md bg-red-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
+          className="text-xs glass-btn glass-btn-danger glass-btn-sm"
         >
           True match → block
         </button>

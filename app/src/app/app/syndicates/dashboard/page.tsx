@@ -175,13 +175,13 @@ export default function CuratorDashboardPage() {
           </div>
         </div>
         <div style={{ maxWidth: '640px', margin: '64px auto', padding: '0 40px' }}>
-          <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '16px', padding: '48px', textAlign: 'center' }}>
+          <div className="glass" style={{ padding: '48px', textAlign: 'center' }}>
             <Lock size={32} color="#C2410C" style={{ marginBottom: '16px' }} />
             <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '22px', color: '#1B3A6B', marginBottom: '12px' }}>Syndicate Access Required</h2>
             <p style={{ fontSize: '14px', color: '#5A5A5A', lineHeight: '1.7', marginBottom: '24px' }}>
               This dashboard is reserved for KYC-verified syndicates. Apply to become a Syndicate to access strategy creation and vault management tools.
             </p>
-            <Link href="/app/apply" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '12px 28px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link className="glass-btn glass-btn-primary glass-btn-sm" href="/app/apply" style={{ alignItems: 'center', gap: '8px' }}>
               Apply as Syndicate
             </Link>
           </div>
@@ -235,7 +235,7 @@ export default function CuratorDashboardPage() {
       </div>
 
       {/* Tab bar */}
-      <div style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E8E4DC' }}>
+      <div className="glass-nav" style={{ margin: '12px auto 0', maxWidth: '1200px', padding: '0', overflowX: 'auto' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 40px', display: 'flex', gap: '0' }}>
           {tabs.map(tab => (
             <button
@@ -267,7 +267,7 @@ export default function CuratorDashboardPage() {
                 { label: 'Unearned Premiums', value: lensHasData ? `${formatUSDC(totalUpr)}` : '--', delta: 'UPR not yet recognized', color: '#B45309' },
                 { label: 'Claim Reserves', value: lensHasData ? `${formatUSDC(totalReserves)}` : '--', delta: 'reserved for pending claims', color: '#1B3A6B' },
               ].map(stat => (
-                <div key={stat.label} style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '20px 24px' }}>
+                <div className="glass" key={stat.label} style={{ padding: '20px 24px' }}>
                   <div style={{ fontSize: '11px', color: '#8A8A8A', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '8px' }}>{stat.label}</div>
                   <div style={{ fontSize: '26px', fontWeight: 700, color: '#1B3A6B', fontFamily: '"Playfair Display", Georgia, serif', marginBottom: '4px' }}>{stat.value}</div>
                   <div style={{ fontSize: '12px', color: stat.color, fontWeight: 500 }}>{stat.delta}</div>
@@ -276,10 +276,10 @@ export default function CuratorDashboardPage() {
             </div>
 
             {/* Active vaults */}
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', overflow: 'hidden', marginBottom: '24px' }}>
+            <div className="glass" style={{ overflow: 'hidden', marginBottom: '24px' }}>
               <div style={{ padding: '20px 24px', borderBottom: '1px solid #E8E4DC', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#1B3A6B', margin: 0 }}>Active Vaults</h3>
-                <button onClick={() => setActiveTab('new-strategy')} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '8px 16px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, border: 'none', cursor: 'pointer' }}>
+                <button className="glass-btn glass-btn-primary glass-btn-sm" onClick={() => setActiveTab('new-strategy')} style={{ alignItems: 'center', gap: '6px' }}>
                   <Plus size={13} /> New Strategy
                 </button>
               </div>
@@ -326,14 +326,14 @@ export default function CuratorDashboardPage() {
                 { icon: FileText, title: 'Register Policy', desc: 'Add a new insurance policy to the PolicyRegistry and allocate it to a vault.', action: () => setActiveTab('policies'), cta: 'Register' },
                 { icon: Users, title: 'View All Syndicates', desc: 'Browse the full list of verified syndicates and their vault strategies.', action: null, href: '/app/syndicates', cta: 'Browse' },
               ].map(item => (
-                <div key={item.title} style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '24px' }}>
+                <div className="glass" key={item.title} style={{ padding: '24px' }}>
                   <item.icon size={20} color="#1B3A6B" style={{ marginBottom: '12px' }} />
                   <div style={{ fontSize: '14px', fontWeight: 600, color: '#1B3A6B', marginBottom: '6px' }}>{item.title}</div>
                   <div style={{ fontSize: '12px', color: '#8A8A8A', lineHeight: '1.5', marginBottom: '16px' }}>{item.desc}</div>
                   {item.href ? (
-                    <Link href={item.href} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'none' }}>{item.cta} →</Link>
+                    <Link href={item.href} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline', textUnderlineOffset: 3 }}>{item.cta}</Link>
                   ) : (
-                    <button onClick={item.action!} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>{item.cta} →</button>
+                    <button onClick={item.action!} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 3 }}>{item.cta}</button>
                   )}
                 </div>
               ))}
@@ -346,17 +346,17 @@ export default function CuratorDashboardPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
               <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '24px', color: '#1B3A6B', margin: 0 }}>My Strategies</h2>
-              <button onClick={() => setActiveTab('new-strategy')} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '10px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, border: 'none', cursor: 'pointer' }}>
+              <button className="glass-btn glass-btn-primary glass-btn-sm" onClick={() => setActiveTab('new-strategy')} style={{ alignItems: 'center', gap: '6px' }}>
                 <Plus size={14} /> New Strategy
               </button>
             </div>
             {myVaults.length === 0 && (
-              <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '24px', fontSize: '13px', color: '#8A8A8A' }}>
+              <div className="glass" style={{ padding: '24px', fontSize: '13px', color: '#8A8A8A' }}>
                 No on-chain vaults managed by this address on the connected chain.
               </div>
             )}
             {myVaults.map(vault => (
-              <div key={vault.vault} style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '24px', marginBottom: '16px' }}>
+              <div className="glass" key={vault.vault} style={{ padding: '24px', marginBottom: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
@@ -403,7 +403,7 @@ export default function CuratorDashboardPage() {
             </div>
 
             {/* Step indicator */}
-            <div style={{ display: 'flex', gap: '0', marginBottom: '32px', backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', overflow: 'hidden' }}>
+            <div className="glass" style={{ display: 'flex', gap: '0', marginBottom: '32px', overflow: 'hidden' }}>
               {[
                 { n: 1, label: 'Choose Template' },
                 { n: 2, label: 'Configure Parameters' },
@@ -431,7 +431,9 @@ export default function CuratorDashboardPage() {
                       <button
                         key={tmpl.id}
                         onClick={() => setSelectedTemplate(tmpl.id)}
-                        style={{ textAlign: 'left', backgroundColor: isSelected ? 'rgba(27,58,107,0.04)' : '#FFFFFF', border: isSelected ? '2px solid #1B3A6B' : '1px solid #E8E4DC', borderRadius: '12px', padding: '24px', cursor: 'pointer', transition: 'all 0.2s' }}
+                        className="glass glass-hover glass-choice"
+                        data-selected={isSelected}
+                        style={{ textAlign: 'left', padding: '24px', cursor: 'pointer' }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                           <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: tmpl.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -468,9 +470,9 @@ export default function CuratorDashboardPage() {
                   <button
                     onClick={() => { if (selectedTemplate) setStrategyStep(2); }}
                     disabled={!selectedTemplate}
-                    style={{ backgroundColor: selectedTemplate ? '#1B3A6B' : '#E8E4DC', color: selectedTemplate ? '#FFFFFF' : '#8A8A8A', padding: '12px 28px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, border: 'none', cursor: selectedTemplate ? 'pointer' : 'not-allowed', transition: 'all 0.2s' }}
+                    className="glass-btn glass-btn-primary"
                   >
-                    Continue with {selectedTemplate ? STRATEGY_TEMPLATES.find(t => t.id === selectedTemplate)?.name : 'a template'} →
+                    Continue with {selectedTemplate ? STRATEGY_TEMPLATES.find(t => t.id === selectedTemplate)?.name : 'a template'}
                   </button>
                 </div>
               </div>
@@ -479,7 +481,7 @@ export default function CuratorDashboardPage() {
             {/* STEP 2: Configure */}
             {strategyStep === 2 && selectedTemplate && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '24px' }}>
-                <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '32px' }}>
+                <div className="glass" style={{ padding: '32px' }}>
                   <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '20px', color: '#1B3A6B', marginBottom: '24px' }}>Configure Strategy Parameters</h3>
 
                   {[
@@ -493,7 +495,7 @@ export default function CuratorDashboardPage() {
                         value={strategyForm[field.key as keyof typeof strategyForm] as string}
                         onChange={e => setStrategyForm(prev => ({ ...prev, [field.key]: e.target.value }))}
                         placeholder={field.placeholder}
-                        style={{ width: '100%', padding: '10px 14px', border: '1px solid #E8E4DC', borderRadius: '8px', fontSize: '14px', color: '#1B3A6B', backgroundColor: '#FFFFFF', outline: 'none', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '10px 14px', fontSize: '14px', color: '#1B3A6B', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
                       />
                       <p style={{ fontSize: '11px', color: '#8A8A8A', marginTop: '4px' }}>{field.hint}</p>
                     </div>
@@ -507,7 +509,7 @@ export default function CuratorDashboardPage() {
                         value={strategyForm.bufferBps}
                         onChange={e => setStrategyForm(prev => ({ ...prev, bufferBps: e.target.value }))}
                         min="500" max="5000"
-                        style={{ width: '100%', padding: '10px 14px', border: '1px solid #E8E4DC', borderRadius: '8px', fontSize: '14px', color: '#1B3A6B', backgroundColor: '#FFFFFF', outline: 'none', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '10px 14px', fontSize: '14px', color: '#1B3A6B', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
                       />
                       <p style={{ fontSize: '11px', color: '#8A8A8A', marginTop: '4px' }}>{(parseInt(strategyForm.bufferBps) / 100).toFixed(1)}% of TVL reserved as liquidity buffer.</p>
                     </div>
@@ -518,7 +520,7 @@ export default function CuratorDashboardPage() {
                         value={strategyForm.feeBps}
                         onChange={e => setStrategyForm(prev => ({ ...prev, feeBps: e.target.value }))}
                         min="0" max="500"
-                        style={{ width: '100%', padding: '10px 14px', border: '1px solid #E8E4DC', borderRadius: '8px', fontSize: '14px', color: '#1B3A6B', backgroundColor: '#FFFFFF', outline: 'none', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '10px 14px', fontSize: '14px', color: '#1B3A6B', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
                       />
                       <p style={{ fontSize: '11px', color: '#8A8A8A', marginTop: '4px' }}>{(parseInt(strategyForm.feeBps) / 100).toFixed(2)}% annual fee on AUM.</p>
                     </div>
@@ -527,7 +529,7 @@ export default function CuratorDashboardPage() {
                   <div style={{ marginBottom: '20px' }}>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#1B3A6B', marginBottom: '10px', letterSpacing: '0.03em', textTransform: 'uppercase' }}>Claim Verification Paths</label>
                     {['permissionless', 'oracle', 'admin'].map(v => (
-                      <label key={v} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', border: '1px solid #E8E4DC', borderRadius: '8px', marginBottom: '8px', cursor: 'pointer', backgroundColor: strategyForm.verificationTypes.includes(v) ? 'rgba(27,58,107,0.04)' : '#FFFFFF' }}>
+                      <label key={v} className="glass-tile glass-choice" data-selected={strategyForm.verificationTypes.includes(v)} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', marginBottom: '8px', cursor: 'pointer' }}>
                         <input
                           type="checkbox"
                           checked={strategyForm.verificationTypes.includes(v)}
@@ -554,16 +556,17 @@ export default function CuratorDashboardPage() {
                     <button
                       onClick={() => { if (strategyForm.name && strategyForm.tokenSymbol) setStrategyStep(3); }}
                       disabled={!strategyForm.name || !strategyForm.tokenSymbol}
-                      style={{ flex: 1, backgroundColor: strategyForm.name && strategyForm.tokenSymbol ? '#1B3A6B' : '#E8E4DC', color: strategyForm.name && strategyForm.tokenSymbol ? '#FFFFFF' : '#8A8A8A', padding: '12px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, border: 'none', cursor: strategyForm.name && strategyForm.tokenSymbol ? 'pointer' : 'not-allowed' }}
+                      className="glass-btn glass-btn-primary"
+                      style={{ flex: 1 }}
                     >
-                      Review & Deploy →
+                      Review & Deploy
                     </button>
                   </div>
                 </div>
 
                 {/* Preview panel */}
                 <div>
-                  <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '24px', position: 'sticky', top: '100px' }}>
+                  <div className="glass" style={{ padding: '24px', position: 'sticky', top: '100px' }}>
                     <div style={{ fontSize: '11px', color: '#8A8A8A', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '16px' }}>Strategy Preview</div>
                     <div style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '18px', fontWeight: 700, color: '#1B3A6B', marginBottom: '4px' }}>
                       {strategyForm.name || 'Vault Name'}
@@ -597,7 +600,7 @@ export default function CuratorDashboardPage() {
             {/* STEP 3: Review & Deploy */}
             {strategyStep === 3 && (
               <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-                <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '32px' }}>
+                <div className="glass" style={{ padding: '32px' }}>
                   <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '22px', color: '#1B3A6B', marginBottom: '8px' }}>Review & Deploy</h3>
                   <p style={{ fontSize: '13px', color: '#8A8A8A', marginBottom: '24px' }}>Review your strategy configuration before deploying the vault on-chain.</p>
 
@@ -629,9 +632,9 @@ export default function CuratorDashboardPage() {
 
                   <div style={{ display: 'flex', gap: '12px' }}>
                     <button onClick={() => setStrategyStep(2)} style={{ padding: '12px 20px', borderRadius: '8px', border: '1px solid #E8E4DC', backgroundColor: '#FAFAF8', fontSize: '13px', fontWeight: 500, color: '#1B3A6B', cursor: 'pointer' }}>← Back</button>
-                    <Link
+                    <Link className="glass-btn glass-btn-primary glass-btn-sm"
                       href={`/app/create-vault?name=${encodeURIComponent(strategyForm.name)}&symbol=${encodeURIComponent(strategyForm.tokenSymbol)}&buffer=${strategyForm.bufferBps}&fee=${strategyForm.feeBps}`}
-                      style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '12px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}
+                      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                     >
                       <CheckCircle2 size={15} /> Deploy Vault On-Chain
                     </Link>
@@ -648,19 +651,19 @@ export default function CuratorDashboardPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
               <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '24px', color: '#1B3A6B', margin: 0 }}>Policy Pool</h2>
               {myVaults.length > 0 && (
-                <Link href={`/app/vault/${myVaults[0].vault}/manage`} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '10px 20px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}>
+                <Link className="glass-btn glass-btn-primary glass-btn-sm" href={`/app/vault/${myVaults[0].vault}/manage`} style={{ alignItems: 'center', gap: '6px' }}>
                   <Plus size={14} /> Register Policy
                 </Link>
               )}
             </div>
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '48px', textAlign: 'center' }}>
+            <div className="glass" style={{ padding: '48px', textAlign: 'center' }}>
               <FileText size={32} color="#E8E4DC" style={{ marginBottom: '16px' }} />
               <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '18px', color: '#1B3A6B', marginBottom: '8px' }}>Register Policies via Vault Manager</h3>
               <p style={{ fontSize: '13px', color: '#8A8A8A', lineHeight: '1.6', maxWidth: '400px', margin: '0 auto 24px' }}>
                 Policies are registered and managed through the vault management interface. Navigate to your vault to register new policies, set coverage amounts, and manage premiums.
               </p>
               {myVaults.length > 0 ? (
-                <Link href={`/app/vault/${myVaults[0].vault}/manage`} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', backgroundColor: '#1B3A6B', color: '#FFFFFF', padding: '12px 24px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, textDecoration: 'none' }}>
+                <Link className="glass-btn glass-btn-primary glass-btn-sm" href={`/app/vault/${myVaults[0].vault}/manage`} style={{ alignItems: 'center', gap: '6px' }}>
                   Go to Vault Manager
                 </Link>
               ) : (
@@ -683,14 +686,14 @@ export default function CuratorDashboardPage() {
                 { label: 'Claim Reserves', value: lensHasData ? `${formatUSDC(totalReserves)} USDC` : '--', sub: 'Reserved for pending claims' },
                 { label: 'Accumulated Fees', value: lensHasData ? `${formatUSDC(totalFees)} USDC` : '--', sub: 'Vault accounting, claimable by governance' },
               ].map(stat => (
-                <div key={stat.label} style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '24px' }}>
+                <div className="glass" key={stat.label} style={{ padding: '24px' }}>
                   <div style={{ fontSize: '11px', color: '#8A8A8A', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '8px' }}>{stat.label}</div>
                   <div style={{ fontSize: '28px', fontWeight: 700, color: '#1B3A6B', fontFamily: '"Playfair Display", Georgia, serif', marginBottom: '4px' }}>{stat.value}</div>
                   <div style={{ fontSize: '12px', color: '#8A8A8A' }}>{stat.sub}</div>
                 </div>
               ))}
             </div>
-            <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderRadius: '12px', padding: '32px', textAlign: 'center' }}>
+            <div className="glass" style={{ padding: '32px', textAlign: 'center' }}>
               <BarChart2 size={32} color="#E8E4DC" style={{ marginBottom: '12px' }} />
               <p style={{ fontSize: '13px', color: '#8A8A8A' }}>Historical performance charts will be available once the vault has been active for 30+ days.</p>
             </div>

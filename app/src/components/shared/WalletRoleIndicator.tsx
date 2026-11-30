@@ -148,12 +148,7 @@ export function WalletRoleIndicator() {
       {open && (
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 998 }} onClick={() => setOpen(false)} />
-          <div style={{
-            position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 999,
-            backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC',
-            borderRadius: '12px', padding: '6px', minWidth: '200px',
-            boxShadow: '0 8px 32px rgba(27,58,107,0.14)',
-          }}>
+          <div className="glass-panel" style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 999, padding: '6px', minWidth: '200px' }}>
             <p style={{ fontSize: '10px', fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '6px 10px 8px', margin: 0, fontFamily: "'Inter', sans-serif" }}>
               Switch View
             </p>

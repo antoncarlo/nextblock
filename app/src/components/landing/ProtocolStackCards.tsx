@@ -55,7 +55,7 @@ const ProtocolStackCards = () => {
       <div 
         className="absolute inset-0"
         style={{
-          background: 'rgba(15, 18, 24, 0.3)',
+          background: 'linear-gradient(180deg, rgba(14, 28, 54, 0.86), rgba(20, 40, 76, 0.82))',
         }}
       />
 
@@ -90,13 +90,7 @@ const ProtocolStackCards = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="overflow-hidden"
-            style={{
-              borderRadius: '16px',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              backdropFilter: 'blur(8px)',
-            }}
+            className="glass-dark overflow-hidden"
           >
             <div
               className="grid gap-4 px-6 py-4"
@@ -113,7 +107,7 @@ const ProtocolStackCards = () => {
                     fontWeight: 500,
                     letterSpacing: '0.08em',
                     textTransform: 'uppercase',
-                    color: 'rgba(255, 255, 255, 0.4)',
+                    color: 'rgba(255, 255, 255, 0.72)',
                   }}
                 >
                   {label}
@@ -139,7 +133,7 @@ const ProtocolStackCards = () => {
                   style={{
                     fontSize: row.isHighlighted ? '15px' : '14px',
                     fontWeight: row.isHighlighted ? 600 : 400,
-                    color: row.isHighlighted ? '#FFFFFF' : 'rgba(255, 255, 255, 0.7)',
+                    color: row.isHighlighted ? '#FFFFFF' : 'rgba(255, 255, 255, 0.84)',
                   }}
                 >
                   {row.assetClass}
@@ -148,7 +142,7 @@ const ProtocolStackCards = () => {
                   style={{
                     fontSize: row.isHighlighted ? '15px' : '14px',
                     fontWeight: row.isHighlighted ? 600 : 400,
-                    color: row.isHighlighted ? '#FFFFFF' : 'rgba(255, 255, 255, 0.7)',
+                    color: row.isHighlighted ? '#FFFFFF' : 'rgba(255, 255, 255, 0.84)',
                   }}
                 >
                   {row.driver}

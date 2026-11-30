@@ -53,7 +53,7 @@ export default function TransparencyPage() {
             ))}
           </div>
         ) : !hasFactory ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-6">
+          <div className="p-6 glass-note glass-note-error">
             <p className="text-sm font-medium text-red-900">Protocol state unavailable</p>
             <p className="mt-1 text-xs text-red-800">
               The vault factory could not be read on this network. No substitute figures are shown.
@@ -82,7 +82,7 @@ export default function TransparencyPage() {
             </div>
 
             {totals.unreadableCount > 0 && (
-              <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+              <p className="mt-3 p-3 text-xs glass-note glass-note-warn">
                 {totals.unreadableCount} vault{totals.unreadableCount === 1 ? '' : 's'} could not be
                 read and {totals.unreadableCount === 1 ? 'is' : 'are'} excluded from these totals —
                 not counted as zero.
@@ -105,7 +105,7 @@ export default function TransparencyPage() {
             </div>
 
             {/* Reserve security */}
-            <div className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+            <div className="mt-6 p-5 glass">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">Reserve security</h3>
@@ -223,7 +223,7 @@ export default function TransparencyPage() {
 
 function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4">
+    <div className="p-4 glass">
       <p className="text-[11px] font-medium uppercase tracking-wider text-gray-500">{label}</p>
       <p
         className="mt-1"

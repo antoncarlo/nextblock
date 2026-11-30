@@ -139,7 +139,7 @@ export default function PilotHubPage() {
       </p>
 
       {/* Testnet disclaimer */}
-      <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+      <div className="mt-4 p-3 text-xs glass-note glass-note-warn">
         <strong>Base Sepolia testnet only.</strong> No real funds. Test tokens, including the
         testnet USDC, have no value. This is not mainnet and not a production-readiness signal. Do not
         send mainnet assets to any address shown here.
@@ -147,7 +147,7 @@ export default function PilotHubPage() {
 
       {/* Service health banner (degrades safely; never blocks render) */}
       {health === 'down' && (
-        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700">
+        <div className="mt-3 p-2 text-xs glass-note glass-note-error">
           Service status unavailable — the app is up, but a health check did not succeed. Some
           features (e.g. KYB) may be temporarily degraded.
         </div>
@@ -157,7 +157,7 @@ export default function PilotHubPage() {
       <NextActionCard action={action} />
 
       {/* Checklist */}
-      <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+      <section className="mt-6 p-6 glass">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-gray-900">Readiness checklist</h2>
           <div className="flex items-center gap-2">
@@ -172,7 +172,7 @@ export default function PilotHubPage() {
               type="button"
               onClick={onRefreshKyb}
               disabled={!isConnected || kyb === 'loading'}
-              className="rounded-lg border border-gray-300 px-2.5 py-1 text-xs font-semibold text-gray-800 transition-colors hover:bg-gray-50 disabled:opacity-50"
+              className="text-xs glass-btn glass-btn-secondary glass-btn-sm"
             >
               {kyb === 'loading' ? 'Refreshing…' : 'Refresh KYB status'}
             </button>
@@ -197,7 +197,7 @@ export default function PilotHubPage() {
       </section>
 
       {/* Testnet asset guidance */}
-      <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+      <section className="mt-6 p-6 glass">
         <h2 className="mb-2 text-sm font-semibold text-gray-900">Testnet assets</h2>
         <p className="mb-3 text-xs text-gray-500">
           You need Base Sepolia ETH for gas and (for deposit/premium flows) test USDC. Balances:
@@ -224,7 +224,7 @@ export default function PilotHubPage() {
               href={USDC_FAUCET_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-gray-50"
+              className="text-xs glass-btn glass-btn-secondary glass-btn-sm"
             >
               Circle faucet
             </a>
@@ -233,7 +233,7 @@ export default function PilotHubPage() {
       </section>
 
       {/* Role tracks */}
-      <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+      <section className="mt-6 p-6 glass">
         <h2 className="mb-1 text-sm font-semibold text-gray-900">Your tracks</h2>
         <p className="mb-3 text-xs text-gray-500">
           Tracks unlock once the operator grants the matching on-chain role after KYB approval.
@@ -254,7 +254,7 @@ export default function PilotHubPage() {
       </section>
 
       {/* Support / blocked instruction */}
-      <section className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4 text-xs text-gray-600">
+      <section className="mt-6 p-4 text-xs text-gray-600 glass-tile">
         <p className="font-semibold text-gray-700">Blocked or need a role?</p>
         <p className="mt-1">
           KYB and role grants are processed by the protocol operator. Submit KYB at{' '}
@@ -266,7 +266,7 @@ export default function PilotHubPage() {
       </section>
 
       {/* Need help? — pilot guides (Markdown is not served by the app; these open on GitHub) */}
-      <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6">
+      <section className="mt-6 p-6 glass">
         <h2 className="mb-1 text-sm font-semibold text-gray-900">Need help?</h2>
         <p className="mb-3 text-xs text-gray-500">
           Step-by-step guides (open on GitHub). Base Sepolia testnet only.
@@ -318,7 +318,7 @@ function NextActionCard({ action }: { action: ReturnType<typeof nextAction> }) {
         {action.ctaRoute && (
           <Link
             href={action.ctaRoute}
-            className="inline-block rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800"
+            className="text-xs glass-btn glass-btn-primary glass-btn-sm"
           >
             {action.ctaLabel ?? 'Continue'}
           </Link>
@@ -328,7 +328,7 @@ function NextActionCard({ action }: { action: ReturnType<typeof nextAction> }) {
             href={action.ctaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800"
+            className="text-xs glass-btn glass-btn-primary glass-btn-sm"
           >
             {action.ctaLabel ?? 'Open'}
           </a>
@@ -363,7 +363,7 @@ function TrackCard({
       <p className="mt-1 text-xs text-gray-500">{description}</p>
       {unlocked ? (
         <Link href={route} className="mt-2 inline-block text-xs font-medium text-blue-700 hover:text-blue-900">
-          Open →
+          Open
         </Link>
       ) : (
         <span className="mt-2 inline-block text-xs text-gray-400">Requires on-chain role</span>

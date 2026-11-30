@@ -16,7 +16,7 @@ export function LensProtocolStatus() {
   const { lensDeployed, lensAddress, data, isLoading, isError } = useLensProtocolStatus();
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="p-6 glass">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-semibold text-gray-900">
           Protocol Status (NextBlockLens)

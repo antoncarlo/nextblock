@@ -25,7 +25,7 @@ export function ShareCalculation({
     const sharesEstimate = sharePrice > 0 ? amountUSDC / sharePrice : 0;
 
     return (
-      <div className="rounded-lg bg-gray-50 p-3">
+      <div className="p-3 glass-tile">
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500">You will receive</span>
           <span className="font-mono-num text-sm font-semibold text-gray-900">
@@ -44,7 +44,7 @@ export function ShareCalculation({
 
   // Withdraw mode: user gets USDC
   return (
-    <div className="rounded-lg bg-gray-50 p-3">
+    <div className="p-3 glass-tile">
       <div className="flex items-center justify-between">
         <span className="text-xs text-gray-500">You will receive</span>
         <span className="font-mono-num text-sm font-semibold text-gray-900">

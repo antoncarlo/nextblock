@@ -51,15 +51,15 @@ export function ClaimLifecyclePanel() {
       </p>
 
       {actions.isWrongChain && (
-        <div className="mb-3 rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">
+        <div className="mb-3 p-3 text-xs font-medium glass-note glass-note-warn">
           Please switch to Base Sepolia (chain 84532) to act on claims.
         </div>
       )}
       {actions.error && (
-        <div className="mb-3 rounded-lg bg-red-50 p-3 text-xs text-red-700">{actions.error}</div>
+        <div className="mb-3 p-3 text-xs glass-note glass-note-error">{actions.error}</div>
       )}
       {actions.isSuccess && (
-        <div className="mb-3 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-700">
+        <div className="mb-3 p-3 text-xs glass-note glass-note-ok">
           Transaction confirmed.
         </div>
       )}
@@ -89,7 +89,7 @@ export function ClaimLifecyclePanel() {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl border border-gray-200 bg-white p-6">{children}</div>;
+  return <div className="p-6 glass">{children}</div>;
 }
 
 function Header() {
@@ -130,7 +130,7 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
   const pending = actions.isPending || actions.isConfirming;
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-100 bg-gray-50 p-4">
+    <div className="mb-4 p-4 glass-tile">
       <p className="mb-3 text-xs font-semibold text-gray-700">Submit a claim (Cedant)</p>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <input
@@ -170,7 +170,7 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
         type="button"
         onClick={submit}
         disabled={!valid || pending}
-        className="mt-3 rounded-lg bg-gray-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400"
+        className="mt-3 text-xs glass-btn glass-btn-primary glass-btn-sm"
       >
         {pending ? 'Submitting...' : 'Submit claim'}
       </button>
@@ -315,8 +315,8 @@ function ActionButton({
       disabled={disabled}
       className={
         primary
-          ? 'rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400'
-          : 'rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-gray-50 disabled:opacity-50'
+          ? 'text-xs glass-btn glass-btn-primary glass-btn-sm'
+          : 'text-xs glass-btn glass-btn-secondary glass-btn-sm'
       }
     >
       {label}

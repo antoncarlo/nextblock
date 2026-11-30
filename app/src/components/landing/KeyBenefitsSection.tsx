@@ -30,22 +30,17 @@ const KeyBenefitsSection = () => {
   return (
     <section data-track-section="key_benefits" 
       className="py-12 overflow-hidden"
-      style={{
-        backgroundColor: '#FAFAF8',
-        borderTop: '1px solid rgba(0,0,0,0.06)',
-        borderBottom: '1px solid rgba(0,0,0,0.06)',
-      }}
     >
       <div className="relative">
         <div className="flex animate-scroll">
           {[...techBadges, ...techBadges].map((item, index) => (
             <div
               key={index}
-              className="flex-shrink-0 px-12 py-4"
+              className="flex-shrink-0 px-4 py-4"
             >
-              <span 
-                className="flex items-center gap-2 transition-colors whitespace-nowrap"
-                style={{ color: '#1B3A6B' }}
+              <span
+                className="glass-pill"
+                style={{ color: '#1B3A6B', padding: '12px 24px', gap: '10px' }}
               >
                 {item.icon}
                 <span className="text-base font-medium tracking-wide">

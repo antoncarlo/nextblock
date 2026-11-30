@@ -111,7 +111,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
   }
 
   return (
-    <div className="mt-6 space-y-6 rounded-lg border border-gray-200 bg-white p-6">
+    <div className="mt-6 space-y-6 p-6 glass">
       <FieldGroup title="Legal entity">
         <Field label="Company name" required>
           <input
@@ -153,7 +153,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
                 key={t}
                 className={`cursor-pointer rounded-full px-3 py-1 text-xs ${
                   policyTypes.includes(t)
-                    ? 'bg-violet-600 text-white'
+                    ? 'glass-btn-primary'
                     : 'border border-gray-200 text-gray-700'
                 }`}
               >
@@ -242,14 +242,14 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
       </Field>
 
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="p-3 text-sm glass-note glass-note-error">{error}</div>
       )}
 
       <button
         type="button"
         onClick={() => void submit()}
         disabled={submitting}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-50"
+        className="text-sm glass-btn glass-btn-primary"
       >
         {submitting ? 'Submitting…' : 'Submit application'}
       </button>

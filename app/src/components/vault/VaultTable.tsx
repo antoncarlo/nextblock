@@ -15,7 +15,7 @@ export function VaultTable({ vaultAddresses }: VaultTableProps) {
   return (
     <div
       className="card-institutional overflow-x-auto"
-      style={{ borderRadius: '12px', WebkitOverflowScrolling: 'touch' }}
+      style={{ WebkitOverflowScrolling: 'touch' }}
     >
       {/* min-width keeps the row layout intact on phones: the card scrolls
           horizontally instead of clipping columns. */}
@@ -23,8 +23,8 @@ export function VaultTable({ vaultAddresses }: VaultTableProps) {
         <thead>
           <tr
             style={{
-              borderBottom: '1px solid rgba(0,0,0,0.06)',
-              background: '#FAFAF8',
+              borderBottom: '1px solid rgba(27,58,107,0.1)',
+              background: 'rgba(255,255,255,0.4)',
             }}
           >
             {[
@@ -44,7 +44,7 @@ export function VaultTable({ vaultAddresses }: VaultTableProps) {
                   fontWeight: 500,
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
-                  color: '#9A9A9A',
+                  color: '#596072',
                   textAlign: col.align as 'left' | 'center' | 'right',
                 }}
               >
@@ -71,7 +71,7 @@ export function VaultTable({ vaultAddresses }: VaultTableProps) {
             margin: 0,
             fontFamily: "'Inter', sans-serif",
             fontSize: '11px',
-            color: '#9A9A9A',
+            color: '#596072',
             borderTop: '1px solid rgba(0,0,0,0.04)',
           }}
         >

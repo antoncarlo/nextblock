@@ -77,7 +77,7 @@ export function WhitelistPanel() {
   return (
     <Card>
       <Header />
-      <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+      <div className="mb-3 p-3 text-xs glass-note glass-note-warn">
         <strong>Staging operator tooling.</strong> Direct writes use your wallet&apos;s on-chain
         KYC_OPERATOR_ROLE. Whitelisting an Institutional LP is an explicit action and is{' '}
         <strong>never automatic on KYB approval</strong>.
@@ -102,7 +102,7 @@ export function WhitelistPanel() {
       </p>
 
       {/* Target + action */}
-      <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
+      <div className="p-4 glass-tile">
         <label className="mb-1 block text-xs font-semibold text-gray-700">Institutional LP wallet</label>
         <input
           value={target}
@@ -151,7 +151,7 @@ export function WhitelistPanel() {
             onClick={onWrite}
             disabled={!canWrite}
             title={!status.isAuthorizedOperator ? 'Connected wallet lacks KYC_OPERATOR_ROLE' : undefined}
-            className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400"
+            className="text-xs glass-btn glass-btn-primary glass-btn-sm"
           >
             {writer.isPending
               ? 'Confirm in wallet…'
@@ -209,7 +209,7 @@ export function WhitelistPanel() {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl border border-gray-200 bg-white p-6">{children}</div>;
+  return <div className="p-6 glass">{children}</div>;
 }
 
 function Header() {

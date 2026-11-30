@@ -66,7 +66,7 @@ function TxStatus({
 
   if (isPending) {
     return (
-      <div className="mt-3 flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">
+      <div className="mt-3 flex items-center gap-2 px-4 py-3 text-sm glass-note glass-note-info">
         <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -77,7 +77,7 @@ function TxStatus({
   }
   if (isLoading) {
     return (
-      <div className="mt-3 flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">
+      <div className="mt-3 flex items-center gap-2 px-4 py-3 text-sm glass-note glass-note-info">
         <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -88,7 +88,7 @@ function TxStatus({
   }
   if (isSuccess) {
     return (
-      <div className="mt-3 flex items-center gap-2 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+      <div className="mt-3 flex items-center gap-2 px-4 py-3 text-sm glass-note glass-note-ok">
         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
         </svg>
@@ -108,7 +108,7 @@ function TxStatus({
   }
   if (isError) {
     return (
-      <div className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+      <div className="mt-3 px-4 py-3 text-sm glass-note glass-note-error">
         Transaction failed. Check your wallet and try again.
       </div>
     );
@@ -161,13 +161,9 @@ function RegisterPolicyTab() {
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '10px 14px',
-    border: '1px solid rgba(0,0,0,0.12)',
-    borderRadius: '8px',
     fontSize: '14px',
     fontFamily: "'Inter', sans-serif",
     color: '#1a1a1a',
-    background: '#FAFAF8',
-    outline: 'none',
   };
 
   const labelStyle: React.CSSProperties = {
@@ -183,7 +179,7 @@ function RegisterPolicyTab() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div className="px-4 py-3 text-sm glass-note glass-note-warn">
         <strong>Step 1 of 5.</strong> Register a new insurance policy in the global PolicyRegistry.
         It is created as <code>REGISTERED</code>, not active — step 2 activates it, and only then
         will a vault accept it.
@@ -293,26 +289,15 @@ function RegisterPolicyTab() {
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="px-4 py-3 text-sm glass-note glass-note-error">
           {error.message.slice(0, 200)}
         </div>
       )}
 
-      <button
+      <button className="glass-btn glass-btn-primary"
         type="submit"
         disabled={isPending}
-        style={{
-          background: '#1B3A6B',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '8px',
-          padding: '12px 28px',
-          fontSize: '14px',
-          fontWeight: 600,
-          fontFamily: "'Inter', sans-serif",
-          cursor: isPending ? 'not-allowed' : 'pointer',
-          opacity: isPending ? 0.7 : 1,
-        }}
+        style={{ opacity: isPending ? 0.7 : 1 }}
       >
         {isPending ? 'Confirm in wallet...' : 'Register Policy'}
       </button>
@@ -335,13 +320,9 @@ function AddPolicyTab({ vaultAddress }: { vaultAddress: `0x${string}` }) {
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '10px 14px',
-    border: '1px solid rgba(0,0,0,0.12)',
-    borderRadius: '8px',
     fontSize: '14px',
     fontFamily: "'Inter', sans-serif",
     color: '#1a1a1a',
-    background: '#FAFAF8',
-    outline: 'none',
   };
 
   const labelStyle: React.CSSProperties = {
@@ -374,7 +355,7 @@ function AddPolicyTab({ vaultAddress }: { vaultAddress: `0x${string}` }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div className="px-4 py-3 text-sm glass-note glass-note-warn">
         <strong>Step 2 of 3.</strong> Add a registered policy to this vault with an allocation weight. The weight (in basis points, 10000 = 100%) determines how much of the vault capital is allocated to cover this policy. Only the vault manager can perform this action.
       </div>
 
@@ -453,31 +434,20 @@ function AddPolicyTab({ vaultAddress }: { vaultAddress: `0x${string}` }) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 text-xs text-gray-600">
+      <div className="px-4 py-3 text-xs text-gray-600 glass-tile">
         <strong>Buffer reminder:</strong> The vault has a buffer ratio that reserves a portion of capital as liquidity. Ensure the sum of all policy weights does not exceed <code>10000 - bufferRatioBps</code>. Check the vault detail page for the current buffer ratio.
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="px-4 py-3 text-sm glass-note glass-note-error">
           {error.message.slice(0, 200)}
         </div>
       )}
 
-      <button
+      <button className="glass-btn glass-btn-primary"
         type="submit"
         disabled={isPending || !policyId || !weightBps}
-        style={{
-          background: '#1B3A6B',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '8px',
-          padding: '12px 28px',
-          fontSize: '14px',
-          fontWeight: 600,
-          fontFamily: "'Inter', sans-serif",
-          cursor: isPending || !policyId || !weightBps ? 'not-allowed' : 'pointer',
-          opacity: isPending || !policyId || !weightBps ? 0.7 : 1,
-        }}
+        style={{ opacity: isPending || !policyId || !weightBps ? 0.7 : 1 }}
       >
         {isPending ? 'Confirm in wallet...' : 'Add Policy to Vault'}
       </button>
@@ -510,7 +480,7 @@ function ActivatePolicyTab({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+      <div className="px-4 py-3 text-sm glass-note glass-note-info">
         <strong>Activation starts cover.</strong> It sets the policy&apos;s start time to now and
         moves it from <code>REGISTERED</code> to <code>ACTIVE</code>. Only an active policy can be
         added to a vault, and activation cannot be undone.
@@ -566,12 +536,12 @@ function ActivatePolicyTab({
           </div>
 
           {error && (
-            <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="px-4 py-3 text-sm glass-note glass-note-error">
               {error.message.slice(0, 200)}
             </div>
           )}
 
-          <button
+          <button className="glass-btn glass-btn-primary"
             type="button"
             disabled={isPending || !chosen}
             onClick={() => {
@@ -583,18 +553,7 @@ function ActivatePolicyTab({
               });
               onDone();
             }}
-            style={{
-              background: '#1B3A6B',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '12px 28px',
-              fontSize: '14px',
-              fontWeight: 600,
-              fontFamily: "'Inter', sans-serif",
-              cursor: isPending || !chosen ? 'not-allowed' : 'pointer',
-              opacity: isPending || !chosen ? 0.7 : 1,
-            }}
+            style={{ opacity: isPending || !chosen ? 0.7 : 1 }}
           >
             {isPending ? 'Confirm in wallet...' : `Activate policy #${chosen}`}
           </button>
@@ -625,13 +584,9 @@ function AuthorizeDepositorTab({ canGrant, onDone }: { canGrant: boolean; onDone
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '10px 14px',
-    border: '1px solid rgba(0,0,0,0.12)',
-    borderRadius: '8px',
     fontSize: '14px',
     fontFamily: "'Inter', sans-serif",
     color: '#1a1a1a',
-    background: '#FAFAF8',
-    outline: 'none',
   };
 
   const labelStyle: React.CSSProperties = {
@@ -663,13 +618,13 @@ function AuthorizeDepositorTab({ canGrant, onDone }: { canGrant: boolean; onDone
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+      <div className="px-4 py-3 text-sm glass-note glass-note-info">
         <strong>Premium delegation.</strong> The vault admits a premium deposit only from an
         address holding <code>PREMIUM_DEPOSITOR_ROLE</code>. This grants nothing else: it does not
         confer vault management, and it cannot move capital already in the vault.
       </div>
 
-      <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div className="px-4 py-3 text-sm glass-note glass-note-warn">
         <strong>Read this before granting.</strong> In the production design a cedant pays through{' '}
         <code>PremiumDistributor.receivePremium</code>, which splits the gross premium into the LP
         quota, the protocol fee and the underwriting fee before forwarding anything to the vault.
@@ -695,7 +650,7 @@ function AuthorizeDepositorTab({ canGrant, onDone }: { canGrant: boolean; onDone
       )}
 
       {!canGrant && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="px-4 py-3 text-sm glass-note glass-note-warn">
           This wallet does not administer that role, so the grant would revert. It has to come from
           protocol governance — build the operation in the{' '}
           <Link href="/app/admin/governance" style={{ color: '#92400E', fontWeight: 600 }}>
@@ -754,26 +709,15 @@ function AuthorizeDepositorTab({ canGrant, onDone }: { canGrant: boolean; onDone
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="px-4 py-3 text-sm glass-note glass-note-error">
           {error.message.slice(0, 200)}
         </div>
       )}
 
-      <button
+      <button className="glass-btn glass-btn-primary"
         type="submit"
         disabled={isPending || !depositorAddress}
-        style={{
-          background: '#1B3A6B',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '8px',
-          padding: '12px 28px',
-          fontSize: '14px',
-          fontWeight: 600,
-          fontFamily: "'Inter', sans-serif",
-          cursor: isPending || !depositorAddress ? 'not-allowed' : 'pointer',
-          opacity: isPending || !depositorAddress ? 0.7 : 1,
-        }}
+        style={{ opacity: isPending || !depositorAddress ? 0.7 : 1 }}
       >
         {isPending ? 'Confirm in wallet...' : authorized ? 'Grant deposit permission' : 'Revoke deposit permission'}
       </button>
@@ -858,19 +802,8 @@ export default function ManageVaultPage() {
         <p style={{ fontSize: '12px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginBottom: '24px' }}>
           Manager: <code>{vaultManager}</code>
         </p>
-        <Link
+        <Link className="glass-btn glass-btn-primary"
           href={`/app/vault/${vaultAddress}`}
-          style={{
-            display: 'inline-block',
-            background: '#1B3A6B',
-            color: '#fff',
-            padding: '10px 24px',
-            borderRadius: '8px',
-            fontSize: '14px',
-            fontWeight: 600,
-            textDecoration: 'none',
-            fontFamily: "'Inter', sans-serif",
-          }}
         >
           Back to Vault
         </Link>
@@ -1015,13 +948,8 @@ export default function ManageVaultPage() {
       })()}
 
       {/* Tab content */}
-      <div
-        style={{
-          background: '#fff',
-          borderRadius: '16px',
-          border: '1px solid rgba(0,0,0,0.08)',
-          padding: '28px',
-        }}
+      <div className="glass"
+        style={{ padding: '28px' }}
       >
         {activeTab === 'register' && <RegisterPolicyTab />}
         {activeTab === 'activate' && (

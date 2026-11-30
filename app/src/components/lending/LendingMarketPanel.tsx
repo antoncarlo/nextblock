@@ -55,7 +55,7 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   // --- Not deployed yet ---
   if (!marketAddress || !market.available) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="glass">
         <div className="border-b border-gray-200 px-4 py-3">
           <h3 className="text-sm font-semibold text-gray-900">Borrow against {SHARE_SYMBOL}</h3>
         </div>
@@ -75,11 +75,11 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   const pct = (bps: bigint | number) => `${(Number(bps) / 100).toFixed(0)}%`;
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="glass">
       <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
         <h3 className="text-sm font-semibold text-gray-900">Borrow against {SHARE_SYMBOL}</h3>
         {market.paused && (
-          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">paused</span>
+          <span className="px-2 py-0.5 text-xs font-medium text-amber-700 glass-pill">paused</span>
         )}
       </div>
 
@@ -126,7 +126,7 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
               className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-400 focus:outline-none"
             />
             {wrongChain && (
-              <div className="rounded-lg bg-amber-50 p-2 text-xs font-medium text-amber-800">
+              <div className="p-2 text-xs font-medium glass-note glass-note-warn">
                 Switch to Base Sepolia (chain {LENDING_CHAIN_ID}) to transact.
               </div>
             )}
@@ -147,7 +147,7 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
                 </button>
               </p>
             )}
-            {error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700">{error.message.slice(0, 140)}</p>}
+            {error && <p className="p-2 text-xs glass-note glass-note-error">{error.message.slice(0, 140)}</p>}
             <p className="text-[11px] text-gray-400">
               Collateral ({SHARE_SYMBOL}) deposit/withdraw is managed from the vault position view.
             </p>
@@ -162,7 +162,7 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-gray-50 px-2 py-1.5">
+    <div className="px-2 py-1.5 glass-tile">
       <p className="text-gray-400">{label}</p>
       <p className="font-semibold text-gray-900">{value}</p>
     </div>
@@ -186,7 +186,7 @@ function ActionButton({
       onClick={onClick}
       disabled={disabled}
       className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 ${
-        primary ? 'bg-gray-900 text-white hover:bg-gray-800' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+        primary ? 'glass-btn-primary' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
       }`}
     >
       {label}

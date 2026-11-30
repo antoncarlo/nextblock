@@ -13,15 +13,13 @@ import type { ReactNode } from 'react';
  */
 export function BlogShell({ children }: { children: ReactNode }) {
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
+    <div className="app-backdrop" style={{ minHeight: '100vh' }}>
       <header
+        className="glass-header"
         style={{
-          borderBottom: '1px solid rgba(0,0,0,0.07)',
-          background: 'var(--bg-primary)',
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          backdropFilter: 'saturate(180%) blur(8px)',
         }}
       >
         <div
@@ -70,14 +68,20 @@ export function BlogShell({ children }: { children: ReactNode }) {
 
       <style>{`
         .blog-card {
-          border: 1px solid rgba(0,0,0,0.08);
-          border-radius: 10px;
-          background: #fff;
-          transition: border-color .18s ease, transform .18s ease;
+          border: 1px solid rgba(255,255,255,0.75);
+          border-radius: 20px;
+          background: var(--glass-grain), var(--glass-fill);
+          box-shadow: var(--glass-edge), var(--glass-shadow);
+          transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
         }
         .blog-card:hover {
           border-color: var(--accent-navy-border);
+          box-shadow: var(--glass-edge), var(--glass-shadow-raised);
           transform: translateY(-1px);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .blog-card { transition: none; }
+          .blog-card:hover { transform: none; }
         }
         .blog-prose { font-size: 17px; line-height: 1.75; color: var(--text-body); }
         .blog-prose h2 { font-size: 27px; margin: 44px 0 14px; line-height: 1.25; }
@@ -88,9 +92,10 @@ export function BlogShell({ children }: { children: ReactNode }) {
         .blog-prose blockquote {
           margin: 28px 0;
           padding: 18px 22px;
-          background: var(--accent-navy-subtle);
-          border-left: 3px solid var(--accent-navy);
-          border-radius: 0 8px 8px 0;
+          background: rgba(255,255,255,0.62);
+          border: 1px solid rgba(255,255,255,0.75);
+          border-radius: 16px;
+          box-shadow: var(--glass-edge), inset 3px 0 0 var(--accent-navy);
         }
         .blog-prose blockquote p { margin: 0 0 10px; }
         .blog-prose blockquote p:last-child { margin-bottom: 0; }

@@ -20,7 +20,7 @@ export function RedemptionHistory() {
   const h = useRedemptionHistory(address);
 
   return (
-    <div className="mt-6 rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="mt-6 glass">
       <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
         <h3 className="text-sm font-semibold text-gray-900">Exit history</h3>
         <button type="button" onClick={h.refetch} className="text-xs text-gray-500 underline hover:text-gray-800">
@@ -29,7 +29,7 @@ export function RedemptionHistory() {
       </div>
 
       <div className="space-y-5 p-4">
-        {h.error && <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700">history unavailable: {h.error}</p>}
+        {h.error && <p className="p-2 text-xs glass-note glass-note-error">history unavailable: {h.error}</p>}
         {h.loading && <p className="text-center text-xs text-gray-400">loading indexed history…</p>}
 
         {/* Protocol-wide settlements */}

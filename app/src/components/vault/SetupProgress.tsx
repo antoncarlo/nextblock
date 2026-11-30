@@ -80,8 +80,9 @@ export function SetupProgress({
                     borderRadius: 999,
                     fontSize: 11,
                     fontWeight: 700,
-                    background: step.done ? '#D1FAE5' : blocked ? '#FEF3C7' : isActive ? '#1B3A6B' : '#F3F4F6',
-                    color: step.done ? '#047857' : blocked ? '#92400E' : isActive ? '#fff' : '#9CA3AF',
+                    background: step.done ? '#125F39' : isActive && !blocked ? '#1B3A6B' : 'rgba(255,255,255,0.7)',
+                    color: step.done || (isActive && !blocked) ? '#fff' : blocked ? '#92400E' : '#596072',
+                    border: blocked && !step.done ? '1px solid #D97706' : '1px solid rgba(27,58,107,0.14)',
                   }}
                 >
                   {step.done ? '✓' : step.n}

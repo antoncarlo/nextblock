@@ -146,7 +146,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
               {phase.rows.map((r) => (
                 <li
                   key={r.id}
-                  className="rounded border border-gray-50 bg-gray-50/40 p-2 text-[11px]"
+                  className="p-2 text-[11px] glass-tile"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-gray-800">{r.event_name}</span>
@@ -154,7 +154,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
                       href={blockExplorerTx(r.tx_hash)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-violet-700 hover:underline"
+                      className="text-[#1B3A6B] hover:underline"
                     >
                       block {r.block_number} · log {r.log_index} <AppIcon name="externalLink" size={12} color="6D28D9" />
                     </a>

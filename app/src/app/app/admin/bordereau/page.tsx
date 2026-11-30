@@ -100,7 +100,7 @@ export default function BordereauAdminPage() {
             type="button"
             onClick={() => void load()}
             disabled={!isConnected}
-            className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="text-sm glass-btn glass-btn-primary glass-btn-sm"
           >
             {isConnected ? 'Sign & load queue' : 'Connect wallet to load'}
           </button>
@@ -112,7 +112,7 @@ export default function BordereauAdminPage() {
       </div>
 
       {phase.kind === 'error' && (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{phase.message}</div>
+        <div className="mt-4 p-3 text-sm glass-note glass-note-error">{phase.message}</div>
       )}
 
       {phase.kind === 'ready' && (
@@ -254,10 +254,10 @@ function PendingBordereauRow({
   }, [receipt.isSuccess, txHash, row.id, walletAddress, signMessageAsync, onProposed]);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
+    <div className="p-4 glass">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-gray-900">Portfolio #{row.portfolio_id}</h3>
-        <span className="rounded bg-gray-100 px-2 py-0.5 text-[11px] text-gray-700">
+        <span className="px-2 py-0.5 text-[11px] text-gray-700 glass-pill">
           {ASSERTION_LABEL[row.assertion_type] ?? `type ${row.assertion_type}`}
         </span>
       </div>
@@ -291,7 +291,7 @@ function PendingBordereauRow({
             receipt.isLoading ||
             receipt.isSuccess
           }
-          className="rounded-md bg-violet-600 px-3 py-1 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+          className="text-xs glass-btn glass-btn-primary glass-btn-sm"
         >
           {bondButtonLabel(
             step,

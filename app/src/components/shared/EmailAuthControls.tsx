@@ -47,17 +47,8 @@ export function EmailAuthControls() {
           </span>
         </button>
         <div
-          className="absolute right-0 hidden group-hover:block"
-          style={{
-            top: 'calc(100% + 8px)',
-            width: '280px',
-            background: '#FFFFFF',
-            border: '1px solid #E8E4DC',
-            borderRadius: '14px',
-            padding: '14px',
-            boxShadow: '0 12px 40px rgba(27,58,107,0.16)',
-            zIndex: 1000,
-          }}
+          className="absolute right-0 hidden group-hover:block glass"
+          style={{ top: 'calc(100% + 8px)', width: '280px', padding: '14px', zIndex: 1000 }}
         >
           <p style={{ margin: '0 0 8px', fontSize: '12px', color: '#374151', lineHeight: 1.5 }}>
             Sessione email verificata. Le azioni on-chain continuano a richiedere una firma wallet autorizzata.

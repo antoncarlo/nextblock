@@ -25,7 +25,6 @@ const AboutSection = () => {
       className="relative px-6 overflow-hidden"
       style={{ 
         padding: '100px 24px',
-        backgroundColor: '#F2F1EE',
         zIndex: 1,
       }}
     >

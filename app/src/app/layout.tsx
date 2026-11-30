@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Providers } from '@/components/shared/Providers';
+import { GlassLight } from '@/components/shared/GlassLight';
 import { TrackerScript } from '@/components/analytics/TrackerScript';
 import { Analytics } from '@vercel/analytics/react';
 
@@ -26,6 +27,8 @@ export default function RootLayout({
         <Providers>
           {children}
         </Providers>
+        {/* The reflection on a glass card follows the mouse. */}
+        <GlassLight />
         {/* Internal analytics (renders nothing; sendBeacon fire-and-forget). */}
         <TrackerScript />
         {/* Vercel Web Analytics (owner-requested; complements the internal

@@ -99,7 +99,7 @@ export default function SystemStatusPage() {
             type="button"
             onClick={() => void load()}
             disabled={!isConnected}
-            className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="text-sm glass-btn glass-btn-primary glass-btn-sm"
           >
             {isConnected ? 'Sign & probe' : 'Connect wallet to probe'}
           </button>
@@ -111,7 +111,7 @@ export default function SystemStatusPage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="rounded-md border border-gray-300 px-3 py-1 text-xs text-gray-700 hover:bg-gray-50"
+            className="text-xs glass-btn glass-btn-secondary glass-btn-sm"
           >
             Refresh
           </button>
@@ -119,7 +119,7 @@ export default function SystemStatusPage() {
       </div>
 
       {phase.kind === 'error' && (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{phase.message}</div>
+        <div className="mt-4 p-3 text-sm glass-note glass-note-error">{phase.message}</div>
       )}
 
       {phase.kind === 'ready' && <StatusBody payload={phase.payload} />}
@@ -174,7 +174,7 @@ function StatusBody({ payload }: { payload: StatusPayload }) {
             <li key={v.name} className="flex items-center justify-between gap-2">
               <code className="text-gray-700">{v.name}</code>
               <span className="flex items-center gap-2">
-                {v.required && <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-600">required</span>}
+                {v.required && <span className="px-1.5 py-0.5 text-[10px] text-gray-600 glass-pill">required</span>}
                 <Badge tone={v.present ? 'ok' : v.required ? 'bad' : 'warn'} label={v.present ? 'set' : 'missing'} />
               </span>
             </li>
@@ -232,7 +232,7 @@ function StatusBody({ payload }: { payload: StatusPayload }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4">
+    <section className="p-4 glass">
       <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-400">{title}</h2>
       {children}
     </section>
@@ -241,7 +241,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Card({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-gray-100 bg-gray-50/40 p-3">
+    <div className="p-3 glass-tile">
       <div className="text-[10px] uppercase tracking-wide text-gray-400">{label}</div>
       <div className="mt-0.5">{children}</div>
     </div>
@@ -251,9 +251,9 @@ function Card({ label, children }: { label: string; children: React.ReactNode })
 function Badge({ tone, label }: { tone: 'ok' | 'warn' | 'bad'; label: string }) {
   const cls =
     tone === 'ok'
-      ? 'bg-emerald-100 text-emerald-800'
+      ? 'text-emerald-800'
       : tone === 'warn'
-        ? 'bg-amber-100 text-amber-800'
-        : 'bg-red-100 text-red-800';
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${cls}`}>{label}</span>;
+        ? 'text-amber-800'
+        : 'text-red-800';
+  return <span className={`glass-pill text-[10px] font-medium ${cls}`}>{label}</span>;
 }

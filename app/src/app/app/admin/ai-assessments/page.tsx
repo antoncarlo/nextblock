@@ -94,7 +94,7 @@ export default function AIAssessmentsPage() {
             type="button"
             onClick={() => void load()}
             disabled={!isConnected}
-            className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="text-sm glass-btn glass-btn-primary glass-btn-sm"
           >
             {isConnected ? 'Sign & load queue' : 'Connect wallet to load'}
           </button>
@@ -106,7 +106,7 @@ export default function AIAssessmentsPage() {
       </div>
 
       {phase.kind === 'error' && (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{phase.message}</div>
+        <div className="mt-4 p-3 text-sm glass-note glass-note-error">{phase.message}</div>
       )}
 
       {phase.kind === 'ready' && (
@@ -199,7 +199,7 @@ function PendingAssessmentRow({
   }, [receipt.isSuccess, txHash, row.id, walletAddress, signMessageAsync, onPublished]);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
+    <div className="p-4 glass">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-gray-900">Claim #{row.claim_id}</h3>
         <span className={`text-xs font-semibold ${rec.color}`}>{rec.label}</span>
@@ -219,7 +219,7 @@ function PendingAssessmentRow({
           type="button"
           onClick={publish}
           disabled={isPending || receipt.isLoading || receipt.isSuccess}
-          className="rounded-md bg-violet-600 px-3 py-1 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+          className="text-xs glass-btn glass-btn-primary glass-btn-sm"
         >
           {isPending
             ? 'Sign tx…'

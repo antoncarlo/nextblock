@@ -200,7 +200,7 @@ export function NotificationBell() {
                 </span>
                 <span className="flex flex-col gap-1">
                   <span className="text-[13px] leading-snug text-[color:var(--ink)]">{verificationReminder(item)}</span>
-                  <span className="text-[13px] font-semibold text-[color:var(--tint-bottom)]">
+                  <span className="text-[13px] font-semibold text-[color:var(--tint)]">
                     {VERIFICATION_ACTION_LABELS[item.action]}
                   </span>
                 </span>

@@ -106,7 +106,7 @@ export function RoleHandoffPanel() {
   return (
     <Card>
       <Header />
-      <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+      <div className="mb-3 p-3 text-xs glass-note glass-note-warn">
         <strong>Staging operator tooling.</strong> Direct grants use your wallet&apos;s on-chain
         OWNER_ROLE. This is <strong>not</strong> Governance Stage A: no Safe ownership transfer, no
         deployer revocation, no mainnet handover. Approval never auto-grants a role.
@@ -142,7 +142,7 @@ export function RoleHandoffPanel() {
                   type="button"
                   onClick={loadQueue}
                   disabled={queue.kind === 'loading'}
-                  className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400"
+                  className="text-xs glass-btn glass-btn-primary glass-btn-sm"
                 >
                   {queue.kind === 'loading' ? 'Sign & loading...' : 'Sign to load approved applicants'}
                 </button>
@@ -176,7 +176,7 @@ export function RoleHandoffPanel() {
 }
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl border border-gray-200 bg-white p-6">{children}</div>;
+  return <div className="p-6 glass">{children}</div>;
 }
 
 function Header() {
@@ -191,13 +191,13 @@ function Header() {
 function AuthorityNote({ access }: { access: Access }) {
   if (access.isOwner) {
     return (
-      <p className="mb-3 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-700">
+      <p className="mb-3 p-2 text-xs glass-note glass-note-ok">
         Connected wallet holds OWNER_ROLE — direct staging grants are enabled.
       </p>
     );
   }
   return (
-    <p className="mb-3 rounded-lg bg-gray-50 p-2 text-xs text-gray-600">
+    <p className="mb-3 p-2 text-xs text-gray-600 glass-tile">
       Connected wallet does not hold OWNER_ROLE. Direct grants are disabled; copy the Safe-ready
       calldata below to execute through the protocol Safe/Timelock instead.
     </p>
@@ -221,7 +221,7 @@ function ManualGrantCard({
   const [roleKey, setRoleKey] = useState('');
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-100 bg-gray-50 p-4">
+    <div className="mb-4 p-4 glass-tile">
       <p className="mb-2 text-xs font-semibold text-gray-700">Grant a role to any wallet</p>
       <input
         value={wallet}
@@ -403,7 +403,7 @@ function GrantControls({
           onClick={onGrant}
           disabled={!canGrant}
           title={!access.isOwner ? 'Connected wallet lacks OWNER_ROLE' : undefined}
-          className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400"
+          className="text-xs glass-btn glass-btn-primary glass-btn-sm"
         >
           {isActive && writer.isPending
             ? 'Confirm in wallet…'
@@ -444,7 +444,7 @@ function GrantControls({
 
       {/* Safe-ready calldata (always available; the only path for non-owners) */}
       {calldata && safe && (
-        <details className="rounded-lg bg-gray-50 p-2 text-xs">
+        <details className="p-2 text-xs glass-tile">
           <summary className="cursor-pointer font-semibold text-gray-700">
             Safe / Timelock calldata (post-handover route)
           </summary>

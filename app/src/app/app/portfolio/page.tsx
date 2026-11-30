@@ -43,14 +43,14 @@ export default function PortfolioPage() {
         </p>
 
         {!isConnected ? (
-          <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
+          <div className="p-8 text-center glass">
             <p className="text-sm text-gray-600">Connect your wallet to see your positions.</p>
             <Link
               href="/app"
               className="mt-3 inline-block text-sm font-semibold"
               style={{ color: '#1B3A6B' }}
             >
-              Browse the market →
+              Browse the market
             </Link>
           </div>
         ) : (
@@ -78,7 +78,7 @@ export default function PortfolioPage() {
                       className="mt-2 inline-block text-sm font-semibold"
                       style={{ color: '#1B3A6B' }}
                     >
-                      Browse the market →
+                      Browse the market
                     </Link>
                   </div>
                 ) : (

@@ -86,7 +86,7 @@ export default function CedantDashboardPage() {
         <div className="card-institutional p-5 text-sm text-gray-700">
           No cedant application found for this wallet.{' '}
           <Link href="/app/cedant/onboard" className="font-medium underline">
-            Start onboarding →
+            Start onboarding
           </Link>
         </div>
       </div>
@@ -157,29 +157,29 @@ export default function CedantDashboardPage() {
               <li>
                 <Link
                   href={`/app/vault/${vaultAddress}/manage`}
-                  className="text-violet-700 hover:underline"
+                  className="text-[#1B3A6B] hover:underline"
                 >
-                  Manage vault →
+                  Manage vault
                 </Link>
               </li>
               <li>
                 <Link
                   href={`/app/vault/${vaultAddress}`}
-                  className="text-violet-700 hover:underline"
+                  className="text-[#1B3A6B] hover:underline"
                 >
-                  View vault page →
+                  View vault page
                 </Link>
               </li>
               <li>
-                <Link href="/app/claims" className="text-violet-700 hover:underline">
-                  Claims control room →
+                <Link href="/app/claims" className="text-[#1B3A6B] hover:underline">
+                  Claims control room
                 </Link>
               </li>
             </ul>
           ) : (
             <p className="text-xs text-gray-500">
-              <Link href="/app/cedant/onboard" className="font-medium text-violet-700 underline">
-                Complete onboarding →
+              <Link href="/app/cedant/onboard" className="font-medium text-[#1B3A6B] underline">
+                Complete onboarding
               </Link>
             </p>
           )}
@@ -201,7 +201,7 @@ export default function CedantDashboardPage() {
                   href={`https://sepolia.basescan.org/tx/${r.tx_hash}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-violet-700 hover:underline"
+                  className="text-[#1B3A6B] hover:underline"
                 >
                   block {r.block_number} · {new Date(r.ts).toLocaleString()} <AppIcon name="externalLink" size={12} color="6D28D9" />
                 </a>
@@ -235,7 +235,7 @@ export default function CedantDashboardPage() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4">
+    <section className="p-4 glass">
       <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">{title}</h2>
       {children}
     </section>

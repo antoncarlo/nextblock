@@ -56,7 +56,6 @@ const WaitlistSection = () => {
       className="relative overflow-hidden"
       style={{ 
         minHeight: '700px',
-        backgroundColor: '#FFFFFF',
         zIndex: 1,
       }}
     >
@@ -84,7 +83,7 @@ const WaitlistSection = () => {
                 fontWeight: 500,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: 'rgba(27, 58, 107, 0.5)',
+                color: '#3F5580',
               }}
             >
               Early Access
@@ -114,34 +113,9 @@ const WaitlistSection = () => {
                   <motion.div
                     key={card.id}
                     onClick={() => handleCardClick(index)}
-                    className="relative cursor-pointer overflow-hidden"
-                    style={{
-                      borderRadius: '16px',
-                      backdropFilter: isActive ? 'none' : 'blur(8px)',
-                    }}
-                    initial={false}
-                    animate={{
-                      backgroundColor: isActive ? '#FFFFFF' : 'rgba(27, 58, 107, 0.04)',
-                      borderColor: isActive ? 'rgba(0, 0, 0, 0.08)' : 'rgba(27, 58, 107, 0.1)',
-                    }}
-                    whileHover={{
-                      borderColor: isActive ? 'rgba(0, 0, 0, 0.08)' : 'rgba(27, 58, 107, 0.2)',
-                    }}
-                    transition={{
-                      duration: 0.5,
-                      ease: [0.4, 0, 0.2, 1],
-                    }}
+                    className="glass glass-hover glass-choice relative cursor-pointer overflow-hidden"
+                    data-selected={isActive}
                   >
-                    <div 
-                      className="absolute inset-0 border"
-                      style={{
-                        borderRadius: '16px',
-                        borderColor: isActive ? 'rgba(0, 0, 0, 0.08)' : 'rgba(27, 58, 107, 0.1)',
-                        boxShadow: isActive ? '0 8px 32px rgba(0, 0, 0, 0.12)' : 'none',
-                        transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
-                      }}
-                    />
-                    
                     <div className="relative p-5 md:p-6">
                       <div className="flex items-start gap-4">
                         {/* Icon */}
@@ -160,7 +134,7 @@ const WaitlistSection = () => {
                           {/* Label */}
                           <motion.span
                             animate={{
-                              color: isActive ? '#8A8A8A' : 'rgba(27, 58, 107, 0.5)',
+                              color: isActive ? '#4B5263' : '#3F5580',
                             }}
                             style={{
                               fontSize: '12px',
@@ -248,14 +222,8 @@ const WaitlistSection = () => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative"
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '16px',
-                border: '1px solid rgba(0, 0, 0, 0.08)',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
-                padding: '24px',
-              }}
+              className="glass relative"
+              style={{ padding: '24px' }}
             >
               <WaitlistForm />
             </motion.div>

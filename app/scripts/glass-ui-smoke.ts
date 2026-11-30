@@ -2,11 +2,14 @@
  * Smoke: the site's glass surfaces and buttons.
  * Runs under `node --experimental-strip-types` — no network, reads the sources.
  *
- * One material for cards and buttons, defined once. It must stay readable where blur is
- * not supported or transparency is turned off, and text on it must have enough contrast.
+ * One material for cards and buttons, defined once, on every page of the site. Surfaces are
+ * a single even tint: the colour comes from the light behind the page, and a white
+ * reflection follows the mouse. It must stay readable where blur is not supported or
+ * transparency is turned off, and text on it must have enough contrast.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { join, relative } from 'node:path';
 
 let failures = 0;
 function check(name: string, cond: boolean, detail = ''): void {
@@ -14,7 +17,8 @@ function check(name: string, cond: boolean, detail = ''): void {
   if (!cond) failures++;
 }
 
-const source = (path: string) => readFileSync(fileURLToPath(new URL(`../src/${path}`, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
+const srcDir = fileURLToPath(new URL('../src/', import.meta.url));
+const source = (path: string) => readFileSync(join(srcDir, path), 'utf8').replace(/\r\n/g, '\n');
 const css = source('app/globals.css');
 
 /** The body of the first rule whose selector list is exactly `selector`. */
@@ -24,19 +28,55 @@ function rule(selector: string): string {
 }
 
 // --- the material ----------------------------------------------------------------
-for (const name of ['.glass', '.glass-panel', '.glass-chip', '.glass-pill', '.glass-btn', '.glass-btn-primary', '.glass-btn-secondary']) {
+const SURFACES = ['.glass', '.glass-tile', '.glass-note', '.glass-panel', '.glass-nav', '.glass-chip', '.glass-pill', '.glass-dark'];
+const BUTTONS = ['.glass-btn', '.glass-btn-primary', '.glass-btn-secondary', '.glass-btn-danger', '.glass-btn-success', '.glass-btn-solid', '.glass-btn-clear'];
+for (const name of [...SURFACES, ...BUTTONS]) {
   check(`${name} is defined once for the whole site`, rule(name) !== '');
 }
-check(
-  'surfaces blur what is behind them, Safari included',
-  /-webkit-backdrop-filter: var\(--glass-blur\)/.test(rule('.glass')) && /[^-]backdrop-filter: var\(--glass-blur\)/.test(rule('.glass')),
-);
+
+// The blur lives on a layer under the content. On the surface itself Chromium painted the
+// page over fields and animated buttons, and nested glass could not blur.
+const blurLayer = /\.glass::before,[\s\S]{0,200}?\.card-institutional::before \{[^}]*-webkit-backdrop-filter: var\(--glass-blur\);\s*backdrop-filter: var\(--glass-blur\);/.test(css);
+check('surfaces blur what is behind them, Safari included, on a layer of their own', blurLayer);
+for (const name of ['.glass', '.glass-panel', '.glass-nav', '.glass-dark', '.glass-btn-secondary']) {
+  check(`${name} does not blur itself`, !/backdrop-filter/.test(rule(name)));
+}
+check('the cards with the older class name are of the same material', /var\(--glass-fill\)/.test(/\n  \.card-institutional \{[\s\S]*?\n  \}/.exec(css)?.[0] ?? ''));
+
 check('where blur is not supported they turn nearly solid', /@supports not \(\(backdrop-filter: blur\(1px\)\)/.test(css));
-check('and solid when transparency is reduced', /@media \(prefers-reduced-transparency: reduce\)/.test(css));
-check('pressing does not move anything when motion is reduced', /@media \(prefers-reduced-motion: reduce\)/.test(css));
+check('and solid when transparency is reduced', /@media \(prefers-reduced-transparency: reduce\) \{[\s\S]*?backdrop-filter: none/.test(css));
+check('nothing moves when motion is reduced', /@media \(prefers-reduced-motion: reduce\)/.test(css));
 check('buttons show where the keyboard is', /\.glass-btn:focus-visible \{[^}]*outline: 2px solid/.test(css));
 check('buttons are big enough for a finger', /min-height: 44px/.test(rule('.glass-btn')));
-check('the cards used across the site are of the same material', /backdrop-filter: var\(--glass-blur\)/.test(rule('.card-institutional')));
+
+// --- even fills: no colour fade inside a surface ---------------------------------------
+check('the fill of a card is one even tint', /--glass-fill: rgba\([^)]*\);/.test(css));
+for (const name of [...SURFACES.filter((s) => s !== '.glass' && s !== '.glass-dark'), ...BUTTONS]) {
+  check(`${name} has no colour fade in its fill`, !/gradient\(/.test(rule(name)));
+}
+// On a card the only gradient allowed is the white reflection that follows the mouse.
+for (const name of ['.glass', '.glass-dark']) {
+  const fades = rule(name).match(/gradient\(/g) ?? [];
+  check(
+    `${name}: the only light on it is the white reflection`,
+    fades.length === 1 && /radial-gradient\([^;]*var\(--glass-x[^;]*rgb\(255 255 255 \/ calc\(var\(--glass-light\)/.test(rule(name)),
+    `${fades.length} gradients`,
+  );
+}
+check('the colour comes from spots of light behind the page', /\.app-backdrop::before \{[^}]*radial-gradient[^}]*radial-gradient/.test(css));
+
+// --- the reflection that follows the mouse ----------------------------------------------
+check('the reflection is off at rest', /@property --glass-light \{[^}]*initial-value: 0;/.test(css));
+const reflection = /\n@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\) \{\n  \.glass:hover:not\(:has\(\.glass:hover\)\),[\s\S]*?--glass-light: 1;/.exec(css);
+check('it lights up under a mouse only, and not when motion is reduced', reflection !== null);
+check(
+  'its rule sits outside the layers, so every glass card gets it',
+  reflection !== null && css.indexOf('@layer components {') < (reflection?.index ?? 0) && !/^  @media \(hover: hover\)/m.test(css),
+);
+const glassLight = source('components/shared/GlassLight.tsx');
+check('the pointer position is written on the card under it', glassLight.includes("'--glass-x'") && glassLight.includes("'--glass-y'") && glassLight.includes(".closest<HTMLElement>('.glass, .card-institutional, .glass-dark')"));
+check('it stands down on touch screens and with reduced motion', glassLight.includes('(hover: hover) and (pointer: fine)') && glassLight.includes('(prefers-reduced-motion: reduce)'));
+check('and it is mounted once for the whole site', source('app/layout.tsx').includes('<GlassLight />'));
 
 // --- readable -----------------------------------------------------------------------
 function luminance(hex: string): number {
@@ -52,15 +92,55 @@ const contrast = (a: string, b: string) => {
   return (light + 0.05) / (dark + 0.05);
 };
 const token = (name: string) => new RegExp(`--${name}: (#[0-9A-Fa-f]{6});`).exec(css)?.[1] ?? '';
-for (const stop of ['tint-top', 'tint-bottom', 'tint-hover-top', 'tint-hover-bottom']) {
-  const colour = token(stop);
-  check(`white on the primary button (${stop}) reads: 4.5:1 or more`, colour !== '' && contrast('#FFFFFF', colour) >= 4.5, colour);
+for (const fill of ['tint', 'tint-hover', 'danger', 'success']) {
+  const colour = token(fill);
+  check(`white on a ${fill} button reads: 4.5:1 or more`, colour !== '' && contrast('#FFFFFF', colour) >= 4.5, colour);
 }
-for (const ink of ['ink', 'ink-soft']) {
+const ground = token('backdrop-base');
+for (const ink of ['ink', 'ink-soft', 'text-muted', 'text-label']) {
   const colour = token(ink);
   // The surfaces are at least as light as the page behind them.
-  check(`${ink} on the page behind the glass reads: 4.5:1 or more`, colour !== '' && contrast(colour, token('backdrop-base') || '#000000') >= 4.5, colour);
+  check(`${ink} on the page behind the glass reads: 4.5:1 or more`, colour !== '' && ground !== '' && contrast(colour, ground) >= 4.5, colour);
 }
+
+// --- on every page ---------------------------------------------------------------------
+const WITH_BACKDROP = {
+  'the app': 'app/app/layout.tsx',
+  'the home page': 'app/page.tsx',
+  'the legal pages': 'components/legal/LegalPage.tsx',
+  'the blog': 'components/blog/BlogShell.tsx',
+  'the sign-in page': 'app/auth/page.tsx',
+  'the sign-in return page': 'app/auth/callback/page.tsx',
+  'the error page': 'app/error.tsx',
+  'the internal analytics': 'app/admin/analytics/page.tsx',
+} as const;
+for (const [where, path] of Object.entries(WITH_BACKDROP)) {
+  check(`${where} has the light behind the glass`, source(path).includes('app-backdrop'));
+}
+const docs = readFileSync(fileURLToPath(new URL('../public/docs/index.html', import.meta.url)), 'utf8');
+check('the documentation has the same glass, in light and dark', /--g-fill:rgba\(255,255,255,\.\d+\);/.test(docs) && /\.card,\.pg,\.tbl,\.tabs,\.hint\{background:var\(--g-fill\)/.test(docs));
+check('the critical error screen carries its own glass, without the stylesheet', /borderRadius: 22/.test(source('app/global-error.tsx')) && !source('app/global-error.tsx').includes('className='));
+
+const files: string[] = [];
+(function walk(dir: string) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path);
+    else if (name.endsWith('.tsx')) files.push(path);
+  }
+})(srcDir);
+const offenders = (test: RegExp) =>
+  files
+    .filter((f) => !f.replace(/\\/g, '/').includes('/components/landing/ui/') && test.test(readFileSync(f, 'utf8')))
+    .map((f) => relative(srcDir, f).replace(/\\/g, '/'));
+const yellow = offenders(/bg-(amber|yellow)-(50|100)\b|#FFFBEB|#FEF3C7/);
+check('no yellow fill anywhere', yellow.length === 0, yellow.join(', '));
+const violet = offenders(/bg-violet-(500|600|700)\b/);
+check('no violet button or switch: the brand colour is navy', violet.length === 0, violet.join(', '));
+const arrows = offenders(/→\s*<\/(Link|button|a)>/);
+check('no arrow stuck to a link or button label', arrows.length === 0, arrows.join(', '));
+const oldTokens = offenders(/--tint-(top|bottom)|--glass-sheen/);
+check('nothing still asks for a colour the material no longer has', oldTokens.length === 0 && !/var\(--(tint-top|tint-bottom|glass-sheen|glass-rim)\)/.test(css), oldTokens.join(', '));
 
 // --- the verification step looks like part of the product -------------------------------
 const surfaces = {
@@ -70,24 +150,21 @@ const surfaces = {
   'the notification bell': 'components/notifications/NotificationBell.tsx',
 } as const;
 for (const [where, path] of Object.entries(surfaces)) {
-  const text = source(path);
-  check(`${where} is glass`, /\bglass(-panel|-btn|-pill|-chip)?\b/.test(text));
-  check(`${where} has no yellow fill`, !/bg-amber-(50|100)|#FFFBEB|text-amber-900|#FCD34D/.test(text));
-  check(`${where} has no arrow stuck to a label`, !/\} →|→\s*<\/(Link|button|span)>/.test(text));
+  check(`${where} is glass`, /\bglass(-panel|-btn|-pill|-chip)?\b/.test(source(path)));
 }
 const applyPage = source('app/app/apply/page.tsx');
 const tracker = applyPage.slice(applyPage.indexOf('Existing applications for the connected wallet'), applyPage.indexOf('{/* Hero */}'));
 check('the applications box is glass', /className="[^"]*\bglass\b/.test(tracker));
-check('with no yellow fill', !/bg-amber-(50|100)|text-amber-900/.test(applyPage));
-check('and no developer label', !tracker.includes('source="backend"'));
+check('and has no developer label', !tracker.includes('source="backend"'));
 check('the three role cards are glass', (applyPage.match(/className="glass glass-hover flex flex-col items-stretch justify-start"/g) ?? []).length === 3);
 check('the form buttons are the glass button', (applyPage.match(/type="submit"[\s\S]{0,200}?className="glass-btn glass-btn-primary/g) ?? []).length === 3);
 
 // --- and the frame around the pages ------------------------------------------------------
-check('there is soft light behind the glass', source('app/app/layout.tsx').includes('app-backdrop'));
 const header = source('components/shared/Header.tsx');
-check('the header does not blur itself, so the menus that open from it can blur the page', header.includes('glass-header') && !/<header[sS]{0,300}?backdropFilter/.test(header));
-check('the menu is glass', /<nav[\s\S]{0,400}?glass-nav/.test(source('components/shared/Header.tsx')));
+check('the header does not blur itself, so the menus that open from it can blur the page', header.includes('glass-header') && !/<header[\s\S]{0,300}?backdropFilter/.test(header));
+check('the menu is glass', /<nav[\s\S]{0,400}?glass-nav/.test(header));
+const landingHeader = source('components/landing/Header.tsx');
+check('the home page menu and its buttons are glass too', landingHeader.includes('glass-nav') && landingHeader.includes('glass-btn glass-btn-primary') && !landingHeader.includes('onMouseEnter'));
 const providers = source('components/shared/Providers.tsx');
 check('the wallet button and window follow the same shapes', /borderRadius: 'large'/.test(providers) && /connectButton: '999px'/.test(providers));
 

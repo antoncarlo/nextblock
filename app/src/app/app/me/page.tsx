@@ -120,12 +120,12 @@ export default function MePage() {
             type="button"
             onClick={() => void load()}
             disabled={!isConnected}
-            className="rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+            className="text-sm glass-btn glass-btn-primary glass-btn-sm"
           >
             {isConnected ? 'Sign & load' : 'Connect wallet to load'}
           </button>
           {phase.kind === 'error' && (
-            <p className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <p className="mt-3 p-3 text-sm glass-note glass-note-error">
               {phase.message}
             </p>
           )}
@@ -151,7 +151,7 @@ function PrefsForm({
   const [email, setEmail] = useState(prefs.email ?? '');
 
   return (
-    <div className="mt-6 space-y-4 rounded-lg border border-gray-200 bg-white p-4">
+    <div className="mt-6 space-y-4 p-4 glass">
       <Toggle
         label="In-app notifications"
         description="The bell icon in the header surfaces claim status changes and evidence uploads."
@@ -189,7 +189,7 @@ function PrefsForm({
           type="button"
           onClick={() => void onSave({ email })}
           disabled={!prefs.email_enabled || email === (prefs.email ?? '')}
-          className="rounded-md bg-violet-600 px-3 py-1 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+          className="text-xs glass-btn glass-btn-primary glass-btn-sm"
         >
           Update email address
         </button>
@@ -220,7 +220,7 @@ function Toggle({
         type="button"
         onClick={() => void onChange(!checked)}
         className={`mt-0.5 inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
-          checked ? 'bg-violet-600' : 'bg-gray-300'
+          checked ? 'bg-[#1B3A6B]' : 'bg-gray-300'
         }`}
         aria-pressed={checked}
       >

@@ -41,7 +41,7 @@ const OurVisionSection = () => {
               fontWeight: 500,
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
-              color: '#9A9A9A',
+              color: '#545B6B',
               marginBottom: '16px',
             }}
           >
@@ -64,14 +64,7 @@ const OurVisionSection = () => {
           {/* Feature Cards Grid */}
           <div className="grid grid-cols-2 gap-4 mb-8">
             {/* Fully Compliant */}
-            <div
-              style={{
-                padding: '20px',
-                backgroundColor: 'rgba(0,0,0,0.02)',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.06)',
-              }}
-            >
+            <div className="glass-tile" style={{ padding: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#0F1218', marginBottom: '8px' }}>
                 Fully Compliant
               </h3>
@@ -81,14 +74,7 @@ const OurVisionSection = () => {
             </div>
 
             {/* Automated Settlement */}
-            <div
-              style={{
-                padding: '20px',
-                backgroundColor: 'rgba(0,0,0,0.02)',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.06)',
-              }}
-            >
+            <div className="glass-tile" style={{ padding: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#0F1218', marginBottom: '8px' }}>
                 Automated Settlement
               </h3>
@@ -98,14 +84,7 @@ const OurVisionSection = () => {
             </div>
 
             {/* Transparent Accounting */}
-            <div
-              style={{
-                padding: '20px',
-                backgroundColor: 'rgba(0,0,0,0.02)',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.06)',
-              }}
-            >
+            <div className="glass-tile" style={{ padding: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#0F1218', marginBottom: '8px' }}>
                 Transparent Accounting
               </h3>
@@ -115,14 +94,7 @@ const OurVisionSection = () => {
             </div>
 
             {/* Qualified Custody */}
-            <div
-              style={{
-                padding: '20px',
-                backgroundColor: 'rgba(0,0,0,0.02)',
-                borderRadius: '8px',
-                border: '1px solid rgba(0,0,0,0.06)',
-              }}
-            >
+            <div className="glass-tile" style={{ padding: '20px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#0F1218', marginBottom: '8px' }}>
                 Qualified Custody
               </h3>
@@ -152,22 +124,7 @@ const OurVisionSection = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="lg:col-span-5 order-2"
         >
-          <div
-            className="relative overflow-hidden transition-all duration-300"
-            style={{
-              borderRadius: '12px',
-              border: '1px solid rgba(0,0,0,0.06)',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(27, 58, 107, 0.15)';
-              e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.06)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0,0,0,0.06)';
-              e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)';
-            }}
-          >
+          <div className="glass glass-hover relative overflow-hidden">
             <img
               src={veniceImage}
               alt="Venetian merchant at desk with Grand Canal view"

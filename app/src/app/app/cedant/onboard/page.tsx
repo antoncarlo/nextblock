@@ -63,7 +63,7 @@ export default function CedantOnboardPage() {
       </div>
 
       {!isConnected ? (
-        <div className="mt-6 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <div className="mt-6 p-4 text-sm glass-note glass-note-warn">
           Connect your wallet to start. Onboarding is bound to the wallet you submit from; the same wallet
           will later sign on-chain actions on the dedicated vault.
         </div>

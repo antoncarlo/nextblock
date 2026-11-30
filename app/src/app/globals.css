@@ -67,8 +67,8 @@ body {
     --text-heading: #0F1218;
     --text-heading-secondary: #1A1F2E;
     --text-body: #4A4A4A;
-    --text-muted: #8A8A8A;
-    --text-label: #9A9A9A;
+    --text-muted: #5F6675;
+    --text-label: #596072;
     
     --accent-navy: #1B3A6B;
     --accent-navy-hover: #0F2847;
@@ -145,18 +145,20 @@ body {
   
   /* Institutional card styles: the glass material, with its older class name */
   .card-institutional {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.64));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-line);
+    --glass-light: 0;
+    background:
+      radial-gradient(18rem circle at var(--glass-x, 50%) var(--glass-y, 0%), rgb(255 255 255 / calc(var(--glass-light) * 0.96)), rgb(255 255 255 / 0) 66%),
+      var(--glass-grain),
+      var(--glass-fill);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: var(--radius-card);
-    box-shadow: var(--glass-rim), var(--glass-shadow);
-    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+    transition: --glass-light 0.35s ease, box-shadow 0.3s ease, border-color 0.3s ease;
   }
 
   .card-institutional:hover {
-    box-shadow: var(--glass-rim), var(--glass-shadow-raised);
-    border-color: rgba(27, 58, 107, 0.2);
+    box-shadow: var(--glass-edge), var(--glass-shadow-raised);
+    border-color: rgba(255, 255, 255, 0.62);
   }
 
   /* Institutional button styles */
@@ -205,29 +207,45 @@ body {
 }
 
 /*
- * Glass: the one material for cards, panels and buttons. A translucent surface that blurs
- * what is behind it, with a bright upper rim and a soft shadow, and capsule buttons.
- * It turns solid where blur is not supported or transparency is turned off (below).
+ * Glass: the one material for cards, panels and buttons. A clear pane that blurs what is
+ * behind it, with a white rim and a soft shadow, and capsule buttons. Every surface is a
+ * single even tint, with no colour fade in its fill: the colour comes from the spots of
+ * light behind the page. With a mouse, a white reflection walks over a card as the pointer
+ * moves. It turns solid where blur is not supported or transparency is turned off (below).
  * Checked by app/scripts/glass-ui-smoke.ts.
  */
 :root {
   --ink: #0F1218;
   --ink-soft: #3B4252;
-  --tint-top: #2B5390;
-  --tint-bottom: #1B3A6B;
-  --tint-hover-top: #315C9E;
-  --tint-hover-bottom: #21457D;
-  --backdrop-base: #F3F5F8;
-  --glass-blur: blur(22px) saturate(180%);
+  --tint: #1B3A6B;
+  --tint-hover: #21457D;
+  --danger: #9B241D;
+  --success: #125F39;
+  --backdrop-base: #EEF1F7;
+  --glass-fill: rgba(255, 255, 255, 0.54);
+  --glass-blur: blur(26px) saturate(140%);
+  /* The fine white grain that makes the surface read as frosted glass. */
+  --glass-grain: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%200.3%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27140%27%20height%3D%27140%27%20filter%3D%27url(%23n)%27%2F%3E%3C%2Fsvg%3E");
+  /* a bright line under the top edge and a faint outline: the thickness of the pane */
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(27, 58, 107, 0.08);
+  /* the rim, painted on the edge only: bright where the light enters and where it leaves */
+  --glass-rim-light: linear-gradient(135deg, #FFFFFF 0%, rgba(255, 255, 255, 0.55) 22%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.55) 78%, #FFFFFF 100%);
+  --glass-rim-dark: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.14) 26%, rgba(255, 255, 255, 0.05) 56%, rgba(255, 255, 255, 0.34) 100%);
   --glass-line: rgba(27, 58, 107, 0.11);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
-  --glass-shadow: 0 1px 2px rgba(15, 24, 40, 0.05), 0 18px 40px -24px rgba(27, 58, 107, 0.38);
-  --glass-shadow-raised: 0 1px 2px rgba(15, 24, 40, 0.05), 0 26px 48px -24px rgba(27, 58, 107, 0.46);
+  --glass-shadow: 0 1px 1px rgba(15, 24, 40, 0.04), 0 10px 20px -14px rgba(27, 58, 107, 0.2), 0 34px 60px -38px rgba(27, 58, 107, 0.46);
+  --glass-shadow-raised: 0 1px 1px rgba(15, 24, 40, 0.04), 0 16px 28px -16px rgba(27, 58, 107, 0.24), 0 46px 76px -40px rgba(27, 58, 107, 0.54);
   --radius-card: 22px;
 }
 
+/* How strongly the reflection shows on a card: 0 at rest, 1 under the mouse. */
+@property --glass-light {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer components {
-  /* Soft light behind the app pages, so the glass has something to show. */
+  /* Spots of coloured light behind the pages, so the glass has something to show. */
   .app-backdrop {
     position: relative;
     isolation: isolate;
@@ -240,52 +258,156 @@ body {
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(52rem 34rem at 6% -4%, rgba(43, 83, 144, 0.17), transparent 68%),
-      radial-gradient(44rem 32rem at 98% 14%, rgba(96, 156, 226, 0.2), transparent 66%),
-      radial-gradient(50rem 36rem at 68% 106%, rgba(201, 168, 76, 0.13), transparent 68%),
+      radial-gradient(50rem 34rem at 4% -2%, rgba(43, 83, 144, 0.25), transparent 68%),
+      radial-gradient(42rem 32rem at 100% 14%, rgba(96, 156, 226, 0.28), transparent 66%),
+      radial-gradient(34rem 28rem at 18% 64%, rgba(126, 146, 214, 0.17), transparent 70%),
+      radial-gradient(48rem 36rem at 74% 104%, rgba(201, 168, 76, 0.18), transparent 68%),
       var(--backdrop-base);
   }
 
-  .glass {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-line);
-    border-radius: var(--radius-card);
-    box-shadow: var(--glass-rim), var(--glass-shadow);
+  /*
+   * The blur sits on a layer of its own, under the content. On the surface itself, Chromium
+   * can paint what is behind over the fields and animated buttons inside it, and a blurred
+   * surface traps the blur of everything it holds.
+   */
+  .glass,
+  .glass-panel,
+  .glass-nav,
+  .glass-dark,
+  .card-institutional {
+    position: relative;
+    isolation: isolate;
   }
 
+  .glass::before,
+  .glass-panel::before,
+  .glass-nav::before,
+  .glass-dark::before,
+  .card-institutional::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .glass {
+    --glass-light: 0;
+    background:
+      radial-gradient(18rem circle at var(--glass-x, 50%) var(--glass-y, 0%), rgb(255 255 255 / calc(var(--glass-light) * 0.96)), rgb(255 255 255 / 0) 66%),
+      var(--glass-grain),
+      var(--glass-fill);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: var(--radius-card);
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+    transition: --glass-light 0.35s ease;
+  }
+
+  /* The lit rim. Left off boxes that scroll sideways, where it would scroll away. */
+  .glass::after,
+  .card-institutional:not(.overflow-x-auto)::after,
+  .glass-dark::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: var(--glass-rim-light);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .glass-dark::after {
+    background: var(--glass-rim-dark);
+  }
+
+  /* A smaller surface inside a card: frosted, with no second blur. */
+  .glass-tile {
+    background: var(--glass-grain), rgba(255, 255, 255, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    border-radius: 18px;
+    box-shadow: var(--glass-edge);
+  }
+
+  /* The same glass over a dark ground, for white text. */
+  .glass-dark {
+    --glass-light: 0;
+    background:
+      radial-gradient(22rem circle at var(--glass-x, 50%) var(--glass-y, 0%), rgb(255 255 255 / calc(var(--glass-light) * 0.14)), rgb(255 255 255 / 0) 68%),
+      rgba(11, 22, 44, 0.62);
+    transition: --glass-light 0.35s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 30px 60px -32px rgba(0, 0, 0, 0.65);
+  }
+
+  /* A message to read. The surface stays glass; a thin bar says what kind it is. */
+  .glass-note {
+    position: relative;
+    background: var(--glass-grain), rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    border-radius: 18px;
+    box-shadow: var(--glass-edge), 0 14px 30px -24px rgba(27, 58, 107, 0.48);
+    color: var(--ink-soft);
+  }
+
+  .glass-note::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--note-colour, var(--tint));
+  }
+
+  .glass-note-info { --note-colour: #2B5390; }
+  .glass-note-ok { --note-colour: #1A7A4B; }
+  .glass-note-warn { --note-colour: #D97706; }
+  .glass-note-error { --note-colour: #B8362F; color: #8C1D18; }
+
+  /* Cards that can be clicked also lift. */
   .glass-hover {
-    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    transition: --glass-light 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .glass-hover:hover {
-    border-color: rgba(27, 58, 107, 0.22);
-    box-shadow: var(--glass-rim), var(--glass-shadow-raised);
-    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.62);
+    box-shadow: var(--glass-edge), var(--glass-shadow-raised);
+    transform: translateY(-3px);
   }
 
   .glass[data-selected='true'] {
-    border-color: var(--tint-bottom);
+    border-color: var(--tint);
+  }
+
+  /* A choice among several. Written after the hover rule, so the ring stays on hover. */
+  .glass-choice[data-selected='true'],
+  .glass-choice[data-selected='true']:hover {
+    border-color: var(--tint);
+    box-shadow: var(--glass-edge), 0 0 0 2px var(--tint), var(--glass-shadow);
   }
 
   /* Menus that open over content: more opaque, so the text under them never competes. */
   .glass-panel {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.93));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    background: rgba(255, 255, 255, 0.96);
     border: 1px solid var(--glass-line);
     border-radius: 20px;
-    box-shadow: var(--glass-rim), var(--glass-shadow-raised);
+    box-shadow: var(--glass-edge), var(--glass-shadow-raised);
   }
 
+  /* The menu capsule floats over dark sections too: opaque enough to keep its words clear. */
   .glass-nav {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.55));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-line);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.88);
     border-radius: 999px;
-    box-shadow: var(--glass-rim), 0 10px 26px -20px rgba(27, 58, 107, 0.45);
+    box-shadow: var(--glass-edge), 0 14px 32px -22px rgba(27, 58, 107, 0.55);
   }
 
   /*
@@ -301,7 +423,7 @@ body {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgba(244, 246, 250, 0.7);
+    background: rgba(244, 246, 250, 0.82);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
@@ -315,9 +437,9 @@ body {
     width: 44px;
     height: 44px;
     border-radius: 14px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(222, 232, 247, 0.76));
-    border: 1px solid var(--glass-line);
-    box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 16px -12px rgba(27, 58, 107, 0.55);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: var(--glass-edge), 0 8px 16px -12px rgba(27, 58, 107, 0.55);
   }
 
   /* A small capsule: a status, or a quiet control. */
@@ -330,9 +452,9 @@ body {
     font-size: 12px;
     line-height: 1.5;
     color: var(--ink-soft);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.68));
-    border: 1px solid var(--glass-line);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 14px -12px rgba(27, 58, 107, 0.45);
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: var(--glass-edge), 0 8px 18px -14px rgba(27, 58, 107, 0.5);
     white-space: nowrap;
   }
 
@@ -361,7 +483,38 @@ body {
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+
+  .glass-btn-sm {
+    min-height: 36px;
+    padding: 6px 16px;
+    font-size: 13px;
+  }
+
+  .glass-btn-primary {
+    color: #FFFFFF;
+    background: var(--tint);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 24px -14px rgba(27, 58, 107, 0.72);
+  }
+
+  .glass-btn-primary:hover:not(:disabled) {
+    background: var(--tint-hover);
+  }
+
+  .glass-btn-danger {
+    color: #FFFFFF;
+    background: var(--danger);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 24px -14px rgba(155, 36, 29, 0.72);
+  }
+
+  .glass-btn-success {
+    color: #FFFFFF;
+    background: var(--success);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 24px -14px rgba(18, 95, 57, 0.72);
   }
 
   .glass-btn:active:not(:disabled) {
@@ -369,7 +522,7 @@ body {
   }
 
   .glass-btn:focus-visible {
-    outline: 2px solid var(--tint-bottom);
+    outline: 2px solid var(--tint);
     outline-offset: 3px;
   }
 
@@ -383,32 +536,91 @@ body {
     opacity: 0.75;
   }
 
-  .glass-btn-primary {
-    color: #FFFFFF;
-    background: linear-gradient(180deg, var(--tint-top), var(--tint-bottom));
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 12px 24px -12px rgba(27, 58, 107, 0.7);
-  }
-
-  .glass-btn-primary:hover:not(:disabled) {
-    background: linear-gradient(180deg, var(--tint-hover-top), var(--tint-hover-bottom));
-  }
-
   .glass-btn-secondary {
-    color: var(--tint-bottom);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.66));
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border-color: var(--glass-line);
-    box-shadow: var(--glass-rim), 0 8px 18px -14px rgba(27, 58, 107, 0.5);
+    color: var(--tint);
+    background: rgba(255, 255, 255, 0.62);
+    border-color: rgba(255, 255, 255, 0.94);
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(27, 58, 107, 0.12), 0 12px 22px -16px rgba(27, 58, 107, 0.52);
   }
 
   .glass-btn-secondary:hover:not(:disabled) {
     background: #FFFFFF;
   }
+
+  /* On a dark banner the main action is a bright, solid pane. */
+  .glass-btn-solid {
+    color: var(--tint);
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.6);
+  }
+
+  .glass-btn-solid:hover:not(:disabled) {
+    background: #EDF1F9;
+  }
+
+  /* Clear glass, for the other buttons on dark banners. */
+  .glass-btn-clear {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+
+  .glass-btn-clear:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+  }
 }
 
-/* The app pages paint their own flat background: the light behind them must show. */
+/*
+ * The reflection that follows the mouse; GlassLight writes where the pointer is. Only the
+ * innermost card under it lights up. The edge nearest the pointer catches it too.
+ * Outside the layers: .card-institutional is set up in a later layer, which would
+ * otherwise keep its light at zero.
+ */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .glass:hover:not(:has(.glass:hover)),
+  .glass-dark:hover,
+  .card-institutional:hover {
+    --glass-light: 1;
+    /* clearer under the mouse, so the light walking over it stands out */
+    --glass-fill: rgba(255, 255, 255, 0.3);
+  }
+
+  .glass::after,
+  .card-institutional:not(.overflow-x-auto)::after {
+    background:
+      radial-gradient(15rem circle at var(--glass-x, 50%) var(--glass-y, 0%), rgb(27 58 107 / calc(var(--glass-light) * 0.5)), rgb(27 58 107 / 0) 70%),
+      var(--glass-rim-light);
+  }
+}
+
+/* Fields are the same frosted material, on every page that has the light behind it. */
+.app-backdrop :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']), select, textarea) {
+  background-color: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(27, 58, 107, 0.17);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 2px rgba(15, 24, 40, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+}
+
+.app-backdrop :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea):focus-visible {
+  border-color: var(--tint);
+  outline: 3px solid rgba(43, 83, 144, 0.28);
+  outline-offset: 0;
+}
+
+.app-backdrop :is(input, select, textarea):disabled {
+  background-color: rgba(255, 255, 255, 0.45);
+  color: #6B7280;
+}
+
+/* Table heads and grey fills let the glass through. */
+.app-backdrop :is(thead, thead tr, .bg-gray-50) {
+  background-color: rgba(255, 255, 255, 0.42);
+}
+
+/* The app pages paint their own flat background: the ground behind them must show. */
 .app-backdrop main > * {
   background-color: transparent !important;
 }
@@ -424,9 +636,31 @@ body {
   .card-institutional {
     background: rgba(255, 255, 255, 0.97);
   }
+
+  .glass-tile,
+  .glass-note {
+    background: rgba(255, 255, 255, 0.94);
+  }
+
+  .glass-dark {
+    background: rgba(20, 40, 76, 0.96);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .glass::before,
+  .glass-panel::before,
+  .glass-nav::before,
+  .glass-dark::before,
+  .card-institutional::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-dark {
+    background: #14284C;
+  }
+
   .glass-header::before {
     background: #F4F6FA;
     -webkit-backdrop-filter: none;
@@ -439,14 +673,16 @@ body {
   .glass-chip,
   .glass-pill,
   .glass-btn-secondary,
+  .glass-tile,
+  .glass-note,
   .card-institutional {
     background: #FFFFFF;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .glass,
+  .glass-dark,
   .glass-btn,
   .glass-hover {
     transition: none;
