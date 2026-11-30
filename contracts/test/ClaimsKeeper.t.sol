@@ -140,7 +140,9 @@ contract ClaimsKeeperTest is Test {
 
     function _toApproved(uint256 amount) internal returns (uint256 claimId) {
         vm.prank(cedant);
-        claimId = claimManager.submitClaim(address(vault), pid, amount, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        claimId = claimManager.submitClaim(
+            address(vault), pid, amount, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
         vm.prank(oracleNode);
         assessor.publishAssessment(claimId, 8_000, 1_000, 9_000, AIAssessor.Recommendation.APPROVE, amount, AI_SOURCE);
         claimManager.attachAssessment(claimId);
@@ -216,7 +218,9 @@ contract ClaimsKeeperTest is Test {
 
     function test_sweep_skipsNonApprovedStatuses() public {
         vm.prank(cedant);
-        claimManager.submitClaim(address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        claimManager.submitClaim(
+            address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
 
         (uint256 executed,) = keeper.sweep(address(claimManager), address(bordereau), keeperPk, keeper.MAX_ACTIONS());
 

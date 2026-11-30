@@ -248,7 +248,9 @@ contract GovernanceMigrationGapTest is Test {
         uint256 propId = allocator.proposeAllocation(address(vault), pid, ALLOCATION);
         allocator.executeAllocation(propId);
 
-        claimId = claims.submitClaim(address(vault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, evidence);
+        claimId = claims.submitClaim(
+            address(vault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, evidence, uint64(block.timestamp)
+        );
 
         // ORACLE_ROLE, retained.
         assessor.publishAssessment(

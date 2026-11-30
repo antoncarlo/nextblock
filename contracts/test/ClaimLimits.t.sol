@@ -26,7 +26,9 @@ contract ClaimLimitsTest is AuditFixture {
             claims.setParametricEligible(pid, true);
         }
         vm.prank(cedant);
-        id = claims.submitClaim(address(vault), pid, amount, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE);
+        id = claims.submitClaim(
+            address(vault), pid, amount, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
         vm.warp(block.timestamp + claims.PARAMETRIC_CHALLENGE_WINDOW() + 1);
     }
 

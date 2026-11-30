@@ -89,8 +89,14 @@ contract DemoFlowTest is Test {
         uint256 amount = 10_000e6;
 
         vm.prank(actor);
-        uint256 claimId =
-            cm.submitClaim(vaultAddr, pid, amount, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("np-evidence"));
+        uint256 claimId = cm.submitClaim(
+            vaultAddr,
+            pid,
+            amount,
+            ClaimManager.ClaimType.NON_PARAMETRIC,
+            keccak256("np-evidence"),
+            uint64(block.timestamp)
+        );
 
         // Committee CANNOT approve before AI assessment + elapsed window
         vm.prank(actor);

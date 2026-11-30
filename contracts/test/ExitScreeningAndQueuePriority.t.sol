@@ -205,7 +205,9 @@ contract ExitScreeningAndQueuePriorityTest is AuditFixture {
         vm.prank(admin);
         claims.setParametricEligible(pid, true);
         vm.prank(cedant);
-        uint256 id = claims.submitClaim(address(vault), pid, CLAIM, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE);
+        uint256 id = claims.submitClaim(
+            address(vault), pid, CLAIM, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
         vm.warp(block.timestamp + claims.PARAMETRIC_CHALLENGE_WINDOW() + 1);
         vm.prank(committee);
         claims.approveClaim(id, CLAIM);
@@ -373,7 +375,9 @@ contract ExitScreeningAndQueuePriorityTest is AuditFixture {
     function test_N04_settlementWaitsWhileAClaimHoldsTheExits() public {
         _queue(lpA, vault.balanceOf(lpA) / 6);
         vm.prank(cedant);
-        uint256 id = claims.submitClaim(address(vault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        uint256 id = claims.submitClaim(
+            address(vault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
         vm.warp(block.timestamp + 7 days);
 
         assertTrue(queue.exitsHeld());

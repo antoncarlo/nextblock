@@ -6,6 +6,27 @@ import { CLAIM_MANAGER_ABI } from '@/config/contracts';
 import { useAddresses } from './useAddresses';
 import { ClaimType } from './useClaimLifecycle';
 
+/**
+ * `submitClaim` as the generation deployed before the filing rule has it: no date of the
+ * loss. Used only while the claim manager in use does not answer `FILING_PERIOD`; the
+ * generated ABI above carries the current signature, with the date.
+ */
+const SUBMIT_CLAIM_UNDATED_ABI = [
+  {
+    type: 'function',
+    name: 'submitClaim',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'vault', type: 'address' },
+      { name: 'portfolioId', type: 'uint256' },
+      { name: 'amount', type: 'uint256' },
+      { name: 'claimType', type: 'uint8' },
+      { name: 'evidenceHash', type: 'bytes32' },
+    ],
+    outputs: [{ name: 'claimId', type: 'uint256' }],
+  },
+] as const;
+
 /** The institutional stack lives on Base Sepolia only. */
 const REQUIRED_CHAIN_ID = 84532;
 const WRONG_CHAIN_MESSAGE = 'Please switch to Base Sepolia (chain 84532) to continue.';
@@ -27,7 +48,7 @@ export function useClaimActions(onDone?: () => void) {
   const [guardError, setGuardError] = useState<string | null>(null);
 
   const send = useCallback(
-    (functionName: string, args: readonly unknown[]) => {
+    (functionName: string, args: readonly unknown[], abi: readonly unknown[] = CLAIM_MANAGER_ABI) => {
       setGuardError(null);
       if (chainId !== REQUIRED_CHAIN_ID) {
         setGuardError(WRONG_CHAIN_MESSAGE);
@@ -38,7 +59,7 @@ export function useClaimActions(onDone?: () => void) {
       writeContract(
         {
           address: claimManager,
-          abi: CLAIM_MANAGER_ABI,
+          abi,
           functionName,
           args,
         } as Parameters<typeof writeContract>[0],
@@ -60,14 +81,19 @@ export function useClaimActions(onDone?: () => void) {
       reset();
     },
 
-    // Cedant
+    // Cedant. `lossTime` (unix seconds) is the date of the loss the filing rule counts
+    // from; it is left out only for a claim manager deployed before that rule.
     submitClaim: (
       vault: `0x${string}`,
       portfolioId: bigint,
       amount: bigint,
       claimType: ClaimType,
       evidenceHash: `0x${string}`,
-    ) => send('submitClaim', [vault, portfolioId, amount, claimType, evidenceHash]),
+      lossTime?: bigint,
+    ) =>
+      lossTime === undefined
+        ? send('submitClaim', [vault, portfolioId, amount, claimType, evidenceHash], SUBMIT_CLAIM_UNDATED_ABI)
+        : send('submitClaim', [vault, portfolioId, amount, claimType, evidenceHash, lossTime]),
 
     // Permissionless: mirror the AI advisory store into the lifecycle
     attachAssessment: (claimId: bigint) => send('attachAssessment', [claimId]),

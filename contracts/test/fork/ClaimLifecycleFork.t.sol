@@ -195,7 +195,8 @@ contract ClaimLifecycleForkTest is Test, ProtocolRoleConstants {
             portfolioId,
             claimAmount,
             ClaimManager.ClaimType.NON_PARAMETRIC,
-            keccak256("forktest-evidence")
+            keccak256("forktest-evidence"),
+            uint64(block.timestamp)
         );
 
         // 7. Oracle publishes the off-chain AI assessment. Approve (0).

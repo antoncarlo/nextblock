@@ -134,8 +134,14 @@ contract FactoryVaultClaimGapTest is Test {
 
         // A loss occurs and the claim runs the full, correct governance path.
         vm.prank(cedant);
-        uint256 claimId =
-            claims.submitClaim(address(newVault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, keccak256("loss"));
+        uint256 claimId = claims.submitClaim(
+            address(newVault),
+            pid,
+            CLAIM,
+            ClaimManager.ClaimType.NON_PARAMETRIC,
+            keccak256("loss"),
+            uint64(block.timestamp)
+        );
 
         vm.prank(oracleNode);
         assessor.publishAssessment(

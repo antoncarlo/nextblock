@@ -215,7 +215,12 @@ contract DemoFlow is Script, ProtocolRoleConstants {
         // and vault solvency/reserve checks still fully apply: the AI NEVER pays.
         claimManager.setParametricEligible(pid, true);
         claimId = claimManager.submitClaim(
-            address(vault), pid, CLAIM_AMOUNT, ClaimManager.ClaimType.PARAMETRIC, keccak256("demo-evidence")
+            address(vault),
+            pid,
+            CLAIM_AMOUNT,
+            ClaimManager.ClaimType.PARAMETRIC,
+            keccak256("demo-evidence"),
+            uint64(block.timestamp)
         );
         assessor.publishAssessment(
             claimId,

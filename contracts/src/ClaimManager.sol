@@ -50,6 +50,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     ///         A hold must not last for ever.
     uint64 public constant DECISION_PERIOD = 14 days;
 
+    /// @notice How long after the loss a claim can still be filed once the cover
+    ///         has expired. While the cover is in force a claim is always in
+    ///         time; after it, only within this period from the date of the loss.
+    uint64 public constant FILING_PERIOD = 15 days;
+
     // --- Enums / Structs ---
     /// @notice PARAMETRIC claims rest on objective triggers and may skip the
     ///         dispute window (still committee-approved; explicitly limited path
@@ -119,6 +124,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     ///         the end of the decision period of the last claim filed against it.
     mapping(address => uint64) public holdUntil;
 
+    /// @notice When the loss of each claim happened, as its cedant stated on
+    ///         filing. Within the cover of the portfolio, and what the filing
+    ///         deadline was counted from.
+    mapping(uint256 => uint64) public lossTimeOf;
+
     // --- Events ---
     /// @notice Emitted when a cedant submits a claim.
     event ClaimSubmitted(
@@ -131,6 +141,9 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         bytes32 evidenceHash,
         uint64 challengeDeadline
     );
+    /// @notice Emitted with every claim: when its loss happened, and the last
+    ///         moment it could have been filed.
+    event ClaimLossDated(uint256 indexed claimId, uint64 lossTime, uint64 filingDeadline);
     /// @notice Emitted when the advisory AI assessment is recorded on a claim.
     event ClaimAssessed(
         uint256 indexed claimId,
@@ -185,6 +198,10 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     error ClaimManager__ApprovedAmountInvalid(uint256 approvedAmount, uint256 requestedAmount);
     /// @notice The named vault never took on this portfolio's risk, so it cannot pay for it.
     error ClaimManager__VaultDoesNotUnderwrite(address vault, uint256 portfolioId);
+    /// @notice The loss did not happen while the cover was in force, or is dated in the future.
+    error ClaimManager__LossOutsideCover(uint256 portfolioId, uint64 lossTime);
+    /// @notice The claim comes after the cover expired and more than the filing period after the loss.
+    error ClaimManager__FilingDeadlinePassed(uint256 portfolioId, uint64 filingDeadline);
     /// @notice The Sentinel has blocked the payee: the claim is not paid while the block stands.
     error ClaimManager__PayeeBlocked(address payee);
     /// @notice The portfolio is not enabled for parametric claims.
@@ -254,17 +271,24 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     ///         recently expired (losses occurred during coverage). A PARAMETRIC
     ///         claim is accepted only on a portfolio enabled for it, and waits
     ///         PARAMETRIC_CHALLENGE_WINDOW; any other waits the dispute window.
+    ///         The loss must have happened within the cover, and the claim is
+    ///         filed while the cover is in force or within FILING_PERIOD from
+    ///         the loss (review N-09).
     /// @param vault Vault asked to pay; it must underwrite the portfolio
     /// @param portfolioId Portfolio the loss belongs to
     /// @param amount Amount claimed in USDC (6 decimals), within the cover
     /// @param claimType NON_PARAMETRIC, or PARAMETRIC where the portfolio allows it
     /// @param evidenceHash Hash of the evidence kept off-chain
+    /// @param lossTime When the loss happened (unix seconds), within the cover
     /// @return claimId Id of the new claim
-    function submitClaim(address vault, uint256 portfolioId, uint256 amount, ClaimType claimType, bytes32 evidenceHash)
-        external
-        onlyProtocolRole(AUTHORIZED_CEDANT_ROLE)
-        returns (uint256 claimId)
-    {
+    function submitClaim(
+        address vault,
+        uint256 portfolioId,
+        uint256 amount,
+        ClaimType claimType,
+        bytes32 evidenceHash,
+        uint64 lossTime
+    ) external onlyProtocolRole(AUTHORIZED_CEDANT_ROLE) returns (uint256 claimId) {
         if (vault == address(0) || amount == 0 || evidenceHash == bytes32(0)) {
             revert ClaimManager__InvalidParams();
         }
@@ -285,6 +309,8 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         if (claimType == ClaimType.PARAMETRIC && !parametricEligible[portfolioId]) {
             revert ClaimManager__ParametricNotEnabled(portfolioId);
         }
+        uint64 filingDeadline = _filingDeadline(portfolioId, pf.inceptionTime, pf.expiryTime, lossTime);
+
         // BINDING: the paying vault must actually have taken on this portfolio's
         // risk. Without it the vault is a free argument from the cedant, and the
         // paying side checks only its own solvency — never the relationship — so
@@ -325,7 +351,29 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         openClaims[vault] += 1;
         if (deadline + DECISION_PERIOD > holdUntil[vault]) holdUntil[vault] = deadline + DECISION_PERIOD;
 
+        lossTimeOf[claimId] = lossTime;
+
         emit ClaimSubmitted(claimId, portfolioId, vault, msg.sender, amount, claimType, evidenceHash, deadline);
+        emit ClaimLossDated(claimId, lossTime, filingDeadline);
+    }
+
+    /// @dev The last moment a claim for a loss at `lossTime` can be filed, after
+    ///      checking that the claim is in time. The loss must fall within the
+    ///      cover and not in the future. While the cover is in force the claim is
+    ///      in time; after it, only within FILING_PERIOD from the loss. Before
+    ///      this a claim could be filed at any time after expiry (review N-09).
+    function _filingDeadline(uint256 portfolioId, uint64 inceptionTime, uint64 expiryTime, uint64 lossTime)
+        internal
+        view
+        returns (uint64 filingDeadline)
+    {
+        uint64 nowTs = uint64(block.timestamp);
+        if (lossTime < inceptionTime || lossTime > expiryTime || lossTime > nowTs) {
+            revert ClaimManager__LossOutsideCover(portfolioId, lossTime);
+        }
+        filingDeadline = lossTime + FILING_PERIOD;
+        if (filingDeadline < expiryTime) filingDeadline = expiryTime;
+        if (nowTs > filingDeadline) revert ClaimManager__FilingDeadlinePassed(portfolioId, filingDeadline);
     }
 
     // --- AI Advisory Attachment (permissionless read of the assessor store) ---

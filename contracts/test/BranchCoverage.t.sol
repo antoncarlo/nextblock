@@ -138,7 +138,7 @@ contract BranchCoverageTest is Test {
 
     function _submit(ClaimManager.ClaimType ctype) internal returns (uint256 claimId) {
         vm.prank(cedant);
-        claimId = claimManager.submitClaim(address(vault), pid, CLAIM_50K, ctype, EVIDENCE);
+        claimId = claimManager.submitClaim(address(vault), pid, CLAIM_50K, ctype, EVIDENCE, uint64(block.timestamp));
     }
 
     function _toApproved() internal returns (uint256 claimId) {
@@ -163,7 +163,9 @@ contract BranchCoverageTest is Test {
     function test_submitClaim_revertsOnZeroAmount() public {
         vm.prank(cedant);
         vm.expectRevert(ClaimManager.ClaimManager__InvalidParams.selector);
-        claimManager.submitClaim(address(vault), pid, 0, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        claimManager.submitClaim(
+            address(vault), pid, 0, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
     }
 
     function test_submitClaim_revertsOnUnclaimablePortfolio() public {
@@ -172,7 +174,14 @@ contract BranchCoverageTest is Test {
         uint256 draftPid = portfolioRegistry.submitPortfolio(_submission("Draft portfolio"));
         vm.prank(cedant);
         vm.expectRevert(abi.encodeWithSelector(ClaimManager.ClaimManager__PortfolioNotClaimable.selector, draftPid));
-        claimManager.submitClaim(address(vault), draftPid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        claimManager.submitClaim(
+            address(vault),
+            draftPid,
+            CLAIM_50K,
+            ClaimManager.ClaimType.NON_PARAMETRIC,
+            EVIDENCE,
+            uint64(block.timestamp)
+        );
     }
 
     // --- ClaimManager: lifecycle transition guards ---

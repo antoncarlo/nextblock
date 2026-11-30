@@ -238,7 +238,12 @@ contract VaultHandler is Test {
         }
         vm.prank(cedant);
         uint256 claimId = claimManager.submitClaim(
-            address(vault), pid, amount, ClaimManager.ClaimType.PARAMETRIC, keccak256(abi.encode(claimId_salt++))
+            address(vault),
+            pid,
+            amount,
+            ClaimManager.ClaimType.PARAMETRIC,
+            keccak256(abi.encode(claimId_salt++)),
+            uint64(block.timestamp)
         );
 
         // The committee cannot approve before the claim's challenge window is over.

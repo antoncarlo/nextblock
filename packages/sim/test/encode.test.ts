@@ -77,18 +77,18 @@ describe('encoding every action the roster produces', () => {
     }
   });
 
-  test('the claim call carries a type and an evidence hash the policy never mentioned', () => {
+  test('the claim call carries a type, an evidence hash and a loss date the policy never mentioned', () => {
     // The discrepancy that motivated the file: the policy supplies three
-    // arguments, the contract wants five.
+    // arguments, the contract wants six.
     const action = {
       contract: ADDR.claims, functionName: 'submitClaim',
       args: [ADDR.vault, 4n, 25_000_000_000n], expect: { kind: 'success' as const },
       weight: 1, intent: 'a cedant files a claim',
     };
     const { data } = encodeAction(action, ADDR, CTX);
-    // submitClaim(address,uint256,uint256,uint8,bytes32): five 32-byte words
-    // after the selector.
-    assert.equal(data.length, 10 + 5 * 64, 'the five-argument claim did not encode to five words');
+    // submitClaim(address,uint256,uint256,uint8,bytes32,uint64): six 32-byte
+    // words after the selector.
+    assert.equal(data.length, 10 + 6 * 64, 'the six-argument claim did not encode to six words');
   });
 
   test('a distinct salt gives a distinct evidence hash, so two claims never collide', () => {

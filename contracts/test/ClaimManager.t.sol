@@ -150,7 +150,7 @@ contract ClaimManagerTest is Test {
 
     function _submit(uint256 amount, ClaimManager.ClaimType ctype) internal returns (uint256 claimId) {
         vm.prank(cedant);
-        claimId = claimManager.submitClaim(address(vault), pid, amount, ctype, EVIDENCE);
+        claimId = claimManager.submitClaim(address(vault), pid, amount, ctype, EVIDENCE, uint64(block.timestamp));
     }
 
     /// @dev A parametric claim on a portfolio the owner enabled for it, with its
@@ -202,12 +202,16 @@ contract ClaimManagerTest is Test {
         vm.expectRevert(
             abi.encodeWithSelector(ClaimManager.ClaimManager__NotPortfolioCedant.selector, pid, otherCedant)
         );
-        claimManager.submitClaim(address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        claimManager.submitClaim(
+            address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
 
         // No role at all
         vm.prank(attacker);
         vm.expectRevert();
-        claimManager.submitClaim(address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        claimManager.submitClaim(
+            address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
     }
 
     function test_submitClaim_exceedsCoverage_reverts() public {
@@ -218,7 +222,12 @@ contract ClaimManagerTest is Test {
             )
         );
         claimManager.submitClaim(
-            address(vault), pid, COVERAGE_150K + 1, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE
+            address(vault),
+            pid,
+            COVERAGE_150K + 1,
+            ClaimManager.ClaimType.NON_PARAMETRIC,
+            EVIDENCE,
+            uint64(block.timestamp)
         );
     }
 

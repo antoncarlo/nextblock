@@ -9828,6 +9828,19 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "function",
+    "name": "FILING_PERIOD",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "KYC_OPERATOR_ROLE",
     "inputs": [],
     "outputs": [
@@ -10202,6 +10215,25 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "function",
+    "name": "lossTimeOf",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "nextClaimId",
     "inputs": [],
     "outputs": [
@@ -10372,6 +10404,11 @@ export const CLAIM_MANAGER_ABI = [
         "name": "evidenceHash",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "lossTime",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "outputs": [
@@ -10548,6 +10585,31 @@ export const CLAIM_MANAGER_ABI = [
         "type": "address",
         "indexed": true,
         "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ClaimLossDated",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "lossTime",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      },
+      {
+        "name": "filingDeadline",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
       }
     ],
     "anonymous": false
@@ -10850,6 +10912,22 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "error",
+    "name": "ClaimManager__FilingDeadlinePassed",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "filingDeadline",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "ClaimManager__InvalidParams",
     "inputs": []
   },
@@ -10866,6 +10944,22 @@ export const CLAIM_MANAGER_ABI = [
         "name": "status",
         "type": "uint8",
         "internalType": "enum ClaimManager.ClaimStatus"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ClaimManager__LossOutsideCover",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "lossTime",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ]
   },

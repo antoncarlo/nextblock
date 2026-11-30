@@ -30,7 +30,9 @@ contract VaultPauseAndClaimHoldTest is AuditFixture {
 
     function _file() internal returns (uint256 id) {
         vm.prank(cedant);
-        id = claims.submitClaim(address(vault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);
+        id = claims.submitClaim(
+            address(vault), pid, CLAIM, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
     }
 
     /// @dev A claim on the parametric path, past its window: the committee can approve it.
@@ -38,7 +40,9 @@ contract VaultPauseAndClaimHoldTest is AuditFixture {
         vm.prank(admin);
         claims.setParametricEligible(pid, true);
         vm.prank(cedant);
-        id = claims.submitClaim(address(vault), pid, CLAIM, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE);
+        id = claims.submitClaim(
+            address(vault), pid, CLAIM, ClaimManager.ClaimType.PARAMETRIC, EVIDENCE, uint64(block.timestamp)
+        );
         vm.warp(block.timestamp + claims.PARAMETRIC_CHALLENGE_WINDOW() + 1);
     }
 
