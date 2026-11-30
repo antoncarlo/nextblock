@@ -27,9 +27,10 @@ import {NavOracle} from "../NavOracle.sol";
 ///         Rounded down (conservative: never over-values collateral).
 ///
 ///         A deposit that lands between the moment the NAV is computed and the
-///         moment it is published lowers the attested figure until the next
-///         publication. It errs on the lender's side; the publisher keeps the gap
-///         short by computing and publishing from the same block.
+///         moment it is published lowers the attested price of a share. NavOracle
+///         measures its deviation guard on that price: beyond the limit the NAV is
+///         refused and the feed pauses; within it the figure errs on the lender's
+///         side until the next publication.
 ///
 ///         Holds NO funds and has NO privileged functions.
 contract NavShareOracle {

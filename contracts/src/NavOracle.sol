@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 import {ProtocolRoles, ProtocolRoleConstants} from "./ProtocolRoles.sol";
 import {PortfolioRegistry} from "./PortfolioRegistry.sol";
@@ -64,6 +65,9 @@ contract NavOracle is ProtocolRoleConstants {
         uint64 updatedAt;
         bytes32 sourceHash;
     }
+
+    /// @dev One whole vault share (18 decimals).
+    uint256 private constant SHARE_UNIT = 1e18;
 
     // --- State ---
     /// @notice Central protocol access manager (on-chain RBAC).
@@ -164,9 +168,10 @@ contract NavOracle is ProtocolRoleConstants {
     // --- Oracle Publishing (ORACLE_ROLE) ---
 
     /// @notice Publish a NAV attestation for a vault.
-    ///         If the value deviates from the last accepted NAV by more than
-    ///         maxDeviationBps the attestation is NOT applied: the anomaly is
-    ///         recorded and the feed auto-pauses pending Sentinel review.
+    ///         If the price of a share deviates from the last accepted one by
+    ///         more than maxDeviationBps the attestation is NOT applied: the
+    ///         anomaly is recorded and the feed auto-pauses pending Sentinel
+    ///         review. The share supply of the vault is recorded with the NAV.
     /// @param vault Vault the NAV refers to
     /// @param nav NAV in USDC (6 decimals)
     /// @param confidenceBps Model confidence (>= minConfidenceBps)
@@ -184,11 +189,32 @@ contract NavOracle is ProtocolRoleConstants {
 
         NavAttestation storage prev = _vaultNav[vault];
 
+        // The NAV is a total. A price per share needs the supply of the same
+        // moment: dividing by the live supply let any later deposit or
+        // redemption move the price (review N-15).
+        uint256 shareSupply = _shareSupplyOf(vault);
+
         // Deviation guard: applies from the second publish onward, unless the
-        // Sentinel issued a one-shot waiver after reviewing an anomaly.
+        // Sentinel issued a one-shot waiver after reviewing an anomaly. It is
+        // measured on the price of one share, the figure issuers of tokenized
+        // funds publish and cap: the total moves with every deposit and
+        // redemption, the price of a share should not. A NAV computed before a
+        // large deposit and published after it shows up here as a fall in the
+        // price, and is refused. An address that reports no shares is compared
+        // on its total.
         if (prev.updatedAt != 0 && prev.nav != 0 && !deviationWaiver[vault]) {
-            uint256 diff = nav > prev.nav ? nav - prev.nav : prev.nav - nav;
-            uint256 deviationBps = diff * MAX_BPS / prev.nav;
+            uint256 last = prev.nav;
+            uint256 next = nav;
+            uint256 lastSupply = navShareSupply[vault];
+            if (lastSupply != 0 && shareSupply != 0) {
+                uint256 lastPrice = Math.mulDiv(prev.nav, SHARE_UNIT, lastSupply);
+                if (lastPrice != 0) {
+                    last = lastPrice;
+                    next = Math.mulDiv(nav, SHARE_UNIT, shareSupply);
+                }
+            }
+            uint256 diff = next > last ? next - last : last - next;
+            uint256 deviationBps = Math.mulDiv(diff, MAX_BPS, last);
             if (deviationBps > maxDeviationBps) {
                 vaultFeedPaused[vault] = true;
                 vaultAnomalyFlagged[vault] = true;
@@ -204,10 +230,6 @@ contract NavOracle is ProtocolRoleConstants {
             nav: nav, confidenceBps: confidenceBps, updatedAt: uint64(block.timestamp), sourceHash: sourceHash
         });
 
-        // The NAV is a total. A price per share needs the supply of the same
-        // moment: dividing by the live supply let any later deposit or
-        // redemption move the price (review N-15).
-        uint256 shareSupply = _shareSupplyOf(vault);
         navShareSupply[vault] = shareSupply;
 
         emit NavPublished(vault, nav, confidenceBps, sourceHash);

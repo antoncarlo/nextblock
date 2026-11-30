@@ -126,6 +126,51 @@ contract LendingCollateralPricingTest is LendingMarketTest {
         assertLt(valueAfter, valueBefore);
     }
 
+    // --- how far a NAV may move, measured per share ----------------------------------
+
+    /// @notice A large deposit between two publications is no anomaly: the price of
+    ///         a share did not move, only the size of the vault did.
+    function test_largeDepositBetweenPublications_isNoAnomaly() public {
+        _borrowerWithCollateral();
+        _publishNav(vault.totalAssets());
+
+        _giveCollateral(otherLp, 5_000_000e6);
+        _publishNav(vault.totalAssets());
+
+        assertFalse(navOracle.vaultFeedPaused(address(vault)), "the feed stays live");
+        (uint256 nav,,) = navOracle.getNav(address(vault));
+        assertEq(nav, vault.totalAssets(), "the new NAV was applied");
+    }
+
+    /// @notice A NAV computed before a large deposit and published after it would
+    ///         cut the price of every share. It is refused and the feed pauses for
+    ///         the Sentinel, instead of marking every borrower down.
+    function test_navComputedBeforeALargeDeposit_isRefusedWhenPublishedAfter() public {
+        _borrowerWithCollateral();
+        uint256 navBefore = vault.totalAssets();
+        _publishNav(navBefore);
+        uint256 supplyRecorded = navOracle.navShareSupply(address(vault));
+
+        _giveCollateral(otherLp, 5_000_000e6);
+        _publishNav(navBefore); // an old total against the new supply
+
+        assertTrue(navOracle.vaultFeedPaused(address(vault)), "paused for review");
+        assertTrue(navOracle.vaultAnomalyFlagged(address(vault)));
+        assertEq(navOracle.navShareSupply(address(vault)), supplyRecorded, "the refused NAV left no trace");
+
+        vm.expectRevert();
+        shareOracle.priceCollateralUSDC(1e18);
+    }
+
+    /// @notice A real fall in the price of a share beyond the limit is still caught.
+    function test_priceOfAShareFallingBeyondTheLimit_isStillAnAnomaly() public {
+        _borrowerWithCollateral();
+        _publishNav(vault.totalAssets());
+        _publishNav(vault.totalAssets() * 70 / 100);
+
+        assertTrue(navOracle.vaultFeedPaused(address(vault)));
+    }
+
     /// @notice The supply the NAV was computed against is recorded with it.
     function test_publishNav_recordsTheShareSupply() public {
         _borrowerWithCollateral();
