@@ -1234,6 +1234,19 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
+    "name": "entryAssets",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "getAllocatedPortfolios",
     "inputs": [],
     "outputs": [
@@ -7828,6 +7841,25 @@ export const NAV_ORACLE_ABI = [
   },
   {
     "type": "function",
+    "name": "navShareSupply",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "pauseFeed",
     "inputs": [
       {
@@ -8268,6 +8300,25 @@ export const NAV_ORACLE_ABI = [
         "type": "bytes32",
         "indexed": false,
         "internalType": "bytes32"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "NavShareSupplyRecorded",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "shareSupply",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
       }
     ],
     "anonymous": false

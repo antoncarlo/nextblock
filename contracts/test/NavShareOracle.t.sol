@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 import {DeployStack} from "../script/DeployStack.s.sol";
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
@@ -94,7 +95,7 @@ contract NavShareOracleTest is Test {
 
     function test_priceCollateral_fullSupply_equalsNav() public {
         _onboardAndDeposit(lp, 100_000e6);
-        uint256 nav = 105_000e6; // vault appreciated
+        uint256 nav = 95_000e6; // the attestation marks the vault down
         _publishNav(nav);
 
         uint256 supply = vault.totalSupply();
@@ -102,6 +103,17 @@ contract NavShareOracleTest is Test {
         assertEq(oracle.priceCollateralUSDC(supply), nav);
         // Zero shares -> zero value.
         assertEq(oracle.priceCollateralUSDC(0), 0);
+    }
+
+    /// @notice An attested NAV above the vault's own accounting is capped by what
+    ///         the vault would pay for the shares (review N-15).
+    function test_priceCollateral_navAboveTheVault_isCappedByTheVault() public {
+        _onboardAndDeposit(lp, 100_000e6);
+        _publishNav(105_000e6);
+
+        uint256 supply = vault.totalSupply();
+        assertEq(oracle.priceCollateralUSDC(supply), vault.convertToAssets(supply));
+        assertLt(oracle.priceCollateralUSDC(supply), 105_000e6);
     }
 
     function test_priceCollateral_soleDepositorSharesEqualNav() public {
@@ -175,8 +187,11 @@ contract NavShareOracleTest is Test {
         navVal = bound(navVal, 1e6, 1_000_000_000e6);
         _publishNav(navVal);
         uint256 supply = vault.totalSupply();
-        // mulDiv(supply, nav, supply) == nav exactly; sole depositor holds all supply.
-        assertEq(oracle.priceCollateralUSDC(supply), navVal);
-        assertEq(oracle.priceCollateralUSDC(shares), navVal);
+        // The attested figure is mulDiv(supply, nav, supply) == nav exactly (the sole
+        // depositor holds all supply); the value is that figure, capped by what the
+        // vault itself would pay.
+        uint256 expected = Math.min(navVal, vault.convertToAssets(supply));
+        assertEq(oracle.priceCollateralUSDC(supply), expected);
+        assertEq(oracle.priceCollateralUSDC(shares), expected);
     }
 }

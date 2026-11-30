@@ -187,6 +187,7 @@ export function DepositSidebar({
                 policyCount={policyCount}
                 flow={depositFlow}
                 notWhitelisted={lpNotWhitelisted}
+                vaultAddress={vaultAddress}
               />
             ) : (
               <WithdrawTab
@@ -222,6 +223,8 @@ interface DepositTabProps {
   policyCount: number;
   flow: ReturnType<typeof useDepositFlow>;
   notWhitelisted: boolean;
+  /** The vault asked for the deposit quote. */
+  vaultAddress: `0x${string}`;
 }
 
 function DepositTab({
@@ -234,6 +237,7 @@ function DepositTab({
   policyCount,
   flow,
   notWhitelisted,
+  vaultAddress,
 }: DepositTabProps) {
   if (flow.state === 'SUCCESS') {
     return (
@@ -274,6 +278,7 @@ function DepositTab({
         amount={parsedAmount}
         totalAssets={totalAssets}
         totalSupply={totalSupply}
+        vaultAddress={vaultAddress}
       />
 
       {flow.isWrongChain && (

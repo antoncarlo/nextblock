@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+
 import {ProtocolRoles, ProtocolRoleConstants} from "./ProtocolRoles.sol";
 import {PortfolioRegistry} from "./PortfolioRegistry.sol";
 
@@ -89,9 +91,16 @@ contract NavOracle is ProtocolRoleConstants {
     /// @notice One-shot deviation waiver issued by the Sentinel after review.
     mapping(address => bool) public deviationWaiver;
 
+    /// @notice Share supply of the vault when its NAV was last published: the
+    ///         supply the attested NAV is divided by to price one share. Zero
+    ///         when the address does not report a supply.
+    mapping(address => uint256) public navShareSupply;
+
     // --- Events ---
     /// @notice Emitted when a NAV attestation is published for a vault.
     event NavPublished(address indexed vault, uint256 nav, uint16 confidenceBps, bytes32 sourceHash);
+    /// @notice Emitted with every applied NAV: the share supply it refers to.
+    event NavShareSupplyRecorded(address indexed vault, uint256 shareSupply);
     /// @notice Emitted when a portfolio risk score is published.
     event PortfolioRiskPublished(
         uint256 indexed portfolioId, uint16 riskScoreBps, uint16 confidenceBps, bytes32 sourceHash
@@ -195,7 +204,22 @@ contract NavOracle is ProtocolRoleConstants {
             nav: nav, confidenceBps: confidenceBps, updatedAt: uint64(block.timestamp), sourceHash: sourceHash
         });
 
+        // The NAV is a total. A price per share needs the supply of the same
+        // moment: dividing by the live supply let any later deposit or
+        // redemption move the price (review N-15).
+        uint256 shareSupply = _shareSupplyOf(vault);
+        navShareSupply[vault] = shareSupply;
+
         emit NavPublished(vault, nav, confidenceBps, sourceHash);
+        emit NavShareSupplyRecorded(vault, shareSupply);
+    }
+
+    /// @dev The share supply `vault` reports, or zero when it reports none. A
+    ///      static call whose result is checked: an address with no code answers
+    ///      with no data, and is recorded as having no shares.
+    function _shareSupplyOf(address vault) private view returns (uint256 supply) {
+        (bool ok, bytes memory data) = vault.staticcall(abi.encodeCall(IERC20.totalSupply, ()));
+        if (ok && data.length >= 32) supply = abi.decode(data, (uint256));
     }
 
     /// @notice Publish a risk-score attestation for a portfolio (mock Braino.ai feed).
