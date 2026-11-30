@@ -43,7 +43,7 @@ contract ClaimManagerTest is Test {
     uint256 constant DEPOSIT_200K = 200_000e6;
     /// @dev Nominal underwriting line: enough to bind the vault to the portfolio
     ///      without materially moving any balance the tests assert on.
-    uint256 constant ON_RISK_LINE = 1e6;
+    uint256 constant ON_RISK_LINE = 150_000e6; // the whole cover: a vault pays claims only up to its line
     uint256 constant COVERAGE_150K = 150_000e6;
     uint256 constant CLAIM_50K = 50_000e6;
     bytes32 constant EVIDENCE = keccak256("loss-bordereau-2026-06");
@@ -430,21 +430,28 @@ contract ClaimManagerTest is Test {
         claimManager.executeClaim(claimId);
     }
 
-    function test_insolvencyGuard_approveRevertsWithoutBacking() public {
-        // Vault has 200K cash; try approving a claim larger than free funds
+    function test_insolvencyGuard_theLineIsAlwaysBacked() public {
+        // The vault holds 200K and wrote a 150K line. The LP can take out only
+        // what is not behind the line.
+        assertEq(vault.maxWithdraw(lp), DEPOSIT_200K - COVERAGE_150K);
+        vm.prank(lp);
+        vm.expectRevert();
+        vault.withdraw(120_000e6, lp, lp);
+
+        // So a claim for the whole line is backed.
         uint256 claimId = _submitParametricPastWindow(COVERAGE_150K);
         vm.prank(committee);
-        claimManager.approveClaim(claimId, COVERAGE_150K); // 150K <= 200K free: ok
+        claimManager.approveClaim(claimId, COVERAGE_150K);
 
-        // Second claim: only 50K free remains; 100K must revert at the VAULT level
-        uint256 claimId2 = _submitParametricPastWindow(100_000e6);
-        vm.prank(committee);
+        // The vault's own guard still refuses a reserve it cannot back, whoever
+        // asks: 50K is free, 100K is not.
+        vm.prank(address(claimManager));
         vm.expectRevert(
             abi.encodeWithSelector(
                 InsuranceVault.InsuranceVault__ClaimReserveInsufficientFunds.selector, 100_000e6, 50_000e6
             )
         );
-        claimManager.approveClaim(claimId2, 100_000e6);
+        vault.reservePortfolioClaim(99, pid, 100_000e6);
     }
 
     function test_rejectAfterApproval_releasesReserve() public {

@@ -164,25 +164,30 @@ contract ClaimVaultBindingTest is Test {
     /// @dev Without this, the fix could be a blanket refusal that merely looks
     ///      safe. The legitimate path has to keep working.
     function test_controlClaimSettlesAgainstTheUnderwritingVault() public {
-        // Premium is one of the two ways a vault goes on risk for a portfolio.
+        // A line is how a vault goes on risk for a portfolio, and a line needs LP
+        // capital behind it.
         vm.startPrank(admin);
-        roles.grantRole(roles.PREMIUM_DEPOSITOR_ROLE(), admin);
-        usdc.mint(admin, PREMIUM);
-        usdc.approve(address(underwritingVault), PREMIUM);
-        underwritingVault.recordPortfolioPremium(pid, PREMIUM);
-
-        // ...and it needs LP capital to pay from.
         usdc.mint(lpUnderwriter, VICTIM_BUFFER);
         compliance.setWhitelist(lpUnderwriter, true);
         compliance.setKycExpiry(lpUnderwriter, uint64(block.timestamp + 3650 days));
+        underwritingVault.setVaultAllocator(admin);
         vm.stopPrank();
-
-        assertTrue(underwritingVault.underwrites(pid), "premium put this vault on risk");
 
         vm.startPrank(lpUnderwriter);
         usdc.approve(address(underwritingVault), VICTIM_BUFFER);
         underwritingVault.deposit(VICTIM_BUFFER, lpUnderwriter);
         vm.stopPrank();
+
+        vm.startPrank(admin);
+        underwritingVault.allocateToPortfolio(pid, CLAIM);
+        // With a line in place the vault takes the portfolio's premium.
+        roles.grantRole(roles.PREMIUM_DEPOSITOR_ROLE(), admin);
+        usdc.mint(admin, PREMIUM);
+        usdc.approve(address(underwritingVault), PREMIUM);
+        underwritingVault.recordPortfolioPremium(pid, PREMIUM);
+        vm.stopPrank();
+
+        assertTrue(underwritingVault.underwrites(pid), "the line put this vault on risk");
 
         vm.prank(cedant);
         uint256 claimId =

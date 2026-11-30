@@ -232,8 +232,8 @@ contract NextBlockLensTest is Test {
     // =========== 2. VAULT DASHBOARD (coherence with vault accounting) ===========
 
     function test_vaultDashboard_coherence_afterFullFlow() public {
-        _payPremium(PREMIUM_100K);
         _allocate(100_000e6);
+        _payPremium(PREMIUM_100K);
         _paidClaim(CLAIM_50K);
 
         NextBlockLens.VaultDashboardView memory v = lens.getVaultDashboard(address(vault));
@@ -381,6 +381,7 @@ contract NextBlockLensTest is Test {
         assertEq(uint8(before_.status), uint8(NextBlockLens.DataStatus.NONE)); // no premium yet
         assertEq(before_.vault, address(vault)); // routing already visible
 
+        _allocate(100_000e6); // a vault takes premium only where it holds a line
         _payPremium(PREMIUM_100K);
 
         NextBlockLens.PremiumDashboardView memory v = lens.getPremiumDashboard(pid);
