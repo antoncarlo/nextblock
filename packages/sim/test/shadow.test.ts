@@ -55,6 +55,31 @@ describe('unearned premium', () => {
     assert.equal(unearnedPremium(s, start - 1n), premium);
   });
 
+  test('a premium collected mid-cover is not earned on receipt', () => {
+    // Earned from the start of the cover, half of it would be earned the moment it
+    // arrived, and the share price would jump for whoever happened to hold that day.
+    const mid = start + YEAR / 2n;
+    const s = emptyState();
+    s.balance = premium;
+    s.policies.push({ policyId: 1n, premium, inception: start, expiry: end, collectedAt: mid });
+
+    assert.equal(unearnedPremium(s, mid), premium, 'nothing is earned on the day it is collected');
+    const threeQuarters = start + (YEAR * 3n) / 4n;
+    const unearned = unearnedPremium(s, threeQuarters);
+    assert.ok(unearned <= premium / 2n && unearned >= premium / 2n - 1n, `half the remainder: ${unearned}`);
+    assert.equal(unearnedPremium(s, end), 0n, 'and all of it by the end of the cover');
+  });
+
+  test('a premium collected before the cover begins waits for it', () => {
+    const s = emptyState();
+    s.balance = premium;
+    s.policies.push({ policyId: 1n, premium, inception: start, expiry: end, collectedAt: start - 1_000n });
+    assert.equal(unearnedPremium(s, start), premium);
+    const mid = start + YEAR / 2n;
+    const unearned = unearnedPremium(s, mid);
+    assert.ok(unearned <= premium / 2n && unearned >= premium / 2n - 1n, `as if collected at inception: ${unearned}`);
+  });
+
   test('rounding never overstates the liability', () => {
     // Overstating unearned premium understates totalAssets, which quietly
     // hands value to whoever redeems next. The rounding has a direction and it

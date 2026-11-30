@@ -53,7 +53,7 @@ These Terms ("**Agreement**") are entered into between:
 
 ## 4. Premium, NAV and claim payouts
 
-4.1 **Premium.** The Cedant transfers the ceded premium in `USDC` on Base by calling `InsuranceVault.depositPremium` (or via the Premium Distributor module). Premium is recognised on a linear earned basis over the coverage duration (UPR accounting) — **the Cedant cannot rely on premium being immediately treated as earned**.
+4.1 **Premium.** The Cedant transfers the ceded premium in `USDC` on Base by calling `InsuranceVault.depositPremium` (or via the Premium Distributor module). Each premium payment is recognised on a linear earned basis from the date it is collected to the end of the cover (UPR accounting); a payment made after the cover has begun is not treated as partly earned on receipt — **the Cedant cannot rely on premium being immediately treated as earned**.
 
 4.2 **NAV.** The Cedant Vault's NAV is updated periodically by the Oracle role based on Braino.ai or other approved assessment inputs. The NAV is the authoritative measure of Vault solvency.
 
