@@ -120,7 +120,7 @@ export default function AdminPage() {
             <Link
               key={c.href}
               href={c.href}
-              className="rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-[#1B3A6B]/40 hover:bg-[#1B3A6B]/[0.03]"
+              className="p-4 glass glass-hover"
               style={{ textDecoration: 'none' }}
             >
               <p className="text-sm font-semibold text-gray-900">{c.title}</p>
@@ -155,7 +155,7 @@ export default function AdminPage() {
 
       {/* Role Management (on-chain) */}
       <div className="mt-6">
-        <div style={{ background: '#FFFFFF', border: '1px solid rgba(27,58,107,0.12)', borderRadius: '16px', padding: '28px' }}>
+        <div className="glass" style={{ padding: '28px' }}>
           <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '12px' }}>
             Role &amp; Compliance Management — On-chain
           </h3>
@@ -173,7 +173,7 @@ export default function AdminPage() {
       {/* Vault overview (compact) */}
       {vaultAddresses && vaultInfos && (
         <div className="mt-6">
-          <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <div className="p-6 glass">
             <h3 className="mb-4 text-sm font-semibold text-gray-900">
               Vault Overview
             </h3>

@@ -30,12 +30,9 @@ type Phase =
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
-  borderRadius: 8,
-  border: '1px solid #E5E7EB',
   fontFamily: "'Inter', sans-serif",
   fontSize: 14,
   color: '#0F1218',
-  background: '#FFFFFF',
 };
 
 const labelStyle: React.CSSProperties = {
@@ -206,22 +203,11 @@ export default function OfferingTermsPage() {
           </p>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <button
+            <button className="glass-btn glass-btn-primary"
               type="button"
               onClick={() => void save()}
               disabled={phase.kind === 'signing' || phase.kind === 'saving'}
-              style={{
-                padding: '12px 28px',
-                background: '#1B3A6B',
-                color: '#FFFFFF',
-                borderRadius: 50,
-                fontFamily: "'Inter', sans-serif",
-                fontSize: 14,
-                fontWeight: 600,
-                border: 'none',
-                cursor: phase.kind === 'signing' || phase.kind === 'saving' ? 'wait' : 'pointer',
-                opacity: phase.kind === 'signing' || phase.kind === 'saving' ? 0.6 : 1,
-              }}
+              style={{ opacity: phase.kind === 'signing' || phase.kind === 'saving' ? 0.6 : 1 }}
             >
               {phase.kind === 'signing' ? 'Sign in wallet…' : phase.kind === 'saving' ? 'Saving…' : 'Sign & publish'}
             </button>

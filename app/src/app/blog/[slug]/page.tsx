@@ -90,16 +90,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               }}
             >
               {post.tags.map((t) => (
-                <li
-                  key={t}
-                  style={{
-                    fontSize: 13,
-                    padding: '5px 11px',
-                    borderRadius: 999,
-                    background: 'var(--bg-secondary)',
-                    color: 'var(--text-body)',
-                  }}
-                >
+                <li key={t} className="glass-pill" style={{ fontSize: 13 }}>
                   {t}
                 </li>
               ))}

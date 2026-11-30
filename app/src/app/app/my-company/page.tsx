@@ -19,16 +19,8 @@ function CompanyVaultCard({ address }: { address: string }) {
     : '—';
 
   return (
-    <div
-      style={{
-        background: '#FFFFFF',
-        border: '1px solid #E8E4DC',
-        borderRadius: '12px',
-        padding: '24px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '16px',
-      }}
+    <div className="glass"
+      style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
         <div>
@@ -62,14 +54,9 @@ function CompanyVaultCard({ address }: { address: string }) {
       </div>
 
       <div style={{ display: 'flex', gap: '10px', paddingTop: '4px' }}>
-        <Link
+        <Link className="glass-btn glass-btn-primary glass-btn-sm"
           href={`/app/vault/${address}/manage`}
-          style={{
-            flex: 1, textAlign: 'center', padding: '9px 16px', borderRadius: '8px',
-            background: '#1B3A6B', color: '#FFFFFF',
-            fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 600,
-            textDecoration: 'none',
-          }}
+          style={{ flex: 1, textAlign: 'center' }}
         >
           Manage Vault
         </Link>
@@ -124,14 +111,8 @@ export default function MyCompanyPage() {
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', color: '#6B7280', lineHeight: 1.6, marginBottom: '28px' }}>
             This section is reserved for approved Insurance Companies. Apply to list your insurance portfolio on NextBlock.
           </p>
-          <Link
+          <Link className="glass-btn glass-btn-primary"
             href="/app/apply"
-            style={{
-              display: 'inline-block', padding: '12px 28px', borderRadius: '8px',
-              background: '#1B3A6B', color: '#FFFFFF',
-              fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600,
-              textDecoration: 'none',
-            }}
           >
             Apply as Cedant / Reinsurer
           </Link>
@@ -234,20 +215,8 @@ export default function MyCompanyPage() {
             <Link
               key={title}
               href={href}
-              style={{
-                display: 'block', textDecoration: 'none',
-                background: '#FFFFFF', border: '1px solid #E8E4DC',
-                borderRadius: '12px', padding: '20px',
-                transition: 'box-shadow 0.2s, border-color 0.2s',
-              }}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(27,58,107,0.3)';
-                (e.currentTarget as HTMLAnchorElement).style.boxShadow = '0 4px 16px rgba(27,58,107,0.1)';
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLAnchorElement).style.borderColor = '#E8E4DC';
-                (e.currentTarget as HTMLAnchorElement).style.boxShadow = 'none';
-              }}
+              className="glass glass-hover"
+              style={{ display: 'block', textDecoration: 'none', padding: '20px' }}
             >
               <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(27,58,107,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
                 {icon}
@@ -273,24 +242,15 @@ export default function MyCompanyPage() {
             ))}
           </div>
         ) : (
-          <div style={{
-            background: '#FFFFFF', border: '1px dashed #D1C9B8', borderRadius: '12px',
-            padding: '48px', textAlign: 'center', marginBottom: '48px',
-          }}>
+          <div className="glass" style={{ padding: '48px', textAlign: 'center', marginBottom: '48px' }}>
             <p style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '20px', fontWeight: 400, color: '#1B3A6B', marginBottom: '8px' }}>
               No vaults yet
             </p>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: '#9CA3AF', marginBottom: '24px' }}>
               Create your first insurance vault to start tokenizing your portfolio.
             </p>
-            <Link
+            <Link className="glass-btn glass-btn-primary"
               href="/app/create-vault"
-              style={{
-                display: 'inline-block', padding: '12px 28px', borderRadius: '8px',
-                background: '#1B3A6B', color: '#FFFFFF',
-                fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600,
-                textDecoration: 'none',
-              }}
             >
               Create Your First Vault
             </Link>

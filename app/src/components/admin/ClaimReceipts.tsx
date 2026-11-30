@@ -17,7 +17,7 @@ export function ClaimReceipts() {
   const settled = receipts.filter((r) => r.exercised);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6">
+    <div className="p-6 glass">
       <h3 className="mb-1 text-sm font-semibold text-gray-900">
         Claim Receipts
       </h3>
@@ -40,7 +40,7 @@ export function ClaimReceipts() {
         <div className="space-y-4">
           {/* Info banner when all claims are auto-settled */}
           {pending.length === 0 && settled.length > 0 && (
-            <div className="rounded-lg border border-emerald-100 bg-emerald-50 p-3">
+            <div className="p-3 glass-note glass-note-ok">
               <p className="text-xs font-medium text-emerald-700">
                 All claims auto-settled -- no pending receipts.
               </p>
@@ -60,14 +60,14 @@ export function ClaimReceipts() {
                 {pending.map((receipt) => (
                   <div
                     key={Number(receipt.receiptId)}
-                    className="flex items-center justify-between rounded-lg border border-amber-100 bg-amber-50 p-3"
+                    className="flex items-center justify-between p-3 glass-note glass-note-warn"
                   >
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-gray-900">
                           Receipt #{Number(receipt.receiptId)}
                         </span>
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-700">
+                        <span className="px-1.5 py-0.5 text-xs text-amber-700 glass-pill">
                           Shortfall
                         </span>
                       </div>
@@ -102,14 +102,14 @@ export function ClaimReceipts() {
                 {settled.map((receipt) => (
                   <div
                     key={Number(receipt.receiptId)}
-                    className="flex items-center justify-between rounded-lg border border-emerald-100 bg-emerald-50/50 p-3"
+                    className="flex items-center justify-between p-3 glass-note glass-note-ok"
                   >
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-gray-500">
                           Receipt #{Number(receipt.receiptId)}
                         </span>
-                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-700">
+                        <span className="px-1.5 py-0.5 text-xs text-emerald-700 glass-pill">
                           Settled
                         </span>
                       </div>

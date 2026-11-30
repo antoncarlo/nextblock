@@ -20,7 +20,23 @@ const CONFIG: Record<DataSource, { label: string; bg: string; color: string; bor
   'unavailable':  { label: 'Unavailable',   bg: 'rgba(127,29,29,0.08)',  color: '#7F1D1D', border: 'rgba(127,29,29,0.25)' },
 };
 
-export function DataSourceBadge({ source, title }: { source: DataSource; title?: string }) {
+/** Text colours that stay readable over the dark banners. */
+const ON_DARK: Record<DataSource, string> = {
+  'onchain': '#9BF0BC',
+  'attested': '#D9C6FF',
+  'backend': '#A5EAF7',
+  'unavailable': '#FFC4C4',
+};
+
+export function DataSourceBadge({
+  source,
+  title,
+  onDark = false,
+}: {
+  source: DataSource;
+  title?: string;
+  onDark?: boolean;
+}) {
   const cfg = CONFIG[source];
   return (
     <span
@@ -35,9 +51,9 @@ export function DataSourceBadge({ source, title }: { source: DataSource; title?:
         textTransform: 'uppercase',
         padding: '2px 8px',
         borderRadius: 9999,
-        background: cfg.bg,
-        color: cfg.color,
-        border: `1px solid ${cfg.border}`,
+        background: onDark ? 'rgba(255,255,255,0.12)' : cfg.bg,
+        color: onDark ? ON_DARK[source] : cfg.color,
+        border: `1px solid ${onDark ? 'rgba(255,255,255,0.3)' : cfg.border}`,
         whiteSpace: 'nowrap',
       }}
     >
@@ -49,16 +65,7 @@ export function DataSourceBadge({ source, title }: { source: DataSource; title?:
 /** Full-width banner for sections whose backing contract is not deployed. */
 export function UnavailableNotice({ what }: { what: string }) {
   return (
-    <div
-      style={{
-        padding: '12px 16px',
-        borderRadius: 8,
-        background: 'rgba(127,29,29,0.06)',
-        border: '1px solid rgba(127,29,29,0.2)',
-        color: '#7F1D1D',
-        fontSize: 13,
-      }}
-    >
+    <div className="glass-note glass-note-error" style={{ padding: '12px 18px', fontSize: 13 }}>
       <strong>Unavailable.</strong> {what} is not deployed on this network. No
       substitute data is shown by design — connect to a network where the
       institutional protocol stack is deployed.

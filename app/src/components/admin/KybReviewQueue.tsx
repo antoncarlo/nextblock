@@ -267,7 +267,7 @@ export function KybReviewQueue() {
   );
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6">
+    <div className="p-6 glass">
       <div className="mb-1 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900">KYB Review Queue (KYC Operator)</h3>
         <DataSourceBadge source={queue.kind === 'ready' ? 'backend' : queue.kind === 'unavailable' ? 'unavailable' : 'backend'} />
@@ -286,7 +286,7 @@ export function KybReviewQueue() {
           type="button"
           onClick={loadQueue}
           disabled={queue.kind === 'loading'}
-          className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400"
+          className="text-sm glass-btn glass-btn-primary"
         >
           {queue.kind === 'loading'
             ? 'Loading...'
@@ -308,7 +308,7 @@ export function KybReviewQueue() {
       {queue.kind === 'ready' && (
         <div className="space-y-3">
           {pendingApps.length > 0 && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+            <div className="px-4 py-3 glass-note glass-note-warn">
               <p className="text-sm font-semibold text-amber-900">
                 <AppIcon name="notification" size={18} color="78350F" style={{ marginRight: 6 }} />
                 {pendingApps.length} application{pendingApps.length > 1 ? 's' : ''} awaiting your review
@@ -329,7 +329,7 @@ export function KybReviewQueue() {
           )}
 
           {awaitingWhitelist.length > 0 && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+            <div className="p-3 text-xs leading-5 glass-note glass-note-warn">
               <p className="font-semibold">
                 {awaitingWhitelist.length} approved application
                 {awaitingWhitelist.length === 1 ? '' : 's'} still not whitelisted on-chain
@@ -382,12 +382,8 @@ export function KybReviewQueue() {
                       if (e === undefined) return null;
                       return (
                         <span
-                          className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                          style={
-                            e.canReceive
-                              ? { background: '#D1FAE5', color: '#047857' }
-                              : { background: '#FEF3C7', color: '#92400E' }
-                          }
+                          className="glass-pill text-[11px] font-semibold"
+                          style={{ color: e.canReceive ? '#047857' : '#92400E' }}
                           title={
                             e.canReceive
                               ? 'ComplianceRegistry.canReceive is true — the wallet may hold shares'
@@ -459,7 +455,7 @@ export function KybReviewQueue() {
                               type="button"
                               disabled={actionPending}
                               onClick={() => review(app.id, s)}
-                              className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-800 transition-colors hover:bg-gray-50 disabled:opacity-50"
+                              className="text-xs glass-btn glass-btn-secondary glass-btn-sm"
                             >
                               {actionPending ? '...' : `Mark ${s.replace('_', ' ')}`}
                             </button>
@@ -470,7 +466,7 @@ export function KybReviewQueue() {
                     )}
 
                     {app.status === 'approved' && (
-                      <div className="rounded-lg bg-gray-50 p-3">
+                      <div className="p-3 glass-tile">
                         {/* What completes an approval depends on the applicant.
                             A Reinsurer and a Syndicate are finished by a role
                             grant on ProtocolRoles; an LP is finished by a
@@ -496,7 +492,7 @@ export function KybReviewQueue() {
                               setWhitelistTarget(app.wallet_address.toLowerCase());
                               whitelist.setWhitelist(app.wallet_address as `0x${string}`, true);
                             }}
-                            className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:bg-gray-200 disabled:text-gray-400"
+                            className="text-xs glass-btn glass-btn-success glass-btn-sm"
                           >
                             {!isConnected
                               ? 'Connect a wallet to whitelist'
@@ -601,7 +597,7 @@ function CompletionGuide({ applicantType }: { applicantType: KybApplicantType })
   };
   const c = copy[applicantType];
   return (
-    <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-2 text-[11px] leading-5 text-blue-900">
+    <div className="mb-3 p-2 text-[11px] leading-5 glass-note glass-note-info">
       <strong>{KYB_APPLICANT_TYPE_LABELS[applicantType]} — completed by {c.needs}.</strong> {c.why}
     </div>
   );
@@ -668,7 +664,7 @@ function KycExpiryButton({
         type="button"
         disabled={!kyc.callerIsOperator || kyc.isPending || kyc.isConfirming}
         onClick={grant}
-        className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:bg-gray-200 disabled:text-gray-400"
+        className="text-xs glass-btn glass-btn-success glass-btn-sm"
       >
         {!kyc.callerIsOperator
           ? 'This wallet is not the KYC Operator'

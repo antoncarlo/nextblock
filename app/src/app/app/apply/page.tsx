@@ -291,13 +291,9 @@ export default function ApplyPage() {
   const inputStyle: React.CSSProperties = {
     width: '100%',
     padding: '10px 14px',
-    border: '1px solid rgba(27,58,107,0.2)',
-    borderRadius: '8px',
     fontFamily: "'Inter', sans-serif",
     fontSize: '14px',
     color: '#0F1218',
-    background: '#FFFFFF',
-    outline: 'none',
     boxSizing: 'border-box',
   };
 
@@ -396,17 +392,17 @@ export default function ApplyPage() {
                 {/* Approved → hand the applicant straight to the next step of their path. */}
                 {a.status === 'approved' && a.applicantType === 'cedant' && (
                   <a href="/app/cedant/onboard" style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline' }}>
-                    Next: company onboarding →
+                    Next: company onboarding
                   </a>
                 )}
                 {a.status === 'approved' && a.applicantType === 'lp' && (
                   <a href="/app" style={{ fontSize: '12px', fontWeight: 600, color: '#166534', textDecoration: 'underline' }}>
-                    Next: deposit USDC →
+                    Next: deposit USDC
                   </a>
                 )}
                 {a.status === 'approved' && a.applicantType === 'curator' && (
                   <a href="/app/create-vault" style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline' }}>
-                    Next: create your vault →
+                    Next: create your vault
                   </a>
                 )}
               </span>
@@ -453,7 +449,7 @@ export default function ApplyPage() {
             <div>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#166534', margin: 0 }}>Your wallet holds AUTHORIZED_CEDANT_ROLE on-chain (Cedant / Reinsurer)</p>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#166534', opacity: 0.8, margin: '2px 0 0' }}>
-                You have full access to vault creation and management. <Link href="/app/create-vault" style={{ color: '#166534', fontWeight: 600 }}>Create a vault →</Link>
+                You have full access to vault creation and management. <Link href="/app/create-vault" style={{ color: '#166534', fontWeight: 600 }}>Create a vault</Link>
               </p>
             </div>
           </div>
@@ -464,7 +460,7 @@ export default function ApplyPage() {
             <div>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#1B3A6B', margin: 0 }}>Your wallet holds UNDERWRITING_CURATOR_ROLE on-chain (Syndicate)</p>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#1B3A6B', opacity: 0.8, margin: '2px 0 0' }}>
-                You can deploy insurance vaults. <Link href="/app/create-vault" style={{ color: '#1B3A6B', fontWeight: 600 }}>Create a vault →</Link>
+                You can deploy insurance vaults. <Link href="/app/create-vault" style={{ color: '#1B3A6B', fontWeight: 600 }}>Create a vault</Link>
               </p>
             </div>
           </div>
@@ -475,7 +471,7 @@ export default function ApplyPage() {
             <div>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#166534', margin: 0 }}>Your wallet is whitelisted as an Institutional LP (eligible to hold nbUSDC)</p>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#166534', opacity: 0.8, margin: '2px 0 0' }}>
-                You can deposit USDC and receive nbUSDC vault shares. <Link href="/app" style={{ color: '#166534', fontWeight: 600 }}>Browse vaults →</Link>
+                You can deposit USDC and receive nbUSDC vault shares. <Link href="/app" style={{ color: '#166534', fontWeight: 600 }}>Browse vaults</Link>
               </p>
             </div>
           </div>
@@ -617,7 +613,7 @@ export default function ApplyPage() {
               </h2>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid rgba(27,58,107,0.12)', borderRadius: '16px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(27,58,107,0.1)' }}>
                 Entity Information
               </h3>
@@ -655,7 +651,7 @@ export default function ApplyPage() {
               </div>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid rgba(27,58,107,0.12)', borderRadius: '16px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(27,58,107,0.1)' }}>
                 Contact & Wallet
               </h3>
@@ -676,7 +672,7 @@ export default function ApplyPage() {
                   <label style={labelStyle}>Wallet Address (Admin) *</label>
                   <input
                     required
-                    style={{ ...inputStyle, background: address ? '#F9FAFB' : '#FFFFFF', fontFamily: 'monospace', fontSize: '12px' }}
+                    style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
                     placeholder="0x..."
                     value={insForm.walletAddress || address || ''}
                     onChange={e => setInsForm(f => ({ ...f, walletAddress: e.target.value }))}
@@ -774,7 +770,7 @@ export default function ApplyPage() {
               </h2>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid rgba(201,168,76,0.25)', borderRadius: '16px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(201,168,76,0.15)' }}>
                 Entity Information
               </h3>
@@ -818,7 +814,7 @@ export default function ApplyPage() {
               </div>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid rgba(201,168,76,0.25)', borderRadius: '16px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(201,168,76,0.15)' }}>
                 Contact & Wallet
               </h3>
@@ -839,7 +835,7 @@ export default function ApplyPage() {
                   <label style={{ ...labelStyle, color: '#92400E' }}>Wallet Address *</label>
                   <input
                     required
-                    style={{ ...inputStyle, background: address ? '#F9FAFB' : '#FFFFFF', fontFamily: 'monospace', fontSize: '12px' }}
+                    style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
                     placeholder="0x..."
                     value={curForm.walletAddress || address || ''}
                     onChange={e => setCurForm(f => ({ ...f, walletAddress: e.target.value }))}
@@ -917,7 +913,7 @@ export default function ApplyPage() {
               </h2>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid rgba(22,101,52,0.18)', borderRadius: '16px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#166534', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(22,101,52,0.12)' }}>
                 Entity Information
               </h3>
@@ -951,7 +947,7 @@ export default function ApplyPage() {
               </div>
             </div>
 
-            <div style={{ background: '#FFFFFF', border: '1px solid rgba(22,101,52,0.18)', borderRadius: '16px', padding: '32px', marginBottom: '20px' }}>
+            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#166534', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(22,101,52,0.12)' }}>
                 Contact &amp; Wallet
               </h3>
@@ -972,7 +968,7 @@ export default function ApplyPage() {
                   <label style={labelStyle}>Wallet Address *</label>
                   <input
                     required
-                    style={{ ...inputStyle, background: address ? '#F9FAFB' : '#FFFFFF', fontFamily: 'monospace', fontSize: '12px' }}
+                    style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
                     placeholder="0x..."
                     value={lpForm.walletAddress || address || ''}
                     onChange={e => setLpForm(f => ({ ...f, walletAddress: e.target.value }))}

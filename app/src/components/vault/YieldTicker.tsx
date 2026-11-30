@@ -13,7 +13,7 @@ export function YieldTicker({ totalAssets, totalSupply }: YieldTickerProps) {
   const isPositive = pnlPct >= 0;
 
   return (
-    <div className="rounded-lg border border-gray-100 bg-white p-4">
+    <div className="p-4 glass">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-gray-400">

@@ -31,8 +31,10 @@ export function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8' }}>
-      <div className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
+    <div className="app-backdrop" style={{ minHeight: '100vh' }}>
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-14">
+        {/* A frosted sheet with no live blur: these pages are very long. */}
+        <div className="glass-tile px-5 py-8 sm:px-10 sm:py-10">
         <Link href="/" style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#1B3A6B', textDecoration: 'none' }}>
           ← NextBlock
         </Link>
@@ -95,6 +97,7 @@ export function LegalPage({
           </a>
           .
         </p>
+        </div>
       </div>
     </div>
   );

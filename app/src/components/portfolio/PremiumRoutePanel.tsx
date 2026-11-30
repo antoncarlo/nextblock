@@ -61,7 +61,7 @@ export function PremiumRoutePanel({ mode }: { mode: 'cedant' | 'curator' }) {
 
   if (allocatable.length === 0) {
     return (
-      <section className="rounded-xl border border-gray-200 bg-white p-5">
+      <section className="p-5 glass">
         <h3 className="text-sm font-semibold text-gray-900">Premium routing</h3>
         <p className="mt-2 text-sm text-gray-500">
           No portfolio is approved yet. A premium can only be paid against an approved or active
@@ -118,7 +118,7 @@ function BindPortfolioToVault({
   }, [isSuccess, hash, refetchBound, onDone]);
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-5">
+    <section className="p-5 glass">
       <h3 className="text-sm font-semibold text-gray-900">Bind a portfolio to its vault</h3>
       <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
         The distributor needs to know which vault carries a portfolio before it can forward the LP
@@ -175,7 +175,7 @@ function BindPortfolioToVault({
       </p>
 
       {error && (
-        <p className="mt-3 rounded-lg bg-red-50 p-2 text-xs text-red-700">
+        <p className="mt-3 p-2 text-xs glass-note glass-note-error">
           {error.message.slice(0, 180)}
         </p>
       )}
@@ -314,7 +314,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
   }
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-5">
+    <section className="p-5 glass">
       <h3 className="text-sm font-semibold text-gray-900">Pay a ceded premium</h3>
       <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
         The gross premium is split by the distributor before any of it reaches the vault. The LP
@@ -357,7 +357,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
               <button
                 type="button"
                 onClick={() => setAmount((Number(selected.cededPremium) / 1e6).toString())}
-                className="shrink-0 rounded-lg border border-gray-200 px-3 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                className="shrink-0 text-xs glass-btn glass-btn-secondary glass-btn-sm"
               >
                 Ceded
               </button>
@@ -367,14 +367,14 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
       </div>
 
       {notBound && (
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+        <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
           This portfolio is not bound to a vault yet, so the payment would revert with{' '}
           <code>VaultNotSet</code>. The curator binds it first.
         </p>
       )}
 
       {split && gross > 0n && (
-        <div className="mt-4 rounded-lg bg-gray-50 p-3 text-xs">
+        <div className="mt-4 p-3 text-xs glass-tile">
           <p className="mb-2 font-semibold text-gray-700">
             How {formatUSDC(gross)} would be split — read from the contract, not estimated
           </p>
@@ -396,7 +396,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
       {notEnough && <p className="mt-1 text-xs text-red-600">More than your USDC balance.</p>}
 
       {error && (
-        <p className="mt-3 rounded-lg bg-red-50 p-2 text-xs text-red-700">
+        <p className="mt-3 p-2 text-xs glass-note glass-note-error">
           {error.message.slice(0, 180)}
         </p>
       )}

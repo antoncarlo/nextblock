@@ -23,7 +23,7 @@ export function PolicyRow({ policy, currentTime }: PolicyRowProps) {
   const progress = calculatePolicyProgress(vault.startTime, vault.duration, currentTime);
 
   return (
-    <div className="rounded-lg border border-gray-100 bg-white p-4 transition-colors hover:border-gray-200">
+    <div className="p-4 glass glass-hover">
       {/* Top row: name, badge, status */}
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">

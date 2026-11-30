@@ -94,8 +94,8 @@ const WaitlistForm = () => {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", delay: 0.2 }}
-          className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
-          style={{ backgroundColor: 'rgba(27, 58, 107, 0.1)' }}
+          className="glass-chip mx-auto mb-6"
+          style={{ width: 80, height: 80, borderRadius: 26 }}
         >
           <CheckCircle className="w-10 h-10" style={{ color: '#1B3A6B' }} />
         </motion.div>
@@ -105,17 +105,15 @@ const WaitlistForm = () => {
         >
           You&apos;re on the list!
         </h3>
-        <p style={{ color: '#8A8A8A' }}>
+        <p style={{ color: '#4B5263' }}>
           Thank you for your interest. We&apos;ll keep you updated.
         </p>
       </motion.div>
     );
   }
 
+  // The frosted field style comes from the stylesheet.
   const inputStyle = {
-    backgroundColor: '#FAFAF8',
-    border: '1px solid rgba(0,0,0,0.1)',
-    borderRadius: '8px',
     color: '#1A1F2E',
   };
 
@@ -175,11 +173,7 @@ const WaitlistForm = () => {
         disabled={isLoading}
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-md font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{
-          backgroundColor: '#1B3A6B',
-          color: '#FFFFFF',
-        }}
+        className="glass-btn glass-btn-primary w-full"
       >
         {isLoading ? (
           <motion.div
@@ -197,7 +191,7 @@ const WaitlistForm = () => {
 
       <p 
         className="text-xs text-center"
-        style={{ color: '#8A8A8A' }}
+        style={{ color: '#4B5263' }}
       >
         By submitting, you ask to receive NextBlock news by e-mail and agree to our{' '}
         <a href="/terms" target="_blank" rel="noreferrer" className="underline">terms of service</a>. See the{' '}

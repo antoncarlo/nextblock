@@ -32,7 +32,7 @@ export function NavOracleStatus() {
     (oracle.status === LensDataStatus.AVAILABLE || oracle.status === LensDataStatus.STALE);
 
   return (
-    <div className="mb-4 rounded-lg border border-gray-100 bg-gray-50 p-4">
+    <div className="mb-4 p-4 glass-tile">
       <div className="mb-2 flex items-center justify-between">
         <h4 className="text-xs font-semibold text-gray-900">NAV Oracle (NextBlockLens)</h4>
         <DataSourceBadge

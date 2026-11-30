@@ -12,8 +12,7 @@ import { getSupabaseServerClient } from '@/lib/supabase-server';
  * site_events with the service-role client (both tables are RLS
  * deny-by-default). Charts are dependency-free (pure divs/inline styles).
  *
- * Palette (spec): page #2A3660, accents #00FFCC, table headers #2A3660 with
- * bold white text, striped rows white / light gray.
+ * Same frosted glass as the rest of the site, in the brand navy.
  */
 
 export const dynamic = 'force-dynamic';
@@ -24,8 +23,8 @@ export const metadata: Metadata = {
 };
 
 const AUTH_COOKIE = 'nb_admin';
-const NAVY = '#2A3660';
-const MINT = '#00FFCC';
+const NAVY = '#1B3A6B';
+const BAR = '#1B3A6B';
 
 function passwordHash(): string | null {
   const pw = process.env.ADMIN_PASSWORD;
@@ -114,12 +113,9 @@ export default async function AnalyticsPage() {
               name="password"
               placeholder="Admin password"
               autoFocus
-              style={{ flex: 1, border: '1px solid #D1D5DB', borderRadius: 8, padding: '10px 12px', fontSize: 14 }}
+              style={{ flex: 1, minWidth: 0, padding: '10px 14px', fontSize: 14 }}
             />
-            <button
-              type="submit"
-              style={{ background: NAVY, color: '#fff', fontWeight: 700, border: 'none', borderRadius: 8, padding: '10px 18px', cursor: 'pointer' }}
-            >
+            <button type="submit" className="glass-btn glass-btn-primary">
               Enter
             </button>
           </form>
@@ -269,14 +265,11 @@ export default async function AnalyticsPage() {
   return (
     <Shell>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-        <h1 style={{ color: '#fff', fontSize: 22, fontWeight: 800, margin: 0 }}>
-          Internal analytics <span style={{ color: MINT }}>· NextBlock</span>
+        <h1 style={{ color: NAVY, fontSize: 22, fontWeight: 800, margin: 0 }}>
+          Internal analytics <span style={{ color: '#596072' }}>· NextBlock</span>
         </h1>
         <form action={logout}>
-          <button
-            type="submit"
-            style={{ background: 'transparent', color: MINT, border: `1px solid ${MINT}`, borderRadius: 8, padding: '6px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}
-          >
+          <button type="submit" className="glass-btn glass-btn-secondary glass-btn-sm">
             Logout
           </button>
         </form>
@@ -299,7 +292,7 @@ export default async function AnalyticsPage() {
             <div
               key={s.day}
               title={`${s.day}: ${s.n}`}
-              style={{ flex: 1, background: MINT, opacity: s.n === 0 ? 0.15 : 0.9, height: `${Math.max(3, (s.n / seriesMax) * 100)}%`, borderRadius: '3px 3px 0 0' }}
+              style={{ flex: 1, background: BAR, opacity: s.n === 0 ? 0.15 : 0.9, height: `${Math.max(3, (s.n / seriesMax) * 100)}%`, borderRadius: '3px 3px 0 0' }}
             />
           ))}
         </div>
@@ -378,7 +371,7 @@ export default async function AnalyticsPage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: '100vh', background: NAVY, padding: '28px 20px', fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="app-backdrop" style={{ minHeight: '100vh', padding: '28px 20px', fontFamily: "'Inter', system-ui, sans-serif" }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>{children}</div>
     </div>
   );
@@ -386,7 +379,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: '#fff', borderRadius: 12, padding: 18, marginBottom: 16, boxShadow: '0 6px 24px rgba(0,0,0,0.18)' }}>
+    <div className="glass" style={{ padding: 18, marginBottom: 16 }}>
       <h2 style={{ color: NAVY, fontSize: 13, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', margin: '0 0 12px' }}>
         {title}
       </h2>
@@ -397,10 +390,10 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 
 function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(0,255,204,0.35)', borderRadius: 12, padding: '14px 16px' }}>
-      <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{label}</div>
-      <div style={{ color: MINT, fontSize: 28, fontWeight: 800, lineHeight: 1.2 }}>{value}</div>
-      {note && <div style={{ color: 'rgba(255,255,255,0.45)', fontSize: 10, marginTop: 2 }}>{note}</div>}
+    <div className="glass" style={{ padding: '14px 16px' }}>
+      <div style={{ color: '#4B5263', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{label}</div>
+      <div style={{ color: NAVY, fontSize: 28, fontWeight: 800, lineHeight: 1.2 }}>{value}</div>
+      {note && <div style={{ color: '#596072', fontSize: 10, marginTop: 2 }}>{note}</div>}
     </div>
   );
 }
@@ -418,8 +411,8 @@ function Bars({ data, empty }: { data: [string, number][]; empty?: string }) {
           >
             {label}
           </span>
-          <div style={{ flex: 1, background: '#F3F4F6', borderRadius: 4, height: 14 }}>
-            <div style={{ width: `${(n / max) * 100}%`, background: MINT, height: '100%', borderRadius: 4 }} />
+          <div style={{ flex: 1, background: 'rgba(27,58,107,0.08)', borderRadius: 999, height: 12 }}>
+            <div style={{ width: `${(n / max) * 100}%`, background: BAR, height: '100%', borderRadius: 999 }} />
           </div>
           <span style={{ width: 48, textAlign: 'right', color: NAVY, fontSize: 12, fontWeight: 700 }}>{fmt(n)}</span>
         </div>
@@ -436,7 +429,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: (string | number)[
         <thead>
           <tr>
             {head.map((h) => (
-              <th key={h} style={{ background: NAVY, color: '#fff', fontWeight: 700, textAlign: 'left', padding: '8px 10px', whiteSpace: 'nowrap' }}>
+              <th key={h} style={{ borderBottom: '1px solid rgba(27,58,107,0.18)', color: NAVY, fontWeight: 700, textAlign: 'left', padding: '8px 10px', whiteSpace: 'nowrap' }}>
                 {h}
               </th>
             ))}
@@ -444,7 +437,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: (string | number)[
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} style={{ background: i % 2 === 0 ? '#fff' : '#F3F4F6' }}>
+            <tr key={i} style={{ background: i % 2 === 0 ? 'rgba(255,255,255,0.55)' : 'transparent' }}>
               {r.map((cell, j) => (
                 <td
                   key={j}

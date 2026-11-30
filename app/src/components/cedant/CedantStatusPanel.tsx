@@ -90,7 +90,7 @@ export function CedantStatusPanel({
           {signing ? 'Check your wallet…' : 'Sign again to refresh'}
         </button>
       )}
-      <div className="rounded-lg border border-gray-200 bg-white p-4">
+      <div className="p-4 glass">
         <div className="text-xs uppercase tracking-wide text-gray-400">Application</div>
         <div className="mt-1 text-sm font-medium text-gray-900">{state.application.companyName}</div>
         <div className="text-xs text-gray-500">
@@ -100,12 +100,12 @@ export function CedantStatusPanel({
           <StatusBadge status={s} />
           {state.sanctions && (
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              className={`glass-pill text-[11px] font-medium ${
                 state.sanctions.result_code === 'clear'
-                  ? 'bg-emerald-100 text-emerald-800'
+                  ? 'text-emerald-800'
                   : state.sanctions.result_code === 'match'
-                    ? 'bg-red-100 text-red-800'
-                    : 'bg-amber-100 text-amber-800'
+                    ? 'text-red-800'
+                    : 'text-amber-800'
               }`}
             >
               sanctions: {state.sanctions.result_code}
@@ -150,7 +150,7 @@ export function CedantStatusPanel({
         <Step n={4} title="Onboarding complete" body="Your dedicated vault is live. You can now register policies and pay premiums.">
           <div className="space-y-2 text-xs">
             <div>
-              Vault: <code className="text-violet-700">{state.profile.primary_vault_address}</code>
+              Vault: <code className="text-[#1B3A6B]">{state.profile.primary_vault_address}</code>
             </div>
             {state.profile.vault_provisioned_by && (
               <div className="text-gray-500">
@@ -161,9 +161,9 @@ export function CedantStatusPanel({
             )}
             <Link
               href={`/app/vault/${state.profile.primary_vault_address}/manage`}
-              className="inline-block rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700"
+              className="text-xs glass-btn glass-btn-primary glass-btn-sm"
             >
-              Go to vault management →
+              Go to vault management
             </Link>
           </div>
         </Step>
@@ -175,13 +175,13 @@ export function CedantStatusPanel({
 function StatusBadge({ status }: { status: string }) {
   const color =
     status === 'approved'
-      ? 'bg-emerald-100 text-emerald-800'
+      ? 'text-emerald-800'
       : status === 'rejected'
-        ? 'bg-red-100 text-red-800'
+        ? 'text-red-800'
         : status === 'needs_info'
-          ? 'bg-amber-100 text-amber-800'
-          : 'bg-blue-100 text-blue-800';
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${color}`}>{status}</span>;
+          ? 'text-amber-800'
+          : 'text-blue-800';
+  return <span className={`glass-pill text-[11px] font-medium ${color}`}>{status}</span>;
 }
 
 function Step({
@@ -196,7 +196,7 @@ function Step({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
+    <div className="p-4 glass">
       <div className="flex items-baseline gap-2">
         <span className="text-xs font-semibold text-gray-400">Step {n}</span>
         <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
@@ -279,7 +279,7 @@ function VaultProvisioningRecorder({
         type="button"
         onClick={() => void submit()}
         disabled={busy}
-        className="rounded-md bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 disabled:opacity-50"
+        className="text-xs glass-btn glass-btn-primary glass-btn-sm"
       >
         {busy ? 'Recording…' : 'Sign & record vault'}
       </button>

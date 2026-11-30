@@ -59,7 +59,7 @@ export function VaultFeesPanel({
   const feePct = (Number(managementFeeBps) / 100).toFixed(2);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
+    <div className="p-5 glass">
       <h3 className="text-sm font-semibold text-gray-900">Management fees</h3>
       <p className="mt-0.5 text-xs text-gray-500">
         {feePct}% annual on assets under management, accrued continuously.
@@ -77,13 +77,13 @@ export function VaultFeesPanel({
       </p>
 
       {managementFeeBps === 0n && (
-        <p className="mt-3 rounded-lg bg-gray-50 p-2 text-xs text-gray-600">
+        <p className="mt-3 p-2 text-xs text-gray-600 glass-tile">
           This vault charges no management fee, so nothing will ever accrue.
         </p>
       )}
 
       {!isOwner ? (
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
+        <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
           Collecting is <code>OWNER_ROLE</code>-gated. The management fee is the curator&apos;s
           economics, but the protocol owner performs the withdrawal and chooses the recipient — this
           wallet cannot.
@@ -104,7 +104,7 @@ export function VaultFeesPanel({
           </div>
 
           {error && (
-            <p className="rounded-lg bg-red-50 p-2 text-xs text-red-700">
+            <p className="p-2 text-xs glass-note glass-note-error">
               {error.message.slice(0, 180)}
             </p>
           )}

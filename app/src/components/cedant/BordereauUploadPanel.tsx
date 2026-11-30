@@ -129,7 +129,7 @@ export function BordereauUploadPanel() {
 
   if (available === false) {
     return (
-      <section className="rounded-lg border border-gray-200 bg-white p-4">
+      <section className="p-4 glass">
         <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Bordereau upload</h2>
         <p className="text-[11px] text-gray-400">Bordereau backend not configured on this deployment.</p>
       </section>
@@ -137,7 +137,7 @@ export function BordereauUploadPanel() {
   }
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4">
+    <section className="p-4 glass">
       <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Bordereau upload</h2>
       <p className="mb-3 text-xs text-gray-500">
         Upload the bordereau file. The file is stored in private Storage; only its{' '}
@@ -197,12 +197,12 @@ export function BordereauUploadPanel() {
           type="button"
           onClick={() => void submit()}
           disabled={phase.kind === 'uploading' || !isConnected}
-          className="rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+          className="text-xs glass-btn glass-btn-primary glass-btn-sm"
         >
           {phase.kind === 'uploading' ? 'Signing & uploading…' : 'Sign & upload'}
         </button>
         {phase.kind === 'ok' && (
-          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] text-emerald-800">
+          <span className="px-2 py-0.5 text-[10px] text-emerald-800 glass-pill">
             Uploaded ✓ — assertion {phase.assertionId.slice(0, 8)}…
           </span>
         )}

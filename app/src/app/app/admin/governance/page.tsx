@@ -30,12 +30,9 @@ const SAFE_APP_URL = `https://app.safe.global/apps/open?safe=basesep:${NEXTBLOCK
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
-  borderRadius: 8,
-  border: '1px solid #E5E7EB',
   fontFamily: "'Inter', sans-serif",
   fontSize: 14,
   color: '#0F1218',
-  background: '#FFFFFF',
 };
 const labelStyle: React.CSSProperties = {
   display: 'block',
@@ -234,13 +231,12 @@ function GovernanceConsole() {
                 <strong>Operation id:</strong> {operationId}
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-                <button
+                <button className="glass-btn glass-btn-primary glass-btn-sm"
                   type="button"
                   onClick={() => {
                     const batches = buildBatches();
                     if (batches) downloadJson('timelock-schedule.json', batches.schedule);
                   }}
-                  style={{ padding: '10px 22px', background: '#1B3A6B', color: '#FFF', borderRadius: 50, fontFamily: "'Inter', sans-serif", fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer' }}
                 >
                   Download schedule batch
                 </button>

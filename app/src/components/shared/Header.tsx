@@ -221,13 +221,7 @@ export function Header() {
                     style={{ position: 'fixed', inset: 0, zIndex: 998 }}
                     onClick={() => setShowSyndicateInfo(false)}
                   />
-                  <div style={{
-                    position: 'absolute', top: 'calc(100% + 16px)', left: '50%',
-                    transform: 'translateX(-50%)', zIndex: 999,
-                    backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC',
-                    borderRadius: '14px', padding: '22px 26px', width: 'min(360px, calc(100vw - 24px))',
-                    boxShadow: '0 12px 40px rgba(27,58,107,0.16)',
-                  }}>
+                  <div className="glass-panel" style={{ position: 'absolute', top: 'calc(100% + 16px)', left: '50%', transform: 'translateX(-50%)', zIndex: 999, padding: '22px 26px', width: 'min(360px, calc(100vw - 24px))' }}>
                     <div style={{ position: 'absolute', top: '-7px', left: '50%', transform: 'translateX(-50%) rotate(45deg)', width: '12px', height: '12px', backgroundColor: '#FFFFFF', border: '1px solid #E8E4DC', borderBottom: 'none', borderRight: 'none' }} />
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '14px' }}>
                       <h4 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '17px', fontWeight: 700, color: '#1B3A6B', margin: 0, lineHeight: 1.3 }}>
@@ -249,7 +243,7 @@ export function Header() {
                     </div>
                     <div style={{ borderTop: '1px solid #F0EDE8', paddingTop: '12px', display: 'flex', justifyContent: 'flex-end' }}>
                       <Link href="/app/syndicates" onClick={() => setShowSyndicateInfo(false)} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'none' }}>
-                        View all Syndicates →
+                        View all Syndicates
                       </Link>
                     </div>
                   </div>

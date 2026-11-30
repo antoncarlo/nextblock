@@ -20,7 +20,7 @@ export function CedantPathSteps({ active }: { active: 1 | 2 | 3 | 4 }) {
         <span key={s.n} className="flex items-center gap-2">
           {i > 0 && <span className="text-gray-400">→</span>}
           {s.n === active ? (
-            <span className="rounded-full bg-blue-50 px-2.5 py-1 font-semibold text-blue-900">
+            <span className="px-2.5 py-1 font-semibold text-blue-900 glass-pill">
               {s.n} · {s.label} (you are here)
             </span>
           ) : (

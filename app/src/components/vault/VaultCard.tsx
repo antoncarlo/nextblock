@@ -41,7 +41,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
 
   if (error || !vaultInfo) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 shadow-sm">
+      <div className="p-6 shadow-sm glass-note glass-note-error">
         <h3 className="text-sm font-semibold text-red-800">
           Vault {shortenAddress(vaultAddress)}
         </h3>
@@ -85,7 +85,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
 
   return (
     <Link href={`/app/vault/${vaultAddress}`}>
-      <div className="group relative rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all hover:border-gray-300 hover:shadow-md">
+      <div className="group relative p-6 hover:shadow-md glass glass-hover">
         {/* Header */}
         <div className="mb-4 flex items-start justify-between">
           <div>
@@ -172,7 +172,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
 
         {/* User position (if any) */}
         {hasPosition && userShares && (
-          <div className="mt-3 rounded-lg bg-blue-50 p-3">
+          <div className="mt-3 p-3 glass-note glass-note-info">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-blue-700">
                 Your position
@@ -197,7 +197,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
 
 function VaultCardSkeleton() {
   return (
-    <div className="animate-pulse rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="animate-pulse p-6 glass">
       <div className="mb-4 flex items-start justify-between">
         <div>
           <div className="h-5 w-32 rounded bg-gray-200" />

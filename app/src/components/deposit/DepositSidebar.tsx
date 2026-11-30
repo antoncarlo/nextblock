@@ -82,7 +82,7 @@ export function DepositSidebar({
   }, [depositFlow, withdrawFlow]);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="glass">
       {/* Tab selector */}
       <div className="flex border-b border-gray-200">
         <button
@@ -119,7 +119,7 @@ export function DepositSidebar({
         ) : (
           <>
             {/* Wallet USDC balance; testnet USDC comes from Circle's own faucet */}
-            <div className="mb-4 flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2">
+            <div className="mb-4 flex items-center justify-between px-3 py-2 glass-tile">
               <div>
                 <p className="text-xs text-gray-500">Your USDC Balance</p>
                 <p className="text-sm font-semibold text-gray-900">
@@ -133,7 +133,7 @@ export function DepositSidebar({
                   href={USDC_FAUCET_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-violet-700"
+                  className="text-xs glass-btn glass-btn-primary glass-btn-sm"
                 >
                   Get testnet USDC
                 </a>
@@ -238,7 +238,7 @@ function DepositTab({
   if (flow.state === 'SUCCESS') {
     return (
       <div className="py-6 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
+        <div className="mx-auto mb-3 glass-chip">
           <svg className="h-6 w-6 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
@@ -277,20 +277,20 @@ function DepositTab({
       />
 
       {flow.isWrongChain && (
-        <div className="rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">
+        <div className="p-3 text-xs font-medium glass-note glass-note-warn">
           Please switch to Base Sepolia (chain 84532) to deposit.
         </div>
       )}
 
       {notWhitelisted && (
-        <div className="rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">
+        <div className="p-3 text-xs font-medium glass-note glass-note-warn">
           This wallet is not whitelisted as an Institutional LP yet. Ask the KYC operator to
           whitelist it in the ComplianceRegistry before depositing.
         </div>
       )}
 
       {flow.error && (
-        <div className="rounded-lg bg-red-50 p-3 text-xs text-red-700">
+        <div className="p-3 text-xs glass-note glass-note-error">
           {flow.error}
         </div>
       )}
@@ -304,7 +304,7 @@ function DepositTab({
           parsedAmount > usdcBalance ||
           (flow.state !== 'IDLE' && flow.state !== 'ERROR')
         }
-        className="w-full rounded-lg bg-gray-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+        className="w-full text-sm glass-btn glass-btn-primary"
       >
         {getDepositButtonText(flow.state, parsedAmount, usdcBalance)}
       </button>
@@ -353,7 +353,7 @@ function WithdrawTab({
   if (flow.state === 'SUCCESS') {
     return (
       <div className="py-6 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
+        <div className="mx-auto mb-3 glass-chip">
           <svg className="h-6 w-6 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
@@ -391,20 +391,20 @@ function WithdrawTab({
       />
 
       {maxWithdraw === 0n && (
-        <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-700">
+        <div className="p-3 text-xs glass-note glass-note-warn">
           No buffer available for withdrawal. Capital is deployed to back
           policies.
         </div>
       )}
 
       {flow.isWrongChain && (
-        <div className="rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">
+        <div className="p-3 text-xs font-medium glass-note glass-note-warn">
           Please switch to Base Sepolia (chain 84532) to withdraw.
         </div>
       )}
 
       {flow.error && (
-        <div className="rounded-lg bg-red-50 p-3 text-xs text-red-700">
+        <div className="p-3 text-xs glass-note glass-note-error">
           {flow.error}
         </div>
       )}
@@ -417,7 +417,7 @@ function WithdrawTab({
           parsedAmount > maxWithdraw ||
           (flow.state !== 'IDLE' && flow.state !== 'ERROR')
         }
-        className="w-full rounded-lg bg-gray-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+        className="w-full text-sm glass-btn glass-btn-primary"
       >
         {getWithdrawButtonText(flow.state, parsedAmount, maxWithdraw)}
       </button>

@@ -176,7 +176,7 @@ export function FundPolicyPanel({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div className="px-4 py-3 text-sm glass-note glass-note-warn">
         <strong>Final step.</strong> Fund a policy held by this vault. The premium enters as
         unearned (UPR) and is recognised over the coverage period — it is not yield on arrival.
       </div>
@@ -243,7 +243,7 @@ export function FundPolicyPanel({
             <button
               type="button"
               onClick={() => setAmount((Number(selected.premiumAmount) / 1e6).toString())}
-              className="shrink-0 rounded-lg border border-gray-200 px-3 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+              className="shrink-0 text-xs glass-btn glass-btn-secondary glass-btn-sm"
             >
               Full premium
             </button>
@@ -258,27 +258,16 @@ export function FundPolicyPanel({
       </div>
 
       {error && (
-        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="px-4 py-3 text-sm glass-note glass-note-error">
           {error.message.slice(0, 200)}
         </div>
       )}
 
-      <button
+      <button className="glass-btn glass-btn-primary"
         type="button"
         onClick={fund}
         disabled={disabled}
-        style={{
-          background: '#1B3A6B',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '8px',
-          padding: '12px 28px',
-          fontSize: '14px',
-          fontWeight: 600,
-          fontFamily: "'Inter', sans-serif",
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          opacity: disabled ? 0.7 : 1,
-        }}
+        style={{ opacity: disabled ? 0.7 : 1 }}
       >
         {approvePending
           ? 'Approving USDC…'

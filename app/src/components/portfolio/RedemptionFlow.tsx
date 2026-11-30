@@ -144,7 +144,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
     <Card title="Withdraw">
       {/* Claimable proceeds from a settled epoch come first: it is money waiting. */}
       {q.claimable?.settled && !q.claimable.alreadyClaimed && queueAddress && (
-        <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+        <div className="mb-4 p-3 glass-note glass-note-ok">
           <p className="text-sm font-medium text-emerald-900">Your withdrawal is ready</p>
           <p className="mt-1 text-xs text-emerald-800">
             {formatUSDC(q.claimable.assetsPaid)} USDC
@@ -162,7 +162,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
               })
             }
             disabled={wrongChain || busy}
-            className="mt-2 rounded-full bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+            className="mt-2 text-xs glass-btn glass-btn-success glass-btn-sm"
           >
             Collect funds
           </button>
@@ -170,7 +170,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
       )}
 
       {q.openEpochRequested > 0n && (
-        <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
+        <div className="mb-4 p-3 glass-tile">
           <p className="text-sm font-medium text-gray-900">
             {fmtShares(q.openEpochRequested)} {SHARE_SYMBOL} queued
           </p>
@@ -194,7 +194,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
       />
 
       {active?.unreadable && (
-        <p className="mb-4 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
+        <p className="mb-4 p-2 text-xs glass-note glass-note-warn">
           This vault did not answer the balance read, so your position in it is unknown rather than
           zero. Nothing is offered here until it responds.
         </p>
@@ -217,7 +217,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
             type="button"
             onClick={setMax}
             disabled={heldShares === 0n}
-            className="shrink-0 rounded-lg border border-gray-200 px-3 text-xs font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+            className="shrink-0 text-xs glass-btn glass-btn-secondary glass-btn-sm"
           >
             Max
           </button>
@@ -238,8 +238,8 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
       {/* Path explanation, before anything is signed */}
       {parsedShares > 0n && parsedShares <= heldShares && (
         <div
-          className={`mb-4 rounded-lg p-3 text-xs leading-5 ${
-            queueUnavailable ? 'border border-amber-200 bg-amber-50 text-amber-900' : 'bg-gray-50 text-gray-700'
+          className={`mb-4 p-3 text-xs leading-5 ${
+            queueUnavailable ? 'glass-note glass-note-warn pl-4' : 'glass-tile text-gray-700'
           }`}
         >
           {withinBuffer ? (
@@ -289,7 +289,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
       />
 
       {wrongChain && (
-        <div className="mt-3 rounded-lg bg-amber-50 p-2 text-xs font-medium text-amber-800">
+        <div className="mt-3 p-2 text-xs font-medium glass-note glass-note-warn">
           Switch to Base Sepolia (chain {REDEMPTION_CHAIN_ID}) to continue.
         </div>
       )}
@@ -298,7 +298,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
         type="button"
         onClick={submit}
         disabled={submitDisabled}
-        className="mt-4 w-full rounded-full bg-[#1B3A6B] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-4 w-full text-sm glass-btn glass-btn-primary"
       >
         {busy
           ? 'Confirm in your wallet…'
@@ -332,7 +332,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
         </p>
       )}
       {error && (
-        <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-700">{humanizeError(error.message)}</p>
+        <p className="mt-2 p-2 text-xs glass-note glass-note-error">{humanizeError(error.message)}</p>
       )}
     </Card>
   );
@@ -359,7 +359,7 @@ function VaultPicker({
   }
   if (positions.all.length === 0) {
     return (
-      <p className="mb-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
+      <p className="mb-4 p-3 text-xs text-gray-500 glass-tile">
         No vaults are deployed on this network yet.
       </p>
     );
@@ -424,7 +424,7 @@ function humanizeError(message: string): string {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="p-5 glass">
       <h3 className="mb-3 text-sm font-semibold text-gray-900">{title}</h3>
       {children}
     </div>

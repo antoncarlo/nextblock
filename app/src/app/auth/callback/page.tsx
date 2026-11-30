@@ -52,7 +52,7 @@ function CallbackInner() {
   }, [redirect, router]);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
+    <div className="app-backdrop" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
       <div className="card-institutional" style={{ width: '100%', maxWidth: 440, padding: '36px 32px', textAlign: 'center' }}>
         {failed ? (
           <>
@@ -63,9 +63,8 @@ function CallbackInner() {
               Sign-in links expire quickly and work once, in the browser where you requested them.
               Request a fresh one — it takes a few seconds.
             </p>
-            <Link
+            <Link className="glass-btn glass-btn-primary"
               href="/auth"
-              style={{ display: 'inline-block', padding: '12px 28px', background: '#1B3A6B', color: '#FFFFFF', borderRadius: 50, fontFamily: "'Inter', sans-serif", fontSize: 14, fontWeight: 600, textDecoration: 'none' }}
             >
               Request a new link
             </Link>

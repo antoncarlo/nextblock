@@ -22,7 +22,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
 
   if (isLoading) {
     return (
-      <div style={cardStyle}>
+      <div className="glass" style={cardStyle}>
         <h3 style={titleStyle}>Concentration</h3>
         <p style={mutedStyle}>Reading the allocated book…</p>
       </div>
@@ -34,7 +34,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
   // on the strength of a failed call is the more expensive mistake.
   if (isUnavailable) {
     return (
-      <div style={cardStyle}>
+      <div className="glass" style={cardStyle}>
         <h3 style={titleStyle}>Concentration</h3>
         <p style={mutedStyle}>
           Concentration could not be read. This is a connection problem, not a statement about the book.
@@ -45,7 +45,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
 
   if (checked.length === 0) {
     return (
-      <div style={cardStyle}>
+      <div className="glass" style={cardStyle}>
         <h3 style={titleStyle}>Concentration</h3>
         <p style={mutedStyle}>No capital is allocated to a portfolio yet.</p>
       </div>
@@ -54,7 +54,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
 
   if (breaches.length === 0) {
     return (
-      <div style={cardStyle}>
+      <div className="glass" style={cardStyle}>
         <h3 style={titleStyle}>Concentration</h3>
         <p style={{ ...mutedStyle, color: '#1B7A4B' }}>
           All {checked.length} allocated {checked.length === 1 ? 'portfolio is' : 'portfolios are'} within their
@@ -65,7 +65,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
   }
 
   return (
-    <div style={{ ...cardStyle, borderColor: '#C9A227' }}>
+    <div className="glass" style={{ ...cardStyle, borderColor: '#C9A227' }}>
       <h3 style={titleStyle}>Concentration</h3>
       <p style={{ ...mutedStyle, marginBottom: '12px' }}>
         {breaches.length} {breaches.length === 1 ? 'bucket sits' : 'buckets sit'} above the monitored threshold. The
@@ -109,10 +109,8 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
   );
 }
 
+/** Used with the glass class, which paints the surface. */
 const cardStyle: React.CSSProperties = {
-  background: '#FFFFFF',
-  border: '1px solid #E5E7EB',
-  borderRadius: '12px',
   padding: '20px',
   marginBottom: '24px',
 };

@@ -82,14 +82,7 @@ const HeroSection = () => {
           marginTop: '32px',
           gap: '16px'
         }}>
-            <a href="#waitlist" className="inline-flex items-center justify-center transition-all hover:opacity-90" style={{
-            backgroundColor: '#1B3A6B',
-            color: '#fff',
-            padding: '14px 32px',
-            borderRadius: '6px',
-            fontWeight: 500,
-            fontSize: '15px'
-          }}>
+            <a href="#waitlist" className="glass-btn glass-btn-primary" style={{ minHeight: '52px', padding: '14px 34px', fontSize: '15px' }}>
               Request Early Access
             </a>
           </motion.div>

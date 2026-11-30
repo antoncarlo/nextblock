@@ -19,13 +19,9 @@ import { supabase } from '@/integrations/supabase/client';
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '12px 14px',
-  borderRadius: 10,
-  border: '1px solid #E5E7EB',
   fontFamily: "'Inter', sans-serif",
   fontSize: 14,
   color: '#0F1218',
-  background: '#FFFFFF',
-  outline: 'none',
 };
 
 const labelStyle: React.CSSProperties = {
@@ -75,7 +71,7 @@ function AuthPageInner() {
 
   if (isEmailAuthenticated) {
     return (
-      <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
+      <div className="app-backdrop" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
         <div className="card-institutional" style={{ width: '100%', maxWidth: 440, padding: '36px 32px' }}>
           <p className="section-label" style={{ marginBottom: 6 }}>NextBlock account</p>
           <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
@@ -105,28 +101,19 @@ function AuthPageInner() {
             <button
               type="submit"
               disabled={savingPassword || newPassword.length === 0}
-              style={{
-                padding: '11px 22px',
-                background: savingPassword || newPassword.length === 0 ? '#94A3B8' : 'rgba(27,58,107,0.08)',
-                color: savingPassword || newPassword.length === 0 ? '#FFFFFF' : '#1B3A6B',
-                borderRadius: 50,
-                fontFamily: "'Inter', sans-serif",
-                fontSize: 13,
-                fontWeight: 600,
-                border: '1px solid rgba(27,58,107,0.25)',
-                cursor: savingPassword ? 'wait' : 'pointer',
-              }}
+              data-busy={savingPassword}
+              className="glass-btn glass-btn-secondary"
             >
               {savingPassword ? 'Saving…' : passwordSaved ? 'Update password' : 'Save password'}
             </button>
           </form>
 
-          <button
+          <button className="glass-btn glass-btn-primary"
             type="button"
             onClick={() => router.replace(redirect)}
-            style={{ width: '100%', padding: '13px 24px', background: '#1B3A6B', color: '#FFFFFF', borderRadius: 50, fontFamily: "'Inter', sans-serif", fontSize: 14, fontWeight: 600, border: 'none', cursor: 'pointer' }}
+            style={{ width: '100%' }}
           >
-            Continue to the app →
+            Continue to the app
           </button>
         </div>
       </div>
@@ -151,7 +138,7 @@ function AuthPageInner() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
+    <div className="app-backdrop" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
       <div className="card-institutional" style={{ width: '100%', maxWidth: 440, padding: '36px 32px' }}>
         <p className="section-label" style={{ marginBottom: 6 }}>NextBlock account</p>
         <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 26, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
@@ -164,7 +151,7 @@ function AuthPageInner() {
         </p>
 
         {sentTo ? (
-          <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 12, padding: '18px 16px' }}>
+          <div className="glass-note glass-note-ok" style={{ padding: '18px 18px' }}>
             <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 14, color: '#166534', margin: 0, lineHeight: 1.6 }}>
               <strong>Link sent to {sentTo}.</strong> Open it from this device to complete the
               sign-in. Check the spam folder if it doesn&rsquo;t arrive within a minute.
@@ -210,24 +197,15 @@ function AuthPageInner() {
             <button
               type="submit"
               disabled={submitting}
-              style={{
-                padding: '13px 24px',
-                background: submitting ? '#94A3B8' : '#1B3A6B',
-                color: '#FFFFFF',
-                borderRadius: 50,
-                fontFamily: "'Inter', sans-serif",
-                fontSize: 14,
-                fontWeight: 600,
-                border: 'none',
-                cursor: submitting ? 'wait' : 'pointer',
-              }}
+              data-busy={submitting}
+              className="glass-btn glass-btn-primary"
             >
               {submitting ? 'Sending…' : password ? 'Sign in' : 'Send sign-in link'}
             </button>
           </form>
         )}
 
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#9A9A9A', marginTop: 20, lineHeight: 1.6 }}>
+        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#596072', marginTop: 20, lineHeight: 1.6 }}>
           Looking for the vaults? <Link href="/app" style={{ color: '#1B3A6B', fontWeight: 600 }}>Browse without an account</Link> —
           email is only needed for applications and notifications.
         </p>

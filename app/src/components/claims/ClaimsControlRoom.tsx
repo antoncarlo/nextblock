@@ -42,7 +42,7 @@ export function ClaimsControlRoom() {
   });
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="glass">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
         <h3 className="text-sm font-semibold text-gray-900">Claims Control Room</h3>
         <div className="flex flex-wrap items-center gap-2 text-xs">

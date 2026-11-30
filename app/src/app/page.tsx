@@ -23,6 +23,7 @@ export default function HomePage() {
         )}
       </AnimatePresence>
       <motion.div
+        className="app-backdrop"
         initial={{ opacity: 0 }}
         animate={{ opacity: showIntro ? 0 : 1 }}
         transition={{ duration: 0.5 }}

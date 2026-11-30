@@ -40,7 +40,7 @@ const Footer = () => {
 
   const linkStyle = {
     fontSize: '14px',
-    color: '#8A8A8A',
+    color: '#4B5263',
     transition: 'color 0.2s ease',
   };
 
@@ -49,7 +49,7 @@ const Footer = () => {
     fontWeight: 500,
     letterSpacing: '0.1em',
     textTransform: 'uppercase' as const,
-    color: '#9A9A9A',
+    color: '#545B6B',
     marginBottom: '20px',
   };
 
@@ -65,9 +65,6 @@ const Footer = () => {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
-        style={{
-          backgroundColor: '#FFFFFF',
-        }}
       >
         {/* Decorative frieze at top */}
         <div className="relative w-full overflow-hidden">
@@ -107,7 +104,7 @@ const Footer = () => {
                 className="mb-6"
                 style={{ 
                   fontSize: '14px', 
-                  color: '#8A8A8A',
+                  color: '#4B5263',
                   lineHeight: 1.6,
                 }}
               >
@@ -138,7 +135,7 @@ const Footer = () => {
                       style={linkStyle}
                       className="hover:text-foreground"
                       onMouseEnter={(e) => e.currentTarget.style.color = '#0F1218'}
-                      onMouseLeave={(e) => e.currentTarget.style.color = '#8A8A8A'}
+                      onMouseLeave={(e) => e.currentTarget.style.color = '#4B5263'}
                     >
                       {link.label}
                     </a>
@@ -158,7 +155,7 @@ const Footer = () => {
                       style={linkStyle}
                       className="hover:text-foreground"
                       onMouseEnter={(e) => e.currentTarget.style.color = '#0F1218'}
-                      onMouseLeave={(e) => e.currentTarget.style.color = '#8A8A8A'}
+                      onMouseLeave={(e) => e.currentTarget.style.color = '#4B5263'}
                     >
                       {link.label}
                     </a>
@@ -178,7 +175,7 @@ const Footer = () => {
                       style={linkStyle}
                       className="hover:text-foreground"
                       onMouseEnter={(e) => e.currentTarget.style.color = '#0F1218'}
-                      onMouseLeave={(e) => e.currentTarget.style.color = '#8A8A8A'}
+                      onMouseLeave={(e) => e.currentTarget.style.color = '#4B5263'}
                     >
                       {link.label}
                     </a>
@@ -200,7 +197,7 @@ const Footer = () => {
           <p
             style={{
               fontSize: '12px',
-              color: '#9A9A9A',
+              color: '#545B6B',
               lineHeight: 1.7,
             }}
           >
@@ -224,7 +221,7 @@ const Footer = () => {
             <p
               style={{
                 fontSize: '13px',
-                color: '#9A9A9A',
+                color: '#545B6B',
               }}
             >
               © {COPYRIGHT_YEAR} NextBlock. All rights reserved. · <IconsCredit />
@@ -232,7 +229,7 @@ const Footer = () => {
             <p
               style={{
                 fontSize: '13px',
-                color: '#9A9A9A',
+                color: '#545B6B',
               }}
             >
               Built on Base · Secured by Ethereum

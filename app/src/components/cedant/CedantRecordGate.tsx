@@ -19,7 +19,7 @@ export function CedantRecordGate({
         type="button"
         onClick={onUnlock}
         disabled={signing}
-        className="rounded-full bg-[#1B3A6B] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+        className="text-sm glass-btn glass-btn-primary"
       >
         {signing ? 'Check your wallet…' : 'Sign to view your record'}
       </button>

@@ -53,7 +53,6 @@ const FeaturesSection = () => {
   }}>
       {/* From Silos to Liquid Marketplace Section */}
       <div className="relative overflow-hidden" style={{
-      backgroundColor: '#FFFFFF',
       minHeight: '500px'
     }}>
         {/* Section connector */}
@@ -116,25 +115,9 @@ const FeaturesSection = () => {
                   <div
                     key={card.id}
                     onClick={() => handleCardClick(index)}
-                    className="relative cursor-pointer overflow-hidden"
-                    style={{
-                      borderRadius: '16px',
-                      backdropFilter: 'blur(8px)',
-                      backgroundColor: isActive ? 'rgba(27, 58, 107, 0.06)' : 'rgba(27, 58, 107, 0.02)',
-                      opacity: isActive ? 1 : 0.85,
-                      transition: 'background-color 0.3s ease-out, opacity 0.3s ease-out'
-                    }}
+                    className="glass glass-hover glass-choice relative cursor-pointer overflow-hidden"
+                    data-selected={isActive}
                   >
-                    <div 
-                      className="absolute inset-0 border" 
-                      style={{
-                        borderRadius: '16px',
-                        borderColor: isActive ? 'rgba(27, 58, 107, 0.15)' : 'rgba(27, 58, 107, 0.08)',
-                        boxShadow: isActive ? '0 8px 32px rgba(27, 58, 107, 0.08)' : 'none',
-                        transition: 'border-color 0.3s ease-out, box-shadow 0.3s ease-out'
-                      }} 
-                    />
-                    
                     <div className="relative h-full p-5 md:p-7 flex flex-col" style={{ minHeight: '200px' }}>
                       {/* Icon */}
                       <div
@@ -156,7 +139,7 @@ const FeaturesSection = () => {
                       {/* Label */}
                       <span
                         style={{
-                          color: isActive ? '#1B3A6B' : 'rgba(27, 58, 107, 0.5)',
+                          color: isActive ? '#1B3A6B' : '#3F5580',
                           fontSize: '12px',
                           fontWeight: 500,
                           letterSpacing: '0.08em',
@@ -218,36 +201,12 @@ const FeaturesSection = () => {
 
             {/* Navigation Arrows */}
             <div className="flex justify-end gap-2 mt-6">
-              <button onClick={handlePrev} className="flex items-center justify-center transition-all duration-300" style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: 'rgba(27, 58, 107, 0.06)',
-              border: '1px solid rgba(27, 58, 107, 0.12)'
-            }} onMouseEnter={e => {
-              e.currentTarget.style.background = 'rgba(27, 58, 107, 0.12)';
-              e.currentTarget.style.borderColor = 'rgba(27, 58, 107, 0.25)';
-            }} onMouseLeave={e => {
-              e.currentTarget.style.background = 'rgba(27, 58, 107, 0.06)';
-              e.currentTarget.style.borderColor = 'rgba(27, 58, 107, 0.12)';
-            }}>
+              <button onClick={handlePrev} aria-label="Previous" className="glass-pill" style={{ width: '44px', height: '44px', padding: 0, justifyContent: 'center', cursor: 'pointer' }}>
                 <ChevronLeft size={18} style={{
                 color: 'rgba(27, 58, 107, 0.6)'
               }} />
               </button>
-              <button onClick={handleNext} className="flex items-center justify-center transition-all duration-300" style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: 'rgba(27, 58, 107, 0.06)',
-              border: '1px solid rgba(27, 58, 107, 0.12)'
-            }} onMouseEnter={e => {
-              e.currentTarget.style.background = 'rgba(27, 58, 107, 0.12)';
-              e.currentTarget.style.borderColor = 'rgba(27, 58, 107, 0.25)';
-            }} onMouseLeave={e => {
-              e.currentTarget.style.background = 'rgba(27, 58, 107, 0.06)';
-              e.currentTarget.style.borderColor = 'rgba(27, 58, 107, 0.12)';
-            }}>
+              <button onClick={handleNext} aria-label="Next" className="glass-pill" style={{ width: '44px', height: '44px', padding: 0, justifyContent: 'center', cursor: 'pointer' }}>
                 <ChevronRight size={18} style={{
                 color: 'rgba(27, 58, 107, 0.6)'
               }} />

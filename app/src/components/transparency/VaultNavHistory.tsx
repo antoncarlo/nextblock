@@ -63,7 +63,7 @@ export function VaultNavHistory({ vaults }: { vaults: VaultSnapshot[] }) {
   }, [vaultAddress]);
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
+    <div className="p-5 glass">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-gray-900">Historical NAV per share</h3>

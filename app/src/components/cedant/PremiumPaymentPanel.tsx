@@ -143,7 +143,7 @@ export function PremiumPaymentPanel({ vaultAddress }: { vaultAddress: `0x${strin
     depositReceipt.isLoading;
 
   return (
-    <section data-track-section="premium_payment" className="rounded-lg border border-gray-200 bg-white p-4">
+    <section data-track-section="premium_payment" className="p-4 glass">
       <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
         Pay premium
       </h2>
@@ -205,7 +205,7 @@ export function PremiumPaymentPanel({ vaultAddress }: { vaultAddress: `0x${strin
             type="button"
             onClick={start}
             disabled={busy || !address}
-            className="rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+            className="text-xs glass-btn glass-btn-primary glass-btn-sm"
           >
             {phase === 'approving'
               ? approvePending
@@ -225,7 +225,7 @@ export function PremiumPaymentPanel({ vaultAddress }: { vaultAddress: `0x${strin
           </button>
 
           {depositReceipt.isSuccess && (
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] text-emerald-800">
+            <span className="px-2 py-0.5 text-[10px] text-emerald-800 glass-pill">
               Premium paid ✓
             </span>
           )}

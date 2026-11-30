@@ -87,7 +87,7 @@ export function LpEligibilityControls({
       </div>
 
       {!operator && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
+        <p className="p-2 text-xs glass-note glass-note-warn">
           The connected wallet does not hold <code>KYC_OPERATOR_ROLE</code>, which the registry
           requires for both writes. Grant it that role first — <code>OWNER_ROLE</code> administers
           it, so an owner can grant it to itself.
@@ -107,7 +107,7 @@ export function LpEligibilityControls({
               setTouched('whitelist');
               whitelist.setWhitelist(account as `0x${string}`, true);
             }}
-            className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400"
+            className="text-xs glass-btn glass-btn-primary glass-btn-sm"
           >
             {e?.whitelisted ? '1. Whitelisted ✓' : '1. Add to whitelist'}
           </button>
@@ -124,7 +124,7 @@ export function LpEligibilityControls({
               );
             }}
             title={e?.whitelisted !== true ? 'Whitelist first — the registry checks both' : undefined}
-            className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400"
+            className="text-xs glass-btn glass-btn-primary glass-btn-sm"
           >
             2. Set KYC expiry (1 year)
           </button>

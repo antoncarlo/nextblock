@@ -235,6 +235,65 @@ main{min-width:0;padding-block:40px 80px;padding-inline:clamp(16px,4vw,56px)}
   .pg.next{grid-column:1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* frosted glass, as on the rest of the site */
+:root{
+  --g-fill:rgba(255,255,255,.66);
+  --g-line:rgba(255,255,255,.78);
+  --g-edge:inset 0 1px 0 rgba(255,255,255,.96),0 0 0 1px rgba(27,58,107,.09);
+  --g-shadow:0 1px 2px rgba(15,24,40,.05),0 18px 40px -26px rgba(27,58,107,.4);
+  --g-row:rgba(255,255,255,.4);
+  --g-side:rgba(255,255,255,.56);
+  --g-head:rgba(27,42,74,.88);
+  --g-wash:radial-gradient(50rem 34rem at 4% -2%,rgba(43,83,144,.2),transparent 68%),radial-gradient(42rem 32rem at 100% 16%,rgba(96,156,226,.22),transparent 66%),radial-gradient(48rem 36rem at 74% 104%,rgba(201,168,76,.15),transparent 68%);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --g-fill:rgba(30,43,78,.6);
+    --g-line:rgba(255,255,255,.12);
+    --g-edge:inset 0 1px 0 rgba(255,255,255,.1);
+    --g-shadow:0 18px 40px -24px rgba(0,0,0,.65);
+    --g-row:rgba(255,255,255,.04);
+    --g-side:rgba(20,29,51,.7);
+    --g-head:rgba(11,18,36,.86);
+    --g-wash:radial-gradient(50rem 34rem at 4% -2%,rgba(60,104,176,.24),transparent 68%),radial-gradient(42rem 32rem at 100% 16%,rgba(96,156,226,.14),transparent 66%),radial-gradient(48rem 36rem at 74% 104%,rgba(201,168,76,.1),transparent 68%);
+  }
+}
+:root[data-theme="dark"]{
+  --g-fill:rgba(30,43,78,.6);
+  --g-line:rgba(255,255,255,.12);
+  --g-edge:inset 0 1px 0 rgba(255,255,255,.1);
+  --g-shadow:0 18px 40px -24px rgba(0,0,0,.65);
+  --g-row:rgba(255,255,255,.04);
+  --g-side:rgba(20,29,51,.7);
+  --g-head:rgba(11,18,36,.86);
+  --g-wash:radial-gradient(50rem 34rem at 4% -2%,rgba(60,104,176,.24),transparent 68%),radial-gradient(42rem 32rem at 100% 16%,rgba(96,156,226,.14),transparent 66%),radial-gradient(48rem 36rem at 74% 104%,rgba(201,168,76,.1),transparent 68%);
+}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--g-wash)}
+/* the header blurs on a layer of its own, so the search results stay clean */
+.hdr{background:transparent;border-bottom-color:rgba(255,255,255,.12)}
+.hdr::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--g-head);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.menu{border-radius:999px}
+.srch input{border-radius:999px;padding-left:16px}
+.results{border-radius:18px}
+.side{background:var(--g-side)}
+.side li a{border-radius:999px;padding-inline:12px}
+.card,.pg,.tbl,.tabs,.hint{background:var(--g-fill);border:1px solid var(--g-line);border-radius:18px;box-shadow:var(--g-edge),var(--g-shadow)}
+.card{border-radius:22px}
+.card:hover,.pg:hover{border-color:var(--gold-line)}
+.card:hover{transform:translateY(-2px)}
+.card-go::after{content:none}
+.tbl tbody tr:nth-child(odd) td{background:transparent}
+.tbl tbody tr:nth-child(even) td{background:var(--g-row)}
+.hint{box-shadow:var(--g-edge),inset 3px 0 0 var(--line-2),var(--g-shadow)}
+.hint-warning{background:var(--g-fill);box-shadow:var(--g-edge),inset 3px 0 0 var(--gold),var(--g-shadow)}
+.formula code{border-radius:14px}
+@media (max-width:860px){.side{background:var(--surface)}}
+@media (prefers-reduced-transparency:reduce){
+  .side,.card,.pg,.tbl,.tabs,.hint{background:var(--surface)}
+  .hdr::before{background:var(--navy);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){.card:hover{transform:none}}
 </style>
 
 <header class="hdr">
