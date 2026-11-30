@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { AppIcon } from "@/components/shared/AppIcon";
 import { IconsCredit } from "@/components/shared/IconsCredit";
 import WaitlistSection from "./WaitlistSection";
@@ -13,13 +14,19 @@ const COPYRIGHT_YEAR = new Date().getFullYear();
 
 const Footer = () => {
   const protocolLinks = [
-    { label: "Protocol Overview", href: "#protocol-stack" },
-    { label: "Documentation", href: "/docs" },
-    { label: "Insights", href: "/blog" },
+    { label: "The Protocol", href: "/protocol" },
+    { label: "How It Works", href: "/how-it-works" },
+    { label: "The Reinsurance Market", href: "/market" },
+    { label: "For Reinsurers", href: "/reinsurers" },
+    { label: "For Syndicates", href: "/syndicates" },
+    { label: "For Liquidity Providers", href: "/liquidity-providers" },
   ];
 
   const resourceLinks = [
-    { label: "FAQ", href: "/docs#/technical/faq" },
+    { label: "Learn", href: "/learn" },
+    { label: "FAQ", href: "/faq" },
+    { label: "Documentation", href: "/docs" },
+    { label: "Insights", href: "/blog" },
   ];
 
   const legalLinks = [
@@ -93,13 +100,13 @@ const Footer = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
             {/* Column 1 - Brand */}
             <div className="lg:col-span-1">
-              <a href="#" className="inline-block mb-4">
+              <Link href="/" aria-label="NextBlock home" className="inline-block mb-4">
                 <img 
                   src={logoBlack} 
                   alt="NextBlock" 
                   style={{ height: '100px', width: 'auto' }}
                 />
-              </a>
+              </Link>
               <p 
                 className="mb-6"
                 style={{ 

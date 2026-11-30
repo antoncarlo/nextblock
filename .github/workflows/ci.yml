@@ -78,6 +78,7 @@ jobs:
           node --experimental-strip-types app/scripts/applicant-journey-smoke.ts
           node --experimental-strip-types app/scripts/icons-smoke.ts
           node --experimental-strip-types app/scripts/glass-ui-smoke.ts
+          node --experimental-strip-types app/scripts/site-pages-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build

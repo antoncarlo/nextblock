@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 const logoBlack = "/assets/logo-black.svg";
 
+// Every entry is a page of its own, not a place on the home page.
 const NAV_LINKS: { href: string; label: string }[] = [
-  { href: "#about", label: "Market" },
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#protocol-stack", label: "Protocol" },
+  { href: "/market", label: "Market" },
+  { href: "/how-it-works", label: "How It Works" },
+  { href: "/protocol", label: "Protocol" },
   { href: "/blog", label: "Insights" },
   { href: "/docs", label: "Docs" },
 ];
@@ -45,7 +46,8 @@ const Header = () => {
       >
         {/* Left: Logo — hidden on scroll (desktop); compact on mobile */}
         <motion.a
-          href="#"
+          href="/"
+          aria-label="NextBlock home"
           className="flex items-center md:absolute md:left-0"
           initial={{ opacity: 1 }}
           animate={{
