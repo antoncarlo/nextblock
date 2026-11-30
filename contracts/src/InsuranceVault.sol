@@ -397,14 +397,7 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     ///      differ by the reserves alone.
     /// @return Vault assets before claim reserves, net of unearned premium and fees
     function entryAssets() public view returns (uint256) {
-        uint256 balance = IERC20(asset()).balanceOf(address(this));
-        uint256 unearned = _totalUnearnedPremiums();
-        if (balance <= unearned) return 0;
-
-        uint256 beforeReserves = balance - unearned;
-        uint256 pending = totalPendingClaims;
-        uint256 fees = _accruedFees(beforeReserves > pending ? beforeReserves - pending : 0);
-        return beforeReserves > fees ? beforeReserves - fees : 0;
+        return _assets(true);
     }
 
     /// @notice Shares minted for a deposit of `assets`, priced before claim reserves.
@@ -428,23 +421,23 @@ contract InsuranceVault is ERC4626, Ownable, ReentrancyGuard, ProtocolRoleConsta
     ///         totalAssets = balance - unearnedPremiums - pendingClaims - accruedFees
     ///         Floors at zero, never reverts.
     function totalAssets() public view override returns (uint256) {
+        return _assets(false);
+    }
+
+    /// @dev One computation for both prices. Fees are always taken on the
+    ///      assets after reserves (the pre-fee basis that breaks the circularity);
+    ///      the result is given before or after the claim reserves. Floors at
+    ///      zero, never reverts.
+    function _assets(bool beforeReserves) internal view returns (uint256) {
         uint256 balance = IERC20(asset()).balanceOf(address(this));
         uint256 unearned = _totalUnearnedPremiums();
+        uint256 gross = balance > unearned ? balance - unearned : 0;
         uint256 pending = totalPendingClaims;
+        uint256 net = gross > pending ? gross - pending : 0;
 
-        // Compute pre-fee assets first to break circularity
-        uint256 preFeeAssets;
-        if (balance > unearned + pending) {
-            preFeeAssets = balance - unearned - pending;
-        } else {
-            return 0; // Floor at zero, never revert
-        }
-
-        uint256 fees = _accruedFees(preFeeAssets);
-        if (preFeeAssets > fees) {
-            return preFeeAssets - fees;
-        }
-        return 0;
+        uint256 fees = _accruedFees(net);
+        uint256 base = beforeReserves ? gross : net;
+        return base > fees ? base - fees : 0;
     }
 
     /// @notice Cap withdrawals at available buffer. Blocked addresses are frozen.
