@@ -80,6 +80,8 @@ contract RedemptionQueueTest is Test {
         queue = new RedemptionQueue(address(roles), address(vault), EPOCH);
         // The queue custodies escrowed nbUSDC: register it as an approved venue.
         compliance.setApprovedVenue(address(queue), true);
+        // Bound to its vault, as the deploy does: who gives notice is served first.
+        compliance.setExitQueue(address(vault), address(queue));
         vm.stopPrank();
 
         // Fund the LP and deposit to obtain nbUSDC shares.

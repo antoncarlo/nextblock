@@ -94,6 +94,7 @@ abstract contract AuditFixture is Test {
 
         queue = new RedemptionQueue(address(roles), address(vault), 7 days);
         compliance.setApprovedVenue(address(queue), true);
+        compliance.setExitQueue(address(vault), address(queue));
 
         address[2] memory lps = [lpA, lpB];
         for (uint256 i = 0; i < lps.length; i++) {

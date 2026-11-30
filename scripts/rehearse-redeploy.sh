@@ -155,6 +155,8 @@ CM="$("$CAST" call "$VAULT" "claimManager()(address)" --rpc-url "$RPC")"
 if [ "$CM" != "0x0000000000000000000000000000000000000000" ]; then ok "the vault has a claim manager bound ($CM)"; else die "the vault has no claim manager"; fi
 eq "the redemption queue is an approved venue" \
    "$("$CAST" call "$COMPLIANCE" "approvedVenue(address)(bool)" "$QUEUE" --rpc-url "$RPC")" true
+eq "the vault serves its redemption queue first" \
+   "$(lcase "$("$CAST" call "$COMPLIANCE" "exitQueue(address)(address)" "$VAULT" --rpc-url "$RPC")")" "$(lcase "$QUEUE")"
 
 step "4b. the lending layer, added to the generation that is already deployed"
 export FEE_RECIPIENT="$SAFE"

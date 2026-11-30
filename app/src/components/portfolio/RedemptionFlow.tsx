@@ -5,7 +5,8 @@ import { useAccount, useChainId, useReadContract, useWriteContract, useWaitForTr
 import { parseUnits, formatUnits } from 'viem';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
 import { useLpPositions, type LpPosition } from '@/hooks/useLpPositions';
-import { REDEMPTION_QUEUE_ABI, REDEMPTION_CHAIN_ID } from '@/config/redemption';
+import { REDEMPTION_QUEUE_ABI, REDEMPTION_CHAIN_ID, describeQueueRefusal } from '@/config/redemption';
+import { ExitHoldNotice, useExitHold } from '@/components/deposit/ExitHoldNotice';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import { formatUSDC, shortenAddress } from '@/lib/formatting';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
@@ -64,6 +65,9 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
 
   const isQueueVault =
     !!q.available && !!q.vault && !!activeAddress && q.vault.toLowerCase() === activeAddress.toLowerCase();
+
+  // Why nothing may leave the chosen vault right now, when that is the case.
+  const hold = useExitHold(activeAddress);
 
   const heldShares = active?.shares ?? 0n;
   const instantRedeemable = active?.instantRedeemable ?? 0n;
@@ -175,8 +179,9 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
             {fmtShares(q.openEpochRequested)} {SHARE_SYMBOL} queued
           </p>
           <p className="mt-1 text-xs text-gray-600">
-            Settles at the end of the current {noticeDays}-day window, pro-rata with every other
-            exiting LP. You will be able to collect the USDC here once it settles.
+            {hold.held && isQueueVault
+              ? 'Withdrawals from this vault are on hold, so the window waits. Your request keeps its place and settles as soon as they reopen, pro-rata with every other exiting LP.'
+              : `Settles at the end of the current ${noticeDays}-day window, pro-rata with every other exiting LP. You will be able to collect the USDC here once it settles.`}
           </p>
         </div>
       )}
@@ -199,6 +204,10 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
           zero. Nothing is offered here until it responds.
         </p>
       )}
+
+      <div className="mb-4 empty:hidden">
+        <ExitHoldNotice hold={hold} />
+      </div>
 
       {/* Step 1 — amount */}
       <StepRow n={1} active={step === 1} done={step > 1} label="How much do you want to withdraw?" />
@@ -261,6 +270,10 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
               buffer, so it joins the current window and settles pro-rata at close — the same
               fraction for everyone, which is what prevents a first-come run on the vault. Any
               unsettled remainder comes back to you as {SHARE_SYMBOL}.
+              {hold.held && ' The window is settled once withdrawals from this vault reopen.'}
+              {!hold.held &&
+                hold.servedFirst &&
+                ' Requests in the window are served before immediate withdrawals.'}
             </>
           )}
         </div>
@@ -414,6 +427,8 @@ function VaultPicker({
 
 /** Wallet errors are unreadable; map the ones we can explain. */
 function humanizeError(message: string): string {
+  const refusal = describeQueueRefusal(message);
+  if (refusal) return refusal;
   if (/gas limit|intrinsic gas|estimate/i.test(message)) {
     return 'The network refused to simulate this transaction, which usually means it would fail on-chain. Nothing was sent and no funds moved.';
   }

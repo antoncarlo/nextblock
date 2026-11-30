@@ -81,6 +81,25 @@ contract RedemptionKeeperTest is Test {
         assertEq(uint256(reason2), uint256(RedemptionKeeper.SkipReason.NO_REQUESTS), "next epoch empty");
     }
 
+    /// @notice While the vault lets no capital out the keeper waits: settling
+    ///         would revert, and the epoch keeps its place.
+    function test_keeper_skips_whileExitsAreHeld() public {
+        _lpRequestAll();
+        vm.warp(block.timestamp + 7 days + 1);
+
+        vm.prank(ANVIL_DEPLOYER); // holds SENTINEL_ROLE on the single-key staging deploy
+        compliance.setVaultPaused(address(vault), true);
+        (bool settled, RedemptionKeeper.SkipReason reason) = keeper.settleIfDue(address(queue), ANVIL_PK);
+        assertFalse(settled, "held");
+        assertEq(uint256(reason), uint256(RedemptionKeeper.SkipReason.EXITS_HELD), "exits held");
+
+        vm.prank(ANVIL_DEPLOYER);
+        compliance.setVaultPaused(address(vault), false);
+        (settled, reason) = keeper.settleIfDue(address(queue), ANVIL_PK);
+        assertTrue(settled, "settles once reopened");
+        assertEq(uint256(reason), uint256(RedemptionKeeper.SkipReason.NONE));
+    }
+
     function _lpRequestAll() internal {
         uint256 shares = vault.balanceOf(lp);
         vm.startPrank(lp);

@@ -234,11 +234,25 @@ cast call <navOracle> "vaultFeedPaused(address)(bool)" <vault> --rpc-url $RPC
 cast call <portfolioRegistry> "getPortfolio(uint256)" <id> --rpc-url $RPC   # status enum: 4 = PAUSED
 cast call <complianceRegistry> "vaultPaused(address)(bool)" <vault> --rpc-url $RPC   # next generation only
 cast call <claimManager> "exitsHeld(address)(bool)" <vault> --rpc-url $RPC       # next generation only: true while a claim holds the exits
+cast call <complianceRegistry> "exitQueue(address)(address)" <vault> --rpc-url $RPC  # next generation only: the queue the vault serves first
 ```
 
 Criteria to pause: stale or deviating NAV beyond policy, suspicious claim
 pattern, adapter misbehavior, compliance emergency. Pausing is preferred
 over waiting: it cannot move funds and is reversible by the same role.
+
+What a pause or a claim hold does to the keepers (next generation). The
+redemption keeper skips a matured epoch while the vault lets no capital out
+(skip reason `EXITS_HELD`) and settles it on the first run after the exits
+reopen: the Liquidity Providers in that epoch keep their place. The claims
+keeper skips an approved claim whose vault is paused or whose payee is
+blocked, and pays it on the first run after. Neither needs a manual restart.
+
+The redemption queue is bound to its vault by the deploy script
+(`ComplianceRegistry.setExitQueue`, OWNER_ROLE). A queue that is not bound
+takes no requests. While it holds queued shares, the vault keeps for it the
+part of the buffer those shares are worth, so a direct withdrawal can take
+only the rest.
 
 Communication template: "A protective pause was activated on <component>
 at <time> (UTC) by the protocol Sentinel following <signal>. Deposits and

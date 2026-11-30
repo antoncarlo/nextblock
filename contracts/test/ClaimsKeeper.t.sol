@@ -182,6 +182,38 @@ contract ClaimsKeeperTest is Test {
         assertEq(uint8(claimManager.getClaim(claimId).status), uint8(ClaimManager.ClaimStatus.APPROVED));
     }
 
+    /// @notice A blocked payee is skipped, not paid, and does not stop the sweep.
+    function test_sweep_skipsBlockedPayee_thenPaysOnceUnblocked() public {
+        uint256 claimId = _toApproved(CLAIM_50K);
+        vm.prank(sentinel);
+        compliance.setBlocked(cedant, true);
+
+        (uint256 executed,) = keeper.sweep(address(claimManager), address(bordereau), keeperPk, keeper.MAX_ACTIONS());
+        assertEq(executed, 0, "blocked payee untouched");
+        assertEq(uint8(claimManager.getClaim(claimId).status), uint8(ClaimManager.ClaimStatus.APPROVED));
+
+        vm.prank(sentinel);
+        compliance.setBlocked(cedant, false);
+        (executed,) = keeper.sweep(address(claimManager), address(bordereau), keeperPk, keeper.MAX_ACTIONS());
+        assertEq(executed, 1, "paid once unblocked");
+    }
+
+    /// @notice A paused vault pays no claim: the sweep waits instead of reverting.
+    function test_sweep_skipsPausedVault_thenPaysOnceUnpaused() public {
+        uint256 claimId = _toApproved(CLAIM_50K);
+        vm.prank(sentinel);
+        compliance.setVaultPaused(address(vault), true);
+
+        (uint256 executed,) = keeper.sweep(address(claimManager), address(bordereau), keeperPk, keeper.MAX_ACTIONS());
+        assertEq(executed, 0, "paused vault untouched");
+        assertEq(uint8(claimManager.getClaim(claimId).status), uint8(ClaimManager.ClaimStatus.APPROVED));
+
+        vm.prank(sentinel);
+        compliance.setVaultPaused(address(vault), false);
+        (executed,) = keeper.sweep(address(claimManager), address(bordereau), keeperPk, keeper.MAX_ACTIONS());
+        assertEq(executed, 1, "paid once unpaused");
+    }
+
     function test_sweep_skipsNonApprovedStatuses() public {
         vm.prank(cedant);
         claimManager.submitClaim(address(vault), pid, CLAIM_50K, ClaimManager.ClaimType.NON_PARAMETRIC, EVIDENCE);

@@ -49,6 +49,11 @@ contract RedemptionQueueHandler is Test {
     uint256 public ghost_settledAssets;
     /// @dev Cumulative USDC ever paid out by the queue to LPs via claim().
     uint256 public ghost_totalPaid;
+    /// @dev Cumulative USDC taken by LPs who called the vault directly.
+    uint256 public ghost_directExited;
+    /// @dev Direct exits after which the queue could redeem less than before
+    ///      them. Must stay zero: who gave notice is served first (review N-04).
+    uint256 public ghost_queueShortchanged;
 
     struct HandlerConfig {
         InsuranceVault vault;
@@ -130,6 +135,23 @@ contract RedemptionQueueHandler is Test {
         ghost_totalPaid += paid;
     }
 
+    /// @dev An LP skips the queue and calls the vault. It may take only what the
+    ///      queue is not waiting for, so what the queue could redeem before the
+    ///      exit it can still redeem after it (2 wei of rounding allowed).
+    function directExit(uint256 actorSeed, uint256 amountSeed) external {
+        address lp = lps[actorSeed % lps.length];
+        uint256 max = vault.maxWithdraw(lp);
+        if (max == 0) return;
+        uint256 amount = bound(amountSeed, 1, max);
+        uint256 forTheQueue = vault.maxWithdraw(address(queue));
+
+        vm.prank(lp);
+        vault.withdraw(amount, lp, lp);
+
+        ghost_directExited += amount;
+        if (vault.maxWithdraw(address(queue)) + 2 < forTheQueue) ghost_queueShortchanged += 1;
+    }
+
     // --- Allocator / keeper actions ---
 
     /// @dev Drain free buffer through the legitimate portfolio gate to force
@@ -193,8 +215,9 @@ contract RedemptionQueueHandler is Test {
 
 /// @title RedemptionQueueInvariantTest
 /// @notice Layer-2: cross-module invariants for the periodic-window queue.
-///         Drives multi-LP sequences of deposit / request / allocate /
-///         warp+settle / claim and asserts global accounting properties.
+///         Drives multi-LP sequences of deposit / request / direct exit /
+///         allocate / warp+settle / claim and asserts global accounting
+///         properties.
 /// forge-config: default.invariant.runs = 64
 /// forge-config: default.invariant.depth = 48
 /// forge-config: default.invariant.fail-on-revert = true
@@ -258,6 +281,8 @@ contract RedemptionQueueInvariantTest is Test {
 
         queue = new RedemptionQueue(address(protocolRoles), address(vault), EPOCH);
         compliance.setApprovedVenue(address(queue), true);
+        // Bound to its vault, as the deploy does: who gives notice is served first.
+        compliance.setExitQueue(address(vault), address(queue));
         vm.stopPrank();
 
         // 3 LPs whitelisted + pre-funded for richer fuzz sequences.
@@ -297,17 +322,18 @@ contract RedemptionQueueInvariantTest is Test {
         );
 
         targetContract(address(handler));
-        // Restrict the fuzzer to the 6 handler actions. Without this, Foundry
+        // Restrict the fuzzer to the 7 handler actions. Without this, Foundry
         // also picks selectors inherited from forge-std/Test (e.g. `bound`,
         // `assume`), which can revert on unconstrained random inputs and trip
         // fail_on_revert = true.
-        bytes4[] memory sels = new bytes4[](6);
+        bytes4[] memory sels = new bytes4[](7);
         sels[0] = RedemptionQueueHandler.deposit.selector;
         sels[1] = RedemptionQueueHandler.request.selector;
         sels[2] = RedemptionQueueHandler.claim.selector;
         sels[3] = RedemptionQueueHandler.allocate.selector;
         sels[4] = RedemptionQueueHandler.deallocate.selector;
         sels[5] = RedemptionQueueHandler.warpAndSettle.selector;
+        sels[6] = RedemptionQueueHandler.directExit.selector;
         targetSelector(StdInvariant.FuzzSelector({addr: address(handler), selectors: sels}));
     }
 
@@ -388,5 +414,12 @@ contract RedemptionQueueInvariantTest is Test {
     ///         physically holds. Sanity check for the NAV formula.
     function invariant_totalAssetsSafe() public view {
         assertLe(vault.totalAssets(), usdc.balanceOf(address(vault)), "totalAssets > balance");
+    }
+
+    /// @notice An LP who skips the queue never takes what the queue is waiting
+    ///         for: after any direct exit the queue can redeem what it could
+    ///         redeem before it (review N-04).
+    function invariant_directExitsNeverShortchangeTheQueue() public view {
+        assertEq(handler.ghost_queueShortchanged(), 0, "a direct exit took what the queue was waiting for");
     }
 }

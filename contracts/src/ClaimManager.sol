@@ -185,6 +185,8 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     error ClaimManager__ApprovedAmountInvalid(uint256 approvedAmount, uint256 requestedAmount);
     /// @notice The named vault never took on this portfolio's risk, so it cannot pay for it.
     error ClaimManager__VaultDoesNotUnderwrite(address vault, uint256 portfolioId);
+    /// @notice The Sentinel has blocked the payee: the claim is not paid while the block stands.
+    error ClaimManager__PayeeBlocked(address payee);
     /// @notice The portfolio is not enabled for parametric claims.
     error ClaimManager__ParametricNotEnabled(uint256 portfolioId);
     /// @notice Approving this claim would take the portfolio's claims past its cover.
@@ -503,6 +505,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         Claim storage c = _getClaim(claimId);
         if (c.status != ClaimStatus.APPROVED) revert ClaimManager__InvalidStatus(claimId, c.status);
         if (c.frozen) revert ClaimManager__ClaimFrozenError(claimId);
+        // The payee is checked again when it is paid, not only when it filed
+        // (review N-09): a blocked address receives no USDC.
+        if (InsuranceVault(c.vault).complianceRegistry().isBlocked(c.claimant)) {
+            revert ClaimManager__PayeeBlocked(c.claimant);
+        }
 
         // SECURITY: status flips BEFORE the external payout call (CEI),
         // making double payout impossible.

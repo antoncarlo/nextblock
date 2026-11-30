@@ -1188,6 +1188,17 @@
   },
   {
     "type": "error",
+    "name": "ClaimManager__PayeeBlocked",
+    "inputs": [
+      {
+        "name": "payee",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "ClaimManager__PortfolioNotClaimable",
     "inputs": [
       {

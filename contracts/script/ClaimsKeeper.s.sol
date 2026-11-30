@@ -6,6 +6,8 @@ import {console2} from "forge-std/console2.sol";
 
 import {ClaimManager} from "../src/ClaimManager.sol";
 import {BordereauOracle} from "../src/BordereauOracle.sol";
+import {IComplianceRegistry} from "../src/ComplianceRegistry.sol";
+import {InsuranceVault} from "../src/InsuranceVault.sol";
 
 /// @title ClaimsKeeper
 /// @author Anton Carlo Santoro
@@ -52,6 +54,10 @@ contract ClaimsKeeper is Script {
             ClaimManager.Claim memory c = claimManager.getClaim(id);
             // Mirror executeClaim's own preconditions so a sweep never reverts.
             if (c.status != ClaimManager.ClaimStatus.APPROVED || c.frozen) continue;
+            // A paused vault pays nothing and a blocked payee is paid nothing:
+            // both wait, and neither may stop the claims behind them.
+            IComplianceRegistry compliance = InsuranceVault(c.vault).complianceRegistry();
+            if (compliance.vaultPaused(c.vault) || compliance.isBlocked(c.claimant)) continue;
             vm.broadcast(pk);
             claimManager.executeClaim(id);
             executedClaims++;

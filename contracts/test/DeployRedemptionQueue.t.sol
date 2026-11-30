@@ -38,6 +38,8 @@ contract DeployRedemptionQueueTest is Test {
         // Venue approved so the queue may custody escrowed nbRV.
         ComplianceRegistry compliance = deploy.stack().compliance();
         assertTrue(compliance.approvedVenue(address(queue)), "venue not approved");
+        // The vault is bound to it: who gives notice is served before who skips it.
+        assertEq(compliance.exitQueue(address(deploy.stack().vault())), address(queue), "vault not bound to its queue");
 
         // The allocator bot (deployer on staging) can settle: it holds ALLOCATOR_ROLE.
         ProtocolRoles roles = deploy.stack().protocolRoles();
@@ -65,6 +67,11 @@ contract DeployRedemptionQueueTest is Test {
 
         ProtocolRoles roles = deploy.stack().protocolRoles();
         assertTrue(deploy.stack().compliance().approvedVenue(address(deploy.queue())), "venue not approved");
+        assertEq(
+            deploy.stack().compliance().exitQueue(address(deploy.stack().vault())),
+            address(deploy.queue()),
+            "vault not bound to its queue"
+        );
 
         // Each named holder has exactly its role...
         assertTrue(roles.hasRole(roles.OWNER_ROLE(), cfg.owner), "owner");
