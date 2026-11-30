@@ -495,6 +495,9 @@ export default function ApplyPage() {
               {/* Insurance Company Card */}
               {/* A button centres its content: these cards read from the top. */}
               <button
+                type="button"
+                aria-label="Apply as a Reinsurer"
+                aria-describedby="role-reinsurer-summary"
                 onClick={() => { setRole('insurance'); setStep('form'); }}
                 className="glass glass-hover flex flex-col items-stretch justify-start"
                 data-selected={role === 'insurance'}
@@ -506,18 +509,18 @@ export default function ApplyPage() {
                   </div>
                   <div>
                     <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Reinsurer</p>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>Cedant — cedes &amp; tokenizes risk</p>
+                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>Cedes reinsurance portfolios</p>
                   </div>
                 </div>
-                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
+                <p id="role-reinsurer-summary" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
                   Cede a reinsurance portfolio to a Syndicate-managed vault. Submit the portfolio and its documents, pay ceded premium in USDC, and access institutional capacity.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[
                     'Submit reinsurance portfolios for Syndicate review',
-                    'Register and tokenize policy portfolios',
-                    'Deposit premiums and manage claims',
-                    'Access co-insurance liquidity',
+                    'Attach the bordereau and treaty, kept confidential',
+                    'Pay ceded premium in USDC and file claims',
+                    'Access institutional underwriting capacity',
                   ].map((f) => (
                     <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
@@ -530,6 +533,9 @@ export default function ApplyPage() {
 
               {/* Syndicate Card */}
               <button
+                type="button"
+                aria-label="Apply as a Syndicate"
+                aria-describedby="role-syndicate-summary"
                 onClick={() => { setRole('syndicate manager'); setStep('form'); }}
                 className="glass glass-hover flex flex-col items-stretch justify-start"
                 data-selected={role === 'syndicate manager'}
@@ -544,15 +550,15 @@ export default function ApplyPage() {
                     <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>Underwriting manager of a vault</p>
                   </div>
                 </div>
-                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Design and deploy insurance risk strategies. Syndicates set vault parameters, select policies, and manage capital allocation for institutional investors.
+                <p id="role-syndicate-summary" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
+                  Manage a vault as its underwriting manager. A Syndicate sets the terms of its vault, decides which ceded portfolios it backs, and directs its capacity within the limits of the protocol.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[
-                    'Deploy custom reinsurance vault strategies',
-                    'Set risk parameters and allocation',
-                    'Earn management fees on AUM',
-                    'Build track record on-chain',
+                    'Create a vault and publish its terms',
+                    'Review, approve and activate ceded portfolios',
+                    'Earn the management fee of the vault',
+                    'Build an underwriting record on-chain',
                   ].map((f) => (
                     <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
@@ -565,6 +571,9 @@ export default function ApplyPage() {
 
               {/* Institutional Liquidity Provider Card */}
               <button
+                type="button"
+                aria-label="Apply as an Institutional Liquidity Provider"
+                aria-describedby="role-lp-summary"
                 onClick={() => { setRole('lp'); setStep('form'); }}
                 className="glass glass-hover flex flex-col items-stretch justify-start"
                 data-selected={role === 'lp'}
@@ -579,15 +588,15 @@ export default function ApplyPage() {
                     <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>LP — qualified institutional investor</p>
                   </div>
                 </div>
-                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Provide capital to tokenized reinsurance vaults. Deposit USDC, receive restricted nbUSDC shares, and earn reinsurance-backed yield with on-chain NAV.
+                <p id="role-lp-summary" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
+                  Provide capital to Syndicate-managed reinsurance vaults. Deposit USDC, receive restricted nbUSDC shares, and earn the premium the vault earns, net of claims and fees.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[
                     'Deposit USDC into institutional vaults',
-                    'Hold restricted nbUSDC shares (ERC-3643)',
-                    'Earn reinsurance premium yield (UPR-based NAV)',
-                    'Redeem within buffer / via redemption queue',
+                    'Hold nbUSDC shares, restricted to whitelisted wallets',
+                    'Earn premium as it is earned over each coverage period',
+                    'Redeem within the buffer or through the redemption queue',
                   ].map((f) => (
                     <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
