@@ -2,11 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useAccount } from 'wagmi';
-import {
-  ChevronRight, Plus, Settings, TrendingUp, Shield, AlertTriangle,
-  BarChart2, Users, FileText, Zap, Lock, CheckCircle2, Clock,
-  ArrowUpRight, Edit3, Trash2, Eye, PauseCircle, PlayCircle,
-} from 'lucide-react';
+import { ChevronRight, Plus, Settings, TrendingUp, BarChart2, Users, Lock, ArrowUpRight, Eye } from 'lucide-react';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { useVaultAddresses } from '@/hooks/useVaultData';
 import { useLensVaultDashboards, LensDataStatus } from '@/hooks/useNextBlockLens';
@@ -16,124 +12,18 @@ import { PremiumRoutePanel } from '@/components/portfolio/PremiumRoutePanel';
 import { CurationBook } from '@/components/syndicate/CurationBook';
 import { formatUSDC } from '@/lib/formatting';
 
-// Strategy templates available to syndicates
-const STRATEGY_TEMPLATES = [
-  {
-    id: 'conservative-reinsurance',
-    name: 'Conservative Reinsurance',
-    category: 'Low Risk',
-    categoryColor: '#047857',
-    description: 'Off-chain reinsurance portfolio with admin-verified claims. Ideal for traditional lines: property, liability, marine. High buffer ratio (25–35%), low management fee.',
-    bufferRange: '25–35%',
-    feeRange: '0.3–0.8%',
-    apyRange: '4–8%',
-    verificationTypes: ['Admin'],
-    suitableFor: ['Licensed Reinsurers', 'Traditional Insurers'],
-    icon: Shield,
-    color: '#047857',
-    bg: 'rgba(4,120,87,0.06)',
-  },
-  {
-    id: 'balanced-diversified',
-    name: 'Balanced Diversified',
-    category: 'Moderate Risk',
-    categoryColor: '#B45309',
-    description: 'Full-spectrum diversification across all three verification paths. Mix of on-chain parametric, oracle-verified and admin-settled policies. Standard buffer (15–25%).',
-    bufferRange: '15–25%',
-    feeRange: '0.8–1.5%',
-    apyRange: '8–13%',
-    verificationTypes: ['Automatic', 'Oracle', 'Admin'],
-    suitableFor: ['Asset Managers', 'Multi-line Insurers'],
-    icon: BarChart2,
-    color: '#B45309',
-    bg: 'rgba(180,83,9,0.06)',
-  },
-  {
-    id: 'parametric-oracle',
-    name: 'Parametric Oracle',
-    category: 'Moderate Risk',
-    categoryColor: '#B45309',
-    description: 'Oracle-verified parametric insurance only. Automated settlement via Chainlink or custom data feeds. Weather, flight delay, commodity price triggers.',
-    bufferRange: '15–20%',
-    feeRange: '1.0–1.8%',
-    apyRange: '9–13%',
-    verificationTypes: ['Oracle'],
-    suitableFor: ['Parametric Specialists', 'InsurTech'],
-    icon: Zap,
-    color: '#1D4ED8',
-    bg: 'rgba(29,78,216,0.06)',
-  },
-  {
-    id: 'crypto-native',
-    name: 'Crypto-Native Shield',
-    category: 'Higher Risk',
-    categoryColor: '#C2410C',
-    description: 'Automatic on-chain claims only. Smart contract exploit coverage, protocol hack insurance, bridge failure protection. Fully automated settlement.',
-    bufferRange: '10–15%',
-    feeRange: '1.2–2.0%',
-    apyRange: '10–14%',
-    verificationTypes: ['Automatic'],
-    suitableFor: ['DeFi Specialists', 'Crypto-native Funds'],
-    icon: Shield,
-    color: '#7C3AED',
-    bg: 'rgba(124,58,237,0.06)',
-  },
-  {
-    id: 'catastrophe-specialty',
-    name: 'Catastrophe & Specialty',
-    category: 'High Risk',
-    categoryColor: '#B91C1C',
-    description: 'Catastrophe-focused with specialty lines. Hurricane, earthquake, flood parametric triggers combined with admin-verified specialty coverage. High APY potential.',
-    bufferRange: '8–15%',
-    feeRange: '1.5–2.5%',
-    apyRange: '14–18%',
-    verificationTypes: ['Oracle', 'Admin'],
-    suitableFor: ['Cat Bond Specialists', 'Reinsurers'],
-    icon: AlertTriangle,
-    color: '#B91C1C',
-    bg: 'rgba(185,28,28,0.06)',
-  },
-  {
-    id: 'custom',
-    name: 'Custom Strategy',
-    category: 'Custom',
-    categoryColor: '#1B3A6B',
-    description: 'Design your own strategy from scratch. Full control over buffer ratio, management fee, verification paths, and policy allocation weights.',
-    bufferRange: 'Custom',
-    feeRange: 'Custom',
-    apyRange: 'Custom',
-    verificationTypes: ['Automatic', 'Oracle', 'Admin'],
-    suitableFor: ['All Syndicates'],
-    icon: Settings,
-    color: '#1B3A6B',
-    bg: 'rgba(27,58,107,0.06)',
-  },
-];
-
-type TabId = 'overview' | 'strategies' | 'new-strategy' | 'policies' | 'performance';
+type TabId = 'overview' | 'vaults' | 'performance';
 
 export default function CuratorDashboardPage() {
   const { address, isConnected } = useAccount();
   const [activeTab, setActiveTab] = useState<TabId>('overview');
-  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
-  const [strategyStep, setStrategyStep] = useState<1 | 2 | 3>(1);
-  const [strategyForm, setStrategyForm] = useState({
-    name: '',
-    tokenSymbol: '',
-    bufferBps: '2000',
-    feeBps: '100',
-    jurisdiction: '',
-    description: '',
-    verificationTypes: ['permissionless'],
-  });
-
   // ON-CHAIN authorization (ProtocolRoles): Syndicate, Cedant or Owner.
   const access = useProtocolAccess();
   const isSyndicateManager =
     access.status === 'onchain' && (access.isCurator || access.isCedant || access.isOwner);
 
   // Canonical curator vaults: factory enumeration + NextBlockLens dashboards,
-  // filtered by the connected manager. No mock strategies: when the lens has
+  // filtered by the connected manager. Nothing is filled in: when the lens has
   // nothing for this address the dashboard says so instead of inventing data.
   const { data: vaultAddresses } = useVaultAddresses();
   const { data: dashReads } = useLensVaultDashboards(vaultAddresses);
@@ -179,7 +69,7 @@ export default function CuratorDashboardPage() {
             <Lock size={32} color="#C2410C" style={{ marginBottom: '16px' }} />
             <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '22px', color: '#1B3A6B', marginBottom: '12px' }}>Syndicate Access Required</h2>
             <p style={{ fontSize: '14px', color: '#5A5A5A', lineHeight: '1.7', marginBottom: '24px' }}>
-              This dashboard is reserved for KYC-verified syndicates. Apply to become a Syndicate to access strategy creation and vault management tools.
+              This dashboard is reserved for KYC-verified syndicates. Apply to become a Syndicate to create vaults and review ceded portfolios.
             </p>
             <Link className="glass-btn glass-btn-primary glass-btn-sm" href="/app/apply" style={{ alignItems: 'center', gap: '8px' }}>
               Apply as Syndicate
@@ -192,9 +82,7 @@ export default function CuratorDashboardPage() {
 
   const tabs: { id: TabId; label: string; icon: React.ElementType }[] = [
     { id: 'overview', label: 'Overview', icon: BarChart2 },
-    { id: 'strategies', label: 'My Strategies', icon: TrendingUp },
-    { id: 'new-strategy', label: '+ New Strategy', icon: Plus },
-    { id: 'policies', label: 'Policy Pool', icon: FileText },
+    { id: 'vaults', label: 'My vaults', icon: TrendingUp },
     { id: 'performance', label: 'Performance', icon: TrendingUp },
   ];
 
@@ -279,9 +167,9 @@ export default function CuratorDashboardPage() {
             <div className="glass" style={{ overflow: 'hidden', marginBottom: '24px' }}>
               <div style={{ padding: '20px 24px', borderBottom: '1px solid #E8E4DC', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#1B3A6B', margin: 0 }}>Active Vaults</h3>
-                <button className="glass-btn glass-btn-primary glass-btn-sm" onClick={() => setActiveTab('new-strategy')} style={{ alignItems: 'center', gap: '6px' }}>
-                  <Plus size={13} /> New Strategy
-                </button>
+                <Link className="glass-btn glass-btn-primary glass-btn-sm" href="/app/create-vault" style={{ alignItems: 'center', gap: '6px' }}>
+                  <Plus size={13} /> Create a vault
+                </Link>
               </div>
               {myVaults.length === 0 && (
                 <div style={{ padding: '24px', fontSize: '13px', color: '#8A8A8A' }}>
@@ -322,33 +210,31 @@ export default function CuratorDashboardPage() {
             {/* Quick actions */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '16px' }}>
               {[
-                { icon: Plus, title: 'Create New Strategy', desc: 'Deploy a new insurance vault with a custom or template-based strategy.', action: () => setActiveTab('new-strategy'), cta: 'Start' },
-                { icon: FileText, title: 'Register Policy', desc: 'Add a new insurance policy to the PolicyRegistry and allocate it to a vault.', action: () => setActiveTab('policies'), cta: 'Register' },
-                { icon: Users, title: 'View All Syndicates', desc: 'Browse the full list of verified syndicates and their vault strategies.', action: null, href: '/app/syndicates', cta: 'Browse' },
+                { icon: Plus, title: 'Create a vault', desc: 'Set the name, the liquidity buffer and the management fee, and deploy the vault as its own contract.', href: '/app/create-vault', cta: 'Start' },
+                ...(myVaults.length > 0
+                  ? [{ icon: Settings, title: 'Lines and premium route', desc: 'Bind an approved portfolio to your vault and follow the lines the Allocator writes on it.', href: `/app/vault/${myVaults[0].vault}/manage`, cta: 'Open' }]
+                  : []),
+                { icon: Users, title: 'View all Syndicates', desc: 'Browse the Syndicates and the vaults they curate.', href: '/app/syndicates', cta: 'Browse' },
               ].map(item => (
                 <div className="glass" key={item.title} style={{ padding: '24px' }}>
                   <item.icon size={20} color="#1B3A6B" style={{ marginBottom: '12px' }} />
                   <div style={{ fontSize: '14px', fontWeight: 600, color: '#1B3A6B', marginBottom: '6px' }}>{item.title}</div>
                   <div style={{ fontSize: '12px', color: '#8A8A8A', lineHeight: '1.5', marginBottom: '16px' }}>{item.desc}</div>
-                  {item.href ? (
-                    <Link href={item.href} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline', textUnderlineOffset: 3 }}>{item.cta}</Link>
-                  ) : (
-                    <button onClick={item.action!} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline', textUnderlineOffset: 3 }}>{item.cta}</button>
-                  )}
+                  <Link href={item.href} style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline', textUnderlineOffset: 3 }}>{item.cta}</Link>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* MY STRATEGIES TAB */}
-        {activeTab === 'strategies' && (
+        {/* MY VAULTS TAB */}
+        {activeTab === 'vaults' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '24px', color: '#1B3A6B', margin: 0 }}>My Strategies</h2>
-              <button className="glass-btn glass-btn-primary glass-btn-sm" onClick={() => setActiveTab('new-strategy')} style={{ alignItems: 'center', gap: '6px' }}>
-                <Plus size={14} /> New Strategy
-              </button>
+              <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '24px', color: '#1B3A6B', margin: 0 }}>My vaults</h2>
+              <Link className="glass-btn glass-btn-primary glass-btn-sm" href="/app/create-vault" style={{ alignItems: 'center', gap: '6px' }}>
+                <Plus size={14} /> Create a vault
+              </Link>
             </div>
             {myVaults.length === 0 && (
               <div className="glass" style={{ padding: '24px', fontSize: '13px', color: '#8A8A8A' }}>
@@ -394,285 +280,6 @@ export default function CuratorDashboardPage() {
           </div>
         )}
 
-        {/* NEW STRATEGY TAB */}
-        {activeTab === 'new-strategy' && (
-          <div>
-            <div style={{ marginBottom: '32px' }}>
-              <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '28px', color: '#1B3A6B', margin: '0 0 8px' }}>Create New Strategy</h2>
-              <p style={{ fontSize: '14px', color: '#8A8A8A', margin: 0 }}>Choose a strategy template or build a custom one. Each strategy deploys a new ERC-4626 vault via VaultFactory.</p>
-            </div>
-
-            {/* Step indicator */}
-            <div className="glass" style={{ display: 'flex', gap: '0', marginBottom: '32px', overflow: 'hidden' }}>
-              {[
-                { n: 1, label: 'Choose Template' },
-                { n: 2, label: 'Configure Parameters' },
-                { n: 3, label: 'Review & Deploy' },
-              ].map((s, i) => (
-                <div key={s.n} style={{ flex: 1, padding: '16px 20px', borderRight: i < 2 ? '1px solid #E8E4DC' : 'none', backgroundColor: strategyStep === s.n ? 'rgba(27,58,107,0.04)' : 'transparent' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: strategyStep > s.n ? '#047857' : strategyStep === s.n ? '#1B3A6B' : '#E8E4DC', color: strategyStep >= s.n ? '#FFFFFF' : '#8A8A8A', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 700, flexShrink: 0 }}>
-                      {strategyStep > s.n ? '✓' : s.n}
-                    </span>
-                    <span style={{ fontSize: '13px', fontWeight: strategyStep === s.n ? 600 : 400, color: strategyStep === s.n ? '#1B3A6B' : '#8A8A8A' }}>{s.label}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* STEP 1: Choose Template */}
-            {strategyStep === 1 && (
-              <div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '16px' }}>
-                  {STRATEGY_TEMPLATES.map(tmpl => {
-                    const Icon = tmpl.icon;
-                    const isSelected = selectedTemplate === tmpl.id;
-                    return (
-                      <button
-                        key={tmpl.id}
-                        onClick={() => setSelectedTemplate(tmpl.id)}
-                        className="glass glass-hover glass-choice"
-                        data-selected={isSelected}
-                        style={{ textAlign: 'left', padding: '24px', cursor: 'pointer' }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                          <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: tmpl.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Icon size={20} color={tmpl.color} />
-                          </div>
-                          <span style={{ padding: '3px 8px', borderRadius: '50px', fontSize: '10px', fontWeight: 600, color: tmpl.categoryColor, backgroundColor: `${tmpl.categoryColor}14`, border: `1px solid ${tmpl.categoryColor}30`, letterSpacing: '0.04em' }}>
-                            {tmpl.category}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: '15px', fontWeight: 700, color: '#1B3A6B', fontFamily: '"Playfair Display", Georgia, serif', marginBottom: '6px' }}>{tmpl.name}</div>
-                        <div style={{ fontSize: '12px', color: '#5A5A5A', lineHeight: '1.5', marginBottom: '16px' }}>{tmpl.description}</div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '8px', marginBottom: '12px' }}>
-                          {[
-                            { label: 'Buffer', value: tmpl.bufferRange },
-                            { label: 'Fee', value: tmpl.feeRange },
-                            { label: 'APY Range', value: tmpl.apyRange },
-                          ].map(m => (
-                            <div key={m.label} style={{ backgroundColor: '#FAFAF8', borderRadius: '6px', padding: '8px 10px' }}>
-                              <div style={{ fontSize: '10px', color: '#8A8A8A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>{m.label}</div>
-                              <div style={{ fontSize: '13px', fontWeight: 600, color: '#1B3A6B' }}>{m.value}</div>
-                            </div>
-                          ))}
-                        </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                          {tmpl.verificationTypes.map(v => (
-                            <span key={v} style={{ padding: '2px 7px', borderRadius: '4px', fontSize: '10px', fontWeight: 500, backgroundColor: 'rgba(27,58,107,0.06)', color: '#1B3A6B', border: '1px solid rgba(27,58,107,0.12)' }}>{v}</span>
-                          ))}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-end' }}>
-                  <button
-                    onClick={() => { if (selectedTemplate) setStrategyStep(2); }}
-                    disabled={!selectedTemplate}
-                    className="glass-btn glass-btn-primary"
-                  >
-                    Continue with {selectedTemplate ? STRATEGY_TEMPLATES.find(t => t.id === selectedTemplate)?.name : 'a template'}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 2: Configure */}
-            {strategyStep === 2 && selectedTemplate && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '24px' }}>
-                <div className="glass" style={{ padding: '32px' }}>
-                  <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '20px', color: '#1B3A6B', marginBottom: '24px' }}>Configure Strategy Parameters</h3>
-
-                  {[
-                    { key: 'name', label: 'Vault Name', placeholder: 'Public name of the vault', hint: 'Public name shown to investors.' },
-                    { key: 'tokenSymbol', label: 'Share Token Symbol', placeholder: 'e.g. ACFI', hint: 'Max 8 characters. ERC-20 symbol for vault shares.' },
-                    { key: 'jurisdiction', label: 'Jurisdiction', placeholder: 'e.g. Bermuda, Cayman Islands, SKN', hint: 'Regulatory jurisdiction of the Syndicate.' },
-                  ].map(field => (
-                    <div key={field.key} style={{ marginBottom: '20px' }}>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#1B3A6B', marginBottom: '6px', letterSpacing: '0.03em', textTransform: 'uppercase' }}>{field.label}</label>
-                      <input
-                        value={strategyForm[field.key as keyof typeof strategyForm] as string}
-                        onChange={e => setStrategyForm(prev => ({ ...prev, [field.key]: e.target.value }))}
-                        placeholder={field.placeholder}
-                        style={{ width: '100%', padding: '10px 14px', fontSize: '14px', color: '#1B3A6B', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
-                      />
-                      <p style={{ fontSize: '11px', color: '#8A8A8A', marginTop: '4px' }}>{field.hint}</p>
-                    </div>
-                  ))}
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#1B3A6B', marginBottom: '6px', letterSpacing: '0.03em', textTransform: 'uppercase' }}>Buffer Ratio (bps)</label>
-                      <input
-                        type="number"
-                        value={strategyForm.bufferBps}
-                        onChange={e => setStrategyForm(prev => ({ ...prev, bufferBps: e.target.value }))}
-                        min="500" max="5000"
-                        style={{ width: '100%', padding: '10px 14px', fontSize: '14px', color: '#1B3A6B', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
-                      />
-                      <p style={{ fontSize: '11px', color: '#8A8A8A', marginTop: '4px' }}>{(parseInt(strategyForm.bufferBps) / 100).toFixed(1)}% of TVL reserved as liquidity buffer.</p>
-                    </div>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#1B3A6B', marginBottom: '6px', letterSpacing: '0.03em', textTransform: 'uppercase' }}>Management Fee (bps)</label>
-                      <input
-                        type="number"
-                        value={strategyForm.feeBps}
-                        onChange={e => setStrategyForm(prev => ({ ...prev, feeBps: e.target.value }))}
-                        min="0" max="500"
-                        style={{ width: '100%', padding: '10px 14px', fontSize: '14px', color: '#1B3A6B', fontFamily: "'Inter', sans-serif", boxSizing: 'border-box' }}
-                      />
-                      <p style={{ fontSize: '11px', color: '#8A8A8A', marginTop: '4px' }}>{(parseInt(strategyForm.feeBps) / 100).toFixed(2)}% annual fee on AUM.</p>
-                    </div>
-                  </div>
-
-                  <div style={{ marginBottom: '20px' }}>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#1B3A6B', marginBottom: '10px', letterSpacing: '0.03em', textTransform: 'uppercase' }}>Claim Verification Paths</label>
-                    {['permissionless', 'oracle', 'admin'].map(v => (
-                      <label key={v} className="glass-tile glass-choice" data-selected={strategyForm.verificationTypes.includes(v)} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', marginBottom: '8px', cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={strategyForm.verificationTypes.includes(v)}
-                          onChange={() => {
-                            const current = strategyForm.verificationTypes;
-                            if (current.includes(v)) {
-                              if (current.length > 1) setStrategyForm(prev => ({ ...prev, verificationTypes: current.filter(x => x !== v) }));
-                            } else {
-                              setStrategyForm(prev => ({ ...prev, verificationTypes: [...current, v] }));
-                            }
-                          }}
-                          style={{ accentColor: '#1B3A6B' }}
-                        />
-                        <div>
-                          <div style={{ fontSize: '13px', fontWeight: 600, color: '#1B3A6B', textTransform: 'capitalize' }}>{v === 'permissionless' ? 'Automatic (On-Chain)' : v === 'oracle' ? 'Oracle Reporter' : 'Insurer Admin'}</div>
-                          <div style={{ fontSize: '11px', color: '#8A8A8A' }}>{v === 'permissionless' ? 'Automated smart contract verification' : v === 'oracle' ? 'Chainlink or custom data feed' : 'Manual adjudication by the Syndicate'}</div>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                    <button onClick={() => setStrategyStep(1)} style={{ padding: '12px 20px', borderRadius: '8px', border: '1px solid #E8E4DC', backgroundColor: '#FAFAF8', fontSize: '13px', fontWeight: 500, color: '#1B3A6B', cursor: 'pointer' }}>← Back</button>
-                    <button
-                      onClick={() => { if (strategyForm.name && strategyForm.tokenSymbol) setStrategyStep(3); }}
-                      disabled={!strategyForm.name || !strategyForm.tokenSymbol}
-                      className="glass-btn glass-btn-primary"
-                      style={{ flex: 1 }}
-                    >
-                      Review & Deploy
-                    </button>
-                  </div>
-                </div>
-
-                {/* Preview panel */}
-                <div>
-                  <div className="glass" style={{ padding: '24px', position: 'sticky', top: '100px' }}>
-                    <div style={{ fontSize: '11px', color: '#8A8A8A', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '16px' }}>Strategy Preview</div>
-                    <div style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '18px', fontWeight: 700, color: '#1B3A6B', marginBottom: '4px' }}>
-                      {strategyForm.name || 'Vault Name'}
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#8A8A8A', marginBottom: '20px' }}>
-                      {strategyForm.tokenSymbol || 'SYMBOL'} · {strategyForm.jurisdiction || 'Jurisdiction'}
-                    </div>
-                    {[
-                      { label: 'Template', value: STRATEGY_TEMPLATES.find(t => t.id === selectedTemplate)?.name ?? '' },
-                      { label: 'Buffer Ratio', value: `${(parseInt(strategyForm.bufferBps || '0') / 100).toFixed(1)}%` },
-                      { label: 'Management Fee', value: `${(parseInt(strategyForm.feeBps || '0') / 100).toFixed(2)}% p.a.` },
-                      { label: 'Max Allocation', value: `${((10000 - parseInt(strategyForm.bufferBps || '0')) / 100).toFixed(1)}% of TVL` },
-                      { label: 'Verification', value: strategyForm.verificationTypes.join(', ') },
-                    ].map(row => (
-                      <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #F5F5F0' }}>
-                        <span style={{ fontSize: '12px', color: '#8A8A8A' }}>{row.label}</span>
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textAlign: 'right', maxWidth: '160px' }}>{row.value}</span>
-                      </div>
-                    ))}
-                    <div style={{ marginTop: '16px', padding: '12px', backgroundColor: '#FFF7ED', borderRadius: '8px', border: '1px solid #FED7AA' }}>
-                      <div style={{ fontSize: '11px', color: '#92400E', fontWeight: 600, marginBottom: '4px' }}>Buffer Note</div>
-                      <div style={{ fontSize: '11px', color: '#92400E', lineHeight: '1.5' }}>
-                        With a {(parseInt(strategyForm.bufferBps || '0') / 100).toFixed(1)}% buffer, you can allocate up to {((10000 - parseInt(strategyForm.bufferBps || '0')) / 100).toFixed(1)}% of TVL across policies.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 3: Review & Deploy */}
-            {strategyStep === 3 && (
-              <div style={{ maxWidth: '640px', margin: '0 auto' }}>
-                <div className="glass" style={{ padding: '32px' }}>
-                  <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '22px', color: '#1B3A6B', marginBottom: '8px' }}>Review & Deploy</h3>
-                  <p style={{ fontSize: '13px', color: '#8A8A8A', marginBottom: '24px' }}>Review your strategy configuration before deploying the vault on-chain.</p>
-
-                  <div style={{ backgroundColor: '#FAFAF8', borderRadius: '10px', padding: '20px', marginBottom: '24px' }}>
-                    {[
-                      { label: 'Vault Name', value: strategyForm.name },
-                      { label: 'Token Symbol', value: strategyForm.tokenSymbol },
-                      { label: 'Template', value: STRATEGY_TEMPLATES.find(t => t.id === selectedTemplate)?.name ?? '' },
-                      { label: 'Jurisdiction', value: strategyForm.jurisdiction || '—' },
-                      { label: 'Buffer Ratio', value: `${(parseInt(strategyForm.bufferBps) / 100).toFixed(1)}% (${strategyForm.bufferBps} bps)` },
-                      { label: 'Management Fee', value: `${(parseInt(strategyForm.feeBps) / 100).toFixed(2)}% p.a. (${strategyForm.feeBps} bps)` },
-                      { label: 'Max Policy Allocation', value: `${((10000 - parseInt(strategyForm.bufferBps)) / 100).toFixed(1)}% of TVL` },
-                      { label: 'Verification Paths', value: strategyForm.verificationTypes.join(', ') },
-                      { label: 'Vault Manager', value: `${address?.slice(0, 6)}...${address?.slice(-4)}` },
-                    ].map(row => (
-                      <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #EEEBE4' }}>
-                        <span style={{ fontSize: '13px', color: '#8A8A8A' }}>{row.label}</span>
-                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#1B3A6B' }}>{row.value}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div style={{ backgroundColor: '#EFF6FF', borderRadius: '8px', padding: '14px 16px', marginBottom: '24px', border: '1px solid #BFDBFE' }}>
-                    <div style={{ fontSize: '12px', color: '#1E40AF', fontWeight: 600, marginBottom: '4px' }}>On-chain deployment</div>
-                    <div style={{ fontSize: '12px', color: '#1E40AF', lineHeight: '1.5' }}>
-                      This will call <code style={{ backgroundColor: 'rgba(30,64,175,0.1)', padding: '1px 5px', borderRadius: '3px' }}>VaultFactory.createVault()</code> on Base. You will be set as vault manager. Gas fees apply.
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                    <button onClick={() => setStrategyStep(2)} style={{ padding: '12px 20px', borderRadius: '8px', border: '1px solid #E8E4DC', backgroundColor: '#FAFAF8', fontSize: '13px', fontWeight: 500, color: '#1B3A6B', cursor: 'pointer' }}>← Back</button>
-                    <Link className="glass-btn glass-btn-primary glass-btn-sm"
-                      href={`/app/create-vault?name=${encodeURIComponent(strategyForm.name)}&symbol=${encodeURIComponent(strategyForm.tokenSymbol)}&buffer=${strategyForm.bufferBps}&fee=${strategyForm.feeBps}`}
-                      style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                    >
-                      <CheckCircle2 size={15} /> Deploy Vault On-Chain
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* POLICIES TAB */}
-        {activeTab === 'policies' && (
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '24px', color: '#1B3A6B', margin: 0 }}>Policy Pool</h2>
-              {myVaults.length > 0 && (
-                <Link className="glass-btn glass-btn-primary glass-btn-sm" href={`/app/vault/${myVaults[0].vault}/manage`} style={{ alignItems: 'center', gap: '6px' }}>
-                  <Plus size={14} /> Register Policy
-                </Link>
-              )}
-            </div>
-            <div className="glass" style={{ padding: '48px', textAlign: 'center' }}>
-              <FileText size={32} color="#E8E4DC" style={{ marginBottom: '16px' }} />
-              <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '18px', color: '#1B3A6B', marginBottom: '8px' }}>Register Policies via Vault Manager</h3>
-              <p style={{ fontSize: '13px', color: '#8A8A8A', lineHeight: '1.6', maxWidth: '400px', margin: '0 auto 24px' }}>
-                Policies are registered and managed through the vault management interface. Navigate to your vault to register new policies, set coverage amounts, and manage premiums.
-              </p>
-              {myVaults.length > 0 ? (
-                <Link className="glass-btn glass-btn-primary glass-btn-sm" href={`/app/vault/${myVaults[0].vault}/manage`} style={{ alignItems: 'center', gap: '6px' }}>
-                  Go to Vault Manager
-                </Link>
-              ) : (
-                <p style={{ fontSize: '12px', color: '#9CA3AF' }}>No on-chain vault managed by this address.</p>
-              )}
-            </div>
-          </div>
-        )}
-
         {/* PERFORMANCE TAB */}
         {activeTab === 'performance' && (
           <div>
@@ -702,7 +309,7 @@ export default function CuratorDashboardPage() {
 
         {/* Curation book: which deployed vaults this syndicate is responsible
             for, and which belong to other syndicates. A curator curates vaults
-            — the book comes before the template gallery in importance. */}
+            — the book of what this wallet answers for. */}
         <div style={{ maxWidth: '1200px', margin: '24px auto 0', padding: '0 40px' }}>
           <CurationBook />
         </div>

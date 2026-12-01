@@ -2,9 +2,7 @@
 
 import Link from 'next/link';
 import { useAccount } from 'wagmi';
-import { useVaultAddresses, useMultiVaultInfo } from '@/hooks/useVaultData';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
-import { TimeControls } from '@/components/admin/TimeControls';
 import { LensProtocolStatus } from '@/components/admin/LensProtocolStatus';
 import { KybReviewQueue } from '@/components/admin/KybReviewQueue';
 import { RoleHandoffPanel } from '@/components/admin/RoleHandoffPanel';
@@ -12,7 +10,9 @@ import { WhitelistPanel } from '@/components/admin/WhitelistPanel';
 import { NavOracleStatus } from '@/components/admin/NavOracleStatus';
 import { ClaimReceipts } from '@/components/admin/ClaimReceipts';
 import { ClaimLifecyclePanel } from '@/components/claims/ClaimLifecyclePanel';
-import { PolicyPool } from '@/components/admin/PolicyPool';
+import { usePlatformSnapshot } from '@/hooks/usePlatformSnapshot';
+import { sharePrice as sharePriceOf } from '@/lib/platform-metrics';
+import { formatUSDC } from '@/lib/formatting';
 import { useEmailSession } from '@/hooks/useEmailSession';
 
 export default function AdminPage() {
@@ -30,21 +30,8 @@ export default function AdminPage() {
   const isEmailAdmin = emailSession.isEmailAuthenticated && emailSession.isAppAdmin;
   const isAdmin = hasOnchainAdminRole || isEmailAdmin;
 
-  const { data: vaultAddresses } = useVaultAddresses();
-  const { data: vaultInfos } = useMultiVaultInfo(vaultAddresses);
-
-  // Build vault names list
-  const vaultNames: string[] = [];
-  if (vaultInfos) {
-    for (const info of vaultInfos) {
-      if (info.status === 'success' && info.result) {
-        const result = info.result as unknown as [string, ...unknown[]];
-        vaultNames.push(result[0]);
-      } else {
-        vaultNames.push('Unknown Vault');
-      }
-    }
-  }
+  // Every vault whose figures were all read; one that was not is counted, not shown as zero.
+  const { vaults, totals } = usePlatformSnapshot();
 
   if (!isConnected && !isEmailAdmin) {
     return (
@@ -138,7 +125,6 @@ export default function AdminPage() {
           <RoleHandoffPanel />
           <WhitelistPanel />
           <NavOracleStatus />
-          <TimeControls />
         </div>
 
         {/* Right column */}
@@ -146,11 +132,6 @@ export default function AdminPage() {
           <ClaimLifecyclePanel />
           <ClaimReceipts />
         </div>
-      </div>
-
-      {/* Full-width section: Policy Pool */}
-      <div className="mt-6">
-        <PolicyPool />
       </div>
 
       {/* Role Management (on-chain) */}
@@ -171,73 +152,45 @@ export default function AdminPage() {
       </div>
 
       {/* Vault overview (compact) */}
-      {vaultAddresses && vaultInfos && (
+      {(vaults.length > 0 || totals.unreadableCount > 0) && (
         <div className="mt-6">
           <div className="p-6 glass">
-            <h3 className="mb-4 text-sm font-semibold text-gray-900">
-              Vault Overview
-            </h3>
+            <h3 className="mb-4 text-sm font-semibold text-gray-900">Vault Overview</h3>
+            {totals.unreadableCount > 0 && (
+              <p className="mb-4 p-3 text-xs glass-note glass-note-warn">
+                {totals.unreadableCount} vault{totals.unreadableCount === 1 ? '' : 's'} could not be read and{' '}
+                {totals.unreadableCount === 1 ? 'is' : 'are'} not shown.
+              </p>
+            )}
             <div className="grid gap-4 md:grid-cols-2">
-              {vaultAddresses.map((addr, idx) => {
-                const info = vaultInfos[idx];
-                if (info.status !== 'success' || !info.result) return null;
-                const result = info.result as unknown as [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
-                const [vaultName, , assets, , sharePrice, , feeBps, availableBuffer, deployedCapital, policyCount] = result;
-
-                const sharePriceNum = Number(sharePrice) / 1e6;
-
-                return (
-                  <div
-                    key={addr}
-                    className="rounded-lg border border-gray-100 p-4"
-                  >
-                    <h4 className="mb-2 text-sm font-medium text-gray-900">
-                      {vaultName}
-                    </h4>
-                    <div className="grid grid-cols-3 gap-2 text-xs">
-                      <div>
-                        <span className="text-gray-400">TVL</span>
-                        <p className="font-mono-num font-medium text-gray-900">
-                          ${(Number(assets) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                        </p>
+              {vaults.map((v) => (
+                <Link
+                  key={v.address}
+                  href={`/app/vault/${v.address}/manage`}
+                  className="block rounded-lg border border-gray-100 p-4 hover:border-gray-300"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <h4 className="mb-2 text-sm font-medium text-gray-900">{v.name}</h4>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    {[
+                      { label: 'Net assets', value: formatUSDC(v.totalAssets) },
+                      { label: 'Share price', value: `$${sharePriceOf(v.totalAssets, v.totalSupply).toFixed(4)}` },
+                      { label: 'Portfolios', value: String(v.portfolioCount) },
+                      { label: 'Buffer', value: formatUSDC(v.availableBuffer) },
+                      { label: 'Committed', value: formatUSDC(v.deployedCapital) },
+                      { label: 'Buffer floor', value: `${(v.bufferRatioBps / 100).toFixed(1)}%` },
+                    ].map((m) => (
+                      <div key={m.label}>
+                        <span className="text-gray-400">{m.label}</span>
+                        <p className="font-mono-num font-medium text-gray-900">{m.value}</p>
                       </div>
-                      <div>
-                        <span className="text-gray-400">Share Price</span>
-                        <p className="font-mono-num font-medium text-gray-900">
-                          ${sharePriceNum.toFixed(4)}
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400">Policies</span>
-                        <p className="font-medium text-gray-900">
-                          {Number(policyCount)}
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400">Buffer</span>
-                        <p className="font-mono-num font-medium text-gray-900">
-                          ${(Number(availableBuffer) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400">Deployed</span>
-                        <p className="font-mono-num font-medium text-gray-900">
-                          ${(Number(deployedCapital) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 0 })}
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-gray-400">Fee</span>
-                        <p className="font-medium text-gray-900">
-                          {(Number(feeBps) / 100).toFixed(2)}%
-                        </p>
-                      </div>
-                    </div>
-                    <p className="mt-2 text-xs text-gray-400">
-                      {addr.slice(0, 10)}...{addr.slice(-6)}
-                    </p>
+                    ))}
                   </div>
-                );
-              })}
+                  <p className="mt-2 text-xs text-gray-400">
+                    {v.address.slice(0, 10)}...{v.address.slice(-6)}
+                  </p>
+                </Link>
+              ))}
             </div>
           </div>
         </div>

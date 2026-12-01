@@ -31,8 +31,8 @@ export function VaultTable({ vaultAddresses }: VaultTableProps) {
               { label: 'Vault', align: 'left' },
               { label: 'TVL', align: 'left' },
               { label: 'Syndicate', align: 'left' },
-              { label: 'Exposure', align: 'left' },
-              { label: 'Policies', align: 'center' },
+              { label: 'Lines of business', align: 'left' },
+              { label: 'Portfolios', align: 'center' },
               ...(showApy ? [{ label: 'Target APY', align: 'right' }] : []),
             ].map((col) => (
               <th

@@ -1,756 +1,44 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useAccount, useWriteContract, useWaitForTransactionReceipt, useReadContract } from 'wagmi';
-import {
-  INSURANCE_VAULT_ABI,
-  POLICY_REGISTRY_ABI,
-  PROTOCOL_ROLES_ABI,
-} from '@/config/contracts';
-import { useAddresses } from '@/hooks/useAddresses';
+import { useAccount } from 'wagmi';
 import { useVaultInfo } from '@/hooks/useVaultData';
-import { useVaultSetupProgress } from '@/hooks/useVaultSetupProgress';
-import { SetupProgress } from '@/components/vault/SetupProgress';
-import { FundPolicyPanel } from '@/components/vault/FundPolicyPanel';
+import { useProtocolAccess } from '@/hooks/useProtocolAccess';
+import { useVaultLines } from '@/hooks/useVaultLines';
+import { useLensVaultDashboard, LensDataStatus } from '@/hooks/useNextBlockLens';
+import { VaultLinesPanel } from '@/components/vault/VaultLinesPanel';
 import { VaultFeesPanel } from '@/components/vault/VaultFeesPanel';
 import { ConcentrationPanel } from '@/components/vault/ConcentrationPanel';
-import { useLensVaultDashboard, LensDataStatus } from '@/hooks/useNextBlockLens';
+import { PremiumRoutePanel } from '@/components/portfolio/PremiumRoutePanel';
 import { DataSourceBadge } from '@/components/shared/DataSourceBadge';
-import { useAllPolicies, usePolicyCount } from '@/hooks/usePolicyRegistry';
-import { formatUSDC } from '@/lib/formatting';
+import { formatUSDCRaw } from '@/lib/formatting';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
-type Tab = 'register' | 'activate' | 'add' | 'authorize' | 'premium';
-
-interface VerificationOption {
-  value: number;
-  label: string;
-  description: string;
-}
-
-const VERIFICATION_TYPES: VerificationOption[] = [
-  { value: 0, label: 'Automatic on-chain (legacy)', description: 'Legacy verification type — on-chain auto-settlement was removed in Phase 9.5' },
-  { value: 1, label: 'Oracle Reporter', description: 'Settled by a trusted oracle address' },
-  { value: 2, label: 'Insurer Admin', description: 'Manual settlement by the insurer admin' },
-];
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function parseUSDC(value: string): bigint {
-  const n = parseFloat(value);
-  if (isNaN(n) || n <= 0) return 0n;
-  return BigInt(Math.round(n * 1_000_000));
-}
-
-function parseDays(value: string): bigint {
-  const n = parseInt(value, 10);
-  if (isNaN(n) || n <= 0) return 0n;
-  return BigInt(n * 86400);
-}
-
-// ─── Sub-components ──────────────────────────────────────────────────────────
-
-function TxStatus({
-  hash,
-  isPending,
-  label,
-}: {
-  hash?: `0x${string}`;
-  isPending: boolean;
-  label: string;
-}) {
-  const { isLoading, isSuccess, isError } = useWaitForTransactionReceipt({ hash });
-
-  if (isPending) {
-    return (
-      <div className="mt-3 flex items-center gap-2 px-4 py-3 text-sm glass-note glass-note-info">
-        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-        Waiting for wallet confirmation...
-      </div>
-    );
-  }
-  if (isLoading) {
-    return (
-      <div className="mt-3 flex items-center gap-2 px-4 py-3 text-sm glass-note glass-note-info">
-        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
-        Transaction submitted — waiting for confirmation on-chain...
-      </div>
-    );
-  }
-  if (isSuccess) {
-    return (
-      <div className="mt-3 flex items-center gap-2 px-4 py-3 text-sm glass-note glass-note-ok">
-        <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-        </svg>
-        {label} confirmed on-chain.
-        {hash && (
-          <a
-            href={`https://sepolia.basescan.org/tx/${hash}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-1 underline"
-          >
-            View tx
-          </a>
-        )}
-      </div>
-    );
-  }
-  if (isError) {
-    return (
-      <div className="mt-3 px-4 py-3 text-sm glass-note glass-note-error">
-        Transaction failed. Check your wallet and try again.
-      </div>
-    );
-  }
-  return null;
-}
-
-// ─── Tab: Register Policy ────────────────────────────────────────────────────
-
-function RegisterPolicyTab() {
-  const addresses = useAddresses();
-  const { writeContract, data: hash, isPending, error } = useWriteContract();
-
-  const [form, setForm] = useState({
-    name: '',
-    verificationType: 0,
-    coverageAmount: '',
-    premiumAmount: '',
-    durationDays: '',
-    insurer: '' as string,
-    triggerThreshold: '0',
-  });
-
-  const { address } = useAccount();
-
-  // Derive the default insurer from the connected wallet without a
-  // setState-in-effect (react-hooks/set-state-in-effect): the form keeps an
-  // explicit empty value until the user edits it, and submission falls back
-  // to the connected address.
-  const effectiveInsurer = form.insurer || address || '';
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    writeContract({
-      address: addresses.policyRegistry,
-      abi: POLICY_REGISTRY_ABI,
-      functionName: 'registerPolicy',
-      args: [
-        form.name,
-        form.verificationType,
-        parseUSDC(form.coverageAmount),
-        parseUSDC(form.premiumAmount),
-        parseDays(form.durationDays),
-        effectiveInsurer as `0x${string}`,
-        BigInt(form.triggerThreshold),
-      ],
-    });
-  }
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '10px 14px',
-    fontSize: '14px',
-    fontFamily: "'Inter', sans-serif",
-    color: '#1a1a1a',
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: '12px',
-    fontWeight: 600,
-    color: '#6B7280',
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    marginBottom: '6px',
-    fontFamily: "'Inter', sans-serif",
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="px-4 py-3 text-sm glass-note glass-note-warn">
-        <strong>Step 1 of 5.</strong> Register a new insurance policy in the global PolicyRegistry.
-        It is created as <code>REGISTERED</code>, not active — step 2 activates it, and only then
-        will a vault accept it.
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label style={labelStyle}>Policy Name</label>
-          <input
-            style={inputStyle}
-            placeholder="e.g. Cyber Liability Q1 2025"
-            value={form.name}
-            onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-            required
-          />
-        </div>
-
-        <div>
-          <label style={labelStyle}>Verification Type</label>
-          <select
-            style={inputStyle}
-            value={form.verificationType}
-            onChange={e => setForm(f => ({ ...f, verificationType: parseInt(e.target.value) }))}
-          >
-            {VERIFICATION_TYPES.map(v => (
-              <option key={v.value} value={v.value}>{v.label} — {v.description}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label style={labelStyle}>Coverage Amount (USDC)</label>
-          <input
-            style={inputStyle}
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="e.g. 100000"
-            value={form.coverageAmount}
-            onChange={e => setForm(f => ({ ...f, coverageAmount: e.target.value }))}
-            required
-          />
-          <p style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '4px' }}>
-            Maximum payout in case of claim settlement
-          </p>
-        </div>
-
-        <div>
-          <label style={labelStyle}>Premium Amount (USDC)</label>
-          <input
-            style={inputStyle}
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="e.g. 5000"
-            value={form.premiumAmount}
-            onChange={e => setForm(f => ({ ...f, premiumAmount: e.target.value }))}
-            required
-          />
-          <p style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '4px' }}>
-            Total premium to be deposited by the insurer
-          </p>
-        </div>
-
-        <div>
-          <label style={labelStyle}>Duration (days)</label>
-          <input
-            style={inputStyle}
-            type="number"
-            min="1"
-            step="1"
-            placeholder="e.g. 365"
-            value={form.durationDays}
-            onChange={e => setForm(f => ({ ...f, durationDays: e.target.value }))}
-            required
-          />
-        </div>
-
-        <div>
-          <label style={labelStyle}>Trigger Threshold</label>
-          <input
-            style={inputStyle}
-            type="number"
-            step="1"
-            placeholder="0 (automatic) or oracle value"
-            value={form.triggerThreshold}
-            onChange={e => setForm(f => ({ ...f, triggerThreshold: e.target.value }))}
-          />
-          <p style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '4px' }}>
-            For oracle-verified policies: the threshold value that triggers a claim
-          </p>
-        </div>
-
-        <div className="sm:col-span-2">
-          <label style={labelStyle}>Insurer Address</label>
-          <input
-            style={inputStyle}
-            placeholder="0x..."
-            value={form.insurer}
-            onChange={e => setForm(f => ({ ...f, insurer: e.target.value }))}
-            required
-          />
-          <p style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '4px' }}>
-            The wallet address of the insurer responsible for this policy (defaults to your connected wallet)
-          </p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="px-4 py-3 text-sm glass-note glass-note-error">
-          {error.message.slice(0, 200)}
-        </div>
-      )}
-
-      <button className="glass-btn glass-btn-primary"
-        type="submit"
-        disabled={isPending}
-        style={{ opacity: isPending ? 0.7 : 1 }}
-      >
-        {isPending ? 'Confirm in wallet...' : 'Register Policy'}
-      </button>
-
-      <TxStatus hash={hash} isPending={isPending} label="Policy registered" />
-    </form>
-  );
-}
-
-// ─── Tab: Add Policy to Vault ────────────────────────────────────────────────
-
-function AddPolicyTab({ vaultAddress }: { vaultAddress: `0x${string}` }) {
-  const { writeContract, data: hash, isPending, error } = useWriteContract();
-  const { data: count } = usePolicyCount();
-  const { data: policiesData } = useAllPolicies(count);
-
-  const [policyId, setPolicyId] = useState('');
-  const [weightBps, setWeightBps] = useState('');
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '10px 14px',
-    fontSize: '14px',
-    fontFamily: "'Inter', sans-serif",
-    color: '#1a1a1a',
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: '12px',
-    fontWeight: 600,
-    color: '#6B7280',
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    marginBottom: '6px',
-    fontFamily: "'Inter', sans-serif",
-  };
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    writeContract({
-      address: vaultAddress,
-      abi: INSURANCE_VAULT_ABI,
-      functionName: 'addPolicy',
-      args: [BigInt(policyId), BigInt(weightBps)],
-    });
-  }
-
-  const totalBps = policiesData
-    ? policiesData.reduce((acc, r) => {
-        if (r.status !== 'success' || !r.result) return acc;
-        return acc;
-      }, 0)
-    : 0;
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="px-4 py-3 text-sm glass-note glass-note-warn">
-        <strong>Step 2 of 3.</strong> Add a registered policy to this vault with an allocation weight. The weight (in basis points, 10000 = 100%) determines how much of the vault capital is allocated to cover this policy. Only the vault manager can perform this action.
-      </div>
-
-      {/* Policy selector */}
-      {policiesData && policiesData.length > 0 && (
-        <div>
-          <label style={labelStyle}>Select from active policies</label>
-          <div className="space-y-2 max-h-48 overflow-y-auto rounded-xl border border-gray-100 p-2">
-            {policiesData.map((result, idx) => {
-              if (result.status !== 'success' || !result.result) return null;
-              const p = result.result as { id: bigint; name: string; verificationType: number; coverageAmount: bigint; premiumAmount: bigint; status: number };
-              // The list used to offer every policy, including REGISTERED ones
-              // the vault rejects. Offering a choice that cannot succeed is how
-              // a curator ends up reading a gas-limit error.
-              if (Number(p.status) !== 1) return null;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setPolicyId(p.id.toString())}
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    border: policyId === p.id.toString() ? '1.5px solid #1B3A6B' : '1px solid rgba(0,0,0,0.08)',
-                    background: policyId === p.id.toString() ? 'rgba(27,58,107,0.05)' : '#fff',
-                    cursor: 'pointer',
-                    fontFamily: "'Inter', sans-serif",
-                  }}
-                >
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#1a1a1a' }}>
-                    #{p.id.toString()} — {p.name}
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#6B7280', marginTop: '2px' }}>
-                    Coverage: {formatUSDC(p.coverageAmount)} · Premium: {formatUSDC(p.premiumAmount)} · Type: {VERIFICATION_TYPES[p.verificationType]?.label ?? 'Unknown'}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label style={labelStyle}>Policy ID</label>
-          <input
-            style={inputStyle}
-            type="number"
-            min="0"
-            step="1"
-            placeholder="e.g. 0"
-            value={policyId}
-            onChange={e => setPolicyId(e.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label style={labelStyle}>Allocation Weight (bps)</label>
-          <input
-            style={inputStyle}
-            type="number"
-            min="1"
-            max="10000"
-            step="1"
-            placeholder="e.g. 1250 = 12.5%"
-            value={weightBps}
-            onChange={e => setWeightBps(e.target.value)}
-            required
-          />
-          <p style={{ fontSize: '11px', color: '#9CA3AF', marginTop: '4px' }}>
-            10000 bps = 100% of vault capital. Sum of all policy weights must not exceed 10000 minus the buffer ratio.
-          </p>
-        </div>
-      </div>
-
-      <div className="px-4 py-3 text-xs text-gray-600 glass-tile">
-        <strong>Buffer reminder:</strong> The vault has a buffer ratio that reserves a portion of capital as liquidity. Ensure the sum of all policy weights does not exceed <code>10000 - bufferRatioBps</code>. Check the vault detail page for the current buffer ratio.
-      </div>
-
-      {error && (
-        <div className="px-4 py-3 text-sm glass-note glass-note-error">
-          {error.message.slice(0, 200)}
-        </div>
-      )}
-
-      <button className="glass-btn glass-btn-primary"
-        type="submit"
-        disabled={isPending || !policyId || !weightBps}
-        style={{ opacity: isPending || !policyId || !weightBps ? 0.7 : 1 }}
-      >
-        {isPending ? 'Confirm in wallet...' : 'Add Policy to Vault'}
-      </button>
-
-      <TxStatus hash={hash} isPending={isPending} label="Policy added to vault" />
-    </form>
-  );
-}
-
-// ─── Tab: Activate Policy ────────────────────────────────────────────────────
+const serif = "'Playfair Display', Georgia, serif";
 
 /**
- * registerPolicy leaves a policy REGISTERED. The vault's addPolicy demands
- * ACTIVE and reverts with InsuranceVault__PolicyNotActive otherwise — a state
- * transition the interface had no way to perform at all, so the procedure could
- * not be completed from the app.
+ * The working page of a vault: the lines it holds on ceded portfolios, the premium routed
+ * to it, its fees and the concentration of its book.
+ *
+ * Three roles work here, each on its own part. The Syndicate of the vault binds an
+ * approved portfolio to it, so that its premium flows there. The Allocator writes the
+ * lines, within the concentration limits. Governance collects the fees. Each sees the
+ * whole page and can act only where its role allows; anyone else is sent back to the
+ * public page of the vault, which shows the same lines without the controls.
  */
-function ActivatePolicyTab({
-  registeredPolicyIds,
-  onDone,
-}: {
-  registeredPolicyIds: bigint[];
-  onDone: () => void;
-}) {
-  const addresses = useAddresses();
-  const { writeContract, data: hash, isPending, error } = useWriteContract();
-  const [policyId, setPolicyId] = useState<string>('');
-
-  const chosen = policyId || (registeredPolicyIds[0]?.toString() ?? '');
-
-  return (
-    <div className="space-y-5">
-      <div className="px-4 py-3 text-sm glass-note glass-note-info">
-        <strong>Activation starts cover.</strong> It sets the policy&apos;s start time to now and
-        moves it from <code>REGISTERED</code> to <code>ACTIVE</code>. Only an active policy can be
-        added to a vault, and activation cannot be undone.
-      </div>
-
-      {registeredPolicyIds.length === 0 ? (
-        <p className="text-sm text-gray-500">
-          No policy is waiting for activation. Register one in step 1, or every registered policy is
-          already active.
-        </p>
-      ) : (
-        <>
-          <div>
-            <label
-              style={{
-                display: 'block',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#6B7280',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                marginBottom: '6px',
-                fontFamily: "'Inter', sans-serif",
-              }}
-            >
-              Policies awaiting activation
-            </label>
-            <div className="space-y-2">
-              {registeredPolicyIds.map((id) => {
-                const value = id.toString();
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setPolicyId(value)}
-                    style={{
-                      width: '100%',
-                      textAlign: 'left',
-                      padding: '10px 12px',
-                      borderRadius: 8,
-                      border: chosen === value ? '1.5px solid #1B3A6B' : '1px solid rgba(0,0,0,0.08)',
-                      background: chosen === value ? 'rgba(27,58,107,0.05)' : '#fff',
-                      cursor: 'pointer',
-                      fontFamily: "'Inter', sans-serif",
-                      fontSize: 13,
-                    }}
-                  >
-                    Policy #{value}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {error && (
-            <div className="px-4 py-3 text-sm glass-note glass-note-error">
-              {error.message.slice(0, 200)}
-            </div>
-          )}
-
-          <button className="glass-btn glass-btn-primary"
-            type="button"
-            disabled={isPending || !chosen}
-            onClick={() => {
-              writeContract({
-                address: addresses.policyRegistry as `0x${string}`,
-                abi: POLICY_REGISTRY_ABI,
-                functionName: 'activatePolicy',
-                args: [BigInt(chosen)],
-              });
-              onDone();
-            }}
-            style={{ opacity: isPending || !chosen ? 0.7 : 1 }}
-          >
-            {isPending ? 'Confirm in wallet...' : `Activate policy #${chosen}`}
-          </button>
-
-          <TxStatus hash={hash} isPending={isPending} label="Policy activated" />
-        </>
-      )}
-    </div>
-  );
-}
-
-// ─── Tab: Authorize Depositor ────────────────────────────────────────────────
-
-// No vault address: the permission is a protocol role, not vault-local state.
-function AuthorizeDepositorTab({ canGrant, onDone }: { canGrant: boolean; onDone: () => void }) {
-  const { address } = useAccount();
-  const addresses = useAddresses();
-  const { writeContract, data: hash, isPending, error } = useWriteContract();
-  const [depositorAddress, setDepositorAddress] = useState('');
-  const [authorized, setAuthorized] = useState(true);
-
-  const { data: depositRole } = useReadContract({
-    address: addresses.protocolRoles as `0x${string}`,
-    abi: PROTOCOL_ROLES_ABI,
-    functionName: 'PREMIUM_DEPOSITOR_ROLE',
-  });
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '10px 14px',
-    fontSize: '14px',
-    fontFamily: "'Inter', sans-serif",
-    color: '#1a1a1a',
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: '12px',
-    fontWeight: 600,
-    color: '#6B7280',
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    marginBottom: '6px',
-    fontFamily: "'Inter', sans-serif",
-  };
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!depositRole) return;
-    // Grants the protocol role the vault actually checks. This used to write a
-    // vault-local mapping that nothing read, so the confirmation was true of the
-    // transaction and false of the permission. That mapping has since been
-    // removed from the contract entirely.
-    writeContract({
-      address: addresses.protocolRoles as `0x${string}`,
-      abi: PROTOCOL_ROLES_ABI,
-      functionName: authorized ? 'grantRole' : 'revokeRole',
-      args: [depositRole as `0x${string}`, depositorAddress as `0x${string}`],
-    });
-    onDone();
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="px-4 py-3 text-sm glass-note glass-note-info">
-        <strong>Premium delegation.</strong> The vault admits a premium deposit only from an
-        address holding <code>PREMIUM_DEPOSITOR_ROLE</code>. This grants nothing else: it does not
-        confer vault management, and it cannot move capital already in the vault.
-      </div>
-
-      <div className="px-4 py-3 text-sm glass-note glass-note-warn">
-        <strong>Read this before granting.</strong> In the production design a cedant pays through{' '}
-        <code>PremiumDistributor.receivePremium</code>, which splits the gross premium into the LP
-        quota, the protocol fee and the underwriting fee before forwarding anything to the vault.
-        The deployment grants this role to that distributor precisely so the split cannot be
-        skipped.
-        <br />
-        <br />
-        Granting it to a wallet enables a <em>direct</em> deposit into the vault, which bypasses the
-        split: no protocol fee, no underwriting fee, no per-portfolio accounting. That is
-        acceptable as a staging shortcut and wrong as a production path. The portfolio lifecycle
-        that the distributor route depends on has no interface yet.
-      </div>
-
-      {address && (
-        <button
-          type="button"
-          onClick={() => setDepositorAddress(address)}
-          className="text-xs font-semibold underline"
-          style={{ color: '#1B3A6B' }}
-        >
-          Use my connected wallet ({address.slice(0, 6)}…{address.slice(-4)})
-        </button>
-      )}
-
-      {!canGrant && (
-        <div className="px-4 py-3 text-sm glass-note glass-note-warn">
-          This wallet does not administer that role, so the grant would revert. It has to come from
-          protocol governance — build the operation in the{' '}
-          <Link href="/app/admin/governance" style={{ color: '#92400E', fontWeight: 600 }}>
-            governance console
-          </Link>
-          .
-        </div>
-      )}
-
-      <div>
-        <label style={labelStyle}>Depositor Address</label>
-        <input
-          style={inputStyle}
-          placeholder="0x..."
-          value={depositorAddress}
-          onChange={e => setDepositorAddress(e.target.value)}
-          required
-        />
-      </div>
-
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setAuthorized(true)}
-          style={{
-            padding: '8px 20px',
-            borderRadius: '8px',
-            border: authorized ? '1.5px solid #059669' : '1px solid rgba(0,0,0,0.1)',
-            background: authorized ? 'rgba(5,150,105,0.08)' : '#fff',
-            color: authorized ? '#059669' : '#6B7280',
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            fontFamily: "'Inter', sans-serif",
-          }}
-        >
-          Authorize
-        </button>
-        <button
-          type="button"
-          onClick={() => setAuthorized(false)}
-          style={{
-            padding: '8px 20px',
-            borderRadius: '8px',
-            border: !authorized ? '1.5px solid #DC2626' : '1px solid rgba(0,0,0,0.1)',
-            background: !authorized ? 'rgba(220,38,38,0.08)' : '#fff',
-            color: !authorized ? '#DC2626' : '#6B7280',
-            fontSize: '13px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            fontFamily: "'Inter', sans-serif",
-          }}
-        >
-          Revoke
-        </button>
-      </div>
-
-      {error && (
-        <div className="px-4 py-3 text-sm glass-note glass-note-error">
-          {error.message.slice(0, 200)}
-        </div>
-      )}
-
-      <button className="glass-btn glass-btn-primary"
-        type="submit"
-        disabled={isPending || !depositorAddress}
-        style={{ opacity: isPending || !depositorAddress ? 0.7 : 1 }}
-      >
-        {isPending ? 'Confirm in wallet...' : authorized ? 'Grant deposit permission' : 'Revoke deposit permission'}
-      </button>
-
-      <TxStatus
-        hash={hash}
-        isPending={isPending}
-        label={authorized ? 'Deposit permission granted' : 'Deposit permission revoked'}
-      />
-    </form>
-  );
-}
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
 export default function ManageVaultPage() {
   const params = useParams();
   const vaultAddress = params.address as `0x${string}`;
   const { address, isConnected } = useAccount();
-
-  // The selected step is only an override: with nothing chosen the page shows
-  // the step the vault is actually up to, so opening this page mid-procedure
-  // lands where the work is rather than back at step 1.
-  const [chosenTab, setChosenTab] = useState<Tab | null>(null);
-  const progress = useVaultSetupProgress(vaultAddress);
-  const activeTab: Tab = chosenTab ?? progress.currentStep;
+  const access = useProtocolAccess();
 
   const { data: vaultInfoRaw } = useVaultInfo(vaultAddress);
-  const vaultInfo = vaultInfoRaw as unknown as [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint] | undefined;
+  const vaultInfo = vaultInfoRaw as unknown as
+    | [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint]
+    | undefined;
 
   // Canonical vault accounting from the NextBlockLens read model; the direct
-  // vault read stays as fallback only. Policy count remains a direct read:
-  // the lens exposes no per-vault policy enumeration.
+  // vault read stays as fallback only.
   const { data: vaultDash, lensDeployed } = useLensVaultDashboard(vaultAddress);
   const lensVaultAvailable =
     lensDeployed && vaultDash !== undefined && vaultDash.status === LensDataStatus.AVAILABLE;
@@ -759,247 +47,152 @@ export default function ManageVaultPage() {
   const vaultManager = lensVaultAvailable ? vaultDash.manager : vaultInfo?.[1];
   const bufferBps = (lensVaultAvailable ? BigInt(vaultDash.bufferRatioBps) : vaultInfo?.[5]) ?? 0n;
   const feeBps = (lensVaultAvailable ? BigInt(vaultDash.managementFeeBps) : vaultInfo?.[6]) ?? 0n;
-  const policyCount = vaultInfo?.[9] ?? 0n;
 
-  const isManager = isConnected && address && vaultManager
-    ? address.toLowerCase() === vaultManager.toLowerCase()
-    : false;
+  const lines = useVaultLines(vaultAddress);
+
+  const isSyndicate =
+    isConnected && address && vaultManager ? address.toLowerCase() === vaultManager.toLowerCase() : false;
+  const mayWork = isSyndicate || access.isAllocator || access.isOwner;
 
   if (!isConnected) {
     return (
-      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '80px 32px', textAlign: 'center' }}>
-        <div style={{ fontSize: '48px', marginBottom: '16px' }}>
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" strokeWidth="1.5" style={{ margin: '0 auto' }}>
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-        </div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: '24px', color: '#1B3A6B', marginBottom: '8px' }}>
-          Connect Your Wallet
-        </h2>
-        <p style={{ fontSize: '14px', color: '#6B7280', fontFamily: "'Inter', sans-serif" }}>
-          Connect your wallet to manage this vault.
-        </p>
-      </div>
+      <Notice title="Connect your wallet" body="Connect the wallet that works on this vault to open its management page.">
+        <Link className="text-sm glass-btn glass-btn-secondary" href={`/app/vault/${vaultAddress}`}>
+          Back to the vault
+        </Link>
+      </Notice>
     );
   }
 
-  if (!isManager) {
+  if (!mayWork) {
     return (
-      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '80px 32px', textAlign: 'center' }}>
-        <div style={{ marginBottom: '16px' }}>
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="1.5" style={{ margin: '0 auto' }}>
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-        </div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: '24px', color: '#1B3A6B', marginBottom: '8px' }}>
-          Access Restricted
-        </h2>
-        <p style={{ fontSize: '14px', color: '#6B7280', fontFamily: "'Inter', sans-serif", marginBottom: '4px' }}>
-          Only the Syndicate of this vault can access this page.
-        </p>
-        <p style={{ fontSize: '12px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginBottom: '24px' }}>
-          Manager: <code>{vaultManager}</code>
-        </p>
-        <Link className="glass-btn glass-btn-primary"
-          href={`/app/vault/${vaultAddress}`}
-        >
-          Back to Vault
+      <Notice
+        title="This page is for those who work on the vault"
+        body="The Syndicate of the vault, the Allocator and governance work here. The public page of the vault shows the same lines and figures."
+      >
+        {vaultManager && (
+          <p className="mb-5 break-all text-xs text-gray-500">
+            Syndicate of this vault: <code>{vaultManager}</code>
+          </p>
+        )}
+        <Link className="text-sm glass-btn glass-btn-primary" href={`/app/vault/${vaultAddress}`}>
+          Back to the vault
         </Link>
-      </div>
+      </Notice>
     );
   }
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto', padding: '40px 32px' }}>
-
-      {/* Breadcrumb */}
-      <nav style={{ marginBottom: '24px', fontSize: '13px', fontFamily: "'Inter', sans-serif", color: '#9CA3AF' }}>
-        <Link href="/app" style={{ color: '#9CA3AF', textDecoration: 'none' }}>Vaults</Link>
-        <span style={{ margin: '0 8px' }}>/</span>
-        <Link href={`/app/vault/${vaultAddress}`} style={{ color: '#9CA3AF', textDecoration: 'none' }}>{vaultName}</Link>
-        <span style={{ margin: '0 8px' }}>/</span>
-        <span style={{ color: '#1B3A6B', fontWeight: 600 }}>Manage</span>
+    <div className="mx-auto grid gap-6 px-4 py-10 sm:px-8" style={{ maxWidth: 960 }}>
+      <nav aria-label="Breadcrumb" className="text-xs text-gray-500">
+        <Link href="/app" className="hover:underline">
+          Vaults
+        </Link>
+        <span aria-hidden="true" className="mx-2">
+          /
+        </span>
+        <Link href={`/app/vault/${vaultAddress}`} className="hover:underline">
+          {vaultName}
+        </Link>
+        <span aria-hidden="true" className="mx-2">
+          /
+        </span>
+        <span aria-current="page" className="font-semibold" style={{ color: 'var(--accent-navy)' }}>
+          Manage
+        </span>
       </nav>
 
-      {/* Header */}
-      <div style={{ marginBottom: '32px' }}>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: '28px', fontWeight: 700, color: '#1B3A6B', marginBottom: '8px' }}>
+      <header>
+        <h1 style={{ fontFamily: serif, fontSize: 28, fontWeight: 400, color: 'var(--text-heading)' }}>
           Manage {vaultName}
         </h1>
-        <p style={{ fontSize: '14px', color: '#6B7280', fontFamily: "'Inter', sans-serif" }}>
-          Register and activate insurance policies, deposit premiums, and manage depositor authorizations for this vault.
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
+          The lines this vault holds on ceded portfolios, the premium routed to it, its fees and the
+          concentration of its book.
+          {isSyndicate
+            ? ' You are the Syndicate of this vault.'
+            : access.isAllocator
+              ? ' You hold the Allocator role.'
+              : ' You hold the governance role.'}
         </p>
-      </div>
+      </header>
 
-      {/* Vault summary — canonical accounting from NextBlockLens */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-        <span style={{ fontSize: '12px', color: '#6B7280', fontWeight: 600, fontFamily: "'Inter', sans-serif" }}>
-          Vault summary (NextBlockLens)
-        </span>
-        <DataSourceBadge source={lensVaultAvailable ? 'onchain' : 'unavailable'} />
-      </div>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '16px',
-          marginBottom: '32px',
-          padding: '20px',
-          background: '#F8F7F4',
-          borderRadius: '12px',
-          border: '1px solid rgba(0,0,0,0.06)',
-        }}
-      >
-        {lensVaultAvailable && (
+      <section className="p-5 glass sm:p-6" aria-labelledby="vault-summary-title">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 id="vault-summary-title" className="text-sm font-semibold text-gray-900">
+            Vault summary
+          </h2>
+          <DataSourceBadge source={lensVaultAvailable ? 'onchain' : 'unavailable'} />
+        </div>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-3">
+          {lensVaultAvailable && (
+            <>
+              <Figure label="Net assets" value={`${formatUSDCRaw(vaultDash.totalAssets)} USDC`} note="What the shares are worth" />
+              <Figure label="Unearned premium" value={`${formatUSDCRaw(vaultDash.unearnedPremiums)} USDC`} note="Collected, not yet earned" />
+              <Figure label="Claim reserves" value={`${formatUSDCRaw(vaultDash.pendingClaims)} USDC`} note="Approved claims not yet paid" />
+            </>
+          )}
+          <Figure label="Liquidity buffer" value={`${(Number(bufferBps) / 100).toFixed(1)}%`} note="Kept liquid, never committed" />
+          <Figure label="Management fee" value={`${(Number(feeBps) / 100).toFixed(1)}%`} note="Per year, on net assets" />
+          <Figure
+            label="Portfolios"
+            value={lines.isUnavailable ? 'not read' : String(lines.held.length)}
+            note="On which the vault is on risk"
+          />
+        </dl>
+      </section>
+
+      <VaultLinesPanel vaultAddress={vaultAddress} withConsole />
+
+      {/* Binding a portfolio to its vault is the Syndicate's half of the premium route. */}
+      {(isSyndicate || access.isCurator) && <PremiumRoutePanel mode="curator" />}
+
+      {/* Fees accrue for the life of the vault; collecting them is governance's. */}
+      <VaultFeesPanel vaultAddress={vaultAddress} managementFeeBps={feeBps} isOwner={access.isOwner} />
+
+      <ConcentrationPanel vaultAddress={vaultAddress} />
+
+      <p className="text-sm">
+        <Link href={`/app/vault/${vaultAddress}`} className="hover:underline" style={{ color: 'var(--accent-navy)' }}>
+          Back to the vault
+        </Link>
+        {(isSyndicate || access.isCurator) && (
           <>
-            <div>
-              <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>Total Assets</div>
-              <div style={{ fontSize: '20px', fontWeight: 700, color: '#1B3A6B', fontFamily: "'Inter', sans-serif", marginTop: '4px' }}>
-                {formatUSDC(vaultDash.totalAssets)} USDC
-              </div>
-              <div style={{ fontSize: '11px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginTop: '2px' }}>
-                Canonical vault accounting
-              </div>
-            </div>
-            <div>
-              <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>Unearned Premiums</div>
-              <div style={{ fontSize: '20px', fontWeight: 700, color: '#1B3A6B', fontFamily: "'Inter', sans-serif", marginTop: '4px' }}>
-                {formatUSDC(vaultDash.unearnedPremiums)} USDC
-              </div>
-              <div style={{ fontSize: '11px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginTop: '2px' }}>
-                UPR not yet recognized
-              </div>
-            </div>
-            <div>
-              <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>Claim Reserves</div>
-              <div style={{ fontSize: '20px', fontWeight: 700, color: '#1B3A6B', fontFamily: "'Inter', sans-serif", marginTop: '4px' }}>
-                {formatUSDC(vaultDash.pendingClaims)} USDC
-              </div>
-              <div style={{ fontSize: '11px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginTop: '2px' }}>
-                Reserved for pending claims
-              </div>
-            </div>
+            <span aria-hidden="true" className="mx-2 text-gray-400">
+              ·
+            </span>
+            <Link href="/app/syndicates/dashboard" className="hover:underline" style={{ color: 'var(--accent-navy)' }}>
+              Review submitted portfolios
+            </Link>
           </>
         )}
-        <div>
-          <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>Buffer Ratio</div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#1B3A6B', fontFamily: "'Inter', sans-serif", marginTop: '4px' }}>
-            {(Number(bufferBps) / 100).toFixed(1)}%
-          </div>
-          <div style={{ fontSize: '11px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginTop: '2px' }}>
-            Reserved as liquidity buffer
-          </div>
-        </div>
-        <div>
-          <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>Management Fee</div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#1B3A6B', fontFamily: "'Inter', sans-serif", marginTop: '4px' }}>
-            {(Number(feeBps) / 100).toFixed(1)}%
-          </div>
-          <div style={{ fontSize: '11px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginTop: '2px' }}>
-            Annual fee on AUM
-          </div>
-        </div>
-        <div>
-          <div style={{ fontSize: '11px', color: '#9CA3AF', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', fontFamily: "'Inter', sans-serif" }}>Active Policies</div>
-          <div style={{ fontSize: '20px', fontWeight: 700, color: '#1B3A6B', fontFamily: "'Inter', sans-serif", marginTop: '4px' }}>
-            {policyCount.toString()}
-          </div>
-          <div style={{ fontSize: '11px', color: '#9CA3AF', fontFamily: "'Inter', sans-serif", marginTop: '2px' }}>
-            Policies in this vault
-          </div>
-        </div>
-      </div>
+      </p>
+    </div>
+  );
+}
 
-      {/* Max allocation note */}
-      <div style={{ marginBottom: '24px', padding: '14px 16px', background: 'rgba(27,58,107,0.04)', borderRadius: '10px', border: '1px solid rgba(27,58,107,0.1)', fontSize: '13px', color: '#1B3A6B', fontFamily: "'Inter', sans-serif" }}>
-        <strong>Allocation limit:</strong> The maximum total allocation weight for all policies is{' '}
-        <strong>{10000 - Number(bufferBps)} bps ({((10000 - Number(bufferBps)) / 100).toFixed(1)}%)</strong>.
-        The remaining {(Number(bufferBps) / 100).toFixed(1)}% is reserved as the liquidity buffer.
-      </div>
-
-      {/* The procedure, in order, with what is blocking each step */}
-      <SetupProgress steps={progress.steps} active={activeTab} onSelect={setChosenTab} />
-
-      {/* A step that cannot succeed says so before it shows a form, so nothing
-          here invites a transaction the chain would reject. */}
-      {(() => {
-        const step = progress.steps.find((s) => s.id === activeTab);
-        if (!step?.blockedReason || step.done) return null;
-        return (
-          <div
-            role="status"
-            style={{
-              marginBottom: 16,
-              padding: '12px 14px',
-              borderRadius: 12,
-              border: '1px solid rgba(180,83,9,0.35)',
-              background: 'rgba(180,83,9,0.06)',
-              color: '#92400E',
-              fontSize: 13,
-              lineHeight: 1.6,
-              fontFamily: "'Inter', sans-serif",
-            }}
-          >
-            <strong>Step {step.n} is not ready.</strong> {step.blockedReason}
-          </div>
-        );
-      })()}
-
-      {/* Tab content */}
-      <div className="glass"
-        style={{ padding: '28px' }}
+function Figure({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div style={{ minWidth: 0 }}>
+      <dt className="text-xs font-medium text-gray-500">{label}</dt>
+      <dd
+        className="mt-1"
+        style={{ fontFamily: serif, fontSize: 22, color: 'var(--text-heading)', fontVariantNumeric: 'tabular-nums' }}
       >
-        {activeTab === 'register' && <RegisterPolicyTab />}
-        {activeTab === 'activate' && (
-          <ActivatePolicyTab
-            registeredPolicyIds={progress.registeredPolicyIds}
-            onDone={progress.refetch}
-          />
-        )}
-        {activeTab === 'add' && <AddPolicyTab vaultAddress={vaultAddress} />}
-        {activeTab === 'authorize' && (
-          <AuthorizeDepositorTab canGrant={progress.callerCanGrantDeposit} onDone={progress.refetch} />
-        )}
-        {activeTab === 'premium' && (
-          <FundPolicyPanel
-            vaultAddress={vaultAddress}
-            vaultPolicyIds={progress.vaultPolicyIds}
-            onDone={progress.refetch}
-          />
-        )}
-      </div>
+        {value}
+      </dd>
+      <dd className="mt-0.5 text-xs text-gray-400">{note}</dd>
+    </div>
+  );
+}
 
-      {/* Fees sit outside the setup procedure: they accrue for the life of the
-          vault, not as a step you complete once. */}
-      <div style={{ marginTop: '24px' }}>
-        <VaultFeesPanel
-          vaultAddress={vaultAddress}
-          managementFeeBps={feeBps}
-          isOwner={progress.callerCanGrantDeposit}
-        />
-      </div>
-
-      {/* Concentration sits alongside fees rather than inside the setup steps:
-          it is a standing state of the book, not a task to complete. */}
-      <div style={{ marginTop: '24px' }}>
-        <ConcentrationPanel vaultAddress={vaultAddress} />
-      </div>
-
-      {/* Back link */}
-      <div style={{ marginTop: '24px' }}>
-        <Link
-          href={`/app/vault/${vaultAddress}`}
-          style={{
-            fontSize: '13px',
-            color: '#6B7280',
-            textDecoration: 'none',
-            fontFamily: "'Inter', sans-serif",
-          }}
-        >
-          Back to vault detail
-        </Link>
+function Notice({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+  return (
+    <div className="mx-auto px-4 py-16 sm:px-8" style={{ maxWidth: 640 }}>
+      <div className="px-6 py-8 text-center glass">
+        <h1 style={{ fontFamily: serif, fontSize: 24, fontWeight: 400, color: 'var(--text-heading)' }}>{title}</h1>
+        <p className="mx-auto mb-6 mt-2 max-w-md text-sm leading-6 text-gray-600">{body}</p>
+        {children}
       </div>
     </div>
   );

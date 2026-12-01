@@ -40,7 +40,7 @@ const vaults: VaultSnapshot[] = [
     deployedCapital: u(750_000),
     pendingClaims: u(50_000),
     bufferRatioBps: 2000,
-    policyCount: 12,
+    portfolioCount: 12,
   },
   {
     address: '0xb',
@@ -51,7 +51,7 @@ const vaults: VaultSnapshot[] = [
     deployedCapital: u(350_000),
     pendingClaims: 0n,
     bufferRatioBps: 3000,
-    policyCount: 5,
+    portfolioCount: 5,
   },
 ];
 
@@ -63,7 +63,7 @@ check('tvl summed', t.tvl === u(1_500_000));
 check('deployed summed', t.deployedCapital === u(1_100_000));
 check('buffer summed', t.availableBuffer === u(350_000));
 check('reserves summed', t.claimReserves === u(50_000));
-check('policies summed', t.policyCount === 17);
+check('portfolios summed', t.portfolioCount === 17);
 check('utilisation bps (1.1M/1.5M)', t.utilisationBps === 7333);
 check('buffer bps (350k/1.5M)', t.bufferBps === 2333);
 

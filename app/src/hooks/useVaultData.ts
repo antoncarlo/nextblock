@@ -11,6 +11,10 @@ import { useAddresses } from "./useAddresses";
 
 /**
  * Vault info returned from getVaultInfo().
+ *
+ * The last two slots belong to the retired per-policy path and are not read by the app:
+ * capital committed to portfolios comes from `useCommittedCapital`, and the portfolios a
+ * vault is on risk for from `useVaultLines`.
  */
 export interface VaultInfo {
   name: string;
@@ -243,6 +247,19 @@ export function useUserPositions(
 }
 
 /**
+ * The capital a vault has committed to its lines on ceded portfolios. It is the vault's
+ * own running total, the figure its capacity and its solvency check are computed from.
+ */
+export function useCommittedCapital(vaultAddress: `0x${string}` | undefined) {
+  return useReadContract({
+    address: vaultAddress,
+    abi: INSURANCE_VAULT_ABI,
+    functionName: "totalPortfolioAllocated",
+    query: { refetchInterval: POLL_INTERVAL, enabled: !!vaultAddress },
+  });
+}
+
+/**
  * Fetch vault data using individual contract functions instead of getVaultInfo().
  * This is a fallback for vaults where getVaultInfo() reverts (e.g. Panic 0x12
  * division-by-zero caused by a zero-duration policy in the registry).
@@ -258,7 +275,7 @@ export function useVaultInfoFallback(vaultAddress: `0x${string}` | undefined) {
           { address: vaultAddress, abi: INSURANCE_VAULT_ABI, functionName: "totalSupply" as const },
           { address: vaultAddress, abi: INSURANCE_VAULT_ABI, functionName: "bufferRatioBps" as const },
           { address: vaultAddress, abi: INSURANCE_VAULT_ABI, functionName: "managementFeeBps" as const },
-          { address: vaultAddress, abi: INSURANCE_VAULT_ABI, functionName: "totalDeployedCapital" as const },
+          { address: vaultAddress, abi: INSURANCE_VAULT_ABI, functionName: "totalPortfolioAllocated" as const },
           { address: vaultAddress, abi: INSURANCE_VAULT_ABI, functionName: "totalPendingClaims" as const },
         ]
       : [],
@@ -282,7 +299,7 @@ export function useVaultInfoFallback(vaultAddress: `0x${string}` | undefined) {
   const shares = get(3) as bigint | undefined;
   const bufferBps = get(4) as bigint | undefined;
   const feeBps = get(5) as bigint | undefined;
-  const deployedCapital = get(6) as bigint | undefined;
+  const committed = get(6) as bigint | undefined;
 
   // If we couldn't read even the basics, return undefined
   if (!name || !manager || assets === undefined || shares === undefined) {
@@ -291,13 +308,13 @@ export function useVaultInfoFallback(vaultAddress: `0x${string}` | undefined) {
 
   // Reconstruct sharePrice safely (avoid division by zero)
   const sharePrice = shares > 0n ? (assets * BigInt(1e18)) / shares : BigInt(1e6);
-  // availableBuffer = assets - deployedCapital (simplified, avoids the broken internal calc)
-  const dc = deployedCapital ?? 0n;
+  // What is not committed to a line, as a simplified stand-in for the vault's own
+  // buffer figure, which this fallback exists to avoid calling.
+  const dc = committed ?? 0n;
   const availableBuffer = assets > dc ? assets - dc : 0n;
 
-  // Count policies from the vaultPolicies array length — we approximate as 0 here
-  // (policyCount is not critical for display; VaultRow reads it separately)
-  const policyCount = 0n;
+  // The last slot of the tuple is not filled here: nothing reads it from this hook.
+  const unusedCount = 0n;
 
   const vaultInfo: [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint] = [
     name,
@@ -309,7 +326,7 @@ export function useVaultInfoFallback(vaultAddress: `0x${string}` | undefined) {
     feeBps ?? 0n,
     availableBuffer,
     dc,
-    policyCount,
+    unusedCount,
   ];
 
   return { ...result, data: vaultInfo };

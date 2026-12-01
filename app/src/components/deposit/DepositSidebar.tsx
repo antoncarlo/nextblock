@@ -20,26 +20,19 @@ interface DepositSidebarProps {
   vaultAddress: `0x${string}`;
   totalAssets: bigint;
   totalSupply: bigint;
-  policyCount: number;
-  maxWithdrawOverride?: bigint;
 }
 
 export function DepositSidebar({
   vaultAddress,
   totalAssets,
   totalSupply,
-  policyCount,
-  maxWithdrawOverride,
 }: DepositSidebarProps) {
   const { address, isConnected } = useAccount();
   const [tab, setTab] = useState<TabMode>('deposit');
   const [inputValue, setInputValue] = useState('');
 
   const { data: usdcBalance, refetch: refetchBalance } = useUSDCBalance(address);
-  const { data: maxWithdraw } = useMaxWithdraw(
-    maxWithdrawOverride !== undefined ? undefined : vaultAddress,
-    address
-  );
+  const { data: maxWithdraw } = useMaxWithdraw(vaultAddress, address);
 
   // Canonical LP position + compliance from NextBlockLens (read model).
   // Wallet balance stays on a direct read: wallet data
@@ -50,8 +43,7 @@ export function DepositSidebar({
   const lpComplianceAvailable =
     lensDeployed && lpStatus !== undefined && lpStatus.complianceStatus === LensDataStatus.AVAILABLE;
   // Prefer the canonical lens maxWithdraw; fall back to the direct vault read.
-  const effectiveMaxWithdraw =
-    maxWithdrawOverride ?? (lpVaultAvailable ? lpStatus.maxWithdraw : maxWithdraw) ?? 0n;
+  const effectiveMaxWithdraw = (lpVaultAvailable ? lpStatus.maxWithdraw : maxWithdraw) ?? 0n;
 
   // Pre-gate deposits on compliance: when the lens confirms the wallet is not
   // whitelisted, surface it in the UI instead of letting the on-chain deposit
@@ -185,7 +177,6 @@ export function DepositSidebar({
                 usdcBalance={usdcBalance ?? 0n}
                 totalAssets={totalAssets}
                 totalSupply={totalSupply}
-                policyCount={policyCount}
                 flow={depositFlow}
                 notWhitelisted={lpNotWhitelisted}
                 vaultAddress={vaultAddress}
@@ -222,7 +213,6 @@ interface DepositTabProps {
   usdcBalance: bigint;
   totalAssets: bigint;
   totalSupply: bigint;
-  policyCount: number;
   flow: ReturnType<typeof useDepositFlow>;
   notWhitelisted: boolean;
   /** The vault asked for the deposit quote. */
@@ -236,7 +226,6 @@ function DepositTab({
   usdcBalance,
   totalAssets,
   totalSupply,
-  policyCount,
   flow,
   notWhitelisted,
   vaultAddress,
@@ -251,8 +240,7 @@ function DepositTab({
         </div>
         <p className="text-sm font-medium text-gray-900">Deposit successful</p>
         <p className="mt-1 text-xs text-gray-500">
-          Your capital is now backing {policyCount} insurance{' '}
-          {policyCount === 1 ? 'policy' : 'policies'}.
+          Your deposit is in the vault. It backs the lines the vault holds on ceded portfolios.
         </p>
         <button
           type="button"

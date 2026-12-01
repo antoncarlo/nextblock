@@ -14,8 +14,7 @@ export interface MoneyFlowInput {
   balance: bigint; // raw USDC balance
   unearnedPremiums: bigint; // UPR
   pendingClaims: bigint; // claim reserves currently held
-  deployedCapital: bigint;
-  portfolioAllocated: bigint;
+  portfolioAllocated: bigint; // capital committed to portfolio lines
   availableBuffer: bigint;
   bufferRatioBps: bigint; // target buffer ratio
   protocolFeeBps: bigint; // protocol take on premium (distributor)

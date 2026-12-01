@@ -1,12 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useVaultInfoSafe } from "@/hooks/useVaultData";
-import {
-  useVaultPolicyIds,
-  useGlobalPoliciesData,
-} from "@/hooks/useVaultPolicies";
+import { useVaultLines, linesOfBusiness } from "@/hooks/useVaultLines";
 import { useEnsName } from "@/hooks/useEns";
-import { VerificationDot } from "@/components/shared/VerificationBadge";
 import {
   formatUSDCCompact,
   shortenAddress,
@@ -25,8 +21,7 @@ interface VaultRowProps {
 
 export function VaultRow({ vaultAddress, offeringTerms, showApy = true }: VaultRowProps) {
   const { data: vaultInfo, isLoading, error } = useVaultInfoSafe(vaultAddress);
-  const { data: policyIds } = useVaultPolicyIds(vaultAddress);
-  const { data: globalPolicies } = useGlobalPoliciesData(policyIds);
+  const book = useVaultLines(vaultAddress, { proposals: false });
 
   const managerAddr = vaultInfo
     ? ((vaultInfo as unknown as [string, `0x${string}`])[1])
@@ -87,21 +82,15 @@ export function VaultRow({ vaultAddress, offeringTerms, showApy = true }: VaultR
     );
   }
 
-  const [name, , assets, , , , , , , policyCount] = vaultInfo as unknown as [
+  const [name, , assets] = vaultInfo as unknown as [
     string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint,
   ];
 
   const display = resolveVaultDisplay(name, offeringTerms);
 
-  const verificationTypes: Set<number> = new Set();
-  if (globalPolicies) {
-    for (const gp of globalPolicies) {
-      if (gp.status === "success" && gp.result) {
-        const policy = gp.result as unknown as { verificationType: number };
-        verificationTypes.add(policy.verificationType);
-      }
-    }
-  }
+  // The portfolios this vault is on risk for. Not read is shown as a dash, never as zero.
+  const bookKnown = !book.isUnavailable && !book.isLoading;
+  const business = bookKnown ? linesOfBusiness(book.held) : [];
 
   return (
     <tr
@@ -175,19 +164,16 @@ export function VaultRow({ vaultAddress, offeringTerms, showApy = true }: VaultR
         </Link>
       </td>
 
-      {/* Exposure dots */}
+      {/* Lines of business of the portfolios held */}
       <td style={{ padding: "18px 24px" }}>
-        <Link href={`/app/vault/${vaultAddress}`} style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "6px" }}>
-          {Array.from(verificationTypes).sort().map((vt) => (
-            <VerificationDot key={vt} type={vt} />
-          ))}
-          {verificationTypes.size === 0 && (
-            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#D1D5DB" }}>—</span>
-          )}
+        <Link href={`/app/vault/${vaultAddress}`} style={{ textDecoration: "none", display: "block" }}>
+          <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: business.length > 0 ? "#4A4A4A" : "#9A9A9A" }}>
+            {business.length > 0 ? business.join(", ") : "—"}
+          </span>
         </Link>
       </td>
 
-      {/* Policies */}
+      {/* Portfolios */}
       <td style={{ padding: "18px 24px", textAlign: "center" }}>
         <Link href={`/app/vault/${vaultAddress}`} style={{ textDecoration: "none", display: "block" }}>
           <span
@@ -198,7 +184,7 @@ export function VaultRow({ vaultAddress, offeringTerms, showApy = true }: VaultR
               color: "#4A4A4A",
             }}
           >
-            {Number(policyCount)}
+            {bookKnown ? book.held.length : "—"}
           </span>
         </Link>
       </td>

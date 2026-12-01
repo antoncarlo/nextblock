@@ -138,8 +138,8 @@ export function CurationBook() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">Policies</p>
-                    <p className="text-sm font-semibold text-gray-900">{v.policyCount}</p>
+                    <p className="text-xs text-gray-400">Portfolios</p>
+                    <p className="text-sm font-semibold text-gray-900">{v.portfolioCount}</p>
                   </div>
                   {address ? (
                     <Link
@@ -216,8 +216,8 @@ function VaultLines({
               <p className="text-sm font-semibold text-gray-900">{fmtBps(bpsOf(v.totalAssets, tvl))}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-400">Policies</p>
-              <p className="text-sm font-semibold text-gray-900">{v.policyCount}</p>
+              <p className="text-xs text-gray-400">Portfolios</p>
+              <p className="text-sm font-semibold text-gray-900">{v.portfolioCount}</p>
             </div>
             {manage && (
               <Link

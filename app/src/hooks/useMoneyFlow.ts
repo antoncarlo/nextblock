@@ -52,7 +52,6 @@ export function useMoneyFlow(vault?: `0x${string}`): UseMoneyFlowResult {
     balance: d.balance,
     unearnedPremiums: d.unearnedPremiums,
     pendingClaims: d.pendingClaims,
-    deployedCapital: d.deployedCapital,
     portfolioAllocated: d.portfolioAllocated,
     availableBuffer: d.availableBuffer,
     bufferRatioBps: d.bufferRatioBps,

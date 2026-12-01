@@ -78,7 +78,7 @@ export default function TransparencyPage() {
                 value={formatUSDCCompact(totals.availableBuffer)}
                 note={`${fmtBps(totals.bufferBps)} of TVL`}
               />
-              <Kpi label="Policies backed" value={String(totals.policyCount)} note="active across all vaults" />
+              <Kpi label="Portfolio lines" value={String(totals.portfolioCount)} note="portfolios the vaults are on risk for" />
             </div>
 
             {totals.unreadableCount > 0 && (
@@ -161,7 +161,7 @@ export default function TransparencyPage() {
                 <table className="w-full" style={{ minWidth: 700 }}>
                   <thead>
                     <tr className="border-b border-gray-100 bg-gray-50 text-left">
-                      {['Vault', 'TVL', 'Share price', 'Deployed', 'Buffer', 'Policies'].map((h) => (
+                      {['Vault', 'TVL', 'Share price', 'Deployed', 'Buffer', 'Portfolios'].map((h) => (
                         <th
                           key={h}
                           className="px-5 py-2 text-[11px] font-medium uppercase tracking-wider text-gray-500"
@@ -189,7 +189,7 @@ export default function TransparencyPage() {
                         </td>
                         <td className="px-5 py-3 text-sm text-gray-700">{formatUSDCCompact(v.deployedCapital)}</td>
                         <td className="px-5 py-3 text-sm text-gray-700">{formatUSDCCompact(v.availableBuffer)}</td>
-                        <td className="px-5 py-3 text-sm text-gray-700">{v.policyCount}</td>
+                        <td className="px-5 py-3 text-sm text-gray-700">{v.portfolioCount}</td>
                       </tr>
                     ))}
                     {vaults.length === 0 && (

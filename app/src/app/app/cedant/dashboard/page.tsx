@@ -5,7 +5,7 @@ import { useAccount } from 'wagmi';
 import { AppIcon } from '@/components/shared/AppIcon';
 import { useVaultInfo } from '@/hooks/useVaultData';
 import { formatUSDC } from '@/lib/formatting';
-import { PremiumPaymentPanel } from '@/components/cedant/PremiumPaymentPanel';
+import { PremiumRoutePanel } from '@/components/portfolio/PremiumRoutePanel';
 import { BordereauUploadPanel } from '@/components/cedant/BordereauUploadPanel';
 import { CedantRecordGate } from '@/components/cedant/CedantRecordGate';
 import { useCedantRecord } from '@/hooks/useCedantRecord';
@@ -16,12 +16,12 @@ import { useCedantRecord } from '@/hooks/useCedantRecord';
  * Sections (rendered conditionally based on application + vault state):
  *   - Identity card        company name, jurisdiction, application status, sanctions
  *   - Vault summary        primary vault address + on-chain NAV / supply / buffer
- *   - Quick actions        Register policy · Pay premium · Submit claim
+ *   - Quick actions        Submit a portfolio · Vault page · Claims
  *   - Recent activity      last 5 audit-trail events tied to the cedant's vault
  *   - Profile              underwriting metadata snapshot
  *
- * Read-only by design — actions deep-link into the existing vault management
- * page so we don't duplicate the on-chain transaction building.
+ * The premium of an approved portfolio is paid here, through the distributor, which
+ * splits it before anything reaches the vault. Everything else links to its own page.
  */
 
 interface DashboardPayload {
@@ -155,11 +155,8 @@ export default function CedantDashboardPage() {
           {vaultAddress ? (
             <ul className="space-y-1.5 text-xs">
               <li>
-                <Link
-                  href={`/app/vault/${vaultAddress}/manage`}
-                  className="text-[#1B3A6B] hover:underline"
-                >
-                  Manage vault
+                <Link href="/app/my-company" className="text-[#1B3A6B] hover:underline">
+                  Submit a portfolio
                 </Link>
               </li>
               <li>
@@ -186,7 +183,7 @@ export default function CedantDashboardPage() {
         </Card>
       </div>
 
-      {vaultAddress && <PremiumPaymentPanel vaultAddress={vaultAddress} />}
+      <PremiumRoutePanel mode="cedant" />
       {vaultAddress && <BordereauUploadPanel />}
 
       <Card title="Recent activity">

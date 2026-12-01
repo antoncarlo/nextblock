@@ -55,10 +55,10 @@ const JOURNEYS: Journey[] = [
       { title: 'Create a vault', who: 'You', body: 'Set the name, the liquidity buffer and the management fee. The vault is deployed as its own contract with you as its Syndicate.', href: '/app/create-vault', cta: 'Create a vault' },
       { title: 'Publish the offering terms', who: 'You', body: 'Strategy, risk grade and target return shown to Liquidity Providers on the vault page.', href: '/app/admin/offering-terms', cta: 'Edit offering terms' },
       { title: 'Review submitted portfolios', who: 'You', body: 'Open each submission, read the documents, then approve, reject or activate it.', href: '/app/syndicates/dashboard', cta: 'Open the dashboard' },
-      { title: 'Route premium and commit capacity', who: 'You and the Allocator', body: 'Bind an approved portfolio to your vault so its premium flows there, then commit vault capacity to it within the concentration limits.', href: '/app/syndicates/dashboard', cta: 'Open the dashboard' },
+      { title: 'Route premium and commit capacity', who: 'You and the Allocator', body: 'On the management page of your vault, bind an approved portfolio to it so its premium flows there. The Allocator then writes the line: the capital the vault commits to that portfolio, within the concentration limits.', href: '/app/syndicates/dashboard', cta: 'Open the dashboard' },
       { title: 'Monitor', who: 'You', body: 'Exposure, reserves, claims and redemptions for every vault are on the Transparency page.', href: '/app/transparency', cta: 'Open Transparency' },
     ],
-    note: 'Committing capacity to a portfolio is done by contract call today: the application has no screen for it yet.',
+    note: 'Binding a portfolio is done by the Syndicate; writing the line is done by the Allocator, a separate role. Both work from the management page of the vault.',
   },
 ];
 

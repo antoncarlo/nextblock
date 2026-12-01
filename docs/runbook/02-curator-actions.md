@@ -98,5 +98,5 @@ NextBlock has caps at multiple levels — portfolio, cedant, line-of-business, v
 
 **Verify**:
 - `RoleGranted` events fire
-- The cedant can submit claims (test once with a tiny amount on a registered policy)
-- `PremiumPaymentPanel` on the cedant dashboard accepts a real premium without `MISSING_ROLE` revert
+- The cedant can submit claims (test once with a tiny amount on an active portfolio)
+- The premium panel on the cedant dashboard pays a real premium for an approved portfolio through `PremiumDistributor.receivePremium`, without a role revert
