@@ -315,7 +315,7 @@ export default function CreateVaultPage() {
                 <textarea
                   value={form.strategy}
                   onChange={e => updateForm('strategy', e.target.value)}
-                  placeholder="e.g. Full-spectrum diversification across parametric, catastrophe, and traditional reinsurance policies..."
+                  placeholder="e.g. Full-spectrum diversification across property, marine and liability reinsurance portfolios..."
                   rows={3}
                   style={{ ...inputStyle, resize: 'vertical' }}
                 />

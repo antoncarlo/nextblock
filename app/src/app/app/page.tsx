@@ -5,8 +5,6 @@ import { useVaultAddresses, useUserPositions } from "@/hooks/useVaultData";
 import { useProtocolAccess } from "@/hooks/useProtocolAccess";
 import { useLensProtocolStatus } from "@/hooks/useNextBlockLens";
 import { VaultTable } from "@/components/vault/VaultTable";
-import { VerificationBadge } from "@/components/shared/VerificationBadge";
-import { VerificationType } from "@/config/constants";
 import { useWalletRole, useActiveRole } from "@/components/shared/WalletRoleIndicator";
 import Link from "next/link";
 
@@ -17,7 +15,7 @@ function VaultTableSkeleton() {
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr style={{ borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-            {["Vault", "TVL", "Syndicate", "Exposure", "Policies"].map((h) => (
+            {["Vault", "TVL", "Syndicate", "Lines of business", "Portfolios"].map((h) => (
               <th key={h} style={{ padding: "12px 24px", fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9A9A9A", textAlign: "left" }}>{h}</th>
             ))}
           </tr>
@@ -109,11 +107,6 @@ const ACTION_ICONS: Record<string, React.ReactNode> = {
   "Deploy Vault": (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" strokeWidth="1.5">
       <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>
-    </svg>
-  ),
-  "Register Policy": (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" strokeWidth="1.5">
-      <path d="M9 12h6M9 16h6M7 4H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2M9 4a2 2 0 012-2h2a2 2 0 012 2v0a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
     </svg>
   ),
   "Deposit Premium": (
@@ -251,11 +244,6 @@ function InvestorView() {
             <p className="section-label" style={{ marginBottom: "4px" }}>Active Vaults</p>
             <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", fontWeight: 400, color: "#0F1218" }}>Select a vault to deposit</h2>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <VerificationBadge type={VerificationType.ON_CHAIN} />
-            <VerificationBadge type={VerificationType.ORACLE_DEPENDENT} />
-            <VerificationBadge type={VerificationType.OFF_CHAIN} />
-          </div>
         </div>
         <VaultList />
       </div>
@@ -309,8 +297,8 @@ function InsuranceCompanyView() {
         { icon: "", title: "SPV and Structuring", desc: "Tell us if you need a vehicle or already have one", href: "/app/contact" },
       ]} />
       <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 32px" }}>
-        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "24px", fontWeight: 400, color: "#1B3A6B", marginBottom: "8px" }}>My Vaults</h2>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#6B7280", marginBottom: "32px" }}>Insurance vaults you manage on NextBlock</p>
+        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "24px", fontWeight: 400, color: "#1B3A6B", marginBottom: "8px" }}>Vaults</h2>
+        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#6B7280", marginBottom: "32px" }}>The vaults that carry ceded portfolios on NextBlock</p>
         <VaultList />
       </div>
     </div>
@@ -325,7 +313,7 @@ function SyndicateManagerView() {
       <Hero
         label="Syndicate Portal"
         title={`Welcome back, ${userName}`}
-        subtitle="Deploy and manage reinsurance vaults, define risk strategies, attract USDC liquidity and earn management fees."
+        subtitle="Deploy and manage reinsurance vaults, decide which ceded portfolios they back, and earn management fees."
         stats={[]}
         ctas={[
           { label: "My Dashboard", href: "/app/syndicates/dashboard", primary: true },
@@ -334,10 +322,10 @@ function SyndicateManagerView() {
         ]}
       />
       <QuickActions actions={[
-        { icon: "", title: "Deploy Vault", desc: "Create a new reinsurance vault strategy", href: "/app/create-vault" },
+        { icon: "", title: "Deploy Vault", desc: "Create a new reinsurance vault", href: "/app/create-vault" },
         { icon: "", title: "My Dashboard", desc: "Monitor your syndicates and performance", href: "/app/syndicates/dashboard" },
         { icon: "", title: "All Syndicates", desc: "Browse all approved syndicate managers", href: "/app/syndicates" },
-        { icon: "", title: "Strategy Builder", desc: "Configure vault parameters and risk profile", href: "/app/syndicates/dashboard" },
+        { icon: "", title: "Review Portfolios", desc: "Approve, reject or activate submitted portfolios", href: "/app/syndicates/dashboard" },
       ]} />
       <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 32px" }}>
         <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "24px", fontWeight: 400, color: "#1B3A6B", marginBottom: "8px" }}>All Reinsurance Vaults</h2>

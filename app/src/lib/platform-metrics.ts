@@ -22,13 +22,14 @@ export interface VaultSnapshot {
   totalSupply: bigint;
   /** Free liquidity available for immediate exit, USDC (6dp). */
   availableBuffer: bigint;
-  /** Capital committed to underwriting, USDC (6dp). */
+  /** Capital committed to lines on ceded portfolios, USDC (6dp). */
   deployedCapital: bigint;
   /** USDC withheld against approved-but-unpaid claims (6dp). */
   pendingClaims: bigint;
   /** Configured buffer floor, basis points. */
   bufferRatioBps: number;
-  policyCount: number;
+  /** Portfolios the vault is on risk for. */
+  portfolioCount: number;
 }
 
 export interface PlatformTotals {
@@ -39,7 +40,8 @@ export interface PlatformTotals {
   deployedCapital: bigint;
   availableBuffer: bigint;
   claimReserves: bigint;
-  policyCount: number;
+  /** Sum of the vaults' portfolio counts: a portfolio shared by two vaults counts twice. */
+  portfolioCount: number;
   /** Share of TVL committed to underwriting, basis points. */
   utilisationBps: number;
   /** Share of TVL held as free buffer, basis points. */
@@ -63,9 +65,9 @@ export function aggregatePlatform(vaults: VaultSnapshot[], unreadableCount = 0):
       deployedCapital: acc.deployedCapital + v.deployedCapital,
       availableBuffer: acc.availableBuffer + v.availableBuffer,
       claimReserves: acc.claimReserves + v.pendingClaims,
-      policyCount: acc.policyCount + v.policyCount,
+      portfolioCount: acc.portfolioCount + v.portfolioCount,
     }),
-    { tvl: 0n, deployedCapital: 0n, availableBuffer: 0n, claimReserves: 0n, policyCount: 0 },
+    { tvl: 0n, deployedCapital: 0n, availableBuffer: 0n, claimReserves: 0n, portfolioCount: 0 },
   );
 
   return {

@@ -1,97 +1,72 @@
 'use client';
 
-import { formatUSDC, formatBufferRatio } from '@/lib/formatting';
+import { formatUSDC, formatUSDCRaw, formatBufferRatio } from '@/lib/formatting';
 
 interface BufferVisualizationProps {
+  /** Net assets of the vault: what the shares are worth. */
   totalAssets: bigint;
-  deployedCapital: bigint;
+  /** Capital committed to lines on ceded portfolios (`totalPortfolioAllocated`). */
+  committedCapital: bigint;
+  /** Approved claims not yet paid. */
   pendingClaims: bigint;
   bufferBps: bigint;
 }
 
+/**
+ * Where the vault's capital is: committed to lines on portfolios, or free. Net assets are
+ * the whole bar. Claim reserves are already taken out of net assets, so they are stated
+ * beside the bar and are not a part of it.
+ */
 export function BufferVisualization({
   totalAssets,
-  deployedCapital,
+  committedCapital,
   pendingClaims,
   bufferBps,
 }: BufferVisualizationProps) {
-  // Use totalAssets (TVL) as the 100% base so segments always sum to TVL.
-  // Exposure is capped at totalAssets to avoid exceeding the bar.
-  const tvl = Number(totalAssets);
-  const exposure = Math.min(Number(deployedCapital), tvl);
-  const pending = Math.min(Number(pendingClaims), Math.max(tvl - exposure, 0));
-  const free = Math.max(tvl - exposure - pending, 0);
-
-  const exposurePct = tvl > 0 ? (exposure / tvl) * 100 : 0;
-  const pendingPct = tvl > 0 ? (pending / tvl) * 100 : 0;
-  const freePct = tvl > 0 ? (free / tvl) * 100 : 0;
+  const committed = committedCapital < totalAssets ? committedCapital : totalAssets;
+  const free = totalAssets - committed;
+  // A ratio of two amounts, for the width of a bar only: never shown as a figure.
+  const committedPct = totalAssets > 0n ? Number((committed * 10_000n) / totalAssets) / 100 : 0;
 
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-700">Capital Allocation</h3>
-        <span className="text-xs text-gray-400">
-          Target buffer: {formatBufferRatio(bufferBps)}
-        </span>
+        <h3 className="text-sm font-medium text-gray-700">Capital</h3>
+        <span className="text-xs text-gray-400">Liquidity buffer: {formatBufferRatio(bufferBps)}</span>
       </div>
 
-      {/* Stacked bar */}
-      <div className="flex h-4 w-full overflow-hidden rounded-full bg-gray-100">
-        {exposurePct > 0 && (
-          <div
-            className="bg-blue-400 transition-all duration-500"
-            style={{ width: `${exposurePct}%` }}
-            title={`Policy Exposure: ${formatUSDC(BigInt(Math.round(exposure)))}`}
-          />
+      <div
+        className="flex h-4 w-full overflow-hidden rounded-full bg-gray-100"
+        role="img"
+        aria-label={`${formatUSDCRaw(committed)} USDC committed to portfolios, ${formatUSDCRaw(free)} USDC free`}
+      >
+        {committedPct > 0 && (
+          <div className="transition-all duration-500" style={{ width: `${committedPct}%`, background: '#1B3A6B' }} />
         )}
-        {pendingPct > 0 && (
-          <div
-            className="bg-red-400 transition-all duration-500"
-            style={{ width: `${pendingPct}%` }}
-            title={`Pending Claims: ${formatUSDC(BigInt(Math.round(pending)))}`}
-          />
-        )}
-        {freePct > 0 && (
-          <div
-            className="bg-emerald-400 transition-all duration-500"
-            style={{ width: `${freePct}%` }}
-            title={`Free Capital: ${formatUSDC(BigInt(Math.round(free)))}`}
-          />
-        )}
+        <div className="flex-1 transition-all duration-500" style={{ background: '#B8C4D6' }} />
       </div>
 
-      {/* Legend */}
-      <div className="mt-2 flex flex-wrap gap-4">
+      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-blue-400" />
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: '#1B3A6B' }} />
           <span className="text-xs text-gray-600">
-            Policy Exposure{' '}
-            <span className="font-mono-num font-medium">
-              {formatUSDC(BigInt(Math.round(exposure)))}
-            </span>
+            Committed to portfolios <span className="font-mono-num font-medium">{formatUSDC(committed)}</span>
           </span>
         </div>
-        {pending > 0 && (
-          <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-red-400" />
-            <span className="text-xs text-gray-600">
-              Pending Claims{' '}
-              <span className="font-mono-num font-medium">
-                {formatUSDC(BigInt(Math.round(pending)))}
-              </span>
-            </span>
-          </div>
-        )}
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: '#B8C4D6' }} />
           <span className="text-xs text-gray-600">
-            Free Capital{' '}
-            <span className="font-mono-num font-medium">
-              {formatUSDC(BigInt(Math.round(free)))}
-            </span>
+            Free <span className="font-mono-num font-medium">{formatUSDC(free)}</span>
           </span>
         </div>
       </div>
+
+      {pendingClaims > 0n && (
+        <p className="mt-2 text-xs text-gray-500">
+          Claim reserves of <span className="font-mono-num font-medium">{formatUSDCRaw(pendingClaims)}</span> USDC are set
+          aside for approved claims and are already taken out of the net assets above.
+        </p>
+      )}
     </div>
   );
 }

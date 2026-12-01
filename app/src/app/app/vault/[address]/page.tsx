@@ -7,15 +7,14 @@ import {
   useUserShares,
   useMaxWithdraw,
   usePendingClaims,
+  useCommittedCapital,
 } from "@/hooks/useVaultData";
-import { useVaultPolicies } from "@/hooks/useVaultPolicies";
-import { useCurrentTime } from "@/hooks/usePolicyRegistry";
-import { PolicyRow } from "@/components/vault/PolicyRow";
-import { AllocationBar } from "@/components/vault/AllocationBar";
+import { useVaultLines } from "@/hooks/useVaultLines";
+import { useProtocolAccess } from "@/hooks/useProtocolAccess";
+import { VaultLinesPanel } from "@/components/vault/VaultLinesPanel";
 import { BufferVisualization } from "@/components/vault/BufferVisualization";
 import { YieldTicker } from "@/components/vault/YieldTicker";
 import { DepositSidebar } from "@/components/deposit/DepositSidebar";
-import { VerificationBadge } from "@/components/shared/VerificationBadge";
 import { useEnsName } from "@/hooks/useEns";
 import {
   formatUSDC,
@@ -29,7 +28,6 @@ import {
 // role-gated write), otherwise the illustrative defaults — labeled apart.
 import { resolveVaultDisplay } from "@/config/vaultDisplay";
 import { useOfferingTerms } from "@/hooks/useOfferingTerms";
-import { DataSourceBadge } from "@/components/shared/DataSourceBadge";
 
 const EXPLORER_URLS: Record<number, string> = {
   84532: "https://sepolia.basescan.org",
@@ -53,17 +51,20 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
 
   const { data: vaultInfo, isLoading: vaultLoading } = useVaultInfoSafe(vaultAddress);
   const { terms: offeringTermsMap } = useOfferingTerms();
-  const { policies, isLoading: policiesLoading } = useVaultPolicies(vaultAddress);
-  const { data: currentTime } = useCurrentTime();
+  const book = useVaultLines(vaultAddress, { proposals: false });
+  const { data: committedCapital } = useCommittedCapital(vaultAddress);
+  const access = useProtocolAccess();
   const { data: userShares } = useUserShares(vaultAddress, userAddress);
   const { data: maxWithdraw } = useMaxWithdraw(vaultAddress, userAddress);
   const { data: pendingClaimsData } = usePendingClaims(vaultAddress);
 
   const managerAddr = vaultInfo ? ((vaultInfo as unknown as [string, `0x${string}`])[1]) : undefined;
   const { ensName: managerEns } = useEnsName(managerAddr);
-  const isManager = isConnected && userAddress && managerAddr
+  const isSyndicate = isConnected && userAddress && managerAddr
     ? userAddress.toLowerCase() === managerAddr.toLowerCase()
     : false;
+  // The management page is for the Syndicate of the vault, the Allocator and governance.
+  const isManager = isSyndicate || (isConnected && (access.isAllocator || access.isOwner));
 
   if (vaultLoading) return <VaultDetailSkeleton />;
 
@@ -102,7 +103,8 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
     );
   }
 
-  const [name, manager, assets, shares, , bufferBps, feeBps, availableBuffer, deployedCapital, policyCount] =
+  // The last two slots of the tuple belong to the retired per-policy path and are not read.
+  const [name, manager, assets, shares, , bufferBps, feeBps] =
     vaultInfo as unknown as [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
 
   const display = resolveVaultDisplay(name, offeringTermsMap.get(vaultAddress.toLowerCase()));
@@ -110,8 +112,6 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
   const hasPosition = userShares !== undefined && userShares > 0n;
   const userValue = hasPosition && userShares ? (Number(userShares) * sharePrice) / 1e18 : 0;
   const pendingClaims = pendingClaimsData ?? 0n;
-  const freeCapital = assets > deployedCapital + pendingClaims ? assets - deployedCapital - pendingClaims : 0n;
-  const effectiveMaxWithdraw = maxWithdraw !== undefined ? (freeCapital < maxWithdraw ? freeCapital : maxWithdraw) : undefined;
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
@@ -204,7 +204,7 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
               { label: "Share Price", value: `$${sharePrice.toFixed(4)}` },
               { label: "Mgmt Fee", value: formatFeeBps(feeBps) },
               { label: "Buffer Ratio", value: formatBufferRatio(bufferBps) },
-              { label: "Policies", value: String(Number(policyCount)) },
+              { label: "Portfolios", value: book.isUnavailable || book.isLoading ? "—" : String(book.held.length) },
             ].map((stat) => (
               <div key={stat.label}>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "3px" }}>{stat.label}</p>
@@ -284,7 +284,7 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
                     {[
                       { label: "Shares", value: (Number(userShares) / 1e18).toLocaleString("en-US", { maximumFractionDigits: 6 }) },
                       { label: "Value", value: `$${userValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
-                      { label: "Max Withdraw", value: effectiveMaxWithdraw !== undefined ? formatUSDC(effectiveMaxWithdraw) : "—" },
+                      { label: "Max Withdraw", value: maxWithdraw !== undefined ? formatUSDC(maxWithdraw) : "—" },
                     ].map((item) => (
                       <div key={item.label}>
                         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "#1B3A6B", opacity: 0.6, marginBottom: "4px" }}>{item.label}</p>
@@ -295,51 +295,20 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
                 </div>
               )}
 
-              {/* Allocation bar */}
-              {policies.length > 0 && (
+              {/* Where the capital is: committed to lines, or free */}
+              {committedCapital !== undefined && (
                 <div className="card-institutional" style={{ padding: "24px 28px" }}>
-                  <AllocationBar policies={policies} />
+                  <BufferVisualization
+                    totalAssets={assets}
+                    committedCapital={committedCapital}
+                    pendingClaims={pendingClaims}
+                    bufferBps={bufferBps}
+                  />
                 </div>
               )}
 
-              {/* Buffer visualization */}
-              <div className="card-institutional" style={{ padding: "24px 28px" }}>
-                <BufferVisualization
-                  totalAssets={assets}
-                  deployedCapital={deployedCapital}
-                  pendingClaims={pendingClaims}
-                  bufferBps={bufferBps}
-                />
-              </div>
-
-              {/* Policy table */}
-              <div className="card-institutional" style={{ padding: "24px 28px" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
-                  <div>
-                    <p className="section-label" style={{ marginBottom: "2px" }}>Active Policies</p>
-                    <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "17px", fontWeight: 400, color: "#0F1218" }}>
-                      {Number(policyCount)} {Number(policyCount) === 1 ? "Policy" : "Policies"}
-                    </h3>
-                  </div>
-                </div>
-                {policiesLoading ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                    {[1, 2, 3].map((i) => (
-                      <div key={i} style={{ height: "80px", borderRadius: "8px", background: "#F2F1EE", animation: "pulse 2s infinite" }} />
-                    ))}
-                  </div>
-                ) : policies.length === 0 ? (
-                  <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "#9A9A9A", textAlign: "center", padding: "32px 0" }}>
-                    No policies in this vault.
-                  </p>
-                ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                    {policies.map((policy) => (
-                      <PolicyRow key={Number(policy.policyId)} policy={policy} currentTime={currentTime ?? 0n} />
-                    ))}
-                  </div>
-                )}
-              </div>
+              {/* The lines this vault holds on ceded portfolios */}
+              <VaultLinesPanel vaultAddress={vaultAddress} />
             </div>
 
             {/* Right column: sidebar (1/3) */}
@@ -348,8 +317,6 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
                 vaultAddress={vaultAddress}
                 totalAssets={assets}
                 totalSupply={shares}
-                policyCount={Number(policyCount)}
-                maxWithdrawOverride={effectiveMaxWithdraw}
               />
             </div>
           </div>
@@ -361,8 +328,9 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
               {[
                 { title: "Vault Syndicate", body: `${display.manager || managerEns || shortenAddress(manager)} (${shortenAddress(manager)})` },
                 ...(display.targetApy ? [{ title: "Target APY", body: `The displayed ${display.targetApy} range is the target stated by the vault's curator — not measured performance, not a forecast, and not a promise of yield. Realized returns depend on premiums earned and claims incurred; losses, including total loss of capital, are possible.` }] : []),
-                { title: "Verification Taxonomy", body: "This vault uses three types of claim verification: On-chain (automatic, by contract logic), Oracle-dependent (automated via third-party data feeds), and Off-chain (insurer-assessed, manual verification). Each type carries different trust assumptions and settlement guarantees." },
-                { title: "Buffer Ratio", body: `${formatBufferRatio(bufferBps)} of vault assets are held as liquid buffer for immediate withdrawals. The remaining capital is deployed as underwriting capacity. During high-claim events, withdrawal capacity may be temporarily reduced.` },
+                { title: "Underwriting", body: "The vault commits capital to ceded reinsurance portfolios as lines. A line is the most the vault answers for on the claims of that portfolio. Premium is earned over the cover period; a loss on a portfolio reduces the value of the shares." },
+                { title: "Claims and exits", body: "A claim is filed by the cedant against a portfolio, assessed, and decided by the Claims Committee. While a claim is open on a portfolio of this vault, exits are held for up to 14 days, so that nobody leaves ahead of a loss. Requests in the redemption queue are served before direct withdrawals." },
+                { title: "Buffer Ratio", body: `${formatBufferRatio(bufferBps)} of vault assets are kept liquid and are never committed to a line. The rest can be committed to portfolios, and capital committed to a line is not available for withdrawal until the line is released.` },
                 { title: "Smart Contract Risk", body: "This vault is deployed on the Base Sepolia testnet. Its smart contracts have not been audited, and a mainnet deployment is planned only after independent security audits. Never deposit funds you cannot afford to lose." },
               ].map((item) => (
                 <div key={item.title} style={{ paddingBottom: "24px", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>

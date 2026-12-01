@@ -31,7 +31,6 @@ const input: MoneyFlowInput = {
   balance: 1_200_000n * E6,
   unearnedPremiums: 150_000n * E6,
   pendingClaims: 40_000n * E6,
-  deployedCapital: 0n,
   portfolioAllocated: 300_000n * E6,
   availableBuffer: 200_000n * E6,
   bufferRatioBps: 2000n,

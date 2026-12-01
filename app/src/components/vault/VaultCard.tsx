@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { useVaultInfo, useUserShares } from "@/hooks/useVaultData";
-import { useVaultPolicyIds } from "@/hooks/useVaultPolicies";
-import { useGlobalPoliciesData } from "@/hooks/useVaultPolicies";
+import { useVaultLines, linesOfBusiness } from "@/hooks/useVaultLines";
 import { useAccount } from "wagmi";
-import { VerificationDot } from "@/components/shared/VerificationBadge";
 import { useOfferingTerms } from "@/hooks/useOfferingTerms";
 import { resolveVaultDisplay } from "@/config/vaultDisplay";
 import {
@@ -30,8 +28,7 @@ interface VaultCardProps {
 export function VaultCard({ vaultAddress }: VaultCardProps) {
   const { address: userAddress } = useAccount();
   const { data: vaultInfo, isLoading, error } = useVaultInfo(vaultAddress);
-  const { data: policyIds } = useVaultPolicyIds(vaultAddress);
-  const { data: globalPolicies } = useGlobalPoliciesData(policyIds);
+  const book = useVaultLines(vaultAddress, { proposals: false });
   const { data: userShares } = useUserShares(vaultAddress, userAddress);
   const { terms } = useOfferingTerms();
 
@@ -54,7 +51,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
     );
   }
 
-  const [name, , assets, shares, , bufferBps, feeBps, , , policyCount] =
+  const [name, , assets, shares, , bufferBps, feeBps] =
     vaultInfo as unknown as [
       string,
       `0x${string}`,
@@ -72,16 +69,9 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
   const sharePrice = getSharePriceNumber(assets, shares);
   const hasPosition = userShares !== undefined && userShares > 0n;
 
-  // Get unique verification types
-  const verificationTypes: Set<number> = new Set();
-  if (globalPolicies) {
-    for (const gp of globalPolicies) {
-      if (gp.status === "success" && gp.result) {
-        const policy = gp.result as unknown as { verificationType: number };
-        verificationTypes.add(policy.verificationType);
-      }
-    }
-  }
+  // The portfolios this vault is on risk for. Not read is shown as a dash, never as zero.
+  const bookKnown = !book.isUnavailable && !book.isLoading;
+  const business = bookKnown ? linesOfBusiness(book.held) : [];
 
   return (
     <Link href={`/app/vault/${vaultAddress}`}>
@@ -134,9 +124,9 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
           <div className="flex items-center gap-4">
             <div className="text-xs text-gray-500">
               <span className="font-medium text-gray-700">
-                {Number(policyCount)}
+                {bookKnown ? book.held.length : "—"}
               </span>{" "}
-              {Number(policyCount) === 1 ? "policy" : "policies"}
+              {bookKnown && book.held.length === 1 ? "portfolio" : "portfolios"}
             </div>
             <div className="text-xs text-gray-500">
               Fee:{" "}
@@ -152,14 +142,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
             </div>
           </div>
 
-          {/* Verification type dots */}
-          <div className="flex items-center gap-1.5">
-            {Array.from(verificationTypes)
-              .sort()
-              .map((vt) => (
-                <VerificationDot key={vt} type={vt} />
-              ))}
-          </div>
+          {business.length > 0 && <span className="text-xs text-gray-500">{business.join(", ")}</span>}
         </div>
 
         {/* Share price */}
