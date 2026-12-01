@@ -88,10 +88,8 @@ contract DeployRedemptionQueue is Script {
 
         epochDuration = epochDuration_;
 
-        address deployer = vm.addr(pk);
         ProtocolRoles protocolRoles = stack.protocolRoles();
         ComplianceRegistry compliance = stack.compliance();
-        bytes32 kycRole = protocolRoles.KYC_OPERATOR_ROLE();
 
         vm.startBroadcast(pk);
 
@@ -99,16 +97,10 @@ contract DeployRedemptionQueue is Script {
         queue = new RedemptionQueue(address(protocolRoles), address(stack.vault()), epochDuration);
 
         // 3. Approve the queue as a custody venue so it can hold escrowed nbUSDC
-        //    without tripping the compliance gate. Only KYC_OPERATOR_ROLE may
-        //    do this, and with separated roles the deployer is not that
-        //    operator. The deployer keeps OWNER_ROLE (the role admin) through
-        //    the staging deploy, so it borrows the role for this one call and
-        //    gives it back: the finished deployment has exactly the holders the
-        //    configuration named, and the deployer is not a KYC operator in it.
-        bool deployerWasOperator = protocolRoles.hasRole(kycRole, deployer);
-        if (!deployerWasOperator) protocolRoles.grantRole(kycRole, deployer);
+        //    without tripping the compliance gate. Approving a venue is
+        //    governance's (OWNER_ROLE), and the deployer keeps OWNER_ROLE through
+        //    the staging deploy, so it makes the call itself.
         compliance.setApprovedVenue(address(queue), true);
-        if (!deployerWasOperator) protocolRoles.revokeRole(kycRole, deployer);
 
         // 4. Bind the vault to its queue, so who gives notice is served before
         //    who skips it. Only OWNER_ROLE may do this; the deployer still holds

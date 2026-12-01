@@ -19,18 +19,19 @@ import {LendingMarketFactory} from "../src/lending/LendingMarketFactory.sol";
 ///         layer, which is the right shape for a local chain and the wrong one
 ///         for a chain that already has a generation people are using.
 ///
-///         Two of the three steps are role-gated, and in a separated deployment the
-///         deployer holds neither role: `createMarket` needs
-///         UNDERWRITING_CURATOR_ROLE and `setApprovedVenue` needs KYC_OPERATOR_ROLE.
-///         The deployer keeps OWNER_ROLE (the administrator of both) through the
-///         staging deploy, so it borrows each role it lacks for the duration of the
-///         script and gives it back. The finished deployment holds exactly the roles
-///         it held before. After governance phase 2 the deployer has no OWNER_ROLE,
-///         the borrow reverts, and the layer has to be deployed by the curator and the
-///         KYC operator themselves.
+///         Two of the three steps are role-gated: `createMarket` needs
+///         UNDERWRITING_CURATOR_ROLE, which in a separated deployment the deployer
+///         does not hold, and approving the venue is governance's (OWNER_ROLE).
+///         The deployer keeps OWNER_ROLE through the staging deploy, so it borrows
+///         the curator role for the duration of the script, gives it back, and
+///         approves the venue itself. The finished deployment holds exactly the
+///         roles it held before. After governance phase 2 the deployer has no
+///         OWNER_ROLE: the market is then created by the curator and its venue
+///         approved through the timelock.
 contract DeployLendingLayer is Script, ProtocolRoleConstants {
     error DeployLendingLayer__UnexpectedChain(uint256 chainId);
-    /// @notice The deployer lacks the roles this script needs and cannot borrow them.
+    /// @notice The deployer lacks OWNER_ROLE, which this script needs to approve the
+    ///         venue and to borrow the curator role.
     /// @param deployer The broadcaster.
     error DeployLendingLayer__CannotBorrowRoles(address deployer);
 
@@ -86,18 +87,16 @@ contract DeployLendingLayer is Script, ProtocolRoleConstants {
         address deployer = vm.addr(pk);
         ProtocolRoles roles = ProtocolRoles(g.protocolRoles);
         bool hadCurator = roles.hasRole(UNDERWRITING_CURATOR_ROLE, deployer);
-        bool hadKyc = roles.hasRole(KYC_OPERATOR_ROLE, deployer);
 
         // Fail before any broadcast opens, with a message that says what to do,
         // rather than with an opaque AccessControl revert halfway through.
-        if ((!hadCurator || !hadKyc) && !roles.hasRole(OWNER_ROLE, deployer)) {
+        if (!roles.hasRole(OWNER_ROLE, deployer)) {
             revert DeployLendingLayer__CannotBorrowRoles(deployer);
         }
 
         vm.startBroadcast(pk);
 
         if (!hadCurator) roles.grantRole(UNDERWRITING_CURATOR_ROLE, deployer);
-        if (!hadKyc) roles.grantRole(KYC_OPERATOR_ROLE, deployer);
 
         factory = new LendingMarketFactory(g.usdc, g.navOracle, g.protocolRoles, g.compliance);
         market = factory.createMarket(
@@ -117,7 +116,6 @@ contract DeployLendingLayer is Script, ProtocolRoleConstants {
         ComplianceRegistry(g.compliance).setApprovedVenue(market, true);
 
         if (!hadCurator) roles.revokeRole(UNDERWRITING_CURATOR_ROLE, deployer);
-        if (!hadKyc) roles.revokeRole(KYC_OPERATOR_ROLE, deployer);
 
         vm.stopBroadcast();
 

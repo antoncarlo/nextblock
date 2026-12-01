@@ -5433,6 +5433,44 @@ export const COMPLIANCE_REGISTRY_ABI = [
   },
   {
     "type": "function",
+    "name": "jurisdictionBlocked",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint16",
+        "internalType": "uint16"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "jurisdictionClosedFor",
+    "inputs": [
+      {
+        "name": "user",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "jurisdictionCode",
     "inputs": [
       {
@@ -5610,6 +5648,24 @@ export const COMPLIANCE_REGISTRY_ABI = [
   },
   {
     "type": "function",
+    "name": "setJurisdictionBlocked",
+    "inputs": [
+      {
+        "name": "code",
+        "type": "uint16",
+        "internalType": "uint16"
+      },
+      {
+        "name": "blocked_",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "setKycExpiry",
     "inputs": [
       {
@@ -5778,6 +5834,31 @@ export const COMPLIANCE_REGISTRY_ABI = [
   },
   {
     "type": "event",
+    "name": "JurisdictionBlockedSet",
+    "inputs": [
+      {
+        "name": "code",
+        "type": "uint16",
+        "indexed": true,
+        "internalType": "uint16"
+      },
+      {
+        "name": "by",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "blocked",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "JurisdictionUpdated",
     "inputs": [
       {
@@ -5873,6 +5954,43 @@ export const COMPLIANCE_REGISTRY_ABI = [
     "type": "error",
     "name": "ComplianceRegistry__InvalidParams",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ComplianceRegistry__InvestorLimitExceeded",
+    "inputs": [
+      {
+        "name": "user",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "wouldHold",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "limit",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ComplianceRegistry__JurisdictionBlocked",
+    "inputs": [
+      {
+        "name": "user",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "code",
+        "type": "uint16",
+        "internalType": "uint16"
+      }
+    ]
   },
   {
     "type": "error",

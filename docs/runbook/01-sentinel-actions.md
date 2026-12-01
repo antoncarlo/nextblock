@@ -105,3 +105,43 @@ On-chain role: `SENTINEL_ROLE` on `ProtocolRoles`.
 - `PortfolioPaused(portfolioId)` event
 - `portfolio.status` returns `PAUSED` via `cast call`
 - New submitClaim attempts revert with `ClaimManager__PortfolioNotActive` (or equivalent) at the submission gate
+
+---
+
+## 6. Pause a vault (next contract generation)
+
+**Trigger**: an incident on a vault: a suspected exploit, a key compromise, accounting that does not reconcile.
+
+**Procedure**:
+
+1. From the Sentinel Safe, call `ComplianceRegistry.setVaultPaused(vault, true)`.
+2. Tell the Curator and the Claims Committee: while paused the vault takes no deposit, lets no capital out, writes no new line, takes no premium, reserves or pays no claim and releases no fees. Taking a line back and rejecting a claim stay possible.
+3. The redemption keeper and the claims keeper wait by themselves; nothing has to be stopped by hand.
+
+**Reversal**: `ComplianceRegistry.setVaultPaused(vault, false)` from the same Safe, after written authorization — see `04-incident-response.md`.
+
+**Verify**:
+- `VaultPausedSet(vault, sentinel, true)` event
+- `cast call <complianceRegistry> "vaultPaused(address)(bool)" <vault>` returns `true`
+- `vault.maxDeposit` and `vault.maxWithdraw` return 0 for any address
+
+---
+
+## 7. Close a jurisdiction to new holders (next contract generation)
+
+**Trigger**: a legal or regulatory instruction that addresses in a jurisdiction may no longer acquire shares.
+
+**Procedure**:
+
+1. Confirm the jurisdiction code the KYC operator uses for it (`ComplianceRegistry.jurisdictionCode(address)` of a known holder there).
+2. From the Sentinel Safe, call `ComplianceRegistry.setJurisdictionBlocked(code, true)`.
+3. An address placed in that jurisdiction now receives no shares, by deposit or by transfer. What it already holds it can still redeem to itself: closing a jurisdiction does not trap funds.
+
+**Reversal**: reopening is **not** a Sentinel power. It widens who may hold shares, so it is `setJurisdictionBlocked(code, false)` by OWNER_ROLE, through the timelock.
+
+**Verify**:
+- `JurisdictionBlockedSet(code, sentinel, true)` event
+- `cast call <complianceRegistry> "jurisdictionClosedFor(address)(bool)" <holder>` returns `true`
+- The admin review queue shows "jurisdiction closed" for holders there
+
+Code 0 means "no jurisdiction on record". Closing it refuses every address the KYC operator has not placed in a jurisdiction: do it only if that is what is meant.
