@@ -123,7 +123,7 @@ if ! "$FORGE" script script/DeployRedemptionQueue.s.sol --rpc-url "$RPC" --broad
   tail -25 "$TMP/deploy.log"; die "deploy script failed"
 fi
 ROLES="$(jget protocolRoles)"; VAULT="$(jget vault)"; FACTORY="$(jget vaultFactory)"; POLICY="$(jget policyRegistry)"
-COMPLIANCE="$(jget complianceRegistry)"
+COMPLIANCE="$(jget complianceRegistry)"; DISTRIBUTOR="$(jget premiumDistributor)"
 QUEUE="$(grep -m1 'queue:' "$TMP/deploy.log" | awk '{print $NF}')"
 ok "deployed: roles $ROLES, vault $VAULT, queue $QUEUE"
 
@@ -153,6 +153,8 @@ eq "the clock is still movable (lock it deliberately, later)" \
    "$("$CAST" call "$POLICY" "clockLocked()(bool)" --rpc-url "$RPC")" false
 CM="$("$CAST" call "$VAULT" "claimManager()(address)" --rpc-url "$RPC")"
 if [ "$CM" != "0x0000000000000000000000000000000000000000" ]; then ok "the vault has a claim manager bound ($CM)"; else die "the vault has no claim manager"; fi
+eq "the premium route sends premium only to this factory's vaults" \
+   "$(lcase "$("$CAST" call "$DISTRIBUTOR" "vaultFactory()(address)" --rpc-url "$RPC")")" "$(lcase "$FACTORY")"
 eq "the redemption queue is an approved venue" \
    "$("$CAST" call "$COMPLIANCE" "approvedVenue(address)(bool)" "$QUEUE" --rpc-url "$RPC")" true
 eq "the vault serves its redemption queue first" \

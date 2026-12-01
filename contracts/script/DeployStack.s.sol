@@ -332,6 +332,8 @@ contract DeployStack is Script, ProtocolRoleConstants {
         );
         // Bind-once: only this factory can deploy vaults through the deployer.
         vaultDeployer.bindFactory(address(factory));
+        // The distributor sends premium only to a vault this factory created.
+        distributor.setVaultFactory(address(factory));
         // The factory binds the claim manager into every vault it creates. This grant
         // must land BEFORE the first createVault, not in the later wiring phase,
         // or the vault is born with no claim path — exactly the state this
@@ -443,6 +445,11 @@ contract DeployStack is Script, ProtocolRoleConstants {
         }
         if (vault.vaultAllocator() != address(allocator)) {
             revert DeployStack__VerificationFailed("vault.vaultAllocator binding");
+        }
+        // The premium route knows which addresses are vaults: without the factory
+        // the distributor binds nothing, and no premium could reach the vault.
+        if (address(distributor.vaultFactory()) != address(factory)) {
+            revert DeployStack__VerificationFailed("distributor.vaultFactory binding");
         }
 
         // 4. Lens configured and readable immediately after deploy.

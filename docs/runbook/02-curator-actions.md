@@ -39,7 +39,7 @@ A vault is on risk for a portfolio only up to the line it holds on it, and it ta
 
 **Procedure** (split between Curator and Allocator):
 
-1. **Curator** calls `PremiumDistributor.setPortfolioVault(portfolioId, vault)`, from the management page of the vault (`/app/vault/<address>/manage`). The binding cannot be changed once the portfolio has received premium.
+1. **The Syndicate of the vault** calls `PremiumDistributor.setPortfolioVault(portfolioId, vault)`, from the management page of the vault (`/app/vault/<address>/manage`). Only a vault created by the factory can be named, and only its own Syndicate can name it: a curator who does not manage that vault is refused. A portfolio that already has a vault is moved by governance alone, and by nobody once it has received premium. Governance can also make the first binding, which is how a vault with no Syndicate gets one.
 2. **Allocator** (`ALLOCATOR_ROLE`, a separate role) writes the line from the same page: `VaultAllocator.proposeAllocation(vault, portfolioId, amount)`, then `executeAllocation(proposalId)`. The page runs the two as one procedure. The contract checks the concentration limits both times, and refuses a line larger than the cover of the portfolio or than the vault can commit after its liquidity buffer.
 3. **Cedant** pays the premium through `PremiumDistributor.receivePremium(portfolioId, gross)`, which splits it before the vault's share reaches the vault.
 

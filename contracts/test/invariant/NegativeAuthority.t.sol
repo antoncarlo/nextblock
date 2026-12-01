@@ -341,13 +341,9 @@ contract NegativeAuthorityTest is Test {
             de,
             owner
         );
-        _add(
-            "distributor.setPortfolioVault",
-            address(distributor),
-            abi.encodeCall(distributor.setPortfolioVault, (DUMMY_ID, address(vault))),
-            de,
-            roles.UNDERWRITING_CURATOR_ROLE()
-        );
+        // `distributor.setPortfolioVault` is not gated by a role alone: the caller
+        // must be the Syndicate of the vault it names, and the vault one the
+        // factory created. Every other caller is refused in PremiumRouteBinding.t.sol.
         _add(
             "distributor.claimProtocolFees",
             address(distributor),

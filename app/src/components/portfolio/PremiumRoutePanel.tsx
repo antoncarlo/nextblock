@@ -9,8 +9,16 @@ import {
 } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
 import { useAllPortfolios, PortfolioStatus, type PortfolioView } from '@/hooks/usePortfolioRegistry';
-import { useVaultAddresses } from '@/hooks/useVaultData';
+import { useMultiVaultInfo, useVaultAddresses } from '@/hooks/useVaultData';
+import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { formatUSDC, shortenAddress } from '@/lib/formatting';
+import {
+  BINDING_REFUSAL_TEXT,
+  bindableVaults,
+  bindingRefusal,
+  describeBindingError,
+  type VaultManagerEntry,
+} from '@/lib/portfolio/binding';
 
 /**
  * The premium route that keeps the split intact.
@@ -23,9 +31,10 @@ import { formatUSDC, shortenAddress } from '@/lib/formatting';
  *
  * Two halves, two roles:
  *
- *  - the **curator** binds a portfolio to the vault that will carry it
- *    (`setPortfolioVault`, UNDERWRITING_CURATOR_ROLE). Without the binding
- *    `receivePremium` reverts with `VaultNotSet`;
+ *  - the **Syndicate of a vault** binds a portfolio to it (`setPortfolioVault`).
+ *    Only a vault the factory created can be named, only its own Syndicate can
+ *    name it, and a portfolio that already has a vault is moved by governance
+ *    alone. Without the binding `receivePremium` reverts with `VaultNotSet`;
  *  - the **cedant** pays the gross premium (`receivePremium`,
  *    AUTHORIZED_CEDANT_ROLE). It also requires the portfolio to be allocatable
  *    — APPROVED or ACTIVE — so a submitted-but-unapproved portfolio cannot be
@@ -89,14 +98,30 @@ function BindPortfolioToVault({
   onDone: () => void;
 }) {
   const addresses = useAddresses();
+  const { address } = useAccount();
+  const access = useProtocolAccess();
   const { data: vaults } = useVaultAddresses();
+  const { data: vaultInfos } = useMultiVaultInfo(vaults);
   const [portfolioId, setPortfolioId] = useState<string>('');
   const [vault, setVault] = useState<string>('');
   const notified = useRef<string | null>(null);
 
+  // Each vault with the Syndicate it names. A vault whose read failed is left out:
+  // without its Syndicate the page cannot say whether this wallet may bind to it.
+  const managed = useMemo<VaultManagerEntry[]>(() => {
+    const list = (vaults ?? []) as readonly `0x${string}`[];
+    return list.flatMap((v, i) => {
+      const info = vaultInfos?.[i];
+      if (!info || info.status !== 'success' || !info.result) return [];
+      const manager = (info.result as unknown as [string, `0x${string}`])[1];
+      return [{ address: v, manager }];
+    });
+  }, [vaults, vaultInfos]);
+
   const chosenPortfolio = portfolioId || portfolios[0]?.portfolioId.toString() || '';
-  const vaultList = (vaults ?? []) as readonly `0x${string}`[];
-  const chosenVault = vault || vaultList[0] || '';
+  const vaultList = bindableVaults(managed, address, access.isOwner);
+  const chosenVault = vault && vaultList.includes(vault) ? vault : (vaultList[0] ?? '');
+  const chosenManager = managed.find((m) => m.address === chosenVault)?.manager;
 
   const { data: boundRaw, refetch: refetchBound } = useReadContract({
     address: addresses.premiumDistributor as `0x${string}`,
@@ -108,23 +133,34 @@ function BindPortfolioToVault({
   const bound = typeof boundRaw === 'string' ? boundRaw : ZERO;
   const alreadyBound = bound !== ZERO;
 
+  const refusal = bindingRefusal({
+    chosenVault: chosenVault || undefined,
+    chosenManager,
+    bound,
+    wallet: address,
+    isOwner: access.isOwner,
+  });
+
   const { writeContract, data: hash, isPending, error } = useWriteContract();
-  const { isSuccess } = useWaitForTransactionReceipt({ hash });
+  // A receipt is not a success: a reverted transaction has one too.
+  const { data: receipt } = useWaitForTransactionReceipt({ hash });
+  const confirmed = receipt?.status === 'success';
+  const reverted = receipt?.status === 'reverted';
 
   useEffect(() => {
-    if (!isSuccess || !hash || notified.current === hash) return;
+    if (!confirmed || !hash || notified.current === hash) return;
     notified.current = hash;
     void refetchBound();
     onDone();
-  }, [isSuccess, hash, refetchBound, onDone]);
+  }, [confirmed, hash, refetchBound, onDone]);
 
   return (
     <section className="p-5 glass">
       <h3 className="text-sm font-semibold text-gray-900">Bind a portfolio to its vault</h3>
       <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
-        The distributor needs to know which vault carries a portfolio before it can forward the LP
-        quota. Until this is set, a cedant paying the premium is rejected with{' '}
-        <code>VaultNotSet</code>.
+        The binding says which vault receives the providers&apos; share of a portfolio&apos;s premium. Only the
+        Syndicate of a vault binds a portfolio to it, and until it is set a cedant paying the premium is
+        refused.
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -147,14 +183,15 @@ function BindPortfolioToVault({
 
         <label className="block">
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">
-            Vault
+            {access.isOwner ? 'Vault' : 'Your vault'}
           </span>
           <select
             value={chosenVault}
             onChange={(e) => setVault(e.target.value)}
-            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+            disabled={vaultList.length === 0}
+            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm disabled:opacity-60"
           >
-            {vaultList.length === 0 && <option value="">No vault deployed</option>}
+            {vaultList.length === 0 && <option value="">No vault of yours</option>}
             {vaultList.map((v) => (
               <option key={v} value={v}>
                 {shortenAddress(v)}
@@ -167,23 +204,29 @@ function BindPortfolioToVault({
       <p className="mt-3 text-xs text-gray-500">
         {alreadyBound ? (
           <>
-            Currently bound to <code>{shortenAddress(bound as `0x${string}`)}</code>. Rebinding
-            redirects future premiums; it does not move premiums already paid.
+            Currently bound to <code>{shortenAddress(bound as `0x${string}`)}</code>. Once premium has been
+            paid the binding is final.
           </>
         ) : (
           'Not bound yet.'
         )}
       </p>
 
-      {error && (
-        <p className="mt-3 p-2 text-xs glass-note glass-note-error">
-          {error.message.slice(0, 180)}
+      {refusal && (
+        <p className="mt-3 p-2 text-xs glass-note glass-note-info" role="status">
+          {BINDING_REFUSAL_TEXT[refusal]}
+        </p>
+      )}
+
+      {(error || reverted) && (
+        <p className="mt-3 p-2 text-xs glass-note glass-note-error" role="alert">
+          {error ? describeBindingError(error.message) : 'The transaction was refused on-chain. Nothing was changed.'}
         </p>
       )}
 
       <button
         type="button"
-        disabled={isPending || !chosenPortfolio || !chosenVault}
+        disabled={isPending || !chosenPortfolio || refusal !== null}
         onClick={() =>
           writeContract({
             address: addresses.premiumDistributor as `0x${string}`,
@@ -195,10 +238,10 @@ function BindPortfolioToVault({
         className="mt-4 rounded-full px-5 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
         style={{ background: '#1B3A6B' }}
       >
-        {isPending ? 'Confirm in wallet…' : alreadyBound ? 'Rebind to this vault' : 'Bind to this vault'}
+        {isPending ? 'Confirm in wallet…' : alreadyBound ? 'Move to this vault' : 'Bind to this vault'}
       </button>
 
-      {isSuccess && <p className="mt-2 text-xs font-medium text-emerald-700">Binding recorded.</p>}
+      {confirmed && <p className="mt-2 text-xs font-medium text-emerald-700">Binding recorded.</p>}
     </section>
   );
 }
