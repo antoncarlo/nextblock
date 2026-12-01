@@ -26,16 +26,6 @@ export const VAULT_FACTORY_ABI = [
         "internalType": "address"
       },
       {
-        "name": "policyRegistry_",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "claimReceipt_",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
         "name": "protocolRoles_",
         "type": "address",
         "internalType": "address"
@@ -221,19 +211,6 @@ export const VAULT_FACTORY_ABI = [
   },
   {
     "type": "function",
-    "name": "claimReceiptAddr",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "complianceRegistry",
     "inputs": [],
     "outputs": [
@@ -395,19 +372,6 @@ export const VAULT_FACTORY_ABI = [
   {
     "type": "function",
     "name": "owner",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "policyRegistry",
     "inputs": [],
     "outputs": [
       {
@@ -651,16 +615,6 @@ export const INSURANCE_VAULT_ABI = [
             "internalType": "uint256"
           },
           {
-            "name": "registry",
-            "type": "address",
-            "internalType": "address"
-          },
-          {
-            "name": "claimReceipt",
-            "type": "address",
-            "internalType": "address"
-          },
-          {
             "name": "protocolRoles",
             "type": "address",
             "internalType": "address"
@@ -741,19 +695,6 @@ export const INSURANCE_VAULT_ABI = [
         "name": "",
         "type": "bytes32",
         "internalType": "bytes32"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "MAX_ACTIVE_POLICIES",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -916,24 +857,6 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
-    "name": "addPolicy",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "weightBps",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "allocateToPortfolio",
     "inputs": [
       {
@@ -1084,19 +1007,6 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
-    "name": "claimReceipt",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "contract ClaimReceipt"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "complianceRegistry",
     "inputs": [],
     "outputs": [
@@ -1216,24 +1126,6 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
-    "name": "depositPremium",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "amount",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [],
-    "stateMutability": "nonpayable"
-  },
-  {
-    "type": "function",
     "name": "entryAssets",
     "inputs": [],
     "outputs": [
@@ -1248,19 +1140,6 @@ export const INSURANCE_VAULT_ABI = [
   {
     "type": "function",
     "name": "getAllocatedPortfolios",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256[]",
-        "internalType": "uint256[]"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "getPolicyIds",
     "inputs": [],
     "outputs": [
       {
@@ -1370,68 +1249,9 @@ export const INSURANCE_VAULT_ABI = [
         "internalType": "uint256"
       },
       {
-        "name": "policyCount",
+        "name": "portfolioCount",
         "type": "uint256",
         "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "getVaultPolicy",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "allocationWeight",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "premium",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "earnedPremium",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "coverage",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "duration",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "startTime",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "timeRemaining",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "claimed",
-        "type": "bool",
-        "internalType": "bool"
-      },
-      {
-        "name": "expired",
-        "type": "bool",
-        "internalType": "bool"
       }
     ],
     "stateMutability": "view"
@@ -1631,44 +1451,6 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
-    "name": "policyAdded",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "bool",
-        "internalType": "bool"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "policyIds",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "portfolioAllocation",
     "inputs": [
       {
@@ -1856,19 +1638,6 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
-    "name": "registry",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "contract PolicyRegistry"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "releasePortfolioClaimReserve",
     "inputs": [
       {
@@ -1967,33 +1736,7 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
-    "name": "totalAllocationWeight",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "totalAssets",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "totalDeployedCapital",
     "inputs": [],
     "outputs": [
       {
@@ -2182,50 +1925,6 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "function",
-    "name": "vaultPolicies",
-    "inputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "outputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "allocationWeight",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "premiumDeposited",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "coverageAmount",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "claimed",
-        "type": "bool",
-        "internalType": "bool"
-      },
-      {
-        "name": "claimAmount",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "withdraw",
     "inputs": [
       {
@@ -2349,38 +2048,6 @@ export const INSURANCE_VAULT_ABI = [
         "name": "amount",
         "type": "uint256",
         "indexed": false,
-        "internalType": "uint256"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "PolicyAdded",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "indexed": true,
-        "internalType": "uint256"
-      },
-      {
-        "name": "allocationWeight",
-        "type": "uint256",
-        "indexed": false,
-        "internalType": "uint256"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "PolicyExpired",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "indexed": true,
         "internalType": "uint256"
       }
     ],
@@ -2556,25 +2223,6 @@ export const INSURANCE_VAULT_ABI = [
         "name": "portfolioId",
         "type": "uint256",
         "indexed": true,
-        "internalType": "uint256"
-      }
-    ],
-    "anonymous": false
-  },
-  {
-    "type": "event",
-    "name": "PremiumDeposited",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "indexed": true,
-        "internalType": "uint256"
-      },
-      {
-        "name": "amount",
-        "type": "uint256",
-        "indexed": false,
         "internalType": "uint256"
       }
     ],
@@ -3019,39 +2667,6 @@ export const INSURANCE_VAULT_ABI = [
     "type": "error",
     "name": "InsuranceVault__Paused",
     "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "InsuranceVault__PolicyAlreadyAdded",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ]
-  },
-  {
-    "type": "error",
-    "name": "InsuranceVault__PolicyNotActive",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ]
-  },
-  {
-    "type": "error",
-    "name": "InsuranceVault__PolicyNotInVault",
-    "inputs": [
-      {
-        "name": "policyId",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ]
   },
   {
     "type": "error",

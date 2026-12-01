@@ -114,8 +114,6 @@ contract NegativeAuthorityTest is Test {
                 vaultManager: curator,
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
-                registry: address(policies),
-                claimReceipt: address(receipts),
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolios)
@@ -183,16 +181,9 @@ contract NegativeAuthorityTest is Test {
         _add("vault.setClaimManager", address(vault), abi.encodeCall(vault.setClaimManager, (address(1))), e, owner);
         _add("vault.setVaultAllocator", address(vault), abi.encodeCall(vault.setVaultAllocator, (address(1))), e, owner);
         _add(
-            "vault.addPolicy",
+            "vault.recordPortfolioPremium",
             address(vault),
-            abi.encodeCall(vault.addPolicy, (DUMMY_ID, 1_000)),
-            e,
-            roles.UNDERWRITING_CURATOR_ROLE()
-        );
-        _add(
-            "vault.depositPremium",
-            address(vault),
-            abi.encodeCall(vault.depositPremium, (DUMMY_ID, 1e6)),
+            abi.encodeCall(vault.recordPortfolioPremium, (DUMMY_ID, 1e6)),
             e,
             roles.PREMIUM_DEPOSITOR_ROLE()
         );

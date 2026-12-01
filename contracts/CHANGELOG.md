@@ -3,6 +3,29 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: the per-policy path is removed] — pre-mainnet review, finding N-11
+
+### Removed (BREAKING ABI)
+- `InsuranceVault`: `addPolicy`, `depositPremium`, `getVaultPolicy`, `getPolicyIds`, `policyIds`,
+  `vaultPolicies`, `policyAdded`, `totalAllocationWeight`, `totalDeployedCapital`, `MAX_ACTIVE_POLICIES`,
+  `registry`, `claimReceipt`, the events `PolicyAdded` / `PremiumDeposited` / `PolicyExpired` and the three
+  policy errors. `VaultInitParams` loses `registry` and `claimReceipt`.
+- `VaultFactory`: the `policyRegistry_` and `claimReceipt_` constructor parameters and their getters. The
+  factory no longer registers each vault as a minter of claim receipts: a vault mints none, only the
+  `ClaimManager` does.
+- `script/DemoSetup.s.sol`, `script/LifecycleFlow.s.sol` and their tests: both existed to drive the removed path
+  and the movable clock.
+- `test/Gen3NoPolicyPath.t.sol` pins every absence.
+
+### Changed
+- The vault runs on the time of the chain. Its management fee was accrued on `PolicyRegistry.currentTime()`,
+  a clock the owner could move until it was locked; it is now `block.timestamp`, as premium accrual already was.
+- `getVaultInfo()` keeps its ten slots. The last two now carry the capital committed to portfolio lines and the
+  number of portfolios the vault has written a line on. `getVaultAccounting()` keeps its eight; the fourth, which
+  measured the removed path, is always zero.
+- `MAX_PREMIUM_PORTFOLIOS` is the only cap on what the vault iterates; its bound is tested on portfolios in
+  `test/InsuranceVaultUprBounds.t.sol`.
+
 ## [Generation 3 preparation] — branch `feat/gen3-prep`
 
 ### Removed (BREAKING ABI)

@@ -86,8 +86,6 @@ contract VaultAllocatorTest is Test {
                 vaultManager: managerA,
                 bufferRatioBps: 2000,
                 managementFeeBps: 0,
-                registry: address(policyRegistry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)

@@ -73,8 +73,6 @@ contract RoleSeparationTest is Test {
                 vaultManager: managerA,
                 bufferRatioBps: 2000,
                 managementFeeBps: 0,
-                registry: address(registry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)

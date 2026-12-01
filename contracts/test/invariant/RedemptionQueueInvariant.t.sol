@@ -269,8 +269,6 @@ contract RedemptionQueueInvariantTest is Test {
                 vaultManager: managerA,
                 bufferRatioBps: 2000,
                 managementFeeBps: 0, // fee=0 -> isolate queue accounting
-                registry: address(policyRegistry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)

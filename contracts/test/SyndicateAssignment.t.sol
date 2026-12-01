@@ -57,8 +57,6 @@ contract SyndicateAssignmentTest is Test {
                 vaultManager: manager,
                 bufferRatioBps: 2000,
                 managementFeeBps: 0,
-                registry: address(policyRegistry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)
@@ -128,31 +126,5 @@ contract SyndicateAssignmentTest is Test {
         vm.prank(admin);
         vm.expectRevert(InsuranceVault.InsuranceVault__InvalidParams.selector);
         v.assignSyndicate(address(0));
-    }
-
-    // --- Curation powers follow the assignment ---
-
-    function test_curatorPowersOnlyAfterAssignment() public {
-        InsuranceVault v = _vault(address(0));
-
-        // Before assignment nobody passes the manager gate, not even a curator.
-        vm.prank(syndicateA);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, syndicateA));
-        v.addPolicy(1, 5_000);
-
-        vm.prank(admin);
-        v.assignSyndicate(syndicateA);
-
-        // After assignment the gate opens for the appointed syndicate: the call
-        // now travels past authorisation and dies in the policy registry, which
-        // is precisely the proof that the manager check no longer blocks it.
-        vm.prank(syndicateA);
-        vm.expectRevert(abi.encodeWithSelector(PolicyRegistry.PolicyRegistry__PolicyNotFound.selector, uint256(1)));
-        v.addPolicy(1, 5_000);
-
-        // Another curator still cannot touch this vault.
-        vm.prank(syndicateB);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, syndicateB));
-        v.addPolicy(1, 5_000);
     }
 }

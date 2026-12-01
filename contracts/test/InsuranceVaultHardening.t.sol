@@ -78,14 +78,11 @@ contract InsuranceVaultHardeningTest is Test {
                 vaultManager: managerA,
                 bufferRatioBps: BUFFER_2000,
                 managementFeeBps: FEE_50,
-                registry: address(policyRegistry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)
             })
         );
-        claimReceipt.setAuthorizedMinter(address(vault), true);
 
         // Phase 9.5: allocations are restricted to the bound vaultAllocator.
         // This unit suite tests the VAULT mechanics directly, so the binding
@@ -432,35 +429,34 @@ contract InsuranceVaultHardeningTest is Test {
     }
 
     function test_withdraw_cannotConsumeUPR() public {
-        // Premium cash in the vault is a liability until earned
-        vm.startPrank(admin);
-        uint256 polId = policyRegistry.currentTime() >= 0 ? 0 : 0; // placeholder to keep stack flat
-        vm.stopPrank();
-
-        // Register + activate a legacy policy and fund its premium
-        vm.prank(cedant);
-        polId = policyRegistry.registerPolicy(
-            "Treaty Premium", PolicyRegistry.VerificationType.OFF_CHAIN, 50_000e6, PREMIUM_10K, 180 days, cedant, 0
-        );
-        vm.prank(admin);
-        policyRegistry.activatePolicy(polId);
-        vm.prank(managerA);
-        vault.addPolicy(polId, 10_000);
+        // Premium cash in the vault is a liability until earned. A premium is
+        // taken only where the vault holds a line, so capital and a line come first.
+        uint256 pid = _approvedPortfolio();
+        _deposit(lp2, 50_000e6);
+        vm.prank(allocator);
+        vault.allocateToPortfolio(pid, 40_000e6);
 
         vm.startPrank(admin);
         usdc.mint(admin, PREMIUM_10K);
         usdc.approve(address(vault), PREMIUM_10K);
-        vault.depositPremium(polId, PREMIUM_10K);
+        vault.recordPortfolioPremium(pid, PREMIUM_10K);
         vm.stopPrank();
 
         _deposit(lp, 10_000e6);
 
-        // balance = 20K; UPR = 10K (day 0); no auto-deployed capital (Phase 3)
-        // available buffer = 20K - 10K = 10K: UPR cash is NOT withdrawable
-        uint256 maxW = vault.maxWithdraw(lp);
-        assertApproxEqAbs(maxW, 10_000e6, 10); // share-rounding tolerance
-        (uint256 balance, uint256 upr,,,,,,) = vault.getVaultAccounting();
-        assertLe(maxW, balance - upr);
+        // balance = 70K; line = 40K; UPR = 10K (day 0)
+        // available buffer = 70K - 40K - 10K = 20K: neither the unearned premium
+        // nor the line is withdrawable.
+        (uint256 balance, uint256 upr,,, uint256 allocated,,,) = vault.getVaultAccounting();
+        assertEq(upr, PREMIUM_10K);
+        uint256 buffer = balance - upr - allocated;
+        assertEq(buffer, 20_000e6);
+
+        // lp holds 10K, less than the buffer, and may take all of it. lp2 holds
+        // 50K, more than the buffer, and is held to the buffer.
+        assertApproxEqAbs(vault.maxWithdraw(lp), 10_000e6, 10); // share-rounding tolerance
+        assertApproxEqAbs(vault.maxWithdraw(lp2), buffer, 10);
+        assertLe(vault.maxWithdraw(lp2), buffer);
     }
 
     function test_getVaultAccounting_consistent() public {
@@ -528,8 +524,6 @@ contract InsuranceVaultHardeningTest is Test {
             vaultManager: managerA,
             bufferRatioBps: BUFFER_2000,
             managementFeeBps: FEE_50,
-            registry: address(policyRegistry),
-            claimReceipt: address(claimReceipt),
             protocolRoles: address(protocolRoles),
             complianceRegistry: address(compliance),
             portfolioRegistry: address(portfolioRegistry)
@@ -552,10 +546,7 @@ contract InsuranceVaultHardeningTest is Test {
         vault.allocateToPortfolio(pid, allocAmt);
 
         // Invariant: committed capital never exceeds investable share of free capital
-        assertLe(
-            vault.totalPortfolioAllocated() + vault.totalDeployedCapital(),
-            depositAmt * (10_000 - BUFFER_2000) / 10_000 + 1
-        );
+        assertLe(vault.totalPortfolioAllocated(), depositAmt * (10_000 - BUFFER_2000) / 10_000 + 1);
         // Withdrawals capped by remaining liquidity
         assertLe(vault.maxWithdraw(lp), depositAmt - allocAmt + 1);
     }

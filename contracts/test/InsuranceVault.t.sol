@@ -1,71 +1,113 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test, console} from "forge-std/Test.sol";
+import {Test} from "forge-std/Test.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
-import {PolicyRegistry} from "../src/PolicyRegistry.sol";
-import {ClaimReceipt} from "../src/ClaimReceipt.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../src/PortfolioRegistry.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
+/// @title InsuranceVaultTest
+/// @author Anton Carlo Santoro
+/// @notice The vault's own behaviour, on the only path it has: capital comes in from
+///         Liquidity Providers, a line is written on a ceded portfolio, the premium
+///         of that portfolio is collected and earned over the cover, and fees accrue
+///         with time.
+/// @dev The fixture: a seed provider holds 100,000 USDC in the vault, the vault holds
+///      a 50,000 USDC line on a one-year portfolio, and 6,100 USDC of premium was
+///      collected as the cover began, so all of it is still unearned.
 contract InsuranceVaultTest is Test {
-    // --- Test Constants ---
-    uint256 constant COVERAGE_50K = 50_000e6;
-    uint256 constant COVERAGE_15K = 15_000e6;
-    uint256 constant COVERAGE_40K = 40_000e6;
-    uint256 constant PREMIUM_2500 = 2_500e6;
-    uint256 constant PREMIUM_1200 = 1_200e6;
-    uint256 constant PREMIUM_2400 = 2_400e6;
-    int256 constant BTC_PRICE_85K = 85_000e8;
-    int256 constant BTC_THRESHOLD_80K = 80_000e8;
-    uint256 constant ONE_DAY = 1 days;
-    uint256 constant THIRTY_DAYS = 30 days;
-    uint256 constant NINETY_DAYS = 90 days;
+    uint256 internal constant SEED = 100_000e6;
+    uint256 internal constant LINE = 50_000e6;
+    uint256 internal constant PREMIUM = 6_100e6;
+    uint256 internal constant COVER = 365 days;
 
-    // --- Contracts ---
     MockUSDC public usdc;
-    PolicyRegistry public registry;
-    ClaimReceipt public claimReceipt;
     InsuranceVault public vaultA;
     ProtocolRoles public protocolRoles;
     ComplianceRegistry public compliance;
     PortfolioRegistry public portfolioRegistry;
 
-    // --- Actors ---
     address public admin = makeAddr("admin");
     address public managerA = makeAddr("managerA");
+    address public allocator = makeAddr("allocator");
+    address public seedLp = makeAddr("seedLp");
     address public investor = makeAddr("investor");
-    address public insurer = makeAddr("insurer");
     address public nobody = makeAddr("nobody");
+
+    uint256 internal pid;
+    uint256 internal inception;
 
     function setUp() public {
         vm.startPrank(admin);
 
-        // Deploy core contracts
         protocolRoles = new ProtocolRoles(admin);
         usdc = new MockUSDC();
-        registry = new PolicyRegistry(address(protocolRoles));
-        claimReceipt = new ClaimReceipt(address(protocolRoles));
         compliance = new ComplianceRegistry(address(protocolRoles));
         portfolioRegistry = new PortfolioRegistry(address(protocolRoles));
 
-        // KYC onboarding for the test LP (admin acts as KYC operator)
         protocolRoles.grantRole(protocolRoles.KYC_OPERATOR_ROLE(), admin);
-        compliance.setWhitelist(investor, true);
-        compliance.setKycExpiry(investor, uint64(block.timestamp + 3650 days));
-
-        // Grant protocol roles (admin already holds OWNER_ROLE)
         protocolRoles.grantRole(protocolRoles.UNDERWRITING_CURATOR_ROLE(), managerA);
         protocolRoles.grantRole(protocolRoles.UNDERWRITING_CURATOR_ROLE(), admin);
         protocolRoles.grantRole(protocolRoles.AUTHORIZED_CEDANT_ROLE(), admin);
         protocolRoles.grantRole(protocolRoles.PREMIUM_DEPOSITOR_ROLE(), admin);
 
-        // Deploy Vault A (direct deployment, not via factory)
-        vaultA = new InsuranceVault(
+        vaultA = _newVault();
+        vaultA.setVaultAllocator(allocator);
+
+        address[2] memory lps = [seedLp, investor];
+        for (uint256 i = 0; i < lps.length; i++) {
+            compliance.setWhitelist(lps[i], true);
+            compliance.setKycExpiry(lps[i], uint64(block.timestamp + 3650 days));
+        }
+
+        inception = block.timestamp;
+        pid = _submitPortfolio();
+        portfolioRegistry.startReview(pid);
+        portfolioRegistry.approvePortfolio(pid, 6_500);
+        portfolioRegistry.activatePortfolio(pid);
+
+        usdc.mint(seedLp, SEED);
+        usdc.mint(investor, 100_000e6);
+        usdc.mint(admin, PREMIUM);
+        vm.stopPrank();
+
+        vm.startPrank(seedLp);
+        usdc.approve(address(vaultA), SEED);
+        vaultA.deposit(SEED, seedLp);
+        vm.stopPrank();
+
+        vm.prank(allocator);
+        vaultA.allocateToPortfolio(pid, LINE);
+
+        vm.startPrank(admin);
+        usdc.approve(address(vaultA), PREMIUM);
+        vaultA.recordPortfolioPremium(pid, PREMIUM);
+        vm.stopPrank();
+    }
+
+    /// @dev A one-year portfolio with a 500,000 USDC cover, submitted by the caller.
+    function _submitPortfolio() internal returns (uint256) {
+        return portfolioRegistry.submitPortfolio(
+            PortfolioRegistry.SubmissionParams({
+                name: "EU Property CAT",
+                metadataURI: "ipfs://x",
+                documentHash: keccak256("d"),
+                lineOfBusiness: "Property CAT",
+                jurisdiction: "EU",
+                structureType: PortfolioRegistry.StructureType.QUOTA_SHARE,
+                coverageLimit: 500_000e6,
+                cededPremium: PREMIUM,
+                inceptionTime: uint64(block.timestamp),
+                expiryTime: uint64(block.timestamp + COVER)
+            })
+        );
+    }
+
+    function _newVault() internal returns (InsuranceVault) {
+        return new InsuranceVault(
             InsuranceVault.VaultInitParams({
                 asset: IERC20(address(usdc)),
                 name: "NextBlock Balanced Core",
@@ -75,448 +117,314 @@ contract InsuranceVaultTest is Test {
                 vaultManager: managerA,
                 bufferRatioBps: 2000, // 20% buffer
                 managementFeeBps: 50, // 0.5% management fee
-                registry: address(registry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)
             })
         );
-
-        // Authorize vault as ClaimReceipt minter (manual, since not using factory)
-        claimReceipt.setAuthorizedMinter(address(vaultA), true);
-
-        // Register 3 policies
-        registry.registerPolicy(
-            "BTC Price Protection",
-            PolicyRegistry.VerificationType.ON_CHAIN,
-            COVERAGE_50K,
-            PREMIUM_2500,
-            NINETY_DAYS,
-            insurer,
-            BTC_THRESHOLD_80K
-        );
-        registry.registerPolicy(
-            "Flight Delay",
-            PolicyRegistry.VerificationType.ORACLE_DEPENDENT,
-            COVERAGE_15K,
-            PREMIUM_1200,
-            60 days,
-            insurer,
-            0
-        );
-        registry.registerPolicy(
-            "Commercial Fire",
-            PolicyRegistry.VerificationType.OFF_CHAIN,
-            COVERAGE_40K,
-            PREMIUM_2400,
-            180 days,
-            insurer,
-            0
-        );
-
-        // Activate all policies
-        registry.activatePolicy(0);
-        registry.activatePolicy(1);
-        registry.activatePolicy(2);
-
-        vm.stopPrank();
-
-        // Vault manager adds policies
-        vm.startPrank(managerA);
-        vaultA.addPolicy(0, 4000); // P1: 40%
-        vaultA.addPolicy(1, 2000); // P2: 20%
-        vaultA.addPolicy(2, 4000); // P3: 40%
-        vm.stopPrank();
-
-        // Admin deposits premiums
-        vm.startPrank(admin);
-        usdc.mint(admin, PREMIUM_2500 + PREMIUM_1200 + PREMIUM_2400);
-        usdc.approve(address(vaultA), PREMIUM_2500 + PREMIUM_1200 + PREMIUM_2400);
-        vaultA.depositPremium(0, PREMIUM_2500);
-        vaultA.depositPremium(1, PREMIUM_1200);
-        vaultA.depositPremium(2, PREMIUM_2400);
-        vm.stopPrank();
-
-        // Fund investor
-        usdc.mint(investor, 100_000e6);
     }
 
-    // =========== DEPOSIT/WITHDRAW ===========
+    function _upr() internal view returns (uint256 upr) {
+        (, upr,,,,,,) = vaultA.getVaultAccounting();
+    }
+
+    function _investorDeposits(uint256 amount) internal returns (uint256 shares) {
+        vm.startPrank(investor);
+        usdc.approve(address(vaultA), amount);
+        shares = vaultA.deposit(amount, investor);
+        vm.stopPrank();
+    }
+
+    // =========== DEPOSIT / WITHDRAW ===========
 
     function test_deposit() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        uint256 shares = vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
+        uint256 shares = _investorDeposits(10_000e6);
 
         assertGt(shares, 0);
         assertEq(vaultA.balanceOf(investor), shares);
-        // Share price should be approximately $1.00 at first deposit
     }
 
+    /// @notice A deposit raises the net assets by what was deposited: the premium in
+    ///         the vault is unearned, and belongs to nobody yet.
     function test_deposit_sharePrice() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
+        _investorDeposits(10_000e6);
 
-        uint256 totalAssetsVal = vaultA.totalAssets();
-        uint256 totalShares = vaultA.totalSupply();
-
-        // totalAssets should be ~10_000e6 (investor deposit = total assets since premiums are unearned)
-        assertApproxEqAbs(totalAssetsVal, 10_000e6, 10); // allow tiny rounding
+        assertApproxEqAbs(vaultA.totalAssets(), SEED + 10_000e6, 10);
     }
 
     function test_withdraw() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
+        _investorDeposits(10_000e6);
 
-        // Withdraw from buffer
         uint256 maxW = vaultA.maxWithdraw(investor);
         assertGt(maxW, 0);
 
         uint256 balBefore = usdc.balanceOf(investor);
+        vm.prank(investor);
         vaultA.withdraw(maxW, investor, investor);
-        uint256 balAfter = usdc.balanceOf(investor);
-        vm.stopPrank();
 
-        assertEq(balAfter - balBefore, maxW);
+        assertEq(usdc.balanceOf(investor) - balBefore, maxW);
     }
 
+    /// @notice What may be withdrawn never reaches the unearned premium, nor the
+    ///         capital committed to a line.
     function test_maxWithdraw_bufferEnforcement() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
+        _investorDeposits(10_000e6);
 
         uint256 maxW = vaultA.maxWithdraw(investor);
-
-        // Hardened semantics (Phase 3): UPR (unearned premium cash) is a liability
-        // and can never be withdrawn; unallocated LP capital remains liquid.
-        (uint256 balance, uint256 upr,,,,,,) = vaultA.getVaultAccounting();
-        assertLe(maxW, balance - upr);
+        uint256 upr = _upr();
+        assertEq(upr, PREMIUM, "the premium is wholly unearned as the cover begins");
+        assertEq(vaultA.totalPortfolioAllocated(), LINE);
+        assertLe(maxW, usdc.balanceOf(address(vaultA)) - upr - LINE);
         assertGt(maxW, 0);
     }
 
     function test_withdraw_exceedsBuffer_reverts() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-
+        _investorDeposits(10_000e6);
         uint256 maxW = vaultA.maxWithdraw(investor);
 
-        // OZ ERC4626 checks maxWithdraw before calling _withdraw,
-        // so the revert comes from OZ with ERC4626ExceededMaxWithdraw
+        vm.prank(investor);
         vm.expectRevert();
         vaultA.withdraw(maxW + 1, investor, investor);
-        vm.stopPrank();
     }
 
+    /// @notice With `_decimalsOffset = 12`, the virtual shares keep the first deposit
+    ///         of an empty vault priced at one share per USDC, however small it is.
     function test_firstDeposit_inflationAttack() public {
-        // With _decimalsOffset = 12, virtual shares prevent inflation attack.
-        // Even with $1 deposit, share pricing is reasonable.
+        vm.prank(admin);
+        InsuranceVault fresh = _newVault();
+
         vm.startPrank(investor);
-        usdc.approve(address(vaultA), 1e6); // $1
-        uint256 shares = vaultA.deposit(1e6, investor);
+        usdc.approve(address(fresh), 1e6);
+        uint256 shares = fresh.deposit(1e6, investor);
         vm.stopPrank();
 
-        assertGt(shares, 0);
-        // Shares should be approximately 1e18 (1 USDC = 1 share with 12-decimal offset)
-        assertApproxEqRel(shares, 1e18, 0.01e18); // Within 1%
+        assertApproxEqRel(shares, 1e18, 0.01e18);
     }
 
     function test_decimalsOffset_firstDeposit() public {
-        // $10K deposit should produce ~10,000 shares at ~$1.00/share
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        uint256 shares = vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
-
-        // With 18-decimal shares and 12-decimal offset:
-        // 10_000e6 assets with offset produces shares around 10_000e18
-        assertApproxEqRel(shares, 10_000e18, 0.01e18); // Within 1%
-    }
-
-    // =========== PREMIUM MECHANICS ===========
-
-    function test_unearnedPremium_day0() public {
-        // At day 0, all premiums are unearned
-        // totalAssets should equal investor deposits only
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
-
-        uint256 totalAssetsVal = vaultA.totalAssets();
-        // Total assets should be approximately the investor's deposit
-        assertApproxEqAbs(totalAssetsVal, 10_000e6, 100);
-    }
-
-    function test_unearnedPremium_halfDuration() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
-
-        // Advance 45 days (half of P1's 90-day duration)
         vm.prank(admin);
-        registry.advanceTime(45 days);
+        InsuranceVault fresh = _newVault();
 
-        uint256 totalAssetsVal = vaultA.totalAssets();
-        // Should be > 10_000 because some premiums have been earned
-        assertGt(totalAssetsVal, 10_000e6);
+        vm.startPrank(investor);
+        usdc.approve(address(fresh), 10_000e6);
+        uint256 shares = fresh.deposit(10_000e6, investor);
+        vm.stopPrank();
+
+        assertApproxEqRel(shares, 10_000e18, 0.01e18);
+    }
+
+    // =========== PREMIUM ===========
+
+    /// @notice As the cover begins nothing of the premium is earned: the net assets
+    ///         are the capital of the providers and nothing more.
+    function test_unearnedPremium_day0() public view {
+        assertEq(vaultA.totalAssets(), SEED);
+        assertEq(usdc.balanceOf(address(vaultA)), SEED + PREMIUM);
+    }
+
+    /// @notice Half the cover gone, half the premium is earned, less the fee accrued.
+    function test_unearnedPremium_halfCover() public {
+        vm.warp(inception + COVER / 2);
+
+        uint256 assets = vaultA.totalAssets();
+        assertGt(assets, SEED);
+        assertLe(assets, SEED + PREMIUM / 2);
+        // The fee on half a year at 0.5% of about 100,000 is about 250.
+        assertApproxEqAbs(assets, SEED + PREMIUM / 2, 300e6);
     }
 
     function test_totalAssets_increasesWithTime() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
-
         uint256 assetsBefore = vaultA.totalAssets();
 
-        vm.prank(admin);
-        registry.advanceTime(THIRTY_DAYS);
+        vm.warp(inception + 30 days);
 
-        uint256 assetsAfter = vaultA.totalAssets();
-
-        // Premium earned over 30 days should increase totalAssets
-        assertGt(assetsAfter, assetsBefore);
+        assertGt(vaultA.totalAssets(), assetsBefore);
     }
 
-    function test_addPolicy_transfersPremium() public {
-        uint256 vaultBalBefore = usdc.balanceOf(address(vaultA));
-        assertEq(vaultBalBefore, PREMIUM_2500 + PREMIUM_1200 + PREMIUM_2400);
-    }
-
-    // =========== PREMIUM DEPOSITS ===========
-
-    function test_depositPremium_separate() public {
-        // Verify premiums were deposited correctly
-        (,, uint256 premium,,,) = vaultA.vaultPolicies(0);
-        assertEq(premium, PREMIUM_2500);
-
-        (,, uint256 premium2,,,) = vaultA.vaultPolicies(1);
-        assertEq(premium2, PREMIUM_1200);
-    }
-
-    function test_depositPremium_unauthorizedCaller_reverts() public {
-        // The sole gate is PREMIUM_DEPOSITOR_ROLE, which "nobody" does not hold.
-        vm.prank(nobody);
-        vm.expectRevert();
-        vaultA.depositPremium(0, 1_000e6);
-    }
-
-    function test_depositPremium_policyNotInVault_reverts() public {
-        // Policy 999 not in vault
-        vm.prank(admin);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__PolicyNotInVault.selector, 999));
-        vaultA.depositPremium(999, 1_000e6);
-    }
-
-    function test_depositPremium_authorizedDepositor() public {
-        // OWNER_ROLE grants PREMIUM_DEPOSITOR_ROLE on-chain via ProtocolRoles
+    /// @notice Collecting a premium is open to the role, and to the role alone.
+    function test_recordPortfolioPremium_onlyTheRole() public {
         address depositor = makeAddr("depositor");
-        bytes32 depositorRole = protocolRoles.PREMIUM_DEPOSITOR_ROLE();
-        vm.prank(admin);
-        protocolRoles.grantRole(depositorRole, depositor);
-
-        // Verify authorization
-        assertTrue(protocolRoles.hasRole(depositorRole, depositor));
-
-        // Depositor can deposit premiums
-        vm.startPrank(admin);
-        usdc.mint(depositor, 1_000e6);
-        vm.stopPrank();
-
-        vm.startPrank(depositor);
-        usdc.approve(address(vaultA), 1_000e6);
-        vaultA.depositPremium(0, 1_000e6);
-        vm.stopPrank();
-
-        // Verify premium was deposited
-        (,, uint256 premium,,,) = vaultA.vaultPolicies(0);
-        assertEq(premium, PREMIUM_2500 + 1_000e6);
-    }
-
-    function test_depositPremium_unauthorizedDepositor_reverts() public {
-        // An address that is NOT owner and NOT authorized should revert
-        address unauthorized = makeAddr("unauthorized");
-        vm.startPrank(admin);
-        usdc.mint(unauthorized, 1_000e6);
-        vm.stopPrank();
-
-        vm.startPrank(unauthorized);
-        usdc.approve(address(vaultA), 1_000e6);
-        vm.expectRevert(
-            abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, unauthorized)
-        );
-        vaultA.depositPremium(0, 1_000e6);
-        vm.stopPrank();
-    }
-
-    function test_onlyTheRoleGrantsDepositRights() public {
-        // The vault used to carry an `authorizedPremiumDepositors` mapping that
-        // was written and never read, so authorising through it granted nothing.
-        // It has been removed; this asserts the permission it pretended to give
-        // is genuinely governed by the role, and by the role alone.
-        address depositor = makeAddr("depositor");
-
         vm.prank(admin);
         usdc.mint(depositor, 1_000e6);
 
         vm.startPrank(depositor);
         usdc.approve(address(vaultA), 1_000e6);
         vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, depositor));
-        vaultA.depositPremium(0, 1_000e6);
+        vaultA.recordPortfolioPremium(pid, 1_000e6);
         vm.stopPrank();
 
-        // Granting the role — and nothing else — opens the call. The role id is
-        // read first: it is itself an external call, and would otherwise consume
-        // the prank meant for grantRole.
+        // The role id is read first: it is itself an external call, and would
+        // otherwise consume the prank meant for grantRole.
         bytes32 depositorRole = protocolRoles.PREMIUM_DEPOSITOR_ROLE();
         vm.prank(admin);
         protocolRoles.grantRole(depositorRole, depositor);
 
         vm.prank(depositor);
-        vaultA.depositPremium(0, 1_000e6);
+        vaultA.recordPortfolioPremium(pid, 1_000e6);
 
-        (,, uint256 premium,,,) = vaultA.vaultPolicies(0);
-        assertEq(premium, PREMIUM_2500 + 1_000e6, "premium booked once the role is held");
+        assertEq(vaultA.portfolioPremium(pid), PREMIUM + 1_000e6, "premium booked once the role is held");
     }
 
-    // =========== FEE MECHANICS ===========
+    /// @notice No premium is taken for a portfolio the vault holds no line on, even
+    ///         an approved one: premium without a line would buy no cover.
+    function test_recordPortfolioPremium_withoutALine_reverts() public {
+        vm.startPrank(admin);
+        uint256 other = _submitPortfolio();
+        portfolioRegistry.startReview(other);
+        portfolioRegistry.approvePortfolio(other, 6_500);
+        usdc.mint(admin, 1_000e6);
+        usdc.approve(address(vaultA), 1_000e6);
 
-    function test_accruedFees_reducesNAV() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
+        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__NoLineOnPortfolio.selector, other));
+        vaultA.recordPortfolioPremium(other, 1_000e6);
         vm.stopPrank();
+    }
 
-        // Advance time
+    /// @notice Nor for a portfolio that does not exist.
+    function test_recordPortfolioPremium_unknownPortfolio_reverts() public {
         vm.prank(admin);
-        registry.advanceTime(365 days);
+        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__PortfolioNotAllocatable.selector, 999));
+        vaultA.recordPortfolioPremium(999, 1_000e6);
+    }
 
-        uint256 totalAssetsVal = vaultA.totalAssets();
+    // =========== FEES ===========
+
+    /// @notice Fees run on the time of the chain, from the creation of the vault.
+    function test_lastFeeTimestamp_initialized() public {
+        vm.warp(block.timestamp + 17 days);
+        vm.prank(admin);
+        InsuranceVault fresh = _newVault();
+
+        assertEq(fresh.lastFeeTimestamp(), block.timestamp);
+    }
+
+    /// @notice A year at 0.5% on about 100,000 USDC of net assets is about 500 USDC,
+    ///         and it comes out of the value of the shares.
+    function test_accruedFees_reducesNAV() public {
+        vm.warp(inception + COVER);
+
         uint256 balance = usdc.balanceOf(address(vaultA));
-        // totalAssets should be less than balance - premiums due to fees
-        // (premiums are mostly earned at 365 days)
-        assertLt(totalAssetsVal, balance);
+        uint256 assets = vaultA.totalAssets();
+        // The premium is wholly earned by now, so only the fee separates the two.
+        assertLt(assets, balance);
+        assertApproxEqAbs(balance - assets, 500e6, 40e6);
     }
 
     function test_claimFees_transfersUSDC() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
-
-        // Advance time to accrue fees
-        vm.prank(admin);
-        registry.advanceTime(365 days);
+        vm.warp(inception + COVER);
 
         uint256 adminBalBefore = usdc.balanceOf(admin);
-
         vm.prank(admin);
         vaultA.claimFees(admin);
 
-        uint256 adminBalAfter = usdc.balanceOf(admin);
-        assertGt(adminBalAfter, adminBalBefore);
-    }
-
-    function test_lastFeeTimestamp_initialized() public view {
-        // lastFeeTimestamp should be initialized to currentTime() at deployment
-        assertEq(vaultA.lastFeeTimestamp(), registry.currentTime());
+        assertApproxEqAbs(usdc.balanceOf(admin) - adminBalBefore, 500e6, 40e6);
+        assertEq(vaultA.accumulatedFees(), 0);
     }
 
     function test_claimFees_noFees_reverts() public {
-        // No deposits, no time passed -- no fees to claim
+        vm.prank(admin);
+        InsuranceVault fresh = _newVault();
+
         vm.prank(admin);
         vm.expectRevert(InsuranceVault.InsuranceVault__NoFeesToClaim.selector);
-        vaultA.claimFees(admin);
+        fresh.claimFees(admin);
     }
 
-    // =========== POLICY MANAGEMENT ===========
+    // =========== VIEWS ===========
 
-    function test_addPolicy_nonexistentPolicy_reverts() public {
-        vm.prank(managerA);
-        vm.expectRevert();
-        vaultA.addPolicy(999, 1000);
-    }
-
-    function test_addPolicy_alreadyAdded_reverts() public {
-        vm.prank(managerA);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__PolicyAlreadyAdded.selector, 0));
-        vaultA.addPolicy(0, 1000);
-    }
-
-    function test_addPolicy_onlyVaultManager() public {
-        vm.prank(nobody);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, nobody));
-        vaultA.addPolicy(0, 1000);
-    }
-
-    // =========== EDGE CASES ===========
-
-    function test_getPolicyIds() public view {
-        uint256[] memory ids = vaultA.getPolicyIds();
-        assertEq(ids.length, 3);
-        assertEq(ids[0], 0);
-        assertEq(ids[1], 1);
-        assertEq(ids[2], 2);
-    }
-
-    function test_getVaultInfo() public {
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), 10_000e6);
-        vaultA.deposit(10_000e6, investor);
-        vm.stopPrank();
-
-        (
-            string memory name,
-            address manager,
-            uint256 assets,
-            uint256 shares,,
-            uint256 bufferBps,
-            uint256 feeBps,,,
-            uint256 policyCount
-        ) = vaultA.getVaultInfo();
-
-        assertEq(keccak256(bytes(name)), keccak256(bytes("Balanced Core")));
+    /// @notice The summary keeps its shape: who the vault is.
+    /// @dev The name is also read from the vault's own getter, and the two must
+    ///      agree. That second read is not only an assertion: with a single place
+    ///      decoding a string, solc 0.8.24 inlines the decoder into the ten-value
+    ///      one and runs out of stack, here and in every other read of the summary.
+    function test_getVaultInfo_identity() public view {
+        (string memory name, address manager,,,,,,,,) = vaultA.getVaultInfo();
+        assertEq(name, vaultA.vaultName());
+        assertEq(name, "Balanced Core");
         assertEq(manager, managerA);
-        assertApproxEqAbs(assets, 10_000e6, 100);
+    }
+
+    /// @notice The summary keeps its shape: what it holds.
+    function test_getVaultInfo_figures() public {
+        _investorDeposits(10_000e6);
+        (,, uint256 assets, uint256 shares,,,,,,) = vaultA.getVaultInfo();
+        assertApproxEqAbs(assets, SEED + 10_000e6, 100);
         assertGt(shares, 0);
+    }
+
+    /// @notice The summary keeps its shape: its terms and what is free.
+    function test_getVaultInfo_terms() public view {
+        (,,,,, uint256 bufferBps, uint256 feeBps, uint256 availableBuffer,,) = vaultA.getVaultInfo();
         assertEq(bufferBps, 2000);
         assertEq(feeBps, 50);
-        assertEq(policyCount, 3);
+        assertEq(availableBuffer, SEED - LINE);
     }
 
-    // =========== FUZZ TESTS ===========
-
-    function testFuzz_totalAssets_neverReverts(uint256 timeElapsed) public view {
-        // Bound to reasonable values
-        timeElapsed = bound(timeElapsed, 0, 3650 days);
-        // totalAssets() should never revert regardless of state
-        // We call it as a view function -- if it reverts, the test fails
-        vaultA.totalAssets();
+    /// @notice The last two slots of the summary carry the capital committed to
+    ///         lines and the number of portfolios written on.
+    function test_getVaultInfo_lastSlotsCarryThePortfolioFigures() public view {
+        (,,,,,,,, uint256 deployedCapital, uint256 portfolioCount) = vaultA.getVaultInfo();
+        assertEq(deployedCapital, LINE, "the capital committed to lines");
+        assertEq(portfolioCount, 1, "the portfolios the vault has written a line on");
     }
 
-    function testFuzz_depositWithdraw_roundTrip(uint256 amount) public {
-        amount = bound(amount, 1e6, 50_000e6); // $1 to $50K
-
-        vm.startPrank(investor);
-        usdc.approve(address(vaultA), amount);
-        uint256 shares = vaultA.deposit(amount, investor);
-
-        // Can only withdraw up to maxWithdraw (buffer limited)
-        uint256 maxW = vaultA.maxWithdraw(investor);
-        if (maxW > 0) {
-            vaultA.withdraw(maxW, investor, investor);
+    /// @notice The slot that measured the removed per-policy path is zero, and the
+    ///         committed capital is the portfolio figure beside it.
+    function test_getVaultAccounting_theRetiredSlotIsZero() public view {
+        {
+            (uint256 balance, uint256 unearned, uint256 pending, uint256 retired,,,,) = vaultA.getVaultAccounting();
+            assertEq(balance, SEED + PREMIUM);
+            assertEq(unearned, PREMIUM);
+            assertEq(pending, 0);
+            assertEq(retired, 0);
         }
-        vm.stopPrank();
+        {
+            (,,,, uint256 portfolioAllocated, uint256 availableBuffer,,) = vaultA.getVaultAccounting();
+            assertEq(portfolioAllocated, LINE);
+            assertEq(availableBuffer, SEED - LINE);
+        }
+        {
+            (,,,,,, uint256 capacity, uint256 cap) = vaultA.getVaultAccounting();
+            assertEq(capacity, vaultA.underwritingCapacity());
+            assertEq(cap, 0);
+        }
+    }
 
-        // Investor should have received approximately the max withdrawal amount
-        // (minus fees which are negligible at block-time zero)
+    /// @notice A portfolio whose line was taken back still counts: the vault stays on
+    ///         risk for the losses that happened while it held the line.
+    function test_getVaultInfo_countsAPortfolioAfterItsLineIsReleased() public {
+        vm.prank(allocator);
+        vaultA.deallocateFromPortfolio(pid, LINE);
+
+        (,,,,,,,, uint256 deployedCapital, uint256 portfolioCount) = vaultA.getVaultInfo();
+        assertEq(deployedCapital, 0);
+        assertEq(portfolioCount, 1);
+    }
+
+    // =========== FUZZ ===========
+
+    /// @notice Whatever time has passed, the net assets can be read, and they are
+    ///         never more than the cash in the vault.
+    function testFuzz_totalAssets_neverReverts(uint256 timeElapsed) public {
+        timeElapsed = bound(timeElapsed, 0, 3650 days);
+        vm.warp(inception + timeElapsed);
+
+        assertLe(vaultA.totalAssets(), usdc.balanceOf(address(vaultA)));
+    }
+
+    /// @notice Depositing and leaving at once never returns more than was put in.
+    function testFuzz_depositWithdraw_roundTrip(uint256 amount) public {
+        amount = bound(amount, 1e6, 50_000e6);
+
+        uint256 before = usdc.balanceOf(investor);
+        _investorDeposits(amount);
+
+        uint256 maxW = vaultA.maxWithdraw(investor);
+        assertGt(maxW, 0);
+        vm.prank(investor);
+        vaultA.withdraw(maxW, investor, investor);
+
+        assertLe(usdc.balanceOf(investor), before);
+        assertApproxEqAbs(usdc.balanceOf(investor), before, 2);
     }
 }

@@ -17,40 +17,52 @@ import {MockUSDC} from "../../../src/MockUSDC.sol";
 ///      assets never change, and every accounting invariant is asserted against
 ///      a flat line.
 ///
-///      Amounts vary by two orders of magnitude and payments do not follow the
-///      allocation, because a treasury that always pays the expected figure on
-///      the expected day never tests the arithmetic that handles the one that
-///      does not.
+///      A vault takes premium only for a portfolio it holds a line on, so the
+///      agent pays where a line exists when one does. Amounts vary by two orders
+///      of magnitude and payments do not follow the allocation, because a
+///      treasury that always pays the expected figure on the expected day never
+///      tests the arithmetic that handles the one that does not.
 contract PremiumAgent is BaseAgent {
     InsuranceVault internal immutable vault;
     MockUSDC internal immutable usdc;
 
-    /// @notice Policy ids known to be inside the vault.
-    uint256[] internal fundablePolicies;
+    /// @notice Portfolio ids the vault may hold a line on.
+    uint256[] internal fundablePortfolios;
 
     /// @notice Ghost: total premium this agent has successfully paid in.
     uint256 public ghostPremiumPaid;
-    /// @notice True if a premium landed on a policy the vault does not hold.
-    bool public paidIntoUnknownPolicy;
+    /// @notice True if a premium was taken for a portfolio the vault held no line on.
+    bool public paidWithoutALine;
     /// @notice True if the depositor ever moved assets out of the vault.
     bool public depositorWithdrewAssets;
 
-    constructor(InsuranceVault vault_, MockUSDC usdc_, address depositor, uint256[] memory policies_) {
+    constructor(InsuranceVault vault_, MockUSDC usdc_, address depositor, uint256[] memory portfolios_) {
         vault = vault_;
         usdc = usdc_;
         actors.push(depositor);
-        for (uint256 i; i < policies_.length; ++i) {
-            fundablePolicies.push(policies_[i]);
+        for (uint256 i; i < portfolios_.length; ++i) {
+            fundablePortfolios.push(portfolios_[i]);
         }
         _track(this.payPremium.selector);
-        _track(this.payIntoUnknownPolicy.selector);
+        _track(this.payWithoutALine.selector);
         _track(this.attemptWithdrawal.selector);
     }
 
-    /// @notice Pay a premium instalment on a policy the vault holds.
-    function payPremium(uint256 policySeed, uint256 amountSeed) external {
-        if (fundablePolicies.length == 0) return;
-        uint256 policyId = fundablePolicies[policySeed % fundablePolicies.length];
+    /// @notice Pay a premium instalment on a portfolio the vault holds a line on.
+    /// @dev Starts from the seeded portfolio and takes the first one with a line.
+    ///      With no line anywhere the payment is attempted all the same, and is
+    ///      expected to be refused: that refusal is counted, not hidden.
+    function payPremium(uint256 portfolioSeed, uint256 amountSeed) external {
+        uint256 n = fundablePortfolios.length;
+        if (n == 0) return;
+        uint256 portfolioId = fundablePortfolios[portfolioSeed % n];
+        for (uint256 i; i < n; ++i) {
+            uint256 candidate = fundablePortfolios[(portfolioSeed % n + i) % n];
+            if (vault.portfolioAllocation(candidate) > 0) {
+                portfolioId = candidate;
+                break;
+            }
+        }
 
         // 1,000 to 100,000 USDC: wide enough that rounding behaves differently
         // at the ends, narrow enough that every payment is plausible.
@@ -61,7 +73,7 @@ contract PremiumAgent is BaseAgent {
 
         vm.startPrank(payer);
         usdc.approve(address(vault), amount);
-        try vault.depositPremium(policyId, amount) {
+        try vault.recordPortfolioPremium(portfolioId, amount) {
             ghostPremiumPaid += amount;
             _record(this.payPremium.selector, true);
         } catch {
@@ -70,13 +82,22 @@ contract PremiumAgent is BaseAgent {
         vm.stopPrank();
     }
 
-    /// @notice Negative perimeter: pay into a policy the vault never took on.
-    /// @dev Premium credited against a policy the vault does not back would
-    ///      inflate the share price for work the vault is not doing.
-    function payIntoUnknownPolicy(uint256 idSeed, uint256 amountSeed) external {
-        // Far above any id the suite registers, so this can only ever name a
-        // policy the vault does not hold.
-        uint256 policyId = _bounded(idSeed, 1_000_000, 2_000_000);
+    /// @notice Negative perimeter: pay for a portfolio the vault holds no line on.
+    /// @dev Premium taken where the vault backs nothing would lift the share
+    ///      price for cover the vault is not giving. The agent names a portfolio
+    ///      without a line when one exists, and otherwise one that was never
+    ///      submitted.
+    function payWithoutALine(uint256 idSeed, uint256 amountSeed) external {
+        // Far above any id the suite submits: a portfolio that does not exist.
+        uint256 portfolioId = _bounded(idSeed, 1_000_000, 2_000_000);
+        uint256 n = fundablePortfolios.length;
+        for (uint256 i; i < n; ++i) {
+            uint256 candidate = fundablePortfolios[(idSeed % n + i) % n];
+            if (vault.portfolioAllocation(candidate) == 0) {
+                portfolioId = candidate;
+                break;
+            }
+        }
         uint256 amount = _bounded(amountSeed, 1e6, 10_000e6);
 
         address payer = actors[0];
@@ -84,11 +105,11 @@ contract PremiumAgent is BaseAgent {
 
         vm.startPrank(payer);
         usdc.approve(address(vault), amount);
-        try vault.depositPremium(policyId, amount) {
-            paidIntoUnknownPolicy = true;
-            _record(this.payIntoUnknownPolicy.selector, true);
+        try vault.recordPortfolioPremium(portfolioId, amount) {
+            paidWithoutALine = true;
+            _record(this.payWithoutALine.selector, true);
         } catch {
-            _record(this.payIntoUnknownPolicy.selector, false);
+            _record(this.payWithoutALine.selector, false);
         }
         vm.stopPrank();
     }
@@ -111,8 +132,8 @@ contract PremiumAgent is BaseAgent {
         vm.stopPrank();
     }
 
-    /// @notice Policies this agent can fund, for the orchestrator's assertions.
+    /// @notice Portfolios this agent can fund, for the orchestrator's assertions.
     function fundable() external view returns (uint256[] memory) {
-        return fundablePolicies;
+        return fundablePortfolios;
     }
 }

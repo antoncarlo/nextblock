@@ -44,8 +44,8 @@ import {NextBlockLens} from "../src/NextBlockLens.sol";
 ///              one, bonded in that asset; the bond-less stand-in is deployed only on local
 ///              chains and for the throwaway mock-asset deployment.
 ///           7. VaultFactory + staging vault
-///           8. Wiring: ClaimReceipt registrar, vault claimManager/vaultAllocator
-///              binding (Phase 9.5 sole paths), ClaimManager receipt minter
+///           8. Wiring: vault claimManager/vaultAllocator binding (Phase 9.5 sole
+///              paths), ClaimManager as the only receipt minter
 ///           9. Canonical role grants (ordered; deployer keeps OWNER for staging)
 ///          10. NextBlockLens with the full module address book
 ///          11. On-chain verification: code.length, roles, lens availability
@@ -324,8 +324,6 @@ contract DeployStack is Script, ProtocolRoleConstants {
         vaultDeployer = new VaultDeployer();
         factory = new VaultFactory(
             address(usdc),
-            address(policyRegistry),
-            address(claimReceipt),
             address(protocolRoles),
             address(compliance),
             address(portfolioRegistry),
@@ -334,9 +332,7 @@ contract DeployStack is Script, ProtocolRoleConstants {
         );
         // Bind-once: only this factory can deploy vaults through the deployer.
         vaultDeployer.bindFactory(address(factory));
-        // Factory must be able to register vaults as receipt minters.
-        claimReceipt.setRegistrar(address(factory));
-        // ...and to bind the claim manager into every vault it creates. This grant
+        // The factory binds the claim manager into every vault it creates. This grant
         // must land BEFORE the first createVault, not in the later wiring phase,
         // or the vault is born with no claim path — exactly the state this
         // ordering exists to prevent.

@@ -12,9 +12,11 @@ import { useAddresses } from "./useAddresses";
 /**
  * Vault info returned from getVaultInfo().
  *
- * The last two slots belong to the retired per-policy path and are not read by the app:
- * capital committed to portfolios comes from `useCommittedCapital`, and the portfolios a
- * vault is on risk for from `useVaultLines`.
+ * The last two slots are not read by the app. On the vaults deployed before generation 3
+ * they belong to the retired per-policy path and are always zero; from generation 3 they
+ * carry the capital committed to lines and the number of portfolios written on. So that
+ * one reading holds for both, the capital committed comes from `useCommittedCapital`
+ * and the portfolios a vault is on risk for from `useVaultLines`.
  */
 export interface VaultInfo {
   name: string;

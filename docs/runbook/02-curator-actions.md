@@ -1,6 +1,6 @@
 # Underwriting Curator — operational runbook
 
-The Curator is the **risk-shaping** role: vault provisioning, portfolio approval, policy registration, capacity caps. Always bounded by the protocol's caps + timelock for risk-increasing actions.
+The Curator is the **risk-shaping** role: vault provisioning, portfolio approval, binding a portfolio to its vault, capacity caps. Always bounded by the protocol's caps + timelock for risk-increasing actions.
 
 On-chain role: `UNDERWRITING_CURATOR_ROLE` on `ProtocolRoles`.
 
@@ -31,21 +31,22 @@ On-chain role: `UNDERWRITING_CURATOR_ROLE` on `ProtocolRoles`.
 
 ---
 
-## 2. Register and activate a policy
+## 2. Bind a portfolio to its vault, and have its line written
 
-**Trigger**: the cedant has a specific policy to put under coverage.
+**Trigger**: a portfolio has been approved (section 3) and a vault is to carry it.
 
-**Procedure** (split between cedant and Curator):
+A vault is on risk for a portfolio only up to the line it holds on it, and it takes that portfolio's premium only while it holds one. So the order is: bind, then the line, then the premium.
 
-1. **Cedant** calls `PolicyRegistry.registerPolicy(name, verificationType, coverageAmount, premiumAmount, duration, insurer, triggerThreshold)` (gated by `AUTHORIZED_CEDANT_ROLE`).
-2. **Curator** calls `PolicyRegistry.activatePolicy(policyId)` — flips status `REGISTERED` → `ACTIVE`.
-3. **Curator (vault manager)** calls `InsuranceVault.addPolicy(policyId, weightBps)` on the cedant's vault. `weightBps=10000` = 100% of vault weight on a single policy; split when multiple policies on the same vault.
+**Procedure** (split between Curator and Allocator):
+
+1. **Curator** calls `PremiumDistributor.setPortfolioVault(portfolioId, vault)`, from the management page of the vault (`/app/vault/<address>/manage`). The binding cannot be changed once the portfolio has received premium.
+2. **Allocator** (`ALLOCATOR_ROLE`, a separate role) writes the line from the same page: `VaultAllocator.proposeAllocation(vault, portfolioId, amount)`, then `executeAllocation(proposalId)`. The page runs the two as one procedure. The contract checks the concentration limits both times, and refuses a line larger than the cover of the portfolio or than the vault can commit after its liquidity buffer.
+3. **Cedant** pays the premium through `PremiumDistributor.receivePremium(portfolioId, gross)`, which splits it before the vault's share reaches the vault.
 
 **Verify**:
-- `PolicyRegistered(policyId, ...)` event
-- `PolicyActivated(policyId)` event
-- `PolicyAdded(policyId, weight)` event on the vault
-- `vault.getPolicyIds()` returns the new policy id — the cedant's premium-payment dropdown in `/app/cedant/dashboard` picks it up within 30s
+- `PortfolioVaultSet(portfolioId, vault)` on the distributor
+- `AllocationProposed` and `AllocationExecuted` on the allocator, `PortfolioAllocated(portfolioId, amount, totalForPortfolio)` on the vault
+- `vault.portfolioAllocation(portfolioId)` equals the line, and the public page of the vault lists it under "Lines on portfolios"
 
 ---
 
@@ -80,7 +81,7 @@ NextBlock has caps at multiple levels — portfolio, cedant, line-of-business, v
 
 **Verify**:
 - Cap-change events emitted
-- Subsequent `submitClaim` / `depositPremium` calls respect the new ceiling
+- Subsequent `submitClaim` / `receivePremium` calls respect the new ceiling
 - Audit log line in `kyb_review_events` or analogous if you record the decision in DB
 
 ---
