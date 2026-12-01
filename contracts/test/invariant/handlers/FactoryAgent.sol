@@ -29,6 +29,12 @@ import {MockUSDC} from "../../../src/MockUSDC.sol";
 ///      never gets far enough into any single book to find anything, and the
 ///      interesting states here are the ones that need capital, allocation and
 ///      claims to have accumulated first.
+///
+///      A registered vault that holds no line carries no exposure, and a ceiling
+///      summed over vaults that carry none is a sum of zeros. So this agent also
+///      writes lines on the registered vaults, through the allocator and with
+///      the allocator's key, and aims one unit past the protocol-wide ceiling to
+///      prove the refusal comes from the ceiling and from nothing else.
 contract FactoryAgent is BaseAgent {
     VaultFactory internal immutable factory;
     VaultAllocator internal immutable allocator;
@@ -37,6 +43,22 @@ contract FactoryAgent is BaseAgent {
 
     address internal immutable curatorKey;
     address internal immutable stranger;
+    /// @dev Holds ALLOCATOR_ROLE: proposes and executes the lines.
+    address internal immutable allocatorKey;
+    /// @dev Holds OWNER_ROLE: binds the allocator into a vault the factory has
+    ///      just created, as the deployment does for the first vault.
+    address internal immutable ownerKey;
+
+    /// @notice The most vaults the registry may hold in a run, seeded ones included.
+    /// @dev Three is already past the point where an aggregation bug shows, since
+    ///      a sum over two vaults is where one would first appear. More costs
+    ///      time on every call, because the ceiling is measured over the whole
+    ///      registry after each one.
+    uint256 public constant MAX_REGISTERED_VAULTS = 4;
+    /// @dev How many portfolios an action walks, from the seeded one, looking for
+    ///      one with room. Bounds the cost of a call late in a run, when cedants
+    ///      have submitted many books that take no line yet.
+    uint256 internal constant MAX_PORTFOLIOS_WALKED = 12;
 
     /// @notice Ghost: vaults this agent successfully created.
     uint256 public ghostVaultsCreated;
@@ -44,6 +66,14 @@ contract FactoryAgent is BaseAgent {
     bool public strangerCreatedVault;
     /// @notice True if a vault the factory never made was accepted for allocation.
     bool public unregisteredVaultAllocated;
+    /// @notice Ghost: lines this agent wrote on registered vaults.
+    uint256 public ghostRegisteredAllocations;
+    /// @notice Ghost: USDC those lines committed.
+    uint256 public ghostRegisteredAllocated;
+    /// @notice Ghost: lines refused because the cedant was at the protocol ceiling.
+    uint256 public ghostProtocolCeilingRefusals;
+    /// @notice True if a line that crossed the protocol-wide cedant ceiling went through.
+    bool public protocolCeilingBreached;
 
     /// @notice A vault deployed outside the factory, kept to be refused.
     InsuranceVault public rogueVault;
@@ -61,7 +91,9 @@ contract FactoryAgent is BaseAgent {
         address curatorKey_,
         address stranger_,
         InsuranceVault rogueVault_,
-        address[] memory lps_
+        address[] memory lps_,
+        address allocatorKey_,
+        address ownerKey_
     ) {
         factory = factory_;
         allocator = allocator_;
@@ -69,6 +101,8 @@ contract FactoryAgent is BaseAgent {
         usdc = usdc_;
         curatorKey = curatorKey_;
         stranger = stranger_;
+        allocatorKey = allocatorKey_;
+        ownerKey = ownerKey_;
         rogueVault = rogueVault_;
         actors.push(curatorKey_);
         // Deposits must come from an eligible investor. The curator holds risk
@@ -82,6 +116,8 @@ contract FactoryAgent is BaseAgent {
         _track(this.createVaultAsStranger.selector);
         _track(this.fundNewestVault.selector);
         _track(this.allocateFromUnregisteredVault.selector);
+        _track(this.allocateOnRegisteredVault.selector);
+        _track(this.allocatePastTheProtocolCeiling.selector);
     }
 
     /// @notice Stand up a vault with sampled parameters.
@@ -91,9 +127,7 @@ contract FactoryAgent is BaseAgent {
         // Roughly one call in twelve. The rest of the budget belongs to the
         // agents that put capital and risk through the vaults that exist.
         if (!_chance(bufferSeed, 800)) return;
-        // Eight is well past the point where an aggregation bug would show, and
-        // short of the point where the run spends itself on deployment.
-        if (factory.getVaults().length >= 8) return;
+        if (factory.getVaults().length >= MAX_REGISTERED_VAULTS) return;
 
         uint256 n = salt++;
         uint256 buffer = _bounded(bufferSeed, 1_000, 5_000);
@@ -107,7 +141,13 @@ contract FactoryAgent is BaseAgent {
             curatorKey,
             buffer,
             fee
+        ) returns (
+            address created
         ) {
+            // The factory binds the claim manager, not the allocator: without
+            // this the new vault could take capital and never a line.
+            vm.prank(ownerKey);
+            InsuranceVault(created).setVaultAllocator(address(allocator));
             ghostVaultsCreated += 1;
             _record(this.createVault.selector, true);
         } catch {
@@ -183,6 +223,141 @@ contract FactoryAgent is BaseAgent {
         } catch {
             _record(this.allocateFromUnregisteredVault.selector, false);
         }
+    }
+
+    /// @notice Write a line on a registered vault, inside every limit of that vault.
+    /// @dev The room mirrors the limits that belong to the vault alone. The
+    ///      protocol-wide cedant ceiling is deliberately left out of it, so that
+    ///      when the cedant is at the ceiling it is the allocator that refuses,
+    ///      and the refusal is counted.
+    function allocateOnRegisteredVault(uint256 vaultSeed, uint256 pidSeed, uint256 amountSeed) external {
+        address[] memory vaults = factory.getVaults();
+        uint256 total = portfolios.nextPortfolioId();
+        if (vaults.length == 0 || total == 0) return;
+
+        (InsuranceVault v, uint256 pid, uint256 room) = _firstWithRoom(vaults, total, vaultSeed, pidSeed, 0);
+        if (room == 0) {
+            _record(this.allocateOnRegisteredVault.selector, false);
+            return;
+        }
+        // Half the time the whole room, otherwise any part of it. Lines that take
+        // what a vault allows are what bring a cedant to the protocol ceiling
+        // within a run; small ones alone would leave it out of reach.
+        uint256 amount = _chance(amountSeed, 5_000) ? room : _bounded(amountSeed, 1, room);
+
+        if (_propose(address(v), pid, amount)) {
+            ghostRegisteredAllocations += 1;
+            ghostRegisteredAllocated += amount;
+            _record(this.allocateOnRegisteredVault.selector, true);
+        } else {
+            _record(this.allocateOnRegisteredVault.selector, false);
+        }
+    }
+
+    /// @notice Negative perimeter: one unit past the protocol-wide cedant ceiling.
+    /// @dev Attempted only when the amount fits every other limit of the vault:
+    ///      a line refused for its size, or for the vault's own concentration,
+    ///      would prove nothing about the ceiling. If it ever goes through, one
+    ///      cedant holds more across the registry than the protocol allows.
+    function allocatePastTheProtocolCeiling(uint256 vaultSeed, uint256 pidSeed) external {
+        address[] memory vaults = factory.getVaults();
+        uint256 total = portfolios.nextPortfolioId();
+        uint256 ceiling = allocator.maxCedantExposure();
+        if (vaults.length == 0 || total == 0 || ceiling == 0) return;
+
+        // The first vault and portfolio, from the seeded ones on, where a line one
+        // unit past the ceiling would still fit the vault's own limits.
+        (InsuranceVault v, uint256 pid, uint256 over) = _firstWithRoom(vaults, total, vaultSeed, pidSeed, ceiling);
+        if (over == 0) {
+            _record(this.allocatePastTheProtocolCeiling.selector, false);
+            return;
+        }
+
+        if (_propose(address(v), pid, over)) {
+            protocolCeilingBreached = true;
+            _record(this.allocatePastTheProtocolCeiling.selector, true);
+        } else {
+            _record(this.allocatePastTheProtocolCeiling.selector, false);
+        }
+    }
+
+    /// @dev Proposes and executes a line with the allocator's key. Counts a
+    ///      refusal that names the protocol ceiling, at either step.
+    function _propose(address v, uint256 pid, uint256 amount) internal returns (bool written) {
+        vm.prank(allocatorKey);
+        try allocator.proposeAllocation(v, pid, amount) returns (uint256 proposalId) {
+            vm.prank(allocatorKey);
+            try allocator.executeAllocation(proposalId) {
+                written = true;
+            } catch (bytes memory err) {
+                _noteRefusal(err);
+            }
+        } catch (bytes memory err) {
+            _noteRefusal(err);
+        }
+    }
+
+    function _noteRefusal(bytes memory err) internal {
+        if (err.length >= 4 && bytes4(err) == VaultAllocator.VaultAllocator__CedantExposureCapExceeded.selector) {
+            ghostProtocolCeilingRefusals += 1;
+        }
+    }
+
+    /// @dev Walks the registered vaults and the portfolios from the seeded ones on
+    ///      and returns the first pair with room. With `ceiling` zero the amount
+    ///      returned is the room of the pair. With a ceiling, it is one unit more
+    ///      than the cedant has left under it across the registry, and only a
+    ///      pair whose own room allows that amount is returned. A portfolio is
+    ///      picked by seed among so many that a blind draw would mostly land on
+    ///      one that takes no line, and the run would never build exposure.
+    function _firstWithRoom(address[] memory vaults, uint256 total, uint256 vaultSeed, uint256 pidSeed, uint256 ceiling)
+        internal
+        view
+        returns (InsuranceVault v, uint256 pid, uint256 amount)
+    {
+        uint256 span = total > MAX_PORTFOLIOS_WALKED ? MAX_PORTFOLIOS_WALKED : total;
+        for (uint256 i; i < vaults.length; ++i) {
+            v = InsuranceVault(vaults[(vaultSeed % vaults.length + i) % vaults.length]);
+            for (uint256 j; j < span; ++j) {
+                pid = (pidSeed % total + j) % total;
+                uint256 room = _roomOn(v, pid);
+                if (room == 0) continue;
+                if (ceiling == 0) return (v, pid, room);
+
+                uint256 held = allocator.protocolCedantExposure(address(v), portfolios.getPortfolio(pid).cedant);
+                uint256 over = ceiling >= held ? (ceiling - held) + 1 : 1;
+                if (over <= room) return (v, pid, over);
+            }
+        }
+        return (v, pid, 0);
+    }
+
+    /// @dev The most a registered vault may add to a portfolio by its own limits:
+    ///      its capacity, the cover of the portfolio, the two percentage limits
+    ///      and the absolute ceiling of a single portfolio. Zero when the
+    ///      portfolio takes no line at all.
+    function _roomOn(InsuranceVault v, uint256 pid) internal view returns (uint256 maxAlloc) {
+        if (!portfolios.isAllocatable(pid)) return 0;
+        maxAlloc = v.underwritingCapacity();
+        if (maxAlloc == 0) return 0;
+
+        uint256 base = allocator.investableBase(address(v));
+        uint256 current = v.portfolioAllocation(pid);
+
+        uint256 pLimit = base * allocator.maxPortfolioConcentrationBps() / 10_000;
+        uint256 pCap = allocator.maxPortfolioExposure();
+        if (pCap != 0 && pCap < pLimit) pLimit = pCap;
+        if (current >= pLimit) return 0;
+        if (pLimit - current < maxAlloc) maxAlloc = pLimit - current;
+
+        PortfolioRegistry.Portfolio memory pf = portfolios.getPortfolio(pid);
+        uint256 coverageRoom = pf.coverageLimit > current ? pf.coverageLimit - current : 0;
+        if (coverageRoom < maxAlloc) maxAlloc = coverageRoom;
+
+        uint256 cLimit = base * allocator.maxCedantConcentrationBps() / 10_000;
+        uint256 cExp = allocator.cedantExposure(address(v), pf.cedant);
+        if (cExp >= cLimit) return 0;
+        if (cLimit - cExp < maxAlloc) maxAlloc = cLimit - cExp;
     }
 
     /// @notice Vaults the factory has registered, for the orchestrator.

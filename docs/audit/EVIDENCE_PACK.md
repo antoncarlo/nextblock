@@ -60,3 +60,29 @@ Three limits are worth stating to anyone reading this as assurance:
 2. The harness runs against a local deployment. Behaviour that depends on real
    RPC latency, reorgs or mempool ordering is outside it.
 3. An internal exercise is not an external audit and does not substitute for one.
+
+## Correction, 2026-12-01
+
+Two rows of the table above report a pass that proved less than it says. The
+figures are left as they were logged.
+
+`invariant_cedantCeilingSpansEveryVault` sums the exposure of each cedant over
+the vaults the factory has registered. In the world this campaign ran in, the
+factory did not hold the role it needs to bind a claim manager into a new vault,
+so every creation attempted by the factory agent reverted, the registry stayed
+empty, and the sum was always zero. It is the failure described under "On the
+revert rate": an invariant asserting over an empty set.
+
+`invariant_onlyCuratorsCreateRegisteredVaults` passed for a reason that did not
+separate the two cases: an address without the curator role could not create a
+vault, and neither could a curator.
+
+Since this correction the world starts with two registered vaults that hold
+capital and can take lines, the factory agent writes lines on them and aims one
+unit past the protocol-wide ceiling, and the suite refuses to start if the
+registered vaults together could not reach that ceiling. Measured on 60
+sequences of ten allocation attempts: 514 lines written, the ceiling refused a
+line in 30 of the sequences, and the attempt one unit past it was made and
+refused in 35. Making the allocator measure one vault instead of the registry
+now fails the invariant within a 32-run campaign, with one cedant at 5,065,411
+USDC against a ceiling of 5,000,000.
