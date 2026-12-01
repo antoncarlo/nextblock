@@ -7,8 +7,6 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../src/PortfolioRegistry.sol";
-import {PolicyRegistry} from "../src/PolicyRegistry.sol";
-import {ClaimReceipt} from "../src/ClaimReceipt.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
 
@@ -16,14 +14,11 @@ import {InsuranceVault} from "../src/InsuranceVault.sol";
 /// @author Anton Carlo Santoro
 /// @notice Targeted branch coverage for guard paths the main suites do not
 ///         exercise: constructor params, zero-amount reverts on every
-///         premium/allocation/claim entry point, claim-reserve underflows,
-///         earned-premium boundaries and the expired-policy sweep.
+///         premium/allocation/claim entry point and claim-reserve underflows.
 contract InsuranceVaultBranchesTest is Test {
     ProtocolRoles public protocolRoles;
     ComplianceRegistry public compliance;
     PortfolioRegistry public portfolioRegistry;
-    PolicyRegistry public policyRegistry;
-    ClaimReceipt public claimReceipt;
     MockUSDC public usdc;
     InsuranceVault public vault;
 
@@ -36,16 +31,11 @@ contract InsuranceVaultBranchesTest is Test {
 
     uint256 constant BUFFER_2000 = 2000; // 20%
     uint256 constant FEE_50 = 50; // 0.5%
-    uint256 constant COVERAGE_50K = 50_000e6;
-    uint256 constant PREMIUM_2500 = 2_500e6;
-    uint256 constant NINETY_DAYS = 90 days;
 
     function setUp() public {
         vm.startPrank(admin);
         protocolRoles = new ProtocolRoles(admin);
         usdc = new MockUSDC();
-        policyRegistry = new PolicyRegistry(address(protocolRoles));
-        claimReceipt = new ClaimReceipt(address(protocolRoles));
         compliance = new ComplianceRegistry(address(protocolRoles));
         portfolioRegistry = new PortfolioRegistry(address(protocolRoles));
 
@@ -60,7 +50,6 @@ contract InsuranceVaultBranchesTest is Test {
         compliance.setKycExpiry(lp, uint64(block.timestamp + 3650 days));
 
         vault = new InsuranceVault(_params(address(protocolRoles)));
-        claimReceipt.setAuthorizedMinter(address(vault), true);
         vault.setVaultAllocator(allocator);
         vault.setClaimManager(claimMgr);
 
@@ -79,33 +68,10 @@ contract InsuranceVaultBranchesTest is Test {
             vaultManager: managerA,
             bufferRatioBps: BUFFER_2000,
             managementFeeBps: FEE_50,
-            registry: address(policyRegistry),
-            claimReceipt: address(claimReceipt),
             protocolRoles: roles_,
             complianceRegistry: address(compliance),
             portfolioRegistry: address(portfolioRegistry)
         });
-    }
-
-    function _registerPolicy() internal returns (uint256 pid) {
-        vm.prank(cedant);
-        pid = policyRegistry.registerPolicy(
-            "Commercial Fire",
-            PolicyRegistry.VerificationType.OFF_CHAIN,
-            COVERAGE_50K,
-            PREMIUM_2500,
-            NINETY_DAYS,
-            cedant,
-            0
-        );
-    }
-
-    function _activePolicyInVault() internal returns (uint256 pid) {
-        pid = _registerPolicy();
-        vm.prank(admin);
-        policyRegistry.activatePolicy(pid);
-        vm.prank(managerA);
-        vault.addPolicy(pid, 4_000);
     }
 
     function _approvedPortfolio() internal returns (uint256 pid) {
@@ -155,29 +121,7 @@ contract InsuranceVaultBranchesTest is Test {
         assertLt(vault.maxMint(lp), type(uint256).max, "capped maxMint converts to shares");
     }
 
-    // --- addPolicy guards ---
-
-    function test_addPolicy_revertsOnZeroWeight() public {
-        vm.prank(managerA);
-        vm.expectRevert(InsuranceVault.InsuranceVault__InvalidParams.selector);
-        vault.addPolicy(0, 0);
-    }
-
-    function test_addPolicy_revertsWhenPolicyNotActive() public {
-        uint256 pid = _registerPolicy(); // REGISTERED, never activated
-        vm.prank(managerA);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__PolicyNotActive.selector, pid));
-        vault.addPolicy(pid, 4_000);
-    }
-
     // --- Zero-amount guards on premium and allocation entry points ---
-
-    function test_depositPremium_revertsOnZeroAmount() public {
-        uint256 pid = _activePolicyInVault();
-        vm.prank(admin);
-        vm.expectRevert(InsuranceVault.InsuranceVault__InvalidParams.selector);
-        vault.depositPremium(pid, 0);
-    }
 
     function test_allocateToPortfolio_revertsOnZeroAmount() public {
         vm.prank(allocator);
@@ -239,50 +183,6 @@ contract InsuranceVaultBranchesTest is Test {
         vm.prank(claimMgr);
         vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__ClaimReserveUnderflow.selector, 5, 0));
         vault.payPortfolioClaim(1, 1, cedant, 5);
-    }
-
-    // --- Earned premium boundaries ---
-
-    function test_earnedPremium_zeroWhenNoPremiumDeposited() public {
-        uint256 pid = _activePolicyInVault();
-        (, uint256 premium, uint256 earned,,,,,,) = vault.getVaultPolicy(pid);
-        assertEq(premium, 0);
-        assertEq(earned, 0, "no premium means nothing accrues");
-    }
-
-    function test_earnedPremium_fullOnceDurationElapsed() public {
-        uint256 pid = _activePolicyInVault();
-        vm.startPrank(admin);
-        usdc.approve(address(vault), PREMIUM_2500);
-        vault.depositPremium(pid, PREMIUM_2500);
-        policyRegistry.advanceTime(NINETY_DAYS + 1);
-        vm.stopPrank();
-
-        (,, uint256 earned,,,,,,) = vault.getVaultPolicy(pid);
-        assertEq(earned, PREMIUM_2500, "full premium earned after expiry");
-    }
-
-    // --- Expired-policy sweep (checkExpiredPolicies modifier) ---
-
-    function test_expiredPolicy_sweptOnNextStateChange() public {
-        uint256 pid = _activePolicyInVault();
-
-        vm.prank(admin);
-        policyRegistry.advanceTime(NINETY_DAYS + 1);
-
-        // Any state-changing call with the modifier triggers the sweep, which
-        // walks the expired policy (including the deployed-capital clamp,
-        // since totalDeployedCapital is never incremented by current code).
-        uint256 pid2 = _registerPolicy();
-        vm.prank(admin);
-        policyRegistry.activatePolicy(pid2);
-        vm.prank(managerA);
-        vault.addPolicy(pid2, 1_000);
-
-        (,,,,,, uint256 timeRemaining,, bool expired) = vault.getVaultPolicy(pid);
-        assertEq(timeRemaining, 0, "expired policy has no time left");
-        assertTrue(expired, "registry reports the policy as expired");
-        assertEq(vault.totalDeployedCapital(), 0, "sweep clamps deployed capital at zero");
     }
 
     // --- Portfolio unearned premium with zero recorded premium ---

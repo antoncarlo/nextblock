@@ -61,8 +61,8 @@ export function usePlatformSnapshot(): {
         return;
       }
       // getVaultInfo(): name, manager, totalAssets, totalSupply, sharePrice,
-      // bufferRatioBps, managementFeeBps, availableBuffer, then two slots of the
-      // retired per-policy path, which are not read.
+      // bufferRatioBps, managementFeeBps, availableBuffer, then two slots that mean
+      // different things before and after generation 3, and are not read.
       const t = info.result as unknown as [
         string,
         `0x${string}`,

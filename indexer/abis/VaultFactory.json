@@ -8,16 +8,6 @@
         "internalType": "address"
       },
       {
-        "name": "policyRegistry_",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
-        "name": "claimReceipt_",
-        "type": "address",
-        "internalType": "address"
-      },
-      {
         "name": "protocolRoles_",
         "type": "address",
         "internalType": "address"
@@ -203,19 +193,6 @@
   },
   {
     "type": "function",
-    "name": "claimReceiptAddr",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
     "name": "complianceRegistry",
     "inputs": [],
     "outputs": [
@@ -377,19 +354,6 @@
   {
     "type": "function",
     "name": "owner",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "address",
-        "internalType": "address"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "policyRegistry",
     "inputs": [],
     "outputs": [
       {

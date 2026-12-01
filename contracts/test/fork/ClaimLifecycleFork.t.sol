@@ -7,7 +7,7 @@ import {DeployStack} from "../../script/DeployStack.s.sol";
 import {ProtocolRoles, ProtocolRoleConstants} from "../../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../../src/PortfolioRegistry.sol";
-import {PolicyRegistry} from "../../src/PolicyRegistry.sol";
+import {VaultAllocator} from "../../src/VaultAllocator.sol";
 import {ClaimManager} from "../../src/ClaimManager.sol";
 import {AIAssessor} from "../../src/AIAssessor.sol";
 import {InsuranceVault} from "../../src/InsuranceVault.sol";
@@ -19,8 +19,8 @@ import {MockUSDC} from "../../src/MockUSDC.sol";
 ///         (via DeployStack), and exercises the full claim happy-path:
 ///
 ///             portfolio submit → curator approve+activate
-///             → policy register → vault addPolicy
-///             → LP deposit USDC → cedant deposit premium
+///             → LP deposit USDC → allocator writes the vault's line
+///             → premium collected on the portfolio
 ///             → cedant submit claim
 ///             → oracle publishAssessment
 ///             → dispute window expires (vm.warp)
@@ -28,7 +28,7 @@ import {MockUSDC} from "../../src/MockUSDC.sol";
 ///             → executeClaim → claimant receives USDC payout
 ///
 ///         Validates the cross-module accounting (USDC conservation, vault
-///         policy/premium state, ClaimReceipt exercise) on the real chain id.
+///         line and premium state, ClaimReceipt exercise) on the real chain id.
 /// @dev    CI-safe: when BASE_SEPOLIA_RPC_URL is unset the tests self-skip,
 ///         so the contracts CI job stays green even without RPC credentials.
 ///         To run:
@@ -50,7 +50,7 @@ contract ClaimLifecycleForkTest is Test, ProtocolRoleConstants {
     ProtocolRoles internal protocolRoles;
     ComplianceRegistry internal compliance;
     PortfolioRegistry internal portfolioRegistry;
-    PolicyRegistry internal policyRegistry;
+    VaultAllocator internal allocator;
     ClaimManager internal claimManager;
     AIAssessor internal assessor;
     InsuranceVault internal vault;
@@ -92,7 +92,7 @@ contract ClaimLifecycleForkTest is Test, ProtocolRoleConstants {
         protocolRoles = deploy.protocolRoles();
         compliance = deploy.compliance();
         portfolioRegistry = deploy.portfolioRegistry();
-        policyRegistry = deploy.policyRegistry();
+        allocator = deploy.allocator();
         claimManager = deploy.claimManager();
         assessor = deploy.assessor();
         vault = deploy.vault();
@@ -149,24 +149,7 @@ contract ClaimLifecycleForkTest is Test, ProtocolRoleConstants {
         portfolioRegistry.activatePortfolio(portfolioId);
         vm.stopPrank();
 
-        // 3. Policy: cedant registers it; vault manager attaches it.
-        vm.prank(ANVIL_DEPLOYER);
-        uint256 policyId = policyRegistry.registerPolicy(
-            "ForkTest Policy",
-            PolicyRegistry.VerificationType.OFF_CHAIN,
-            1_000_000e6,
-            50_000e6,
-            365 days,
-            ANVIL_DEPLOYER,
-            0
-        );
-        // The vault only accepts ACTIVE policies; the curator activates it first.
-        vm.prank(ANVIL_DEPLOYER);
-        policyRegistry.activatePolicy(policyId);
-        vm.prank(ANVIL_DEPLOYER);
-        vault.addPolicy(policyId, 10_000); // 100% of vault weight to this single policy
-
-        // 4. LP deposits USDC into the vault (also funds the buffer for the payout).
+        // 3. LP deposits USDC into the vault (also funds the buffer for the payout).
         deal(address(usdc), lp, 200_000e6);
         vm.startPrank(lp);
         usdc.approve(address(vault), 200_000e6);
@@ -174,16 +157,18 @@ contract ClaimLifecycleForkTest is Test, ProtocolRoleConstants {
         vm.stopPrank();
         assertGt(sharesMinted, 0, "deposit minted no shares");
 
-        // 5. Cedant pays the premium directly onto the vault (one-period flow).
-        deal(address(usdc), ANVIL_DEPLOYER, 60_000e6);
+        // 4. The allocator writes the vault's line on the portfolio. Without a line
+        //    the vault takes no premium and answers for no claim.
         vm.startPrank(ANVIL_DEPLOYER);
-        usdc.approve(address(vault), 60_000e6);
-        vault.depositPremium(policyId, 50_000e6);
-        // The step above is the legacy per-POLICY premium flow, which says nothing
-        // about the PORTFOLIO. Taking the portfolio's premium is what puts this
-        // vault on risk for it, and `submitClaim` requires that before it will let
-        // the vault be named as payer.
-        vault.recordPortfolioPremium(portfolioId, 10_000e6);
+        uint256 proposalId = allocator.proposeAllocation(address(vault), portfolioId, 100_000e6);
+        allocator.executeAllocation(proposalId);
+        vm.stopPrank();
+
+        // 5. The premium of the portfolio is collected by the vault.
+        deal(address(usdc), ANVIL_DEPLOYER, 50_000e6);
+        vm.startPrank(ANVIL_DEPLOYER);
+        usdc.approve(address(vault), 50_000e6);
+        vault.recordPortfolioPremium(portfolioId, 50_000e6);
         vm.stopPrank();
         assertTrue(vault.underwrites(portfolioId), "vault is on risk for the portfolio it will pay for");
 

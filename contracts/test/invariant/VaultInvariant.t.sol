@@ -7,7 +7,6 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {ProtocolRoles} from "../../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../../src/PortfolioRegistry.sol";
-import {PolicyRegistry} from "../../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../../src/ClaimReceipt.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
 import {InsuranceVault} from "../../src/InsuranceVault.sol";
@@ -24,7 +23,6 @@ import {ClaimManager} from "../../src/ClaimManager.sol";
 contract VaultHandler is Test {
     InsuranceVault public vault;
     MockUSDC public usdc;
-    PolicyRegistry public policyRegistry;
     PortfolioRegistry public portfolioRegistry;
     PremiumDistributor public distributor;
     VaultAllocator public vaultAllocator;
@@ -36,7 +34,6 @@ contract VaultHandler is Test {
     address public cedant;
     address[] public lps;
     uint256[] public portfolioIds;
-    uint256 public legacyPolicyId;
 
     // --- Ghost variables ---
     uint256 public ghost_deposited;
@@ -48,7 +45,6 @@ contract VaultHandler is Test {
     struct HandlerConfig {
         InsuranceVault vault;
         MockUSDC usdc;
-        PolicyRegistry policyRegistry;
         PortfolioRegistry portfolioRegistry;
         PremiumDistributor distributor;
         VaultAllocator vaultAllocator;
@@ -59,13 +55,11 @@ contract VaultHandler is Test {
         address cedant;
         address[] lps;
         uint256[] portfolioIds;
-        uint256 legacyPolicyId;
     }
 
     constructor(HandlerConfig memory c) {
         vault = c.vault;
         usdc = c.usdc;
-        policyRegistry = c.policyRegistry;
         portfolioRegistry = c.portfolioRegistry;
         distributor = c.distributor;
         vaultAllocator = c.vaultAllocator;
@@ -76,7 +70,6 @@ contract VaultHandler is Test {
         cedant = c.cedant;
         lps = c.lps;
         portfolioIds = c.portfolioIds;
-        legacyPolicyId = c.legacyPolicyId;
     }
 
     function deposit(uint256 actorSeed, uint256 amount) external {
@@ -108,18 +101,6 @@ contract VaultHandler is Test {
         vault.withdraw(amount, lp, lp);
 
         ghost_withdrawn += amount;
-    }
-
-    function depositPremium(uint256 amount) external {
-        amount = bound(amount, 1e6, 50_000e6);
-
-        vm.startPrank(admin);
-        usdc.mint(admin, amount);
-        usdc.approve(address(vault), amount);
-        vault.depositPremium(legacyPolicyId, amount);
-        vm.stopPrank();
-
-        ghost_premiums += amount;
     }
 
     function premiumViaDistributor(uint256 pidSeed, uint256 amount) external {
@@ -296,7 +277,6 @@ contract VaultInvariantTest is Test {
     ProtocolRoles public protocolRoles;
     ComplianceRegistry public compliance;
     PortfolioRegistry public portfolioRegistry;
-    PolicyRegistry public policyRegistry;
     ClaimReceipt public claimReceipt;
     MockUSDC public usdc;
     InsuranceVault public vault;
@@ -326,7 +306,6 @@ contract VaultInvariantTest is Test {
 
         protocolRoles = new ProtocolRoles(admin);
         usdc = new MockUSDC();
-        policyRegistry = new PolicyRegistry(address(protocolRoles));
         claimReceipt = new ClaimReceipt(address(protocolRoles));
         compliance = new ComplianceRegistry(address(protocolRoles));
         portfolioRegistry = new PortfolioRegistry(address(protocolRoles));
@@ -359,28 +338,17 @@ contract VaultInvariantTest is Test {
                 vaultManager: managerA,
                 bufferRatioBps: 2000,
                 managementFeeBps: 0, // fee accrual excluded: isolates conservation accounting
-                registry: address(policyRegistry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)
             })
         );
-        claimReceipt.setAuthorizedMinter(address(vault), true);
         claimReceipt.setAuthorizedMinter(address(claimManagerC), true);
         vault.setClaimManager(address(claimManagerC));
         // Phase 9.5: allocations restricted to the bound VaultAllocator contract.
         vault.setVaultAllocator(address(vaultAllocator));
 
-        // Legacy policy for premium flow (long duration so it never expires mid-run)
-        uint256 polId = policyRegistry.registerPolicy(
-            "Premium Conduit", PolicyRegistry.VerificationType.OFF_CHAIN, 1_000_000e6, 1_000e6, 3650 days, cedant, 0
-        );
-        policyRegistry.activatePolicy(polId);
         vm.stopPrank();
-
-        vm.prank(managerA);
-        vault.addPolicy(polId, 10_000);
 
         // Two approved portfolios with different coverage limits
         portfolioIds.push(_approvedPortfolio("CAT A", COVERAGE_A));
@@ -410,7 +378,6 @@ contract VaultInvariantTest is Test {
             VaultHandler.HandlerConfig({
                 vault: vault,
                 usdc: usdc,
-                policyRegistry: policyRegistry,
                 portfolioRegistry: portfolioRegistry,
                 distributor: distributor,
                 vaultAllocator: vaultAllocator,
@@ -420,8 +387,7 @@ contract VaultInvariantTest is Test {
                 allocator: allocator,
                 cedant: cedant,
                 lps: lps,
-                portfolioIds: portfolioIds,
-                legacyPolicyId: polId
+                portfolioIds: portfolioIds
             })
         );
 

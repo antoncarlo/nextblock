@@ -7,7 +7,7 @@ on-chain role and has the Safe set up.
 | File | Role | Scope |
 |---|---|---|
 | [`01-sentinel-actions.md`](./01-sentinel-actions.md) | Sentinel | Sanctions resolution, claim disputes, address freeze, anomaly response |
-| [`02-curator-actions.md`](./02-curator-actions.md) | Underwriting Curator | Vault provisioning, policy register + activate + addPolicy, capacity caps, role grants |
+| [`02-curator-actions.md`](./02-curator-actions.md) | Underwriting Curator | Vault provisioning, portfolio approval, binding a portfolio to its vault, capacity caps, role grants |
 | [`03-committee-actions.md`](./03-committee-actions.md) | Claims Committee | Claim approve / reject, dispute resolution |
 | [`04-incident-response.md`](./04-incident-response.md) | All ops | RPC outage, oracle stale, sanctions match storm, Supabase down, evidence backend down |
 

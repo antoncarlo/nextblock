@@ -91,8 +91,6 @@ contract SmartAccountLpTest is Test {
                 vaultManager: curator,
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
-                registry: address(policies),
-                claimReceipt: address(receipts),
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolios)

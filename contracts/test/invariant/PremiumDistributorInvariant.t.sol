@@ -163,8 +163,6 @@ contract PremiumDistributorInvariantTest is Test {
                 vaultManager: managerA,
                 bufferRatioBps: 2000,
                 managementFeeBps: 0, // isolate distributor accounting (no vault fee bleed)
-                registry: address(policyRegistry),
-                claimReceipt: address(claimReceipt),
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)

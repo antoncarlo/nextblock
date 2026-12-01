@@ -225,6 +225,11 @@ stops it with a message and changes nothing.
 
 ## 6. Lock real time (done on the current generation)
 
+**From generation 3 the vault does not read this clock.** Its fees and its premium accrue on the
+time of the chain by construction, so no figure of a vault can be moved by moving the registry
+clock, locked or not. What follows concerns the `PolicyRegistry` alone, which the vault and the
+factory no longer reference; it stays in the deployment until the registry itself is retired.
+
 `lockRealTime()` is **irreversible**. On the current generation it was sent from the Safe on
 2026-10-02, before any company test, and the clock has been the block clock since. On a new
 generation it belongs at the end of the demonstration phase, not at deploy: locking it earlier

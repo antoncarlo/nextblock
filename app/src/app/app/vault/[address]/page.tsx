@@ -103,7 +103,8 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
     );
   }
 
-  // The last two slots of the tuple belong to the retired per-policy path and are not read.
+  // The last two slots of the tuple mean different things before and after generation 3,
+  // and are not read: committed capital and the lines come from their own reads.
   const [name, manager, assets, shares, , bufferBps, feeBps] =
     vaultInfo as unknown as [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
 

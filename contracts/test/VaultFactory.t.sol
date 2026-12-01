@@ -48,8 +48,6 @@ contract VaultFactoryTest is Test {
         VaultDeployer vaultDeployer = new VaultDeployer();
         factory = new VaultFactory(
             address(usdc),
-            address(registry),
-            address(claimReceipt),
             address(protocolRoles),
             address(compliance),
             address(portfolioRegistry),
@@ -57,9 +55,6 @@ contract VaultFactoryTest is Test {
             address(claimManager)
         );
         vaultDeployer.bindFactory(address(factory));
-
-        // Set factory as registrar so it can auto-register minters on createVault
-        claimReceipt.setRegistrar(address(factory));
 
         // Underwriting Curators: admin (creates vaults in tests) + managers
         protocolRoles.grantRole(protocolRoles.UNDERWRITING_CURATOR_ROLE(), admin);
@@ -148,26 +143,14 @@ contract VaultFactoryTest is Test {
         assertEq(vaults[1], vaultBAddr);
     }
 
-    function test_createVault_autoRegistersMinter() public {
-        // Factory auto-calls claimReceipt.setAuthorizedMinter(vault, true) inside createVault
+    /// @notice A vault mints no claim receipt: only the claim manager does. The
+    ///         factory used to register every vault it created as a minter.
+    function test_createVault_doesNotMakeTheVaultAReceiptMinter() public {
         vm.prank(admin);
         address vault = factory.createVault("NextBlock Balanced Core", "nxbBAL", "Balanced Core", managerA, 2000, 50);
 
-        // Verify the vault is registered as an authorized minter on ClaimReceipt
-        assertTrue(claimReceipt.authorizedMinters(vault));
-    }
-
-    function test_createVault_registrarCanAddMinter() public {
-        // Verify that factory (as registrar) can add minters but non-registrar cannot
-        // A curator (non-factory-owner) creates a vault -- factory is registrar so it works
-        vm.prank(managerA);
-        address vault = factory.createVault("Test Vault", "TEST", "Test", managerA, 2000, 50);
-
-        // Vault should be auto-registered as minter via the registrar role
-        assertTrue(claimReceipt.authorizedMinters(vault));
-
-        // Verify registrar address is the factory
-        assertEq(claimReceipt.registrar(), address(factory));
+        assertFalse(claimReceipt.authorizedMinters(vault));
+        assertEq(claimReceipt.registrar(), address(0), "the factory holds no power over the receipts");
     }
 
     function test_createVault_invalidManager() public {
@@ -204,8 +187,6 @@ contract VaultFactoryTest is Test {
 
     function test_immutables() public view {
         assertEq(factory.asset(), address(usdc));
-        assertEq(factory.policyRegistry(), address(registry));
-        assertEq(factory.claimReceiptAddr(), address(claimReceipt));
     }
 
     function test_constructor_invalidParams() public {
@@ -213,63 +194,21 @@ contract VaultFactoryTest is Test {
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(0),
-            address(registry),
-            address(claimReceipt),
-            address(protocolRoles),
-            address(compliance),
-            address(portfolioRegistry),
-            address(1),
-            address(1)
+            address(0), address(protocolRoles), address(compliance), address(portfolioRegistry), address(1), address(1)
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(usdc),
-            address(0),
-            address(claimReceipt),
-            address(protocolRoles),
-            address(compliance),
-            address(portfolioRegistry),
-            address(1),
-            address(1)
+            address(usdc), address(0), address(compliance), address(portfolioRegistry), address(1), address(1)
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(usdc),
-            address(registry),
-            address(claimReceipt),
-            address(0),
-            address(compliance),
-            address(portfolioRegistry),
-            address(1),
-            address(1)
+            address(usdc), address(protocolRoles), address(0), address(portfolioRegistry), address(1), address(1)
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
-        new VaultFactory(
-            address(usdc),
-            address(registry),
-            address(claimReceipt),
-            address(protocolRoles),
-            address(0),
-            address(portfolioRegistry),
-            address(1),
-            address(1)
-        );
-
-        vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
-        new VaultFactory(
-            address(usdc),
-            address(registry),
-            address(claimReceipt),
-            address(protocolRoles),
-            address(compliance),
-            address(0),
-            address(1),
-            address(1)
-        );
+        new VaultFactory(address(usdc), address(protocolRoles), address(compliance), address(0), address(1), address(1));
 
         vm.stopPrank();
     }
@@ -329,8 +268,6 @@ contract VaultFactoryTest is Test {
             vaultManager: managerA,
             bufferRatioBps: 2000,
             managementFeeBps: 0,
-            registry: address(registry),
-            claimReceipt: address(claimReceipt),
             protocolRoles: address(protocolRoles),
             complianceRegistry: address(compliance),
             portfolioRegistry: address(portfolioRegistry)
@@ -364,18 +301,6 @@ contract VaultFactoryTest is Test {
         vm.prank(managerA);
         vm.expectRevert();
         factory.createUnassignedVault("Open", "nxbOPEN", "Open", 2000, 0);
-    }
-
-    function test_unassignedVaultTakesCapitalButWritesNoPolicy() public {
-        vm.prank(admin);
-        address vault = factory.createUnassignedVault("Open", "nxbOPEN", "Open", 2000, 0);
-
-        // Nobody passes the manager gate while the slot is empty - not even a
-        // curator in good standing. Capacity can be funded; risk cannot be
-        // written until a syndicate is appointed.
-        vm.prank(managerA);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, managerA));
-        InsuranceVault(vault).addPolicy(1, 5_000);
     }
 
     function test_provisionedVaultCanBeTakenIntoCurationAndOnlyOnce() public {

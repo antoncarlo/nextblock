@@ -5,27 +5,21 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {InsuranceVault} from "./InsuranceVault.sol";
-import {ClaimReceipt} from "./ClaimReceipt.sol";
 import {ProtocolRoles, ProtocolRoleConstants} from "./ProtocolRoles.sol";
 import {VaultDeployer} from "./VaultDeployer.sol";
 
 /// @title VaultFactory
 /// @notice Deploys and tracks InsuranceVault instances.
-/// @dev Infrastructure addresses (USDC, registry, claimReceipt) are set once
-///      and shared by all vaults created through this factory.
+/// @dev Infrastructure addresses (settlement asset, registries, claim manager) are
+///      set once and shared by all vaults created through this factory.
 ///      Permissioned: only UNDERWRITING_CURATOR_ROLE can create a vault, and the
 ///      designated vault manager must also hold UNDERWRITING_CURATOR_ROLE.
-///      Auto-registers new vaults as ClaimReceipt minters via registrar role.
 ///      Ownable is retained ONLY for owner() ABI compatibility; no function is
 ///      gated by onlyOwner.
 contract VaultFactory is Ownable, ProtocolRoleConstants {
     // --- Immutables ---
-    /// @notice Settlement asset for every vault (staging MockUSDC).
-    address public immutable asset; // MockUSDC
-    /// @notice Policy registry wired into every vault.
-    address public immutable policyRegistry;
-    /// @notice Claim receipt NFT wired into every vault.
-    address public immutable claimReceiptAddr;
+    /// @notice Settlement asset for every vault: USDC.
+    address public immutable asset;
     /// @notice ClaimManager bound into every vault at creation, so no vault is
     ///         ever born unable to settle a claim. Governance can rebind a single
     ///         vault afterwards through `InsuranceVault.setClaimManager`.
@@ -82,8 +76,6 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
     /// @notice Wires the shared dependencies for all future vaults.
     constructor(
         address asset_,
-        address policyRegistry_,
-        address claimReceipt_,
         address protocolRoles_,
         address complianceRegistry_,
         address portfolioRegistry_,
@@ -91,16 +83,13 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         address claimManager_
     ) Ownable(msg.sender) {
         if (
-            asset_ == address(0) || policyRegistry_ == address(0) || claimReceipt_ == address(0)
-                || protocolRoles_ == address(0) || complianceRegistry_ == address(0) || portfolioRegistry_ == address(0)
-                || vaultDeployer_ == address(0) || claimManager_ == address(0)
+            asset_ == address(0) || protocolRoles_ == address(0) || complianceRegistry_ == address(0)
+                || portfolioRegistry_ == address(0) || vaultDeployer_ == address(0) || claimManager_ == address(0)
         ) {
             revert VaultFactory__InvalidParams();
         }
         vaultDeployer = VaultDeployer(vaultDeployer_);
         asset = asset_;
-        policyRegistry = policyRegistry_;
-        claimReceiptAddr = claimReceipt_;
         claimManagerAddr = claimManager_;
         protocolRoles = ProtocolRoles(protocolRoles_);
         complianceRegistry = complianceRegistry_;
@@ -137,9 +126,7 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
     ///         Permissioned: OWNER_ROLE. The protocol provisions the capacity; a
     ///         syndicate is appointed afterwards through
     ///         `InsuranceVault.assignSyndicate`, which is itself owner-gated and
-    ///         one-way. Until that happens the vault accepts capital but no
-    ///         policy can be written to it, because `onlyVaultManager` admits
-    ///         nobody while the manager slot is empty.
+    ///         one-way.
     /// @param name Share token name
     /// @param symbol Share token symbol
     /// @param vaultName Display name for the vault
@@ -179,8 +166,6 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
                 vaultManager: vaultManager_,
                 bufferRatioBps: bufferRatioBps_,
                 managementFeeBps: managementFeeBps_,
-                registry: policyRegistry,
-                claimReceipt: claimReceiptAddr,
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: complianceRegistry,
                 portfolioRegistry: portfolioRegistry
@@ -190,9 +175,6 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         vault = newVault;
         deployedVaults.push(vault);
         isVault[vault] = true;
-
-        // Auto-register vault as ClaimReceipt minter (factory is registrar)
-        ClaimReceipt(claimReceiptAddr).setAuthorizedMinter(vault, true);
 
         // Bind the claim path before the vault can take a single deposit. Without
         // this the vault is born with `claimManager == address(0)`, an

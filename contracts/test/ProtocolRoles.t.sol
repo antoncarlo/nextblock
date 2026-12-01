@@ -57,8 +57,6 @@ contract ProtocolRolesTest is Test {
         VaultDeployer vaultDeployer = new VaultDeployer();
         factory = new VaultFactory(
             address(usdc),
-            address(registry),
-            address(claimReceipt),
             address(protocolRoles),
             address(compliance),
             address(portfolioRegistry),
@@ -66,7 +64,6 @@ contract ProtocolRolesTest is Test {
             address(claimManager)
         );
         vaultDeployer.bindFactory(address(factory));
-        claimReceipt.setRegistrar(address(factory));
 
         protocolRoles.grantRole(protocolRoles.UNDERWRITING_CURATOR_ROLE(), curator);
         protocolRoles.grantRole(protocolRoles.AUTHORIZED_CEDANT_ROLE(), cedant);
@@ -211,34 +208,18 @@ contract ProtocolRolesTest is Test {
         factory.createVault("X", "X", "X", curator, 2000, 50);
     }
 
-    function test_gate_addPolicy() public {
+    function test_gate_recordPortfolioPremium() public {
         vm.prank(attacker);
         vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, attacker));
-        vault.addPolicy(0, 1000);
+        vault.recordPortfolioPremium(0, 1_000e6);
     }
 
-    function test_gate_addPolicy_managerWithoutRole() public {
-        // Per-vault manager identity alone is NOT sufficient: role revocation blocks it.
-        vm.prank(cedant);
-        uint256 pid = registry.registerPolicy(
-            "Treaty", PolicyRegistry.VerificationType.OFF_CHAIN, 10_000e6, 1_000e6, 90 days, insurer, 0
-        );
+    function test_gate_allocateToPortfolio() public {
+        // Lines are written by the bound allocator contract and by nobody else:
+        // not the Syndicate of the vault, not a holder of the allocator role.
         vm.prank(curator);
-        registry.activatePolicy(pid);
-
-        bytes32 curatorRole2 = protocolRoles.UNDERWRITING_CURATOR_ROLE();
-        vm.prank(admin);
-        protocolRoles.revokeRole(curatorRole2, curator);
-
-        vm.prank(curator);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, curator));
-        vault.addPolicy(pid, 1000);
-    }
-
-    function test_gate_depositPremium() public {
-        vm.prank(attacker);
-        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__UnauthorizedCaller.selector, attacker));
-        vault.depositPremium(0, 1_000e6);
+        vm.expectRevert(abi.encodeWithSelector(InsuranceVault.InsuranceVault__NotVaultAllocator.selector, curator));
+        vault.allocateToPortfolio(0, 1_000e6);
     }
 
     function test_gate_vaultOwnerFunctions() public {
@@ -259,29 +240,57 @@ contract ProtocolRolesTest is Test {
     // =========== AUTHORIZED PATHS STILL WORK ===========
 
     function test_authorized_fullRoleFlow() public {
-        // Cedant registers, curator activates, curator adds to vault, depositor funds.
-        vm.prank(cedant);
-        uint256 pid = registry.registerPolicy(
-            "Quota Share Treaty", PolicyRegistry.VerificationType.OFF_CHAIN, 10_000e6, 1_000e6, 90 days, insurer, 0
-        );
-
-        vm.prank(curator);
-        registry.activatePolicy(pid);
-
-        vm.prank(curator);
-        vault.addPolicy(pid, 10_000);
+        // Each role does its own part and no other: the cedant submits, the
+        // curator approves, the allocator writes the line, the depositor pays.
+        address allocator = makeAddr("allocator");
+        address lp = makeAddr("lp");
+        bytes32 kycRole = protocolRoles.KYC_OPERATOR_ROLE();
 
         vm.startPrank(admin);
+        protocolRoles.grantRole(kycRole, admin);
+        compliance.setWhitelist(lp, true);
+        compliance.setKycExpiry(lp, uint64(block.timestamp + 365 days));
+        vault.setVaultAllocator(allocator);
+        usdc.mint(lp, 100_000e6);
         usdc.mint(depositor, 1_000e6);
         vm.stopPrank();
 
-        vm.startPrank(depositor);
-        usdc.approve(address(vault), 1_000e6);
-        vault.depositPremium(pid, 1_000e6);
+        vm.startPrank(lp);
+        usdc.approve(address(vault), 100_000e6);
+        vault.deposit(100_000e6, lp);
         vm.stopPrank();
 
-        (,, uint256 premium,,,) = vault.vaultPolicies(pid);
-        assertEq(premium, 1_000e6);
+        vm.prank(cedant);
+        uint256 pid = portfolioRegistry.submitPortfolio(
+            PortfolioRegistry.SubmissionParams({
+                name: "Quota Share Treaty",
+                metadataURI: "ipfs://x",
+                documentHash: keccak256("d"),
+                lineOfBusiness: "Property",
+                jurisdiction: "EU",
+                structureType: PortfolioRegistry.StructureType.QUOTA_SHARE,
+                coverageLimit: 50_000e6,
+                cededPremium: 1_000e6,
+                inceptionTime: uint64(block.timestamp),
+                expiryTime: uint64(block.timestamp + 90 days)
+            })
+        );
+
+        vm.startPrank(curator);
+        portfolioRegistry.startReview(pid);
+        portfolioRegistry.approvePortfolio(pid, 6_500);
+        vm.stopPrank();
+
+        vm.prank(allocator);
+        vault.allocateToPortfolio(pid, 10_000e6);
+
+        vm.startPrank(depositor);
+        usdc.approve(address(vault), 1_000e6);
+        vault.recordPortfolioPremium(pid, 1_000e6);
+        vm.stopPrank();
+
+        assertEq(vault.portfolioPremium(pid), 1_000e6);
+        assertEq(vault.portfolioAllocation(pid), 10_000e6);
     }
 
     // =========== HELPERS ===========

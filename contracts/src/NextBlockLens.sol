@@ -107,7 +107,7 @@ contract NextBlockLens is ProtocolRoleConstants {
         uint256 balance; // raw USDC balance
         uint256 unearnedPremiums; // UPR (vault accounting)
         uint256 pendingClaims; // claim reserves
-        uint256 deployedCapital; // legacy policy deployment
+        uint256 deployedCapital; // retired with the per-policy path: always zero
         uint256 portfolioAllocated; // portfolio exposure
         uint256 availableBuffer;
         uint256 underwritingCapacity;

@@ -7,7 +7,6 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {ProtocolRoles} from "../../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../../src/PortfolioRegistry.sol";
-import {PolicyRegistry} from "../../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../../src/ClaimReceipt.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
 import {InsuranceVault} from "../../src/InsuranceVault.sol";
@@ -53,7 +52,6 @@ contract ProtocolInvariantTest is Test {
     ProtocolRoles internal roles;
     ComplianceRegistry internal compliance;
     PortfolioRegistry internal portfolios;
-    PolicyRegistry internal policies;
     ClaimReceipt internal receipts;
     MockUSDC internal usdc;
     InsuranceVault internal vault;
@@ -99,7 +97,6 @@ contract ProtocolInvariantTest is Test {
 
     address[] internal lps;
     uint256[] internal portfolioIds;
-    uint256[] internal policyIds;
 
     /// @notice Keys the role-separation invariant checks for overlap.
     address[] internal allKeys;
@@ -112,7 +109,6 @@ contract ProtocolInvariantTest is Test {
 
         roles = new ProtocolRoles(governance);
         usdc = new MockUSDC();
-        policies = new PolicyRegistry(address(roles));
         receipts = new ClaimReceipt(address(roles));
         compliance = new ComplianceRegistry(address(roles));
         portfolios = new PortfolioRegistry(address(roles));
@@ -153,8 +149,6 @@ contract ProtocolInvariantTest is Test {
                 vaultManager: curator,
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
-                registry: address(policies),
-                claimReceipt: address(receipts),
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolios)
@@ -174,14 +168,7 @@ contract ProtocolInvariantTest is Test {
 
         VaultDeployer deployer = new VaultDeployer();
         factory = new VaultFactory(
-            address(usdc),
-            address(policies),
-            address(receipts),
-            address(roles),
-            address(compliance),
-            address(portfolios),
-            address(deployer),
-            address(claims)
+            address(usdc), address(roles), address(compliance), address(portfolios), address(deployer), address(claims)
         );
         deployer.bindFactory(address(factory));
 
@@ -194,8 +181,6 @@ contract ProtocolInvariantTest is Test {
         // enough that a counterparty accumulating across several vaults runs
         // into it. A ceiling nothing ever approaches is not being tested.
         allocatorC.setAbsoluteExposureCaps(2_000_000e6, 5_000_000e6);
-
-        receipts.setAuthorizedMinter(address(vault), true);
 
         // A working vault the factory never made. Deployed here rather than
         // faked, because the question A10 asks is whether the allocator cares
@@ -211,15 +196,12 @@ contract ProtocolInvariantTest is Test {
                 vaultManager: curator,
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
-                registry: address(policies),
-                claimReceipt: address(receipts),
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolios)
             })
         );
         rogueVault.setVaultAllocator(address(allocatorC));
-        receipts.setAuthorizedMinter(address(rogueVault), true);
         receipts.setAuthorizedMinter(address(claims), true);
         vault.setClaimManager(address(claims));
         vault.setVaultAllocator(address(allocatorC));
@@ -227,7 +209,6 @@ contract ProtocolInvariantTest is Test {
 
         _whitelistLps();
         _seedPortfolios();
-        _seedPolicies();
         _deployAgents();
         _registerKeys();
 
@@ -296,9 +277,9 @@ contract ProtocolInvariantTest is Test {
             "live: both books belong to the same cedant"
         );
 
-        // I-40/41/42: premium cannot be paid into a vault holding no policies.
-        (,,,,,,,,, uint256 policyCount) = vault.getVaultInfo();
-        assertGt(policyCount, 0, "live: the vault holds no policy to receive premium");
+        // I-40/41/42: premium is paid on portfolios, and only where the vault
+        // holds a line. The lines are written during the run, by the allocator.
+        assertGt(premiumAgent.fundable().length, 0, "live: no portfolio exists to receive premium");
 
         // I-36/37/39: an LP that cannot deposit cannot later be trapped.
         assertGt(lps.length, 0, "live: no institutional LP exists");
@@ -357,30 +338,6 @@ contract ProtocolInvariantTest is Test {
         portfolioIds.push(_approvedPortfolio("Sim Annual", COVERAGE_A, 365 days, cedantKeyB));
     }
 
-    /// @dev Premium cannot be paid into a vault that holds no policies, and a
-    ///      vault whose assets never move makes every accounting invariant an
-    ///      assertion about a flat line. Three policies of different tenors, so
-    ///      the unearned reserve is released at three different rates.
-    function _seedPolicies() internal {
-        policyIds.push(_activePolicy("Sim Policy Short", 1_000_000e6, 30 days, 1_000));
-        policyIds.push(_activePolicy("Sim Policy Mid", 2_000_000e6, 180 days, 3_000));
-        policyIds.push(_activePolicy("Sim Policy Long", 3_000_000e6, 365 days, 6_000));
-    }
-
-    function _activePolicy(string memory name, uint256 coverage, uint256 duration, uint256 weightBps)
-        internal
-        returns (uint256 policyId)
-    {
-        vm.prank(cedantKey);
-        policyId = policies.registerPolicy(
-            name, PolicyRegistry.VerificationType.ON_CHAIN, coverage, coverage / 20, duration, cedantKey, int256(0)
-        );
-        vm.prank(curator);
-        policies.activatePolicy(policyId);
-        vm.prank(curator);
-        vault.addPolicy(policyId, weightBps);
-    }
-
     function _approvedPortfolio(string memory name, uint256 coverage, uint64 tenor, address owner_)
         internal
         returns (uint256 pid)
@@ -436,7 +393,7 @@ contract ProtocolInvariantTest is Test {
         cedantAgent = new CedantAgent(claims, portfolios, vault, cedants, owned);
 
         kycAgent = new KycAgent(compliance, vault, kycKey, lps);
-        premiumAgent = new PremiumAgent(vault, usdc, premiumKey, policyIds);
+        premiumAgent = new PremiumAgent(vault, usdc, premiumKey, portfolioIds);
         oracleAgent = new OracleAgent(navOracle, assessor, vault, claims, oracleKey, portfolioIds);
         curatorAgent = new CuratorAgent(portfolios, navOracle, vault, allocatorC, claims, curator);
 
@@ -745,7 +702,9 @@ contract ProtocolInvariantTest is Test {
     ///      is precisely why the traffic must be proved to run one way.
     function invariant_premiumDepositorNeverWithdraws() public view {
         assertFalse(premiumAgent.depositorWithdrewAssets(), "I-42: the premium depositor withdrew assets");
-        assertFalse(premiumAgent.paidIntoUnknownPolicy(), "I-42: premium was credited to a policy the vault lacks");
+        assertFalse(
+            premiumAgent.paidWithoutALine(), "I-42: premium was taken for a portfolio the vault holds no line on"
+        );
     }
 
     // ============================================================

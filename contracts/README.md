@@ -109,7 +109,7 @@ Invariant runs/depth are set per-file via inline `forge-config` comments in
 | `AdapterRegistry.sol` | Non-custodial allowlist of optional external risk-pool adapters (Ensuro/OnRe/Nexus-class) + `IRiskPoolAdapter` interface. No call forwarding, no core bypass. |
 | `NextBlockLens.sol` | Phase 10 | Canonical READ MODEL: 9 never-reverting dashboards (protocol, vault, LP, portfolio, premium, claim, oracle, bordereau, adapter) + strict `raw*` twins for auditors. Read-only, non-custodial, no duplicated accounting; module address book settable by OWNER_ROLE for gradual Base Sepolia rollout. |
 | `ClaimReceipt.sol` | Soulbound ERC-721 claim receipts (minted at approval, burned at payout). |
-| `PolicyRegistry.sol` | Policy registry + protocol clock. Carries the demo virtual clock AND the one-way **`lockRealTime()`** switch: once flipped by OWNER, `currentTime()` is provably `block.timestamp` forever and `advanceTime()` is dead — the truthful-test switch (premium/UPR/fee accrual on the real clock). |
+| `PolicyRegistry.sol` | Policy registry + protocol clock. Carries the demo virtual clock AND the one-way **`lockRealTime()`** switch: once flipped by OWNER, `currentTime()` is provably `block.timestamp` forever and `advanceTime()` is dead. From generation 3 no vault reads this clock or this registry: the vault accrues fees and premium on `block.timestamp` by construction. |
 | `ProtocolTimelock.sol` | OpenZeppelin TimelockController wrapper for governance phase 1/2 (Safe as proposer; see `../docs/OPERATIONS.md`). |
 | `RedemptionQueue.sol` | Periodic-window, pro-rata LP exit queue: request → epoch settle (buffer-bounded) → claim, with escrowed nbUSDC and exact dust-safe accounting. Live on staging with a keeper workflow + Goldsky subgraph. |
 | `lending/LendingMarket.sol` + `lending/LendingMarketFactory.sol` | Permissioned lending market using nbUSDC as collateral (isolated-market grammar, explicit parameters). |
@@ -123,12 +123,12 @@ chain-guarded), `DeployRedemptionQueue.s.sol` (**runs DeployStack internally
 `GovernanceCheck.s.sol` (Safe/timelock handover + verification),
 `RedemptionKeeper.s.sol` (epoch settlement, driven by the GitHub Actions
 keeper), `SanityCheck.s.sol` (read-only post-deploy checks),
-`DemoSetup.s.sol` / `DemoFlow.s.sol` (legacy walkthrough), `Keeper.s.sol`
+`DemoFlow.s.sol` (walkthrough of every module on a fresh stack), `Keeper.s.sol`
 (RETIRED in 9.5 — notice stub).
 
 ## 6. Target environments
 
-- **Local / devnet:** Anvil (`anvil` + `forge script script/DemoSetup.s.sol --rpc-url http://localhost:8545 --broadcast`).
+- **Local / devnet:** Anvil (`anvil` + `forge script script/DemoFlow.s.sol --rpc-url http://localhost:8545 --broadcast`).
 - **Testnet:** **Base Sepolia only** for the institutional stack (deployment scripts land in Phase 9.5).
 - **No mainnet.** No deployment to Base Mainnet or any other chain until the
   external audit and the protocol-readiness review are complete. Do not add
@@ -192,8 +192,8 @@ Properties:
   overwrites `deployments/<chainId>-staging.json`. Reuse a deployment by not
   re-running the script; reuse an existing mock USDC via `USDC_ADDRESS`.
 - **Ordered wiring:** asset -> roles -> registries -> oracle/AI -> economic
-  modules -> attestation/adapters -> factory + vault -> ClaimReceipt registrar,
-  vault `claimManager`/`vaultAllocator` binding (Phase 9.5 sole paths) ->
+  modules -> attestation/adapters -> factory + vault -> vault
+  `claimManager`/`vaultAllocator` binding (Phase 9.5 sole paths) ->
   canonical role grants (contracts first, then operators) -> Lens (full module
   address book).
 - **Verified on-script:** code.length on all 17 addresses, every canonical role,

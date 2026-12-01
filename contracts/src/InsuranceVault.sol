@@ -8,8 +8,6 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
-import {PolicyRegistry} from "./PolicyRegistry.sol";
-import {ClaimReceipt} from "./ClaimReceipt.sol";
 import {ProtocolRoles, ProtocolRoleConstants} from "./ProtocolRoles.sol";
 import {IComplianceRegistry} from "./ComplianceRegistry.sol";
 import {PortfolioRegistry} from "./PortfolioRegistry.sol";
@@ -21,17 +19,19 @@ interface IClaimHold {
 }
 
 /// @title InsuranceVault
-/// @notice ERC-4626 vault holding investor deposits + insurer premiums.
-///         Tracks NAV via totalAssets(). SECURITY (Phase 9.5): the legacy demo
-///         claim paths (checkClaim/reportEvent/submitClaim/exerciseClaim) were
-///         REMOVED — the ONLY claim flow is the institutional ClaimManager path
-///         (reservePortfolioClaim / payPortfolioClaim, bound address), which is
-///         committee-gated with a mandatory dispute window upstream.
+/// @notice ERC-4626 vault holding the capital of Liquidity Providers and the premium
+///         of the ceded portfolios it holds a line on. Tracks NAV via totalAssets().
+///         Capital is committed only through the bound allocator
+///         (allocateToPortfolio), premium is taken only for a portfolio the vault
+///         holds a line on (recordPortfolioPremium), and the only claim flow is the
+///         ClaimManager path (reservePortfolioClaim / payPortfolioClaim, bound
+///         address), committee-gated with a mandatory dispute window upstream.
 /// @dev totalAssets() = USDC.balanceOf(vault) - unearnedPremiums - pendingClaims - accruedFees
 ///      Uses virtual shares offset (_decimalsOffset = 12) to prevent first-deposit inflation attack.
 ///      Access control: every permissioned function is gated on-chain through the
-///      central ProtocolRoles manager. Per-vault identity bindings (vaultManager,
-///      insurerAdmin, oracleReporter) are preserved on top of the global roles.
+///      central ProtocolRoles manager. vaultManager names the Syndicate of the
+///      vault: it is read by governance and by the application, and no function of
+///      this contract is reserved to it.
 ///      `owner` is a fixed label kept for ABI compatibility: the address named at
 ///      creation. It gates nothing and cannot be transferred.
 contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
@@ -54,41 +54,16 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @notice depositCap value meaning "no cap configured".
     uint256 public constant UNCAPPED = 0;
 
-    /// @notice Morpho-style queue caps on the number of CONCURRENTLY ACTIVE
-    ///         positions a vault iterates, so UPR accounting and the expiry
-    ///         sweep can never hit the block gas limit as the protocol scales.
-    ///         These are ACTIVE caps, NOT lifetime caps: matured positions are
-    ///         pruned (swap-and-pop) on the next state-changing call, freeing a
-    ///         slot, so a long-lived vault can roll over far more than 64
-    ///         policies/portfolios over its lifetime.
-    uint256 public constant MAX_ACTIVE_POLICIES = 64;
-    /// @notice Bound on tracked premium portfolios (keeps loops gas-bounded).
+    /// @notice Cap on the number of portfolios CONCURRENTLY earning premium that
+    ///         the vault iterates, so the unearned-premium sum can never hit the
+    ///         block gas limit as the protocol scales. An ACTIVE cap, not a
+    ///         lifetime one: a portfolio past its cover is pruned (swap-and-pop)
+    ///         on the next state-changing call, freeing its slot.
     uint256 public constant MAX_PREMIUM_PORTFOLIOS = 64;
 
-    // --- Structs ---
-    struct VaultPolicy {
-        uint256 policyId;
-        uint256 allocationWeight; // Basis points (sum should = 10000)
-        uint256 premiumDeposited; // Actual USDC deposited for this policy
-        uint256 coverageAmount; // This vault's coverage for this policy
-        bool claimed; // Per-vault claim status
-        uint256 claimAmount; // Amount claimed (0 if not claimed)
-    }
-
     // --- State ---
-    /// @notice Legacy demo: policy ids held by the vault.
-    uint256[] public policyIds;
-    /// @notice Legacy demo: per-policy data.
-    mapping(uint256 => VaultPolicy) public vaultPolicies;
-    /// @notice Legacy demo: policy membership flag.
-    mapping(uint256 => bool) public policyAdded;
-
-    /// @notice Legacy demo: sum of policy allocation weights.
-    uint256 public totalAllocationWeight;
     /// @notice USDC reserved for approved-but-unpaid claims.
     uint256 public totalPendingClaims;
-    /// @notice USDC earmarked to active portfolio allocations.
-    uint256 public totalDeployedCapital;
     /// @notice Liquidity buffer ratio in bps (e.g. 2000 = 20%).
     uint256 public bufferRatioBps; // 2000 = 20%, 1500 = 15%
     /// @notice Annual management fee in bps.
@@ -103,11 +78,6 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     address public vaultManager;
 
     // --- References ---
-    /// @notice Policy registry + protocol clock source.
-    PolicyRegistry public registry;
-    /// @notice Soulbound receipt NFT used on the claim payout path.
-    ClaimReceipt public claimReceipt;
-
     /// @notice Central protocol access manager (on-chain RBAC).
     ProtocolRoles public protocolRoles;
 
@@ -154,24 +124,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     uint256[] private _premiumPortfolioIds;
     mapping(uint256 => bool) private _premiumPortfolioTracked;
 
-    /// @notice Policies CURRENTLY active in the vault (added, not yet expired).
-    ///         MAX_ACTIVE_POLICIES caps the size of THIS set, not the lifetime
-    ///         count: expired policies are pruned (swap-and-pop) on the next
-    ///         state-changing call, freeing capacity for new ones. The expiry
-    ///         sweep iterates this set, so it is strictly bounded regardless of
-    ///         how many policies the vault has handled over its lifetime.
-    ///         `policyIds` remains the append-only historical/public record.
-    uint256[] private _activePolicyIds;
-    mapping(uint256 => bool) private _activePolicyTracked;
-
-    /// @notice Premium-bearing subset of the active policies, still accruing
-    ///         UPR. The UPR calculation iterates THIS set (a subset of
-    ///         _activePolicyIds, hence also bounded), pruned on expiry.
-    uint256[] private _premiumPolicyIds;
-    mapping(uint256 => bool) private _premiumPolicyTracked;
-
-    /// @notice Monotonic accumulator of all premium ever received (policy +
-    ///         portfolio). Incremental O(1) ceiling: UPR can never exceed it.
+    /// @notice Monotonic accumulator of all premium ever received. Incremental
+    ///         O(1) ceiling: UPR can never exceed it.
     uint256 public totalPremiumReceived;
 
     /// @notice The only contract allowed to reserve, release and pay portfolio
@@ -190,12 +144,6 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     address public vaultAllocator;
 
     // --- Events ---
-    /// @notice Legacy demo: policy added to the vault.
-    event PolicyAdded(uint256 indexed policyId, uint256 allocationWeight);
-    /// @notice Legacy demo: premium credited for a policy.
-    event PremiumDeposited(uint256 indexed policyId, uint256 amount);
-    /// @notice Legacy demo: policy expired.
-    event PolicyExpired(uint256 indexed policyId);
     /// @notice Emitted when accrued management fees are collected.
     event FeesCollected(address indexed recipient, uint256 amount);
     /// @notice Emitted when the deposit cap changes.
@@ -228,12 +176,6 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     event PortfolioClaimPaid(uint256 indexed claimId, uint256 indexed portfolioId, address indexed to, uint256 amount);
 
     // --- Errors ---
-    /// @notice Legacy demo: policy is not ACTIVE.
-    error InsuranceVault__PolicyNotActive(uint256 policyId);
-    /// @notice Legacy demo: policy already in the vault.
-    error InsuranceVault__PolicyAlreadyAdded(uint256 policyId);
-    /// @notice Legacy demo: policy not held by the vault.
-    error InsuranceVault__PolicyNotInVault(uint256 policyId);
     /// @notice Withdrawal exceeds the available liquidity buffer.
     error InsuranceVault__InsufficientBuffer(uint256 requested, uint256 available);
     /// @notice Caller not authorized for this action.
@@ -279,15 +221,6 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         _;
     }
 
-    /// @dev Per-vault manager identity AND global Underwriting Curator role.
-    modifier onlyVaultManager() {
-        if (msg.sender != vaultManager) revert InsuranceVault__UnauthorizedCaller(msg.sender);
-        if (!protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, msg.sender)) {
-            revert InsuranceVault__UnauthorizedCaller(msg.sender);
-        }
-        _;
-    }
-
     /// @dev Only the bound ClaimManager contract (claim solvency path).
     modifier onlyClaimManager() {
         if (msg.sender != claimManager) revert InsuranceVault__NotClaimManager(msg.sender);
@@ -300,15 +233,17 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         _;
     }
 
-    modifier checkExpiredPolicies() {
-        _checkExpiredPolicies();
+    /// @dev Drops from the premium-bearing set the portfolios whose cover has ended,
+    ///      before the function runs, so the set stays bounded.
+    modifier pruneExpired() {
+        _prunePremiumPortfolios();
         _;
     }
 
     // --- Constructor ---
 
     /// @notice Constructor parameters packed in a struct to stay within
-    ///         legacy-codegen stack limits (12 fields, 4 dynamic strings).
+    ///         legacy-codegen stack limits (11 fields, 3 dynamic strings).
     struct VaultInitParams {
         IERC20 asset;
         string name;
@@ -318,8 +253,6 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         address vaultManager;
         uint256 bufferRatioBps;
         uint256 managementFeeBps;
-        address registry;
-        address claimReceipt;
         address protocolRoles;
         address complianceRegistry;
         address portfolioRegistry;
@@ -343,15 +276,12 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         vaultManager = p.vaultManager;
         bufferRatioBps = p.bufferRatioBps;
         managementFeeBps = p.managementFeeBps;
-        registry = PolicyRegistry(p.registry);
-        claimReceipt = ClaimReceipt(p.claimReceipt);
         protocolRoles = ProtocolRoles(p.protocolRoles);
         complianceRegistry = IComplianceRegistry(p.complianceRegistry);
         portfolioRegistry = PortfolioRegistry(p.portfolioRegistry);
 
-        // IMPORTANT: Initialize lastFeeTimestamp to currentTime() to prevent
-        // fee accrual from block.timestamp = 0.
-        lastFeeTimestamp = registry.currentTime();
+        // Fees accrue from the vault's creation, not from the epoch.
+        lastFeeTimestamp = block.timestamp;
     }
 
     // --- ERC4626 Overrides ---
@@ -487,17 +417,11 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         return _convertToShares(maxAssets, Math.Rounding.Floor);
     }
 
-    /// @dev Override deposit to accrue fees.
-    ///      NOTE (Phase 3): the legacy demo behavior that auto-marked
-    ///      (100% - bufferRatio) of every deposit as "deployed" has been removed.
-    ///      Capital is committed exclusively through allocateToPortfolio(), where
+    /// @dev Override deposit to accrue fees. A deposit commits nothing by itself:
+    ///      capital is committed exclusively through allocateToPortfolio(), where
     ///      the buffer ratio is enforced (underwritingCapacity). Deposited but
     ///      unallocated capital remains withdrawable.
-    function _deposit(address caller, address receiver, uint256 assets, uint256 shares)
-        internal
-        override
-        checkExpiredPolicies
-    {
+    function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal override pruneExpired {
         // Money enters only from a screened address. maxDeposit screens the
         // receiver; a payer who is somebody else is screened here (review N-03).
         if (caller != receiver) complianceRegistry.requireCanReceive(caller);
@@ -511,7 +435,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function _withdraw(address caller, address receiver, address owner_, uint256 assets, uint256 shares)
         internal
         override
-        checkExpiredPolicies
+        pruneExpired
     {
         // Proceeds go to the holder or to a screened address, never to one that
         // was not screened or that the Sentinel has blocked (review N-03).
@@ -527,80 +451,6 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         super._withdraw(caller, receiver, owner_, assets, shares);
     }
 
-    // --- Policy Management ---
-
-    /// @notice Add a policy from the registry to this vault. Only vault manager.
-    /// @param policyId The policy ID in the registry
-    /// @param weightBps Allocation weight in basis points
-    function addPolicy(uint256 policyId, uint256 weightBps) external onlyVaultManager checkExpiredPolicies {
-        if (weightBps == 0) revert InsuranceVault__InvalidParams();
-        if (policyAdded[policyId]) revert InsuranceVault__PolicyAlreadyAdded(policyId);
-        // ACTIVE cap (the modifier already pruned expired policies above), not a
-        // lifetime cap: capacity frees as policies expire.
-        if (_activePolicyIds.length >= MAX_ACTIVE_POLICIES) {
-            revert InsuranceVault__PremiumQueueFull(MAX_ACTIVE_POLICIES);
-        }
-
-        // Verify policy exists and is active
-        PolicyRegistry.Policy memory policy = registry.getPolicy(policyId);
-        if (policy.status != PolicyRegistry.PolicyStatus.ACTIVE) {
-            revert InsuranceVault__PolicyNotActive(policyId);
-        }
-
-        policyAdded[policyId] = true;
-        policyIds.push(policyId); // append-only historical/public record
-        _activePolicyTracked[policyId] = true;
-        _activePolicyIds.push(policyId); // bounded, reusable active set
-        totalAllocationWeight += weightBps;
-
-        vaultPolicies[policyId] = VaultPolicy({
-            policyId: policyId,
-            allocationWeight: weightBps,
-            premiumDeposited: 0,
-            coverageAmount: policy.coverageAmount,
-            claimed: false,
-            claimAmount: 0
-        });
-
-        emit PolicyAdded(policyId, weightBps);
-    }
-
-    /// @notice Deposit premium USDC for a policy already added to the vault.
-    ///         Only PREMIUM_DEPOSITOR_ROLE (on-chain gate via ProtocolRoles).
-    /// @param policyId The policy to fund
-    /// @param amount Premium amount in USDC (6 decimals)
-    function depositPremium(uint256 policyId, uint256 amount)
-        external
-        onlyProtocolRole(PREMIUM_DEPOSITOR_ROLE)
-        checkExpiredPolicies
-    {
-        if (!policyAdded[policyId]) {
-            revert InsuranceVault__PolicyNotInVault(policyId);
-        }
-        if (amount == 0) revert InsuranceVault__InvalidParams();
-        _notPaused();
-
-        _accrueFeesInternal();
-
-        vaultPolicies[policyId].premiumDeposited += amount;
-
-        // Register into the bounded premium-bearing set on first funding so the
-        // UPR loop only ever spans active, funded policies.
-        if (!_premiumPolicyTracked[policyId]) {
-            if (_premiumPolicyIds.length >= MAX_ACTIVE_POLICIES) {
-                revert InsuranceVault__PremiumQueueFull(MAX_ACTIVE_POLICIES);
-            }
-            _premiumPolicyTracked[policyId] = true;
-            _premiumPolicyIds.push(policyId);
-        }
-        totalPremiumReceived += amount;
-
-        // Transfer USDC from caller to vault
-        IERC20(asset()).safeTransferFrom(msg.sender, address(this), amount);
-
-        emit PremiumDeposited(policyId, amount);
-    }
-
     // --- Portfolio Allocation (Phase 3) ---
 
     /// @notice Underwriting capacity still available for portfolio allocation.
@@ -613,7 +463,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (balance <= liabilities) return 0;
         uint256 free = balance - liabilities;
         uint256 investable = free * (BASIS_POINTS - bufferRatioBps) / BASIS_POINTS;
-        uint256 committed = totalDeployedCapital + totalPortfolioAllocated;
+        uint256 committed = totalPortfolioAllocated;
         return investable > committed ? investable - committed : 0;
     }
 
@@ -623,7 +473,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         from the withdrawal buffer until deallocated.
     /// @param portfolioId Portfolio id in the PortfolioRegistry
     /// @param amount USDC amount to commit (6 decimals)
-    function allocateToPortfolio(uint256 portfolioId, uint256 amount) external onlyVaultAllocator checkExpiredPolicies {
+    function allocateToPortfolio(uint256 portfolioId, uint256 amount) external onlyVaultAllocator pruneExpired {
         _notPaused();
         if (amount == 0) revert InsuranceVault__InvalidParams();
         if (!portfolioRegistry.isAllocatable(portfolioId)) {
@@ -661,11 +511,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         Only the bound VaultAllocator contract (Phase 9.5).
     ///         No isAllocatable() check: deallocation is a risk-reduction action and
     ///         must remain possible for PAUSED/EXPIRED portfolios.
-    function deallocateFromPortfolio(uint256 portfolioId, uint256 amount)
-        external
-        onlyVaultAllocator
-        checkExpiredPolicies
-    {
+    function deallocateFromPortfolio(uint256 portfolioId, uint256 amount) external onlyVaultAllocator pruneExpired {
         if (amount == 0) revert InsuranceVault__InvalidParams();
         uint256 allocated = portfolioAllocation[portfolioId];
         if (amount > allocated) {
@@ -685,14 +531,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         Only PREMIUM_DEPOSITOR_ROLE -- in production this role is granted to
     ///         the PremiumDistributor contract, which forwards the post-split LP quota.
     ///         The amount enters UPR and is earned linearly over the portfolio
-    ///         coverage window [inceptionTime, expiryTime] (real time, consistent
-    ///         with PortfolioRegistry; the legacy demo virtual clock is not used here).
+    ///         coverage window [inceptionTime, expiryTime], on the time of the chain.
     /// @param portfolioId Portfolio id in the PortfolioRegistry
     /// @param amount LP-quota premium in USDC (6 decimals)
     function recordPortfolioPremium(uint256 portfolioId, uint256 amount)
         external
         onlyProtocolRole(PREMIUM_DEPOSITOR_ROLE)
-        checkExpiredPolicies
+        pruneExpired
     {
         if (amount == 0) revert InsuranceVault__InvalidParams();
         if (!portfolioRegistry.isAllocatable(portfolioId)) {
@@ -878,6 +723,9 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // --- Frontend View Helpers ---
 
     /// @notice Aggregated vault info for frontend (reduces RPC calls).
+    /// @dev The tuple keeps the shape it has always had. Its last two slots now carry
+    ///      the figures of the portfolio path: the capital committed to lines, and
+    ///      the number of portfolios the vault has written a line on.
     function getVaultInfo()
         external
         view
@@ -891,7 +739,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             uint256 feeBps,
             uint256 availableBuffer,
             uint256 deployedCapital,
-            uint256 policyCount
+            uint256 portfolioCount
         )
     {
         uint256 totalShares = totalSupply();
@@ -910,65 +758,9 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             bufferRatioBps,
             managementFeeBps,
             _availableBuffer(),
-            totalDeployedCapital,
-            policyIds.length
+            totalPortfolioAllocated,
+            _allocatedPortfolioIds.length
         );
-    }
-
-    /// @notice Get vault policy info for frontend.
-    /// @param policyId The policy to query
-    function getVaultPolicy(uint256 policyId)
-        external
-        view
-        returns (
-            uint256 allocationWeight,
-            uint256 premium,
-            uint256 earnedPremium,
-            uint256 coverage,
-            uint256 duration,
-            uint256 startTime,
-            uint256 timeRemaining,
-            bool claimed,
-            bool expired
-        )
-    {
-        // Assign directly to named return variables to minimize stack depth
-        {
-            VaultPolicy storage vp = vaultPolicies[policyId];
-            allocationWeight = vp.allocationWeight;
-            premium = vp.premiumDeposited;
-            coverage = vp.coverageAmount;
-            claimed = vp.claimed;
-        }
-
-        {
-            PolicyRegistry.Policy memory policy = registry.getPolicy(policyId);
-            duration = policy.duration;
-            startTime = policy.startTime;
-        }
-
-        earnedPremium = _earnedPremiumFor(policyId, vaultPolicies[policyId]);
-        timeRemaining = registry.getRemainingDuration(policyId);
-        expired = registry.isPolicyExpired(policyId);
-    }
-
-    /// @dev Calculate earned premium for a single vault policy.
-    function _earnedPremiumFor(uint256 policyId, VaultPolicy memory vp) internal view returns (uint256) {
-        if (vp.claimed) return vp.premiumDeposited;
-        if (vp.premiumDeposited == 0) return 0;
-
-        PolicyRegistry.Policy memory policy = registry.getPolicy(policyId);
-        if (policy.startTime == 0) return 0;
-
-        uint256 now_ = registry.currentTime();
-        uint256 elapsed = now_ > policy.startTime ? now_ - policy.startTime : 0;
-        if (elapsed >= policy.duration) return vp.premiumDeposited;
-        return vp.premiumDeposited * elapsed / policy.duration;
-    }
-
-    /// @notice Get all policy IDs in this vault.
-    function getPolicyIds() external view returns (uint256[] memory) {
-        return policyIds;
     }
 
     /// @notice Portfolio ids that have (or had) capital committed.
@@ -976,8 +768,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         return _allocatedPortfolioIds;
     }
 
-    /// @notice Aggregated hardening accounting for frontend/indexer (additive view;
-    ///         getVaultInfo() is preserved unchanged for ABI stability).
+    /// @notice Aggregated hardening accounting for frontend/indexer.
+    /// @dev The fourth slot measured the per-policy path, which was removed: it is
+    ///      always zero, and is kept so the tuple and the lens keep their shape.
+    ///      The capital committed to underwriting is `portfolioAllocated`.
     function getVaultAccounting()
         external
         view
@@ -996,7 +790,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             IERC20(asset()).balanceOf(address(this)),
             _totalUnearnedPremiums(),
             totalPendingClaims,
-            totalDeployedCapital,
+            0,
             totalPortfolioAllocated,
             _availableBuffer(),
             underwritingCapacity(),
@@ -1006,50 +800,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
     // --- Internal Helpers ---
 
-    /// @dev Calculate total unearned premiums across all policies.
-    ///      Claimed policies contribute 0 (premium accrual stops on claim).
-    ///      Expired policies contribute 0 (fully earned).
-    function _totalUnearnedPremiums() internal view returns (uint256) {
-        uint256 total = 0;
-        uint256 now_ = registry.currentTime();
-
-        // Bounded by MAX_ACTIVE_POLICIES: only premium-bearing, active policies
-        // are in this set (expired ones are pruned on the next state change).
-        for (uint256 i = 0; i < _premiumPolicyIds.length; i++) {
-            uint256 pid = _premiumPolicyIds[i];
-            VaultPolicy memory vp = vaultPolicies[pid];
-
-            // Claimed policies: premium accrual stops, unearned = 0
-            if (vp.claimed) continue;
-
-            // No premium deposited: nothing to accrue
-            if (vp.premiumDeposited == 0) continue;
-
-            // Read policy data for timing
-            PolicyRegistry.Policy memory policy = registry.getPolicy(pid);
-
-            // Not yet active: full premium is unearned
-            if (policy.startTime == 0) {
-                total += vp.premiumDeposited;
-                continue;
-            }
-
-            uint256 elapsed = now_ > policy.startTime ? now_ - policy.startTime : 0;
-
-            // Expired: fully earned, unearned = 0
-            if (elapsed >= policy.duration) continue;
-
-            // Active: linear accrual
-            uint256 unearned = vp.premiumDeposited * (policy.duration - elapsed) / policy.duration;
-            total += unearned;
-        }
-
-        // Portfolio premiums (Phase 4): linear UPR over the coverage window.
+    /// @dev Total unearned premium: the sum over the portfolios still earning.
+    ///      Bounded by MAX_PREMIUM_PORTFOLIOS; a portfolio past its cover contributes
+    ///      zero and is pruned on the next state change.
+    function _totalUnearnedPremiums() internal view returns (uint256 total) {
         for (uint256 i = 0; i < _premiumPortfolioIds.length; i++) {
             total += _portfolioUnearned(_premiumPortfolioIds[i]);
         }
-
-        return total;
     }
 
     /// @dev Unearned portion of a portfolio's LP-quota premium. Liability: rounds UP.
@@ -1085,7 +842,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @param preFeeAssets Pre-fee asset value (balance - unearned - pending)
     /// @return Total accrued fees (accumulated + newly accrued)
     function _accruedFees(uint256 preFeeAssets) internal view returns (uint256) {
-        uint256 elapsed = registry.currentTime() - lastFeeTimestamp;
+        uint256 elapsed = block.timestamp - lastFeeTimestamp;
         uint256 newFees = preFeeAssets * managementFeeBps * elapsed / (BASIS_POINTS * SECONDS_PER_YEAR);
         return accumulatedFees + newFees;
     }
@@ -1097,71 +854,21 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         uint256 pending = totalPendingClaims;
         uint256 preFeeAssets = balance > unearned + pending ? balance - unearned - pending : 0;
 
-        uint256 now_ = registry.currentTime();
+        uint256 now_ = block.timestamp;
         uint256 elapsed = now_ - lastFeeTimestamp;
         accumulatedFees += preFeeAssets * managementFeeBps * elapsed / (BASIS_POINTS * SECONDS_PER_YEAR);
         lastFeeTimestamp = now_;
     }
 
     /// @dev Calculate available buffer for withdrawals.
-    ///      buffer = balance - deployed - pendingClaims - portfolioAllocated - UPR.
+    ///      buffer = balance - pendingClaims - portfolioAllocated - UPR.
     ///      UPR is a liability (unearned premium cash) and committed underwriting
     ///      capital is locked: neither may ever be consumed by LP withdrawals.
     function _availableBuffer() internal view returns (uint256) {
         uint256 balance = IERC20(asset()).balanceOf(address(this));
-        uint256 reserved =
-            totalDeployedCapital + totalPendingClaims + totalPortfolioAllocated + _totalUnearnedPremiums();
+        uint256 reserved = totalPendingClaims + totalPortfolioAllocated + _totalUnearnedPremiums();
         if (balance <= reserved) return 0;
         return balance - reserved;
-    }
-
-    /// @dev Lazily check and mark expired policies.
-    ///      Called via modifier on state-changing functions ONLY (not view functions).
-    function _checkExpiredPolicies() internal {
-        // Iterate the bounded ACTIVE set (<= MAX_ACTIVE_POLICIES), not the
-        // append-only history. Expired policies are removed (swap-and-pop) so
-        // each is processed exactly once and its slot is freed for a new one.
-        uint256 i = 0;
-        while (i < _activePolicyIds.length) {
-            uint256 pid = _activePolicyIds[i];
-            if (registry.isPolicyExpired(pid)) {
-                // Return deployed capital to buffer (accounting-only)
-                uint256 policyDeployed = vaultPolicies[pid].coverageAmount;
-                if (policyDeployed > totalDeployedCapital) {
-                    totalDeployedCapital = 0;
-                } else {
-                    totalDeployedCapital -= policyDeployed;
-                }
-
-                _activePolicyTracked[pid] = false;
-                uint256 last = _activePolicyIds.length - 1;
-                _activePolicyIds[i] = _activePolicyIds[last];
-                _activePolicyIds.pop();
-                _removePremiumPolicy(pid); // fully earned: drop from the UPR set
-                emit PolicyExpired(pid);
-                // do not advance i: the swapped-in element must be checked
-            } else {
-                i++;
-            }
-        }
-
-        // Prune portfolios past their coverage window from the premium-bearing
-        // set: their UPR is already zero, so removing them only bounds growth.
-        _prunePremiumPortfolios();
-    }
-
-    /// @dev Swap-and-pop a policy out of the bounded premium-bearing set.
-    function _removePremiumPolicy(uint256 policyId) internal {
-        if (!_premiumPolicyTracked[policyId]) return;
-        _premiumPolicyTracked[policyId] = false;
-        uint256 len = _premiumPolicyIds.length;
-        for (uint256 i = 0; i < len; i++) {
-            if (_premiumPolicyIds[i] == policyId) {
-                _premiumPolicyIds[i] = _premiumPolicyIds[len - 1];
-                _premiumPolicyIds.pop();
-                return;
-            }
-        }
     }
 
     /// @dev Drop portfolios whose coverage window has fully elapsed (UPR == 0)
