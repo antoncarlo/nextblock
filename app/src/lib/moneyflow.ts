@@ -18,8 +18,8 @@ export interface MoneyFlowInput {
   availableBuffer: bigint;
   bufferRatioBps: bigint; // target buffer ratio
   protocolFeeBps: bigint; // protocol take on premium (distributor)
-  accruedProtocolFees: bigint; // distributor, unclaimed
-  accumulatedFees: bigint; // vault management fees accrued
+  accruedProtocolFees: bigint; // held by the distributor: not sent to the treasury, not collected
+  accumulatedFees: bigint; // management fee held by the vault: accrued, not sent yet
 }
 
 export interface MoneyFlowView {
@@ -50,7 +50,7 @@ export interface MoneyFlowView {
   claimPayment: {
     reserveHeld: bigint;
   };
-  /** Protocol Fee: accrued (unclaimed) protocol + management fees. */
+  /** Protocol Fee: what of the protocol and management fees is still held, not what was earned. */
   protocolFee: {
     accruedProtocol: bigint;
     managementAccrued: bigint;

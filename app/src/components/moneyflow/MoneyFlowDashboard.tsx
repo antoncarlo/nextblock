@@ -64,8 +64,8 @@ export function MoneyFlowDashboard({ vault }: { vault?: `0x${string}` }) {
         </Card>
 
         <Card title="Protocol Fee" primary={usd(view.protocolFee.accruedProtocol)}>
-          <Row label="Accrued protocol fee" value={usd(view.protocolFee.accruedProtocol)} />
-          <Row label="Accrued management fee" value={usd(view.protocolFee.managementAccrued)} />
+          <Row label="Protocol fee held by the distributor" value={usd(view.protocolFee.accruedProtocol)} />
+          <Row label="Management fee held by the vault" value={usd(view.protocolFee.managementAccrued)} />
         </Card>
       </div>
 

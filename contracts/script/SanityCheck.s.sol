@@ -89,6 +89,11 @@ contract SanityCheck is Script, ProtocolRoleConstants {
         if (address(PremiumDistributor(_addr("premiumDistributor")).vaultFactory()) != _addr("vaultFactory")) {
             revert SanityCheck__Failed("premiumDistributor.vaultFactory binding");
         }
+        // Fees leave for the treasury as they arise. With none named they stay in
+        // the contracts, which is the state this deployment exists to avoid.
+        if (ProtocolRoles(_addr("protocolRoles")).treasury() == address(0)) {
+            revert SanityCheck__Failed("protocolRoles.treasury is not named");
+        }
 
         // 4. Lens readable now (UI-ready).
         NextBlockLens.ProtocolStatusView memory ps = lens.getProtocolStatus();

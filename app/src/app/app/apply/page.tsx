@@ -557,7 +557,7 @@ export default function ApplyPage() {
                   {[
                     'Create a vault and publish its terms',
                     'Review, approve and activate ceded portfolios',
-                    'Earn the management fee of the vault',
+                    'Earn the underwriting fee on the premium of the vault',
                     'Build an underwriting record on-chain',
                   ].map((f) => (
                     <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

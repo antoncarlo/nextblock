@@ -75,5 +75,21 @@ contract GovernanceCheck is Script {
         console.log("timelock holds OWNER_ROLE:        ", timelockHoldsOwner);
         console.log("timelock holds DEFAULT_ADMIN_ROLE:", timelockHoldsAdmin);
         console.log("deployer still holds OWNER_ROLE (phase 2 pending):", deployerStillOwner);
+        _reportTreasury(address(roles), safe, deployer);
+    }
+
+    /// @dev Where the protocol's fees are sent. Read with a plain staticcall: a
+    ///      ProtocolRoles deployed before fees were sent by themselves has no
+    ///      treasury, and this script must go on reporting on it.
+    function _reportTreasury(address roles, address safe, address deployer) internal view {
+        (bool ok, bytes memory ret) = roles.staticcall(abi.encodeCall(ProtocolRoles(roles).treasury, ()));
+        if (!ok || ret.length != 32) {
+            console.log("treasury: none in this generation (fees wait for OWNER_ROLE to collect them)");
+            return;
+        }
+        address treasury = abi.decode(ret, (address));
+        console.log("treasury the fees are sent to:", treasury);
+        console.log("  it is the Safe:", treasury == safe);
+        console.log("  it is the deployer (phase 2 refuses while it is):", treasury == deployer);
     }
 }

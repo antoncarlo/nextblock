@@ -389,7 +389,7 @@ export default function CreateVaultPage() {
                     style={inputStyle}
                   />
                 </InputField>
-                <InputField label="Management Fee (bps)" hint="Annual management fee in basis points. 100 = 1% per year.">
+                <InputField label="Management Fee (bps)" hint="Annual management fee in basis points. 100 = 1% per year. It is charged on the vault's assets and goes to the protocol treasury.">
                   <input
                     type="number"
                     value={form.feeBps}

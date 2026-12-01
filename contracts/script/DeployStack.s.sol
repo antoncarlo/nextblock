@@ -378,6 +378,10 @@ contract DeployStack is Script, ProtocolRoleConstants {
         protocolRoles.grantRole(ORACLE_ROLE, oracleNodeAddr);
         protocolRoles.grantRole(AUTHORIZED_CEDANT_ROLE, cedantAddr);
         protocolRoles.grantRole(KYC_OPERATOR_ROLE, kycOperatorAddr);
+        // Fees leave for the treasury as they arise. Until the governance Safe is
+        // known (the governance migration names it) the treasury is the owner
+        // this deployment was configured with.
+        protocolRoles.setTreasury(ownerAddr);
         if (ownerAddr != deployer) {
             // Staging handover: grant OWNER to the configured owner. The
             // deployer keeps OWNER for staging operability; production
@@ -450,6 +454,10 @@ contract DeployStack is Script, ProtocolRoleConstants {
         // the distributor binds nothing, and no premium could reach the vault.
         if (address(distributor.vaultFactory()) != address(factory)) {
             revert DeployStack__VerificationFailed("distributor.vaultFactory binding");
+        }
+        // A deployment with no treasury would keep every fee inside the contracts.
+        if (protocolRoles.treasury() != ownerAddr) {
+            revert DeployStack__VerificationFailed("protocolRoles.treasury");
         }
 
         // 4. Lens configured and readable immediately after deploy.

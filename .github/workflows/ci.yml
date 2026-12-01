@@ -84,6 +84,7 @@ jobs:
           node --experimental-strip-types app/scripts/lp-eligibility-smoke.ts
           node --experimental-strip-types app/scripts/vault-lines-smoke.ts
           node --experimental-strip-types app/scripts/portfolio-binding-smoke.ts
+          node --experimental-strip-types app/scripts/fee-destinations-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build

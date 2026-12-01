@@ -11,7 +11,7 @@ it; there are no frontend whitelists with authority.
 
 | Role | Powers | Bounded by |
 |---|---|---|
-| OWNER_ROLE | Risk-increasing configuration: caps, premium splits, dispute windows, adapter activation, fee claims, role grants (admin of all operational roles) | ProtocolTimelock (phase 1 live) |
+| OWNER_ROLE | Risk-increasing configuration: caps, premium splits, dispute windows, adapter activation, the treasury the fees are sent to and the collection of fees that could not be sent, role grants (admin of all operational roles) | ProtocolTimelock (phase 1 live) |
 | UNDERWRITING_CURATOR_ROLE | Portfolio approval, risk terms, vault strategy | Caps and registries |
 | ALLOCATOR_ROLE | Capacity distribution within approved limits | Caps, queues |
 | SENTINEL_ROLE | Pause, dispute, block flags, risk reduction | Cannot move funds; intentionally NOT timelocked |

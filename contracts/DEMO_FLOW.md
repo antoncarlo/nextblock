@@ -39,7 +39,7 @@ window, bordereau liveness) and the bypass-closure negative tests.
 | 3 | KYC / whitelist LP | KYC Operator | `ComplianceRegistry`: whitelist, expiry, jurisdiction | `getLPStatus()`: `complianceStatus AVAILABLE`, `canReceive true` |
 | 4 | LP deposit | Institutional LP | 500K USDC in, nbUSDC shares out (ERC-4626, compliance-gated) | `getLPStatus()`: `shareBalance > 0`, `redemptionEligible` |
 | 5 | Portfolio onboarding | Cedant submits; Underwriting Curator reviews, approves (`expectedLossBps` mock), activates | Portfolio `ACTIVE` in `PortfolioRegistry`; routing set in distributor | `getPortfolioStatus()`: `AVAILABLE`, `allocatable true` |
-| 6 | Premium payment | Cedant | `PremiumDistributor.receivePremium`: split (LP quota -> vault UPR, protocol + underwriting fees accrued) | `getPremiumDashboard()`: `AVAILABLE`, `gross = lpQuota + fees` exactly |
+| 6 | Premium payment | Cedant | `PremiumDistributor.receivePremium`: split (LP quota -> vault UPR, protocol fee -> treasury, underwriting fee -> Syndicate of the vault) | `getPremiumDashboard()`: `AVAILABLE`, `gross = lpQuota + fees` exactly |
 | 7 | Allocation | Allocator (proposal) -> `VaultAllocator` contract (execution, **sole path**) | 150K exposure booked in the vault | `getVaultDashboard()`: `portfolioAllocated = 150K` |
 | 8 | NAV / risk attestation | Oracle node (Braino.ai **mock**) | `NavOracle.publishNav` + `publishPortfolioRisk`, confidence 90% | `getOracleDashboard()`: `AVAILABLE`, source `ORACLE_ATTESTED` |
 | 9 | Claim lifecycle | Cedant submits; AI Assessor publishes **advisory** assessment; Claims Committee approves; vault reserves and pays (**sole path**) | 40K paid: `ClaimManager -> InsuranceVault.payPortfolioClaim` | `getClaimDashboard()`: `PAID`, AI labelled `ORACLE_ATTESTED` |

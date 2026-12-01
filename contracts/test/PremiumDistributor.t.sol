@@ -217,11 +217,14 @@ contract PremiumDistributorTest is Test, RegisteredVaultHelper {
         // 100K gross: protocol 1.5% = 1,500; underwriting 10% = 10,000; LP = 88,500
         _receive(GROSS_100K);
 
+        // This fixture names no treasury, so the protocol fee is held here. The
+        // underwriting fee waits for nobody: it is with the Syndicate of the vault.
         assertEq(distributor.accruedProtocolFees(), 1_500e6);
-        assertEq(distributor.accruedUnderwritingFees(), 10_000e6);
+        assertEq(distributor.accruedUnderwritingFees(), 0);
+        assertEq(usdc.balanceOf(managerA), 10_000e6);
         assertEq(usdc.balanceOf(address(vault)), LINE_DEPOSIT + 88_500e6);
 
-        // Conservation: distributor holds exactly the accrued fees
+        // Conservation: distributor holds exactly the fees it could not send
         assertEq(
             usdc.balanceOf(address(distributor)),
             distributor.accruedProtocolFees() + distributor.accruedUnderwritingFees()
@@ -323,6 +326,7 @@ contract PremiumDistributorTest is Test, RegisteredVaultHelper {
     function test_claimFees_flow() public {
         _receive(GROSS_100K);
 
+        // Held: the protocol fee, since this fixture names no treasury.
         vm.prank(admin);
         vm.expectEmit(true, false, false, true);
         emit PremiumDistributor.ProtocolFeesClaimed(feeTreasury, 1_500e6);
@@ -330,9 +334,13 @@ contract PremiumDistributorTest is Test, RegisteredVaultHelper {
         assertEq(usdc.balanceOf(feeTreasury), 1_500e6);
         assertEq(distributor.accruedProtocolFees(), 0);
 
+        // Not held: the underwriting fee went to the Syndicate with the premium,
+        // so there is none to collect and none to send elsewhere.
+        assertEq(usdc.balanceOf(managerA), 10_000e6);
         vm.prank(admin);
+        vm.expectRevert(PremiumDistributor.PremiumDistributor__NothingToClaim.selector);
         distributor.claimUnderwritingFees(syndicateAccount);
-        assertEq(usdc.balanceOf(syndicateAccount), 10_000e6);
+        assertEq(usdc.balanceOf(syndicateAccount), 0);
 
         // Distributor fully drained: conservation holds
         assertEq(usdc.balanceOf(address(distributor)), 0);
@@ -419,17 +427,17 @@ contract PremiumDistributorTest is Test, RegisteredVaultHelper {
 
         uint256 vaultBefore = usdc.balanceOf(address(vault));
         uint256 cedantBefore = usdc.balanceOf(cedant);
+        uint256 syndicateBefore = usdc.balanceOf(managerA);
 
         _receive(gross);
 
-        // Exact conservation: gross == lpQuota (vault delta) + accrued fees
+        // Exact conservation: gross == lpQuota (vault delta) + the fee sent to the
+        // Syndicate + the fee held here (this fixture names no treasury)
         uint256 lpQuota = usdc.balanceOf(address(vault)) - vaultBefore;
+        uint256 toSyndicate = usdc.balanceOf(managerA) - syndicateBefore;
         assertEq(cedantBefore - usdc.balanceOf(cedant), gross);
-        assertEq(
-            lpQuota + distributor.accruedProtocolFees() + distributor.accruedUnderwritingFees(),
-            gross,
-            "conservation violated"
-        );
+        assertEq(distributor.accruedUnderwritingFees(), 0, "the underwriting fee never waits here");
+        assertEq(lpQuota + toSyndicate + distributor.accruedProtocolFees(), gross, "conservation violated");
         // Distributor holds exactly the fees
         assertEq(
             usdc.balanceOf(address(distributor)),

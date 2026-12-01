@@ -78,6 +78,9 @@ contract GovernanceMigration is Script {
         ProtocolTimelock timelock = new ProtocolTimelock(minDelay, proposers, executors, address(0));
         roles.grantRole(roles.OWNER_ROLE(), address(timelock));
         roles.grantRole(roles.DEFAULT_ADMIN_ROLE(), address(timelock));
+        // The protocol's fees go to the Safe from here on: until now they went to
+        // the owner the deployment was configured with, which may be this key.
+        roles.setTreasury(safe);
         vm.stopBroadcast();
 
         _recordGovernance(address(timelock), safe);
@@ -106,6 +109,10 @@ contract GovernanceMigration is Script {
     {
         require(roles.hasRole(roles.OWNER_ROLE(), timelock), "timelock missing OWNER_ROLE");
         require(roles.hasRole(roles.DEFAULT_ADMIN_ROLE(), timelock), "timelock missing DEFAULT_ADMIN_ROLE");
+        // Once this key has renounced, fees sent to it are fees sent to nobody
+        // who answers for them. The treasury must already be somebody else.
+        require(roles.treasury() != address(0), "no treasury named");
+        require(roles.treasury() != retiringKey, "the treasury is still the retiring key");
 
         // The two preconditions below used to live only in this script's NatSpec
         // and in docs/GOVERNANCE_PHASE2.md. Prose does not stop a deploy: run

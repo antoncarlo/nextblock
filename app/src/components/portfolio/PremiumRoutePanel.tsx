@@ -11,6 +11,8 @@ import { useAddresses } from '@/hooks/useAddresses';
 import { useAllPortfolios, PortfolioStatus, type PortfolioView } from '@/hooks/usePortfolioRegistry';
 import { useMultiVaultInfo, useVaultAddresses } from '@/hooks/useVaultData';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
+import { useTreasury } from '@/hooks/useTreasury';
+import { premiumSplit, protocolFeeLabel, underwritingFeeLabel } from '@/lib/fees/destinations';
 import { formatUSDC, shortenAddress } from '@/lib/formatting';
 import {
   BINDING_REFUSAL_TEXT,
@@ -40,10 +42,17 @@ import {
  *    — APPROVED or ACTIVE — so a submitted-but-unapproved portfolio cannot be
  *    funded.
  *
- * The split is read from `previewSplit` on the contract, never recomputed here.
- * Rounding is deliberate on-chain (fees round up, dust shrinks the LP quota);
- * a second implementation in TypeScript would eventually disagree with the
- * first, and the number people act on should be the one the chain will use.
+ * The split is read from the contract, never recomputed here. Rounding is
+ * deliberate on-chain (fees round up, dust shrinks the LP quota); a second
+ * implementation in TypeScript would eventually disagree with the first, and
+ * the number people act on should be the one the chain will use.
+ *
+ * Each fee leaves in the transaction that pays the premium: the protocol fee to
+ * the protocol treasury, the underwriting fee to the Syndicate of the vault. A
+ * vault with no Syndicate charges no underwriting fee, and that part stays with
+ * the providers. `previewPortfolioSplit` is the preview that knows this; a
+ * deployment made before the rule answers `previewSplit` only, and there the
+ * panel shows the amounts and says nothing about where they go.
  */
 
 function parseUSDC(value: string): bigint {
@@ -293,14 +302,25 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
 
   // The split comes from the contract. Reimplementing its rounding here would
   // eventually disagree with it, and this number is what people act on.
-  const { data: splitRaw } = useReadContract({
+  const { data: plainSplitRaw } = useReadContract({
     address: distributor,
     abi: PREMIUM_DISTRIBUTOR_ABI,
     functionName: 'previewSplit',
     args: gross > 0n ? [gross] : undefined,
     query: { enabled: gross > 0n },
   });
-  const split = Array.isArray(splitRaw) ? (splitRaw as readonly bigint[]) : undefined;
+  // The portfolio's own preview knows whether its vault has a Syndicate. A
+  // deployment made before that rule does not have it: the read fails and the
+  // plain preview is what is shown.
+  const { data: portfolioSplitRaw, isError: noPortfolioPreview } = useReadContract({
+    address: distributor,
+    abi: PREMIUM_DISTRIBUTOR_ABI,
+    functionName: 'previewPortfolioSplit',
+    args: chosen && gross > 0n ? [BigInt(chosen), gross] : undefined,
+    query: { enabled: Boolean(chosen) && gross > 0n && !notBound, retry: false },
+  });
+  const split = premiumSplit(noPortfolioPreview ? undefined : portfolioSplitRaw, plainSplitRaw);
+  const treasury = useTreasury();
 
   const { data: balanceRaw } = useReadContract({
     address: addresses.usdc,
@@ -335,8 +355,12 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
     error: payError,
   } = useWriteContract();
 
-  const { isSuccess: approveSuccess } = useWaitForTransactionReceipt({ hash: approveHash });
-  const { isSuccess: paySuccess } = useWaitForTransactionReceipt({ hash: payHash });
+  // A mined transaction is not a successful one: the receipt's status is read.
+  const { data: approveReceipt } = useWaitForTransactionReceipt({ hash: approveHash });
+  const { data: payReceipt } = useWaitForTransactionReceipt({ hash: payHash });
+  const approveSuccess = approveReceipt?.status === 'success';
+  const paySuccess = payReceipt?.status === 'success';
+  const payRefused = payReceipt?.status === 'reverted' || approveReceipt?.status === 'reverted';
 
   // Same one-action pattern as funding a policy: the approval is plumbing, not
   // a decision, so the interface carries it rather than asking twice.
@@ -450,10 +474,15 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
             How {formatUSDC(gross)} would be split — read from the contract, not estimated
           </p>
           <dl className="space-y-1">
-            <Row label="To the vault (LP quota, enters UPR)" value={split[0]} strong />
-            <Row label="Protocol fee" value={split[1]} />
-            <Row label="Underwriting fee" value={split[2]} />
+            <Row label="To the vault (LP quota, enters UPR)" value={split.lpQuota} strong />
+            <Row label={protocolFeeLabel(treasury)} value={split.protocolFee} />
+            <Row label={underwritingFeeLabel(split)} value={split.underwritingFee} />
           </dl>
+          {split.syndicate && (
+            <p className="mt-2 text-gray-500">
+              Syndicate of the vault: <span className="font-mono">{shortenAddress(split.syndicate)}</span>
+            </p>
+          )}
           <p className="mt-2 text-gray-400">
             Fees round up and any dust shrinks the LP quota, so the payer never gains from rounding.
           </p>
@@ -491,6 +520,11 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
       {paySuccess && (
         <p className="mt-2 text-xs font-medium text-emerald-700">
           Premium received and split. The LP quota is now unearned premium in the vault.
+        </p>
+      )}
+      {payRefused && (
+        <p className="mt-2 p-2 text-xs glass-note glass-note-error">
+          The contract refused the transaction: no premium was paid.
         </p>
       )}
     </section>

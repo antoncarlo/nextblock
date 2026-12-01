@@ -27,7 +27,7 @@ package an external auditor needs to start.
 | I9 | **Liquidity lock** — committed underwriting capital not promised as instantly redeemable beyond buffer | `_availableBuffer`, `RedemptionQueue` (above-buffer queued) | `RedemptionQueueInvariant`, `VaultInvariant.invariant_bufferNeverOverpromises` |
 | I10 | **Role separation** — Sentinel may pause/reduce risk, never move funds; Owner/Allocator bounded by caps/gates/timelock | per-module `onlyProtocolRole`, `ProtocolTimelock` holds OWNER | `governance/RoleSeparation` (cross-cutting), `GovernancePhase2Rehearsal` (timelock) |
 | I11 | **Queue escrow integrity** — escrowed nbRV + held USDC reconcile with outstanding requests/settlements | `RedemptionQueue` escrow accounting | `RedemptionQueueInvariant` (5 invariants), `RedemptionQueue` unit/fuzz/fork |
-| I12 | **Fee ledger** — accrued fees only leave via OWNER pull; balance == unclaimed fees | `PremiumDistributor` pull pattern | `PremiumDistributorInvariant.invariant_feeLedger` |
+| I12 | **Fee ledger** — each fee is sent to its recipient as it arises (treasury, Syndicate of the vault) or held where it arose; the distributor's balance == fees held; a management fee is never paid out of reserved or committed cash and never exceeds the rate | `PremiumDistributor._payProtocolFee` / `_payUnderwritingFee`, `InsuranceVault._forwardFees` | `PremiumDistributorInvariant` (balance, held ledger, recipients), `ManagementFeeInvariant` (5 invariants), `AutomaticFees` unit/fuzz |
 
 ---
 
@@ -51,7 +51,9 @@ package an external auditor needs to start.
 
 ### PremiumDistributor
 - **Threats:** rounding gain to caller (mitigated: fees ceil, dust shrinks LP quota); fee theft
-  (pull pattern, OWNER-only claim); split-brain vault rebinding after funding (blocked).
+  (each fee goes only to the treasury governance named or to the Syndicate of the bound vault;
+  what could not be sent is collected by OWNER only); a recipient that cannot receive blocking
+  premiums (mitigated: the transfer reports failure, the fee is held, the premium goes through); split-brain vault rebinding after funding (blocked).
 - **Failure modes:** LP quota forwarding to vault reverts → whole premium reverts (atomic).
 
 ### ClaimManager / AIAssessor / BordereauOracle

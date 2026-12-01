@@ -291,7 +291,7 @@ export default function CuratorDashboardPage() {
               {[
                 { label: 'Unearned Premiums', value: lensHasData ? `${formatUSDC(totalUpr)} USDC` : '--', sub: 'UPR across managed vaults' },
                 { label: 'Claim Reserves', value: lensHasData ? `${formatUSDC(totalReserves)} USDC` : '--', sub: 'Reserved for pending claims' },
-                { label: 'Accumulated Fees', value: lensHasData ? `${formatUSDC(totalFees)} USDC` : '--', sub: 'Vault accounting, claimable by governance' },
+                { label: 'Management Fee Held', value: lensHasData ? `${formatUSDC(totalFees)} USDC` : '--', sub: 'Still in your vaults, owed to the protocol' },
               ].map(stat => (
                 <div className="glass" key={stat.label} style={{ padding: '24px' }}>
                   <div style={{ fontSize: '11px', color: '#8A8A8A', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '8px' }}>{stat.label}</div>
