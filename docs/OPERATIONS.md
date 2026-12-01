@@ -217,6 +217,13 @@ Available levers (contract -> function):
   `acknowledgeDeviation(vault)`.
 - PortfolioRegistry: `pausePortfolio(id)` / `unpausePortfolio(id)`.
 - ComplianceRegistry: `setBlocked(address,true)` (freezes an address).
+- ComplianceRegistry: `setJurisdictionBlocked(code,true)` (closes a jurisdiction to
+  new holders: an address placed in it receives no shares and can still redeem
+  what it holds). Reopening one is OWNER_ROLE only, through the timelock. Present
+  from the next contract generation.
+- ComplianceRegistry: `setApprovedVenue(venue,false)` (revokes a custody venue at
+  once; the KYC operator can do the same). Approving one is OWNER_ROLE only,
+  through the timelock, from the next contract generation.
 - ComplianceRegistry: `setVaultPaused(vault,true)` / `setVaultPaused(vault,false)`
   (stops a whole vault: no deposit, no withdrawal, no new line, no premium,
   no claim reserve or payment, no fee withdrawal; taking a line back and

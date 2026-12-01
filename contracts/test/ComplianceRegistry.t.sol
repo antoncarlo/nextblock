@@ -317,23 +317,32 @@ contract ComplianceRegistryTest is Test {
 
     // =========== APPROVED VENUE (permissioned composability) ===========
 
-    function test_setApprovedVenue_onlyKycOperator() public {
-        bytes32 kycRole = protocolRoles.KYC_OPERATOR_ROLE();
-        vm.prank(attacker);
-        vm.expectRevert(
-            abi.encodeWithSelector(ComplianceRegistry.ComplianceRegistry__UnauthorizedRole.selector, attacker, kycRole)
-        );
-        compliance.setApprovedVenue(venue, true);
+    /// @dev Approving a venue is governance's: neither a stranger nor the KYC
+    ///      operator does it. An approved venue is exempt from the whitelist and
+    ///      the KYC date, so naming one widens who may hold shares.
+    function test_setApprovedVenue_approvingIsGovernance() public {
+        bytes32 ownerRole = protocolRoles.OWNER_ROLE();
+        address[2] memory others = [attacker, kycOperator];
+        for (uint256 i = 0; i < others.length; i++) {
+            vm.prank(others[i]);
+            vm.expectRevert(
+                abi.encodeWithSelector(
+                    ComplianceRegistry.ComplianceRegistry__UnauthorizedRole.selector, others[i], ownerRole
+                )
+            );
+            compliance.setApprovedVenue(venue, true);
+        }
+        assertFalse(compliance.approvedVenue(venue));
     }
 
     function test_setApprovedVenue_zeroAddress_reverts() public {
-        vm.prank(kycOperator);
+        vm.prank(admin);
         vm.expectRevert(ComplianceRegistry.ComplianceRegistry__InvalidParams.selector);
         compliance.setApprovedVenue(address(0), true);
     }
 
     function test_setApprovedVenue_emitsEvent_andStores() public {
-        vm.prank(kycOperator);
+        vm.prank(admin);
         vm.expectEmit(true, false, false, true);
         emit ComplianceRegistry.ApprovedVenueUpdated(venue, true);
         compliance.setApprovedVenue(venue, true);
@@ -344,14 +353,14 @@ contract ComplianceRegistryTest is Test {
         // A venue is NOT whitelisted and has no KYC expiry, yet once approved it
         // may custody restricted shares (a contract has no KYC to expire).
         assertFalse(compliance.canReceive(venue));
-        vm.prank(kycOperator);
+        vm.prank(admin);
         compliance.setApprovedVenue(venue, true);
         assertTrue(compliance.canReceive(venue));
         compliance.requireCanReceive(venue); // must not revert
     }
 
     function test_approvedVenue_blocked_cannotReceive() public {
-        vm.prank(kycOperator);
+        vm.prank(admin);
         compliance.setApprovedVenue(venue, true);
         vm.prank(sentinel);
         compliance.setBlocked(venue, true);
@@ -365,23 +374,24 @@ contract ComplianceRegistryTest is Test {
         // Core deposit-collateral path: a whitelisted LP transfers nbUSDC into an
         // approved venue (the LendingMarket).
         _onboard(lp);
-        vm.prank(kycOperator);
+        vm.prank(admin);
         compliance.setApprovedVenue(venue, true);
         assertTrue(compliance.canTransfer(lp, venue, 1_000e6));
     }
 
     function test_approvedVenue_revoke_restoresGate() public {
-        vm.startPrank(kycOperator);
+        vm.prank(admin);
         compliance.setApprovedVenue(venue, true);
         assertTrue(compliance.canReceive(venue));
+        // Revoking narrows who may hold shares: the operator does it at once.
+        vm.prank(kycOperator);
         compliance.setApprovedVenue(venue, false);
-        vm.stopPrank();
         // Once revoked, the plain (un-whitelisted) address is ineligible again.
         assertFalse(compliance.canReceive(venue));
     }
 
     function testFuzz_blockedVenueAlwaysIneligible(bool approved) public {
-        vm.prank(kycOperator);
+        vm.prank(admin);
         compliance.setApprovedVenue(venue, approved);
         vm.prank(sentinel);
         compliance.setBlocked(venue, true);

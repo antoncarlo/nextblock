@@ -203,10 +203,14 @@ contract SmartAccountLpTest is Test {
     function test_approvedVenueIsNotAGeneralExemptionForContracts() public {
         assertFalse(compliance.canReceive(address(uninvitedLp)), "a plain contract is not eligible by being a contract");
 
-        // Gated on the KYC operator rather than on governance: approving a
-        // custody venue is an onboarding decision, and it sits with the role
-        // that makes the other onboarding decisions.
+        // Gated on governance rather than on the KYC operator: an approved
+        // venue is outside the whitelist and the KYC date, so naming one widens
+        // who may hold shares, and that goes through the timelock.
         vm.prank(kycKey);
+        vm.expectPartialRevert(ComplianceRegistry.ComplianceRegistry__UnauthorizedRole.selector);
+        compliance.setApprovedVenue(address(uninvitedLp), true);
+
+        vm.prank(governance);
         compliance.setApprovedVenue(address(uninvitedLp), true);
 
         assertTrue(

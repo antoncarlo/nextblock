@@ -72,7 +72,7 @@ contract DeployLendingMarket is Script {
             })
         );
 
-        // 4. Approve the market as a custody venue (deployer holds KYC_OPERATOR_ROLE).
+        // 4. Approve the market as a custody venue (governance's call: the deployer holds OWNER_ROLE).
         stack.compliance().setApprovedVenue(market, true);
 
         vm.stopBroadcast();

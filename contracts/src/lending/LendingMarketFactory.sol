@@ -15,9 +15,10 @@ import {LendingMarket} from "./LendingMarket.sol";
 ///         Permissioned: only UNDERWRITING_CURATOR_ROLE may create a market.
 ///
 ///         IMPORTANT (role separation): the factory does NOT approve the new
-///         market as a custody venue. A market can only custody `nbUSDC` once the
-///         KYC Operator calls `ComplianceRegistry.setApprovedVenue(market, true)` —
-///         a separate, explicitly authorized governance act.
+///         market as a custody venue. A market can only custody `nbUSDC` once
+///         governance (OWNER_ROLE, held by the timelock) calls
+///         `ComplianceRegistry.setApprovedVenue(market, true)` — a separate,
+///         explicitly authorized act.
 contract LendingMarketFactory is ProtocolRoleConstants {
     // --- Immutables (shared infrastructure) ---
     /// @notice Loan asset for every market (USDC).

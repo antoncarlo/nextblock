@@ -387,7 +387,7 @@ export function KybReviewQueue() {
                           title={
                             e.canReceive
                               ? 'ComplianceRegistry.canReceive is true — the wallet may hold shares'
-                              : `canReceive is false — whitelisted: ${e.whitelisted}, kycExpiry: ${e.kycExpiry.toString()}`
+                              : `canReceive is false — whitelisted: ${e.whitelisted}, kycExpiry: ${e.kycExpiry.toString()}, jurisdiction closed: ${e.jurisdictionClosed}`
                           }
                         >
                           {eligibilityLabel(e.reason)}

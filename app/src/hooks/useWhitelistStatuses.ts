@@ -4,6 +4,9 @@ import { useMemo } from 'react';
 import { useReadContracts } from 'wagmi';
 import { COMPLIANCE_REGISTRY_ABI } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
+import { eligibilityReason, type EligibilityReason } from '@/lib/compliance/eligibility';
+
+export { eligibilityLabel, type EligibilityReason } from '@/lib/compliance/eligibility';
 
 /**
  * On-chain eligibility for a set of wallets, with the reason when it fails.
@@ -14,7 +17,7 @@ import { useAddresses } from '@/hooks/useAddresses';
  * was whitelisted successfully and still could not receive, because
  * `kycExpiry` was 0 and zero is always in the past.
  *
- *     canReceive = !blocked && whitelisted && kycExpiry >= now
+ *     canReceive = !blocked && whitelisted && kycExpiry >= now && jurisdiction not closed
  *
  * So each condition is read separately and the failing one is named. Setting
  * the whitelist without an expiry has no effect at all, and an interface that
@@ -24,32 +27,18 @@ import { useAddresses } from '@/hooks/useAddresses';
  * unknown state and a denial are different claims.
  */
 
-export type EligibilityReason =
-  | 'eligible'
-  | 'blocked'
-  | 'not-whitelisted'
-  | 'kyc-missing'
-  | 'kyc-expired';
-
 export interface Eligibility {
   canReceive: boolean;
   whitelisted: boolean;
   blocked: boolean;
   kycExpiry: bigint;
+  /** The wallet's jurisdiction is closed to new holders. */
+  jurisdictionClosed: boolean;
   reason: EligibilityReason;
 }
 
-const LABEL: Record<EligibilityReason, string> = {
-  eligible: 'on-chain ✓',
-  blocked: 'blocked',
-  'not-whitelisted': 'not whitelisted',
-  'kyc-missing': 'KYC expiry not set',
-  'kyc-expired': 'KYC expired',
-};
-
-export function eligibilityLabel(reason: EligibilityReason): string {
-  return LABEL[reason];
-}
+/** Reads per wallet, in the order they are decoded below. */
+const READS = 5;
 
 export function useWhitelistStatuses(wallets: readonly string[]) {
   const { complianceRegistry } = useAddresses();
@@ -89,6 +78,14 @@ export function useWhitelistStatuses(wallets: readonly string[]) {
         functionName: 'kycExpiry' as const,
         args: [w as `0x${string}`] as const,
       },
+      {
+        // A registry deployed before the jurisdiction rule does not answer this:
+        // the read fails and the jurisdiction is taken as not closed.
+        address: complianceRegistry,
+        abi: COMPLIANCE_REGISTRY_ABI,
+        functionName: 'jurisdictionClosedFor' as const,
+        args: [w as `0x${string}`] as const,
+      },
     ]),
     query: { enabled: unique.length > 0 },
   });
@@ -99,11 +96,10 @@ export function useWhitelistStatuses(wallets: readonly string[]) {
     // No clock is read here, deliberately. `canReceive` is the chain's own
     // verdict, evaluated against the chain's own timestamp; comparing an expiry
     // to the browser clock would be a second opinion that can disagree with the
-    // one that actually governs. Given canReceive is false and the wallet is
-    // whitelisted and not blocked, the expiry is what failed — and 0 tells
-    // "never set" apart from "lapsed" without asking the time.
+    // one that actually governs. The failing condition is worked out in
+    // `eligibilityReason`, from the registry's answers alone.
     unique.forEach((w, i) => {
-      const slice = data?.slice(i * 4, i * 4 + 4);
+      const slice = data?.slice(i * READS, i * READS + READS);
       if (!slice || slice[0]?.status !== 'success') {
         map.set(w, undefined);
         return;
@@ -116,17 +112,10 @@ export function useWhitelistStatuses(wallets: readonly string[]) {
           ? (slice[3].result as bigint)
           : 0n;
 
-      const reason: EligibilityReason = canReceive
-        ? 'eligible'
-        : blocked
-          ? 'blocked'
-          : !whitelisted
-            ? 'not-whitelisted'
-            : kycExpiry === 0n
-              ? 'kyc-missing'
-              : 'kyc-expired';
+      const jurisdictionClosed = slice[4]?.status === 'success' && slice[4].result === true;
 
-      map.set(w, { canReceive, whitelisted, blocked, kycExpiry, reason });
+      const reason = eligibilityReason({ canReceive, blocked, whitelisted, kycExpiry, jurisdictionClosed });
+      map.set(w, { canReceive, whitelisted, blocked, kycExpiry, jurisdictionClosed, reason });
     });
     return map;
   }, [unique, data]);

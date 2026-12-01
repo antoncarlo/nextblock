@@ -46,6 +46,12 @@ These Terms ("**Agreement**") are entered into between:
 
 3.3 **Re-screening.** NextBlock screens whitelisted entities against sanctions / PEP / adverse-media lists on a **recurring basis** (currently monthly). A new match may result in the address being blocked pending Sentinel review.
 
+3.4 **Jurisdictions.** A jurisdiction may be **closed to new holders**. An address recorded in a closed jurisdiction can receive no Shares, by deposit or by transfer; it may still redeem the Shares it holds to its own address. Closing a jurisdiction is immediate; reopening one is a governance decision subject to the protocol timelock. **`<COUNSEL: confirm the grounds on which a jurisdiction may be closed and the notice owed to holders there>`.**
+
+3.5 **Limit per investor.** Where a limit per investor is set, it applies to the value of the Shares an address holds, whether acquired by deposit or by transfer: a transfer that would take the receiver past its limit reverts on-chain. A limit never prevents a holder from redeeming or transferring out.
+
+3.6 **Custody venues.** Shares may be held by smart contracts approved as custody venues (for example the redemption queue or a lending market). A venue is approved by governance through the protocol timelock and can be revoked at once.
+
 ## 4. Deposits, redemptions, and the liquidity buffer
 
 4.1 **Deposits.** Deposits are denominated in `USDC` on Base and accepted only from whitelisted addresses. Shares are minted according to ERC-4626 semantics, factoring in the Vault's current NAV.
