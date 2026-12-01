@@ -6973,6 +6973,19 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
   },
   {
     "type": "function",
+    "name": "setVaultFactory",
+    "inputs": [
+      {
+        "name": "vaultFactory_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "totalGrossReceived",
     "inputs": [],
     "outputs": [
@@ -7006,6 +7019,19 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
         "name": "",
         "type": "address",
         "internalType": "contract IERC20"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "vaultFactory",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IVaultRegistry"
       }
     ],
     "stateMutability": "view"
@@ -7175,6 +7201,35 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
     "anonymous": false
   },
   {
+    "type": "event",
+    "name": "VaultFactorySet",
+    "inputs": [
+      {
+        "name": "vaultFactory",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "PremiumDistributor__AlreadyBound",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
     "type": "error",
     "name": "PremiumDistributor__FeeAboveMax",
     "inputs": [
@@ -7194,6 +7249,22 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
     "type": "error",
     "name": "PremiumDistributor__InvalidParams",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "PremiumDistributor__NotVaultSyndicate",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
   },
   {
     "type": "error",
@@ -7246,6 +7317,17 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
         "name": "portfolioId",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "PremiumDistributor__VaultNotRegistered",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
       }
     ]
   },

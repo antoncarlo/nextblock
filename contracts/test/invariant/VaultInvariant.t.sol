@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {RegisteredVaultHelper} from "../helpers/RegisteredVault.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {ProtocolRoles} from "../../src/ProtocolRoles.sol";
@@ -10,6 +11,7 @@ import {PortfolioRegistry} from "../../src/PortfolioRegistry.sol";
 import {ClaimReceipt} from "../../src/ClaimReceipt.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
 import {InsuranceVault} from "../../src/InsuranceVault.sol";
+import {VaultFactory} from "../../src/VaultFactory.sol";
 import {PremiumDistributor} from "../../src/PremiumDistributor.sol";
 import {VaultAllocator} from "../../src/VaultAllocator.sol";
 import {AIAssessor} from "../../src/AIAssessor.sol";
@@ -273,7 +275,7 @@ contract VaultHandler is Test {
 /// forge-config: default.invariant.runs = 64
 /// forge-config: default.invariant.depth = 48
 /// forge-config: default.invariant.fail-on-revert = true
-contract VaultInvariantTest is Test {
+contract VaultInvariantTest is Test, RegisteredVaultHelper {
     ProtocolRoles public protocolRoles;
     ComplianceRegistry public compliance;
     PortfolioRegistry public portfolioRegistry;
@@ -328,23 +330,24 @@ contract VaultInvariantTest is Test {
         protocolRoles.grantRole(protocolRoles.PREMIUM_DEPOSITOR_ROLE(), admin);
         protocolRoles.grantRole(protocolRoles.KYC_OPERATOR_ROLE(), admin);
 
-        vault = new InsuranceVault(
-            InsuranceVault.VaultInitParams({
-                asset: IERC20(address(usdc)),
+        VaultFactory vaultFactory;
+        (vaultFactory, vault) = _registeredVault(
+            RegisteredVaultParams({
+                usdc: address(usdc),
+                roles: address(protocolRoles),
+                compliance: address(compliance),
+                portfolios: address(portfolioRegistry),
+                claimManager: address(claimManagerC),
                 name: "NextBlock Invariant Vault",
                 symbol: "nbUSDC-INV",
                 vaultName: "Invariant",
-                owner: admin,
-                vaultManager: managerA,
+                manager: managerA,
                 bufferRatioBps: 2000,
-                managementFeeBps: 0, // fee accrual excluded: isolates conservation accounting
-                protocolRoles: address(protocolRoles),
-                complianceRegistry: address(compliance),
-                portfolioRegistry: address(portfolioRegistry)
+                managementFeeBps: 0 // fee accrual excluded: isolates conservation accounting
             })
         );
+        distributor.setVaultFactory(address(vaultFactory));
         claimReceipt.setAuthorizedMinter(address(claimManagerC), true);
-        vault.setClaimManager(address(claimManagerC));
         // Phase 9.5: allocations restricted to the bound VaultAllocator contract.
         vault.setVaultAllocator(address(vaultAllocator));
 

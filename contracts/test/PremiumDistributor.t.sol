@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {RegisteredVaultHelper} from "./helpers/RegisteredVault.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
@@ -11,13 +12,14 @@ import {PolicyRegistry} from "../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../src/ClaimReceipt.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
+import {VaultFactory} from "../src/VaultFactory.sol";
 import {PremiumDistributor} from "../src/PremiumDistributor.sol";
 
 /// @title PremiumDistributorTest
 /// @notice Phase 4 suite: documented premium split (LP quota / protocol fee /
 ///         underwriting fee), exact USDC conservation, role gates, routing rules,
 ///         fee claims, vault-side UPR accounting and rounding fuzz.
-contract PremiumDistributorTest is Test {
+contract PremiumDistributorTest is Test, RegisteredVaultHelper {
     ProtocolRoles public protocolRoles;
     ComplianceRegistry public compliance;
     PortfolioRegistry public portfolioRegistry;
@@ -25,6 +27,7 @@ contract PremiumDistributorTest is Test {
     ClaimReceipt public claimReceipt;
     MockUSDC public usdc;
     InsuranceVault public vault;
+    VaultFactory public factory;
     PremiumDistributor public distributor;
 
     address public admin = makeAddr("admin");
@@ -69,22 +72,22 @@ contract PremiumDistributorTest is Test {
         compliance.setKycExpiry(lp, uint64(block.timestamp + 3650 days));
 
         // Vault
-        vault = new InsuranceVault(
-            InsuranceVault.VaultInitParams({
-                asset: IERC20(address(usdc)),
+        (factory, vault) = _registeredVault(
+            RegisteredVaultParams({
+                usdc: address(usdc),
+                roles: address(protocolRoles),
+                compliance: address(compliance),
+                portfolios: address(portfolioRegistry),
+                claimManager: address(0),
                 name: "NextBlock Balanced Core",
                 symbol: "nbUSDC-BAL",
                 vaultName: "Balanced Core",
-                owner: admin,
-                vaultManager: managerA,
+                manager: managerA,
                 bufferRatioBps: 2000,
-                managementFeeBps: 0, // isolate premium accounting from fee accrual
-                protocolRoles: address(protocolRoles),
-                complianceRegistry: address(compliance),
-                portfolioRegistry: address(portfolioRegistry)
+                managementFeeBps: 0 // isolate premium accounting from fee accrual
             })
         );
-        claimReceipt.setAuthorizedMinter(address(vault), true);
+        distributor.setVaultFactory(address(factory));
         vm.stopPrank();
 
         // Approved portfolio
@@ -179,13 +182,12 @@ contract PremiumDistributorTest is Test {
         distributor.setPremiumSplit(200, 1_500);
     }
 
-    function test_setPortfolioVault_onlyCurator() public {
-        bytes32 curatorRole = protocolRoles.UNDERWRITING_CURATOR_ROLE();
+    /// @dev The rule on who binds, and to what, has its own file: PremiumRouteBinding.t.sol.
+    ///      Here the portfolio is already bound, and a stranger cannot move it.
+    function test_setPortfolioVault_aStrangerCannotMoveABinding() public {
         vm.prank(attacker);
         vm.expectRevert(
-            abi.encodeWithSelector(
-                PremiumDistributor.PremiumDistributor__UnauthorizedRole.selector, attacker, curatorRole
-            )
+            abi.encodeWithSelector(PremiumDistributor.PremiumDistributor__AlreadyBound.selector, pid, address(vault))
         );
         distributor.setPortfolioVault(pid, address(vault));
     }

@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {RegisteredVaultHelper} from "./helpers/RegisteredVault.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
@@ -11,6 +12,7 @@ import {PolicyRegistry} from "../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../src/ClaimReceipt.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
+import {VaultFactory} from "../src/VaultFactory.sol";
 import {PremiumDistributor} from "../src/PremiumDistributor.sol";
 import {NavOracle} from "../src/NavOracle.sol";
 import {VaultAllocator} from "../src/VaultAllocator.sol";
@@ -24,7 +26,7 @@ import {NextBlockLens} from "../src/NextBlockLens.sol";
 /// @notice Phase 10 suite: read-model correctness, vault-accounting coherence,
 ///         never-reverting dashboards, gradual-rollout (missing modules) and
 ///         explicit data-source labelling.
-contract NextBlockLensTest is Test {
+contract NextBlockLensTest is Test, RegisteredVaultHelper {
     ProtocolRoles public protocolRoles;
     ComplianceRegistry public compliance;
     PortfolioRegistry public portfolioRegistry;
@@ -99,21 +101,25 @@ contract NextBlockLensTest is Test {
         compliance.setJurisdiction(lp, 44);
 
         // Vault
-        vault = new InsuranceVault(
-            InsuranceVault.VaultInitParams({
-                asset: IERC20(address(usdc)),
+        // The vault's Syndicate is a curator, as the factory requires.
+        protocolRoles.grantRole(protocolRoles.UNDERWRITING_CURATOR_ROLE(), managerA);
+        VaultFactory vaultFactory;
+        (vaultFactory, vault) = _registeredVault(
+            RegisteredVaultParams({
+                usdc: address(usdc),
+                roles: address(protocolRoles),
+                compliance: address(compliance),
+                portfolios: address(portfolioRegistry),
+                claimManager: address(claimManager),
                 name: "NextBlock Balanced Core",
                 symbol: "nbUSDC-BAL",
                 vaultName: "Balanced Core",
-                owner: admin,
-                vaultManager: managerA,
+                manager: managerA,
                 bufferRatioBps: 2000,
-                managementFeeBps: 0,
-                protocolRoles: address(protocolRoles),
-                complianceRegistry: address(compliance),
-                portfolioRegistry: address(portfolioRegistry)
+                managementFeeBps: 0
             })
         );
+        distributor.setVaultFactory(address(vaultFactory));
         vault.setClaimManager(address(claimManager));
         vault.setVaultAllocator(address(allocator));
         claimReceipt.setAuthorizedMinter(address(claimManager), true);

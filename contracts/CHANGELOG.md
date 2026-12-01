@@ -3,6 +3,23 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: who binds a portfolio to a vault]
+
+### Changed (BREAKING behaviour, additive ABI)
+- `PremiumDistributor.setPortfolioVault` no longer accepts any holder of the curator role naming any
+  address. The vault must be one the factory created (`VaultNotRegistered`), the caller must be the
+  Syndicate of that vault and hold the curator role, or hold `OWNER_ROLE` (`NotVaultSyndicate`), and a
+  portfolio that already has a vault is moved by `OWNER_ROLE` only (`AlreadyBound`). Before, a curator
+  could bind a portfolio to a vault another Syndicate manages, or to a contract that is no vault and
+  keeps the providers' share of the premium it is sent.
+
+### Added
+- `PremiumDistributor.vaultFactory` and `setVaultFactory` (`OWNER_ROLE`), event `VaultFactorySet`. Until
+  the factory is named nothing can be bound. `DeployStack` names it and verifies it; `SanityCheck` and the
+  redeploy rehearsal check it.
+- `test/PremiumRouteBinding.t.sol`; `test/helpers/RegisteredVault.sol`, which gives a fixture a vault made
+  by a factory, since a vault deployed directly is no longer one a portfolio can be bound to.
+
 ## [Generation 3: the per-policy path is removed] — pre-mainnet review, finding N-11
 
 ### Removed (BREAKING ABI)

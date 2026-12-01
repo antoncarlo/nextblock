@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
+import {RegisteredVaultHelper} from "../helpers/RegisteredVault.sol";
 import {StdInvariant} from "forge-std/StdInvariant.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -12,6 +13,7 @@ import {PolicyRegistry} from "../../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../../src/ClaimReceipt.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
 import {InsuranceVault} from "../../src/InsuranceVault.sol";
+import {VaultFactory} from "../../src/VaultFactory.sol";
 import {PremiumDistributor} from "../../src/PremiumDistributor.sol";
 
 /// @title PremiumDistributorHandler
@@ -114,7 +116,7 @@ contract PremiumDistributorHandler is Test {
 /// forge-config: default.invariant.runs = 64
 /// forge-config: default.invariant.depth = 48
 /// forge-config: default.invariant.fail-on-revert = true
-contract PremiumDistributorInvariantTest is Test {
+contract PremiumDistributorInvariantTest is Test, RegisteredVaultHelper {
     ProtocolRoles internal roles;
     ComplianceRegistry internal compliance;
     PortfolioRegistry internal portfolioRegistry;
@@ -153,22 +155,23 @@ contract PremiumDistributorInvariantTest is Test {
         // The distributor forwards the LP quota into the vault via recordPortfolioPremium.
         roles.grantRole(roles.PREMIUM_DEPOSITOR_ROLE(), address(distributor));
 
-        vault = new InsuranceVault(
-            InsuranceVault.VaultInitParams({
-                asset: IERC20(address(usdc)),
+        VaultFactory vaultFactory;
+        (vaultFactory, vault) = _registeredVault(
+            RegisteredVaultParams({
+                usdc: address(usdc),
+                roles: address(roles),
+                compliance: address(compliance),
+                portfolios: address(portfolioRegistry),
+                claimManager: address(0),
                 name: "NextBlock Reinsurance Vault",
                 symbol: "nbRV",
                 vaultName: "Balanced Core",
-                owner: admin,
-                vaultManager: managerA,
+                manager: managerA,
                 bufferRatioBps: 2000,
-                managementFeeBps: 0, // isolate distributor accounting (no vault fee bleed)
-                protocolRoles: address(roles),
-                complianceRegistry: address(compliance),
-                portfolioRegistry: address(portfolioRegistry)
+                managementFeeBps: 0 // isolate distributor accounting (no vault fee bleed)
             })
         );
-        claimReceipt.setAuthorizedMinter(address(vault), true);
+        distributor.setVaultFactory(address(vaultFactory));
 
         portfolioIdsArr.push(_activePortfolio("Premium CAT", 500_000e6));
         portfolioIdsArr.push(_activePortfolio("Premium Marine", 300_000e6));

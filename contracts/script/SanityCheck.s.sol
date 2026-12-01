@@ -9,6 +9,7 @@ import {ProtocolRoles, ProtocolRoleConstants} from "../src/ProtocolRoles.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {NextBlockLens} from "../src/NextBlockLens.sol";
+import {PremiumDistributor} from "../src/PremiumDistributor.sol";
 
 /// @title SanityCheck
 /// @author Anton Carlo Santoro
@@ -83,6 +84,10 @@ contract SanityCheck is Script, ProtocolRoleConstants {
         }
         if (vault.vaultAllocator() != _addr("vaultAllocator")) {
             revert SanityCheck__Failed("vault.vaultAllocator binding");
+        }
+        // The premium route binds a portfolio only to a vault of this factory.
+        if (address(PremiumDistributor(_addr("premiumDistributor")).vaultFactory()) != _addr("vaultFactory")) {
+            revert SanityCheck__Failed("premiumDistributor.vaultFactory binding");
         }
 
         // 4. Lens readable now (UI-ready).

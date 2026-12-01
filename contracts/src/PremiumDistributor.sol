@@ -10,6 +10,15 @@ import {ProtocolRoles, ProtocolRoleConstants} from "./ProtocolRoles.sol";
 import {PortfolioRegistry} from "./PortfolioRegistry.sol";
 import {InsuranceVault} from "./InsuranceVault.sol";
 
+/// @notice What the distributor asks of the vault factory: whether an address is
+///         one of the vaults it created.
+interface IVaultRegistry {
+    /// @notice True for a vault this factory deployed.
+    /// @param vault The address asked about
+    /// @return Whether the factory created it
+    function isVault(address vault) external view returns (bool);
+}
+
 /// @title PremiumDistributor
 /// @author Anton Carlo Santoro
 /// @notice Receives ceded premium USDC from authorized cedants and distributes it
@@ -20,6 +29,9 @@ import {InsuranceVault} from "./InsuranceVault.sol";
 ///           - underwriting fee-> accrued here, claimable by OWNER_ROLE (pull pattern)
 ///         Single-vault-per-portfolio for MVP; the portfolioVault mapping is the
 ///         extension point for multi-vault splits (Phase 6 VaultAllocator).
+///         A portfolio is bound only to a vault the factory created, and only by
+///         the Syndicate of that vault; governance may bind too, and is the only
+///         one that may move a binding, while no premium has been paid.
 /// @dev Conservation invariant: gross == lpQuota + protocolFee + underwritingFee
 ///      for every receipt, and address(this) USDC balance always equals
 ///      accruedProtocolFees + accruedUnderwritingFees (LP quota never parks here).
@@ -63,6 +75,11 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Vault funded by each portfolio's premiums (single vault per portfolio in MVP).
     mapping(uint256 => address) public portfolioVault;
 
+    /// @notice The factory whose list says which addresses are vaults. Set by
+    ///         OWNER_ROLE. Until it is set no address counts as a vault, and no
+    ///         portfolio can be bound.
+    IVaultRegistry public vaultFactory;
+
     // --- Accounting ---
     struct PremiumAccounting {
         uint256 gross; // total premium received for the portfolio
@@ -98,6 +115,8 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     event PremiumSplitUpdated(uint256 protocolFeeBps, uint256 underwritingFeeBps);
     /// @notice Emitted when a portfolio is bound to its funded vault.
     event PortfolioVaultSet(uint256 indexed portfolioId, address indexed vault);
+    /// @notice Emitted when governance names the factory whose vaults may be bound.
+    event VaultFactorySet(address indexed vaultFactory);
 
     // --- Errors ---
     /// @notice Caller lacks the required ProtocolRoles role.
@@ -114,6 +133,12 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     error PremiumDistributor__PortfolioNotAllocatable(uint256 portfolioId);
     /// @notice The vault binding is immutable once funded.
     error PremiumDistributor__VaultChangeAfterFunding(uint256 portfolioId);
+    /// @notice The address is not a vault the factory created.
+    error PremiumDistributor__VaultNotRegistered(address vault);
+    /// @notice Caller is neither the Syndicate of that vault, holding the curator role, nor governance.
+    error PremiumDistributor__NotVaultSyndicate(address caller, address vault);
+    /// @notice The portfolio already has a vault; moving it is governance's decision.
+    error PremiumDistributor__AlreadyBound(uint256 portfolioId, address vault);
     /// @notice No accrued fees for the caller.
     error PremiumDistributor__NothingToClaim();
 
@@ -158,13 +183,30 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         emit PremiumSplitUpdated(protocolFeeBps_, underwritingFeeBps_);
     }
 
+    /// @notice Name the factory whose vaults may receive premium. Only OWNER_ROLE.
+    /// @dev The binding below sends the providers' share of a premium to the
+    ///      address it names, so that address has to be a vault of the protocol
+    ///      and not merely a contract that answers like one. The factory's list
+    ///      is what tells the two apart.
+    /// @param vaultFactory_ The VaultFactory of this deployment
+    function setVaultFactory(address vaultFactory_) external onlyProtocolRole(OWNER_ROLE) {
+        if (vaultFactory_ == address(0)) revert PremiumDistributor__InvalidParams();
+        vaultFactory = IVaultRegistry(vaultFactory_);
+        emit VaultFactorySet(vaultFactory_);
+    }
+
     /// @notice Bind a portfolio to the vault that will receive its LP quota.
-    ///         Only UNDERWRITING_CURATOR_ROLE. Immutable once the portfolio has
-    ///         received premiums (prevents split-brain accounting).
-    function setPortfolioVault(uint256 portfolioId, address vault)
-        external
-        onlyProtocolRole(UNDERWRITING_CURATOR_ROLE)
-    {
+    ///         The vault must be one the factory created. The caller must be the
+    ///         Syndicate of that vault, holding UNDERWRITING_CURATOR_ROLE, or
+    ///         OWNER_ROLE. A portfolio that already has a vault is moved by
+    ///         OWNER_ROLE only. Immutable once the portfolio has received
+    ///         premiums (prevents split-brain accounting).
+    /// @dev The role alone used to be enough, for any vault and for any address:
+    ///      a curator could bind a portfolio to a vault another Syndicate
+    ///      manages, or to a contract that is no vault and keeps what it is sent.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @param vault The vault that will receive the providers' share
+    function setPortfolioVault(uint256 portfolioId, address vault) external {
         if (vault == address(0)) revert PremiumDistributor__InvalidParams();
         // Reverts if the portfolio does not exist.
         // Existence check: getPortfolio reverts on unknown id (return unused by design).
@@ -173,6 +215,21 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         if (premiumAccounting[portfolioId].gross != 0) {
             revert PremiumDistributor__VaultChangeAfterFunding(portfolioId);
         }
+        if (address(vaultFactory) == address(0) || !vaultFactory.isVault(vault)) {
+            revert PremiumDistributor__VaultNotRegistered(vault);
+        }
+
+        if (!protocolRoles.hasRole(OWNER_ROLE, msg.sender)) {
+            address current = portfolioVault[portfolioId];
+            if (current != address(0)) revert PremiumDistributor__AlreadyBound(portfolioId, current);
+            if (
+                msg.sender != InsuranceVault(vault).vaultManager()
+                    || !protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, msg.sender)
+            ) {
+                revert PremiumDistributor__NotVaultSyndicate(msg.sender, vault);
+            }
+        }
+
         portfolioVault[portfolioId] = vault;
         emit PortfolioVaultSet(portfolioId, vault);
     }
