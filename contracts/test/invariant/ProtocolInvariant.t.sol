@@ -171,6 +171,10 @@ contract ProtocolInvariantTest is Test {
             address(usdc), address(roles), address(compliance), address(portfolios), address(deployer), address(claims)
         );
         deployer.bindFactory(address(factory));
+        // The factory binds the claim manager into every vault it creates, and may
+        // do so only while it holds this role. Without it each createVault reverts,
+        // the registry stays empty, and the ceiling that spans it spans nothing.
+        roles.grantRole(roles.VAULT_FACTORY_ROLE(), address(factory));
 
         // The registry is what turns the absolute cedant ceiling from a
         // per-vault figure into a protocol-wide one. Wiring it here is what
@@ -209,6 +213,7 @@ contract ProtocolInvariantTest is Test {
 
         _whitelistLps();
         _seedPortfolios();
+        _seedRegisteredVaults();
         _deployAgents();
         _registerKeys();
 
@@ -281,6 +286,27 @@ contract ProtocolInvariantTest is Test {
         // holds a line. The lines are written during the run, by the allocator.
         assertGt(premiumAgent.fundable().length, 0, "live: no portfolio exists to receive premium");
 
+        // I-50/51: the ceiling spans the vaults the factory registered. With no
+        // such vault, or with vaults that can take no line, it spans nothing; and
+        // if together they could not reach it, it would never be the limit that
+        // refuses.
+        address[] memory registered = factory.getVaults();
+        assertGe(registered.length, 2, "live: fewer than two registered vaults, so nothing spans them");
+        uint256 reachable;
+        for (uint256 i; i < registered.length; ++i) {
+            assertEq(
+                InsuranceVault(registered[i]).vaultAllocator(),
+                address(allocatorC),
+                "live: a registered vault can take no line"
+            );
+            reachable += allocatorC.investableBase(registered[i]) * allocatorC.maxCedantConcentrationBps() / 10_000;
+        }
+        assertGt(
+            reachable,
+            allocatorC.maxCedantExposure(),
+            "live: the registered vaults together cannot reach the cedant ceiling"
+        );
+
         // I-36/37/39: an LP that cannot deposit cannot later be trapped.
         assertGt(lps.length, 0, "live: no institutional LP exists");
         assertTrue(compliance.canReceive(lps[0]), "live: the LPs cannot subscribe");
@@ -336,6 +362,32 @@ contract ProtocolInvariantTest is Test {
         portfolioIds.push(_approvedPortfolio("Sim Monthly", COVERAGE_B, 30 days, cedantKey));
         portfolioIds.push(_approvedPortfolio("Sim Quarterly", COVERAGE_A, 90 days, cedantKeyB));
         portfolioIds.push(_approvedPortfolio("Sim Annual", COVERAGE_A, 365 days, cedantKeyB));
+    }
+
+    /// @dev Two vaults made by the factory, each able to take lines and each
+    ///      holding 6,000,000 USDC from the providers. One cedant may hold 60% of
+    ///      a vault's investable base, about 2,880,000 here, so two vaults can
+    ///      carry more of one cedant than the 5,000,000 the protocol allows: the
+    ///      ceiling is within reach from the first call of a run, and it is the
+    ///      limit that has to refuse.
+    function _seedRegisteredVaults() internal {
+        for (uint256 i; i < 2; ++i) {
+            string memory label = string.concat("Registered ", vm.toString(i + 1));
+            vm.prank(curator);
+            address v =
+                factory.createVault(label, string.concat("nbREG", vm.toString(i + 1)), label, curator, 2_000, 50);
+            vm.prank(governance);
+            InsuranceVault(v).setVaultAllocator(address(allocatorC));
+
+            for (uint256 j; j < 3; ++j) {
+                address lp = lps[(i * 3 + j) % lps.length];
+                usdc.mint(lp, 2_000_000e6);
+                vm.startPrank(lp);
+                usdc.approve(v, 2_000_000e6);
+                InsuranceVault(v).deposit(2_000_000e6, lp);
+                vm.stopPrank();
+            }
+        }
     }
 
     function _approvedPortfolio(string memory name, uint256 coverage, uint64 tenor, address owner_)
@@ -404,7 +456,9 @@ contract ProtocolInvariantTest is Test {
         governanceAgent =
             new GovernanceAgent(timelock, allocatorC, vault, claims, navOracle, usdc, governance, outsider);
 
-        factoryAgent = new FactoryAgent(factory, allocatorC, portfolios, usdc, curator, outsider, rogueVault, lps);
+        factoryAgent = new FactoryAgent(
+            factory, allocatorC, portfolios, usdc, curator, outsider, rogueVault, lps, allocatorKey, governance
+        );
     }
 
     function _registerKeys() internal {
@@ -851,27 +905,80 @@ contract ProtocolInvariantTest is Test {
         uint256 ceiling = allocatorC.maxCedantExposure();
         if (ceiling == 0) return;
 
+        assertFalse(
+            factoryAgent.protocolCeilingBreached(), "I-51: a line one unit past the protocol ceiling went through"
+        );
+
+        // Measured from the vaults themselves: each registered vault is read for
+        // the lines it holds, and each line is added to the cedant of its
+        // portfolio. Nothing here goes through the allocator's own sums, so a
+        // mistake in them cannot hide in the measure that checks them, and only
+        // the portfolios that carry a line are read.
+        //
+        // Deliberately the registry and nothing else. The suite's own vault
+        // predates the factory and is not registered, and neither is the rogue
+        // one — the allocator does not count them when it enforces the ceiling,
+        // so counting them here would assert something the protocol never
+        // promised and fail on behaviour that is documented and accepted (see
+        // CrossVaultConcentrationRepro). An invariant must measure the claim
+        // being made, not a stronger one nobody implemented.
         address[] memory vaults = factory.getVaults();
-        uint256 total = portfolios.nextPortfolioId();
-
-        for (uint256 pid; pid < total; ++pid) {
-            address cedant = portfolios.getPortfolio(pid).cedant;
-            if (cedant == address(0)) continue;
-
-            uint256 exposure;
-            for (uint256 i; i < vaults.length; ++i) {
-                exposure += allocatorC.cedantExposure(vaults[i], cedant);
-            }
-            // Deliberately the registry and nothing else. The suite's own vault
-            // predates the factory and is not registered, and neither is the
-            // rogue one — the allocator does not count them when it enforces
-            // the ceiling, so counting them here would assert something the
-            // protocol never promised and fail on behaviour that is documented
-            // and accepted (see CrossVaultConcentrationRepro). An invariant
-            // must measure the claim being made, not a stronger one nobody
-            // implemented.
-            assertLe(exposure, ceiling, "I-51: one cedant holds more than the protocol ceiling");
+        uint256 lines;
+        uint256[][] memory held = new uint256[][](vaults.length);
+        for (uint256 i; i < vaults.length; ++i) {
+            held[i] = InsuranceVault(vaults[i]).getAllocatedPortfolios();
+            lines += held[i].length;
         }
+
+        address[] memory cedantOf = new address[](lines);
+        uint256[] memory exposure = new uint256[](lines);
+        uint256 cedantCount;
+
+        for (uint256 i; i < vaults.length; ++i) {
+            for (uint256 j; j < held[i].length; ++j) {
+                uint256 line = InsuranceVault(vaults[i]).portfolioAllocation(held[i][j]);
+                if (line == 0) continue;
+                address cedant = portfolios.getPortfolio(held[i][j]).cedant;
+
+                uint256 k;
+                while (k < cedantCount && cedantOf[k] != cedant) ++k;
+                if (k == cedantCount) cedantOf[cedantCount++] = cedant;
+                exposure[k] += line;
+            }
+        }
+
+        for (uint256 k; k < cedantCount; ++k) {
+            assertLe(exposure[k], ceiling, "I-51: one cedant holds more than the protocol ceiling");
+        }
+    }
+
+    /// @notice The agent's own lines bring a cedant to the protocol-wide ceiling,
+    ///         and the allocator refuses the line that would cross it.
+    /// @dev A statement about the world rather than about a run, so a plain test:
+    ///      it fails if the ceiling stops being reachable from the registered
+    ///      vaults, which is the condition under which I-51 would go on passing
+    ///      while measuring nothing. The first two portfolios belong to one
+    ///      cedant; the whole room is taken on each registered vault in turn.
+    function test_registeredVaultsReachTheProtocolCeiling() public {
+        for (uint256 i; i < 16 && factoryAgent.ghostProtocolCeilingRefusals() == 0; ++i) {
+            factoryAgent.allocateOnRegisteredVault(i, (i / 2) % 2, 0);
+        }
+
+        assertGt(factoryAgent.ghostRegisteredAllocations(), 0, "no line was written on a registered vault");
+        assertGt(factoryAgent.ghostProtocolCeilingRefusals(), 0, "the protocol ceiling never refused a line");
+
+        // One unit past it, where the vault's own limits would still allow the line.
+        uint256 attemptsBefore = factoryAgent.calls(factoryAgent.allocatePastTheProtocolCeiling.selector);
+        uint256 refusedBefore = factoryAgent.ghostProtocolCeilingRefusals();
+        factoryAgent.allocatePastTheProtocolCeiling(1, 1);
+        assertEq(
+            factoryAgent.calls(factoryAgent.allocatePastTheProtocolCeiling.selector),
+            attemptsBefore + 1,
+            "not attempted"
+        );
+        assertEq(factoryAgent.ghostProtocolCeilingRefusals(), refusedBefore + 1, "the ceiling was not what refused it");
+
+        invariant_cedantCeilingSpansEveryVault();
     }
 
     // ============================================================
@@ -904,6 +1011,12 @@ contract ProtocolInvariantTest is Test {
         _logCoverage("Allocator", allocatorAgent.callSummary);
         _logCoverage("Committee", committeeAgent.callSummary);
         _logCoverage("Sentinel", sentinelAgent.callSummary);
+        _logCoverage("Factory", factoryAgent.callSummary);
+        console2.log(
+            "registered-vault lines written / refused at the protocol ceiling",
+            factoryAgent.ghostRegisteredAllocations(),
+            factoryAgent.ghostProtocolCeilingRefusals()
+        );
     }
 
     function _logCoverage(
