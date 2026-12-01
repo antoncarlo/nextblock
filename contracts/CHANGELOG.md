@@ -3,6 +3,42 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: fees leave by themselves]
+
+### Changed (BREAKING behaviour, additive ABI)
+- `PremiumDistributor.receivePremium` sends the protocol fee to `ProtocolRoles.treasury()` and the
+  underwriting fee to the Syndicate of the bound vault, in the same transaction. Before, both waited in
+  the distributor for `OWNER_ROLE` to collect them. `accruedProtocolFees` / `accruedUnderwritingFees`
+  now mean "could not be sent" (no treasury named, or the settlement asset refused the recipient), and
+  the two `claim*` functions collect exactly that.
+- A vault with no Syndicate, or whose Syndicate lost the curator role, charges no underwriting fee: that
+  part of the premium is forwarded to the vault with the LP quota.
+- `InsuranceVault` sends its management fee to the treasury at every state-changing operation, out of
+  cash that is neither reserved (unearned premium, claim reserves) nor committed to a line. What cannot be
+  paid stays in `accumulatedFees`. Nothing is sent while the vault is paused. A treasury that cannot
+  receive does not block the operation (`FeeForwardFailed`). The fee is sent after the operation's own
+  state changes; releasing a line pays a waiting fee out of the cash it frees. Reserving and paying a
+  claim book the fee and send nothing: a claim comes before a fee that has not left the vault.
+- `InsuranceVault.claimFees` pays out of free cash only, as the automatic sending does; before, it could
+  take cash that backed a line or a reserve.
+- `InsuranceVault.underwritingCapacity` and the withdrawal buffer no longer count the fee owed as capital
+  or as withdrawable cash.
+- The management fee accrues on what providers own: a fee already accrued and still in the vault bears no
+  fee. Before, an uncollected fee grew on itself at the providers' expense.
+
+### Added
+- `ProtocolRoles.treasury`, `setTreasury` (`OWNER_ROLE`; zero is accepted and stops the sending), event
+  `TreasurySet`. `DeployStack` names the configured owner and verifies it; `GovernanceMigration` phase 1
+  names the Safe, and phase 2 refuses while the treasury is the retiring key or nobody.
+- `PremiumDistributor.previewPortfolioSplit(portfolioId, gross)` (the split a premium of that portfolio
+  would have, and the Syndicate that would be paid), `totalProtocolFeesPaid`, `totalUnderwritingFeesPaid`,
+  events `ProtocolFeePaid`, `UnderwritingFeePaid`. `previewSplit` keeps its shape and assumes a Syndicate.
+- `InsuranceVault` event `FeeForwardFailed`.
+- `test/AutomaticFees.t.sol`, `test/invariant/ManagementFeeInvariant.t.sol`,
+  `test/helpers/RefusingTokenHarness.sol` (a settlement asset that refuses an address, for tests only);
+  `PremiumDistributorInvariant` rewritten over the refusing asset, with every destination of a fee in its
+  world.
+
 ## [Generation 3: who binds a portfolio to a vault]
 
 ### Changed (BREAKING behaviour, additive ABI)

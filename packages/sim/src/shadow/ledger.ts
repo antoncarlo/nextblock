@@ -102,7 +102,7 @@ export function unearnedPremium(state: ShadowState, now: bigint): bigint {
  * What the vault is worth to shareholders.
  *
  * Assets less liabilities: unearned premium is owed to cover still running,
- * approved claims are owed to cedants, accrued fees are owed to the manager.
+ * approved claims are owed to cedants, accrued fees are owed to the protocol.
  * Floors at zero rather than going negative — a vault cannot be worth less
  * than nothing to its holders; insolvency shows up as a share price that
  * cannot pay, not as a negative asset figure.

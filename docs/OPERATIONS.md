@@ -143,6 +143,54 @@ answers 200 with an `advisory` on the `rpc` check naming the failing host and th
   thousand compute units a day; sharing an account with a heavy workload puts the site behind
   that workload's quota.
 
+## Fees
+
+Present from the next contract generation. The contracts deployed today hold
+every fee until governance collects it.
+
+Fees leave by themselves: in normal operation nothing has to be collected.
+
+| Fee | Charged on | Goes to | When |
+|---|---|---|---|
+| Protocol fee (1.5% by default, 5% at most) | each ceded premium | the protocol treasury | in the transaction that pays the premium |
+| Underwriting fee (10% by default, 20% at most) | each ceded premium | the Syndicate of the vault the portfolio is bound to | in the same transaction |
+| Management fee (set per vault, 10% a year at most) | the assets of the vault that its providers own | the protocol treasury | at the next operation of the vault |
+
+- The treasury is one address, `ProtocolRoles.treasury()`, named with
+  `setTreasury` (OWNER_ROLE, through the timelock). A deployment names its
+  owner; phase 1 of the governance migration names the Safe; phase 2 refuses
+  to run while the treasury is the retiring key, or nobody.
+- A vault with no Syndicate, or whose Syndicate no longer holds the curator
+  role, charges no underwriting fee: that part of the premium stays with the
+  providers. `PremiumDistributor.previewPortfolioSplit(portfolioId, gross)`
+  says what a premium would pay, and to whom.
+- The management fee is paid out of cash that is neither reserved (unearned
+  premium, claim reserves) nor committed to a line. What cannot be paid stays
+  owed and is tried again at the next operation. A fee still in the vault
+  bears no fee of its own. A paused vault sends nothing.
+- The operations that send it are a deposit, a withdrawal, a line written or
+  released, and a premium. Reserving or paying a claim books the fee and sends
+  nothing: a claim comes before a fee that has not left the vault, and may be
+  reserved out of the cash that fee would have been paid with.
+- A fee that cannot be sent never stops the premium, or a provider's exit. It
+  stays where it arose: `accruedProtocolFees()` and
+  `accruedUnderwritingFees()` on the distributor, `accumulatedFees()` on the
+  vault. The reasons are four: no treasury is named, the settlement asset
+  refuses the recipient, the vault is paused, or the vault has no free cash.
+- What is held is collected by hand: `claimProtocolFees(recipient)`,
+  `claimUnderwritingFees(recipient)` and `InsuranceVault.claimFees(recipient)`,
+  all OWNER_ROLE. `claimFees` obeys the same limit as the automatic sending.
+
+On a healthy deployment the three figures below are zero, or about to be. One
+that stays above zero is the thing to look at.
+
+```bash
+cast call <protocolRoles> "treasury()(address)" --rpc-url $RPC
+cast call <premiumDistributor> "accruedProtocolFees()(uint256)" --rpc-url $RPC
+cast call <premiumDistributor> "accruedUnderwritingFees()(uint256)" --rpc-url $RPC
+cast call <vault> "accumulatedFees()(uint256)" --rpc-url $RPC
+```
+
 ## Incident quick reference
 
 - Suspected key/secret exposure: rotate in Supabase/Vercel dashboards first,
@@ -226,7 +274,7 @@ Available levers (contract -> function):
   through the timelock, from the next contract generation.
 - ComplianceRegistry: `setVaultPaused(vault,true)` / `setVaultPaused(vault,false)`
   (stops a whole vault: no deposit, no withdrawal, no new line, no premium,
-  no claim reserve or payment, no fee withdrawal; taking a line back and
+  no claim reserve or payment, no fee sent or collected; taking a line back and
   releasing the reserve of a rejected claim stay open). Present from the next
   contract generation: the vault deployed today has no pause.
 - AdapterRegistry: `disableAdapter(adapterId)`.

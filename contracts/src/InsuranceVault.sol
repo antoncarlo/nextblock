@@ -146,6 +146,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // --- Events ---
     /// @notice Emitted when accrued management fees are collected.
     event FeesCollected(address indexed recipient, uint256 amount);
+    /// @notice Emitted when accrued fees could not be sent to the treasury and stay in the vault.
+    event FeeForwardFailed(address indexed treasury, uint256 amount);
     /// @notice Emitted when the deposit cap changes.
     event DepositCapUpdated(uint256 newCap);
     /// @notice Emitted the first time this vault takes on a portfolio's risk.
@@ -461,7 +463,12 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         uint256 balance = IERC20(asset()).balanceOf(address(this));
         uint256 liabilities = _totalUnearnedPremiums() + totalPendingClaims;
         if (balance <= liabilities) return 0;
-        uint256 free = balance - liabilities;
+        // The fee owed is not capital: it leaves for the treasury at the next
+        // operation, so it is not counted as something that can be committed.
+        uint256 net = balance - liabilities;
+        uint256 fees = _accruedFees(net);
+        if (net <= fees) return 0;
+        uint256 free = net - fees;
         uint256 investable = free * (BASIS_POINTS - bufferRatioBps) / BASIS_POINTS;
         uint256 committed = totalPortfolioAllocated;
         return investable > committed ? investable - committed : 0;
@@ -480,7 +487,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             revert InsuranceVault__PortfolioNotAllocatable(portfolioId);
         }
 
-        _accrueFeesInternal();
+        (uint256 balance, uint256 reserved) = _accrueFees();
 
         uint256 capacity = underwritingCapacity();
         if (amount > capacity) revert InsuranceVault__AllocationExceedsCapacity(amount, capacity);
@@ -505,6 +512,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         }
 
         emit PortfolioAllocated(portfolioId, amount, newAllocation);
+
+        // The fee leaves last, once the line is written. The capacity above left
+        // it out, so the cash to pay it is still free after this commitment.
+        _forwardFees(balance, reserved + amount);
     }
 
     /// @notice Release committed capital from a portfolio.
@@ -518,13 +529,16 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             revert InsuranceVault__DeallocationExceedsAllocation(portfolioId, amount, allocated);
         }
 
-        _accrueFeesInternal();
+        (uint256 balance, uint256 reserved) = _accrueFees();
 
         uint256 newAllocation = allocated - amount;
         portfolioAllocation[portfolioId] = newAllocation;
         totalPortfolioAllocated -= amount;
 
         emit PortfolioDeallocated(portfolioId, amount, newAllocation);
+
+        // The fee leaves last: the cash this release frees can pay it at once.
+        _forwardFees(balance, reserved - amount);
     }
 
     /// @notice Record an LP-quota premium for a portfolio and pull the USDC in.
@@ -548,7 +562,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (portfolioAllocation[portfolioId] == 0) revert InsuranceVault__NoLineOnPortfolio(portfolioId);
         _notPaused();
 
-        _accrueFeesInternal();
+        (uint256 balance, uint256 reserved) = _accrueFees();
 
         // The premium is earned from now to the end of the cover, not from its
         // start. Earned from the start, a premium collected mid-cover was partly
@@ -566,6 +580,11 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             _premiumPortfolioIds.push(portfolioId);
         }
         totalPremiumReceived += amount;
+
+        // The fee is sent out of the cash that was free before this premium. The
+        // premium frees none: it adds as much to what is reserved as to the
+        // balance. After this, only pulling it in remains.
+        _forwardFees(balance, reserved);
 
         IERC20(asset()).safeTransferFrom(msg.sender, address(this), amount);
 
@@ -635,10 +654,11 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (amount == 0) revert InsuranceVault__InvalidParams();
         _notPaused();
 
-        _accrueFeesInternal();
-
-        uint256 balance = IERC20(asset()).balanceOf(address(this));
-        uint256 liabilities = _totalUnearnedPremiums() + totalPendingClaims;
+        // The fee is booked here and not sent. A claim comes before a fee that
+        // has not left the vault, and may be reserved out of the cash that fee
+        // would have been paid with.
+        (uint256 balance, uint256 reserved) = _accrueFees();
+        uint256 liabilities = reserved - totalPortfolioAllocated;
         uint256 freeFunds = balance > liabilities ? balance - liabilities : 0;
         if (amount > freeFunds) {
             revert InsuranceVault__ClaimReserveInsufficientFunds(amount, freeFunds);
@@ -686,7 +706,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         }
         _notPaused();
 
-        _accrueFeesInternal();
+        // Booked, not sent: paying a claim frees no cash for a fee.
+        _accrueFees();
 
         // SECURITY: state changes BEFORE the external transfer (CEI).
         totalPendingClaims -= amount;
@@ -704,20 +725,26 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
     // --- Fee Management ---
 
-    /// @notice Withdraw accumulated fees to a recipient. Only OWNER_ROLE.
+    /// @notice Withdraw the fees held in the vault to a recipient. Only OWNER_ROLE.
+    /// @dev Fees are sent to the protocol treasury by themselves, at every
+    ///      operation of the vault. What is held here is what was not: no
+    ///      treasury was named, it could not receive, or the vault was paused.
+    ///      Collected under the same limit they are sent under: out of cash that
+    ///      is neither reserved nor committed. What exceeds it stays accrued.
     /// @param recipient Address to receive the fees
     function claimFees(address recipient) external onlyProtocolRole(OWNER_ROLE) {
         _notPaused();
-        _accrueFeesInternal();
+        (uint256 balance, uint256 reserved) = _accrueFees();
 
         uint256 fees = accumulatedFees;
-        if (fees == 0) revert InsuranceVault__NoFeesToClaim();
+        uint256 amount = _payableFees(fees, balance, reserved);
+        if (amount == 0) revert InsuranceVault__NoFeesToClaim();
 
-        accumulatedFees = 0;
+        accumulatedFees = fees - amount;
 
-        IERC20(asset()).safeTransfer(recipient, fees);
+        IERC20(asset()).safeTransfer(recipient, amount);
 
-        emit FeesCollected(recipient, fees);
+        emit FeesCollected(recipient, amount);
     }
 
     // --- Frontend View Helpers ---
@@ -842,31 +869,106 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @param preFeeAssets Pre-fee asset value (balance - unearned - pending)
     /// @return Total accrued fees (accumulated + newly accrued)
     function _accruedFees(uint256 preFeeAssets) internal view returns (uint256) {
-        uint256 elapsed = block.timestamp - lastFeeTimestamp;
-        uint256 newFees = preFeeAssets * managementFeeBps * elapsed / (BASIS_POINTS * SECONDS_PER_YEAR);
-        return accumulatedFees + newFees;
+        return accumulatedFees + _newFees(preFeeAssets);
     }
 
-    /// @dev Accrue fees to storage. Called on every state-changing operation.
+    /// @dev The fee accrued since the last accrual. It is charged on what the
+    ///      providers own: a fee already accrued and still in the vault is the
+    ///      protocol's, and bears no fee of its own. Charged on the whole cash,
+    ///      a fee that could not be sent grew on itself, and the growth came
+    ///      out of the providers.
+    /// @param preFeeAssets Pre-fee asset value (balance - unearned - pending)
+    function _newFees(uint256 preFeeAssets) internal view returns (uint256) {
+        uint256 owed = accumulatedFees;
+        uint256 basis = preFeeAssets > owed ? preFeeAssets - owed : 0;
+        return basis * managementFeeBps * (block.timestamp - lastFeeTimestamp) / (BASIS_POINTS * SECONDS_PER_YEAR);
+    }
+
+    /// @dev Accrue fees to storage, then send them to the protocol treasury. Used
+    ///      by deposits and withdrawals, which change nothing of the vault's own
+    ///      before handing over to the share accounting. The operations that do
+    ///      write state book the fee first and send it after their own effects;
+    ///      the claim path books it and sends nothing. Either way a fee does not
+    ///      sit in the vault longer than the time between two operations.
     function _accrueFeesInternal() internal {
-        uint256 balance = IERC20(asset()).balanceOf(address(this));
+        (uint256 balance, uint256 reserved) = _accrueFees();
+        _forwardFees(balance, reserved);
+    }
+
+    /// @dev Accrue fees to storage.
+    /// @return balance The vault's USDC, as read here
+    /// @return reserved What of it is not free: unearned premium, claim reserves
+    ///         and capital committed to lines
+    function _accrueFees() internal returns (uint256 balance, uint256 reserved) {
+        balance = IERC20(asset()).balanceOf(address(this));
         uint256 unearned = _totalUnearnedPremiums();
         uint256 pending = totalPendingClaims;
         uint256 preFeeAssets = balance > unearned + pending ? balance - unearned - pending : 0;
 
-        uint256 now_ = block.timestamp;
-        uint256 elapsed = now_ - lastFeeTimestamp;
-        accumulatedFees += preFeeAssets * managementFeeBps * elapsed / (BASIS_POINTS * SECONDS_PER_YEAR);
-        lastFeeTimestamp = now_;
+        accumulatedFees += _newFees(preFeeAssets);
+        lastFeeTimestamp = block.timestamp;
+
+        reserved = unearned + pending + totalPortfolioAllocated;
+    }
+
+    /// @dev What of the fees owed can be paid now: no more than the cash that is
+    ///      neither reserved nor committed.
+    function _payableFees(uint256 fees, uint256 balance, uint256 reserved) internal pure returns (uint256) {
+        uint256 free = balance > reserved ? balance - reserved : 0;
+        return fees < free ? fees : free;
+    }
+
+    /// @dev Sends the accrued fees to the protocol treasury. Paid only out of cash
+    ///      that is neither reserved nor committed, so a fee never takes what
+    ///      backs a claim, an unearned premium or a line; what cannot be paid
+    ///      stays accrued and is tried again at the next operation. Nothing is
+    ///      sent while no treasury is named or the vault is paused. A treasury
+    ///      that cannot receive must not stop a provider from leaving, so the
+    ///      transfer reports failure instead of reverting.
+    /// @param balance The vault's USDC before the transfer
+    /// @param reserved What of it is reserved or committed once the operation is done
+    function _forwardFees(uint256 balance, uint256 reserved) internal {
+        uint256 fees = accumulatedFees;
+        if (fees == 0) return;
+        address treasury = protocolRoles.treasury();
+        if (treasury == address(0) || _paused()) return;
+
+        uint256 amount = _payableFees(fees, balance, reserved);
+        if (amount == 0) return;
+
+        // Effect first: the amount comes off what is owed before it is sent.
+        accumulatedFees = fees - amount;
+
+        // The call is to the settlement asset of the vault, fixed at construction.
+        // Its outcome is read, and decides whether the amount goes back to what is owed.
+        // slither-disable-next-line low-level-calls
+        (bool ok, bytes memory ret) = asset().call(abi.encodeCall(IERC20.transfer, (treasury, amount)));
+        if (ok && (ret.length == 0 || (ret.length == 32 && abi.decode(ret, (bool))))) {
+            emit FeesCollected(treasury, amount);
+        } else {
+            // Written after the call because it depends on it: a transfer that must
+            // not revert can be accounted for only once its outcome is known. What
+            // is put back is the amount taken off above and nothing else, whatever
+            // happened in between.
+            // slither-disable-next-line reentrancy-no-eth
+            accumulatedFees += amount;
+            emit FeeForwardFailed(treasury, amount);
+        }
     }
 
     /// @dev Calculate available buffer for withdrawals.
-    ///      buffer = balance - pendingClaims - portfolioAllocated - UPR.
+    ///      buffer = balance - pendingClaims - portfolioAllocated - UPR - fees owed.
     ///      UPR is a liability (unearned premium cash) and committed underwriting
     ///      capital is locked: neither may ever be consumed by LP withdrawals.
+    ///      The fee owed is not the providers' either: it is sent to the treasury
+    ///      at the next operation, and what a view promises must still be there
+    ///      once that has happened.
     function _availableBuffer() internal view returns (uint256) {
         uint256 balance = IERC20(asset()).balanceOf(address(this));
-        uint256 reserved = totalPendingClaims + totalPortfolioAllocated + _totalUnearnedPremiums();
+        uint256 unearned = _totalUnearnedPremiums();
+        uint256 pending = totalPendingClaims;
+        uint256 net = balance > unearned + pending ? balance - unearned - pending : 0;
+        uint256 reserved = pending + totalPortfolioAllocated + unearned + _accruedFees(net);
         if (balance <= reserved) return 0;
         return balance - reserved;
     }

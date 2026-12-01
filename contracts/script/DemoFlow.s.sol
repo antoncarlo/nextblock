@@ -310,15 +310,22 @@ contract DemoFlow is Script, ProtocolRoleConstants {
 
     function _step12_conservationAndFrontend() internal view {
         // USDC conservation (delta-exact): everything minted for the demo sits
-        // in actor (claim payout) + vault (capital + LP quota - payout) +
-        // distributor (accrued fees). No token leaks anywhere else.
+        // in actor + vault (capital + LP quota - payout). The one key that runs
+        // this demo is at once the claimant, the protocol treasury and the
+        // Syndicate of the vault, so it ends with the claim payout and with the
+        // two fees of the premium, which left the distributor in the transaction
+        // that paid it. Nothing waits in the distributor; no token leaks anywhere else.
         uint256 dActor = usdc.balanceOf(actor) - preActor;
         uint256 dVault = usdc.balanceOf(address(vault)) - preVault;
         uint256 dDistributor = usdc.balanceOf(address(distributor)) - preDistributor;
         if (dActor + dVault + dDistributor != LP_CAPITAL + PREMIUM) {
             revert DemoFlow__CheckFailed("USDC conservation");
         }
-        if (dActor != CLAIM_AMOUNT) revert DemoFlow__CheckFailed("actor delta != claim payout");
+        PremiumDistributor.PremiumAccounting memory pm = distributor.getPremiumAccounting(pid);
+        if (dActor != CLAIM_AMOUNT + pm.protocolFees + pm.underwritingFees) {
+            revert DemoFlow__CheckFailed("actor delta != claim payout + the fees of the premium");
+        }
+        if (dDistributor != 0) revert DemoFlow__CheckFailed("a fee stayed in the distributor");
 
         console2.log("step 12 USDC conservation: EXACT");
         console2.log("        frontend address book: deployments/<chainId>-staging.json");

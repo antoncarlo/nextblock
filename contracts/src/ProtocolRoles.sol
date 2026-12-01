@@ -54,6 +54,19 @@ abstract contract ProtocolRoleConstants {
 /// @dev OWNER_ROLE is the role admin for every operational role, so the protocol
 ///      owner can grant/revoke without holding DEFAULT_ADMIN_ROLE day-to-day.
 contract ProtocolRoles is ProtocolRoleConstants, AccessControl {
+    // --- State ---
+    /// @notice Where the protocol's own fees are sent as they arise: its share of
+    ///         each premium and the management fee of every vault. One address,
+    ///         read by every module, so that changing it is one decision.
+    /// @dev Zero means no fee is sent: each stays where it accrues, to be
+    ///      collected by OWNER_ROLE, which is how the modules behaved before
+    ///      this address existed.
+    address public treasury;
+
+    // --- Events ---
+    /// @notice Emitted when OWNER_ROLE names the address the protocol's fees go to.
+    event TreasurySet(address indexed treasury);
+
     // --- Errors ---
     /// @notice Zero address is not a valid role holder/admin.
     error ProtocolRoles__ZeroAddress();
@@ -75,6 +88,15 @@ contract ProtocolRoles is ProtocolRoleConstants, AccessControl {
         _setRoleAdmin(VAULT_FACTORY_ROLE, OWNER_ROLE);
         _setRoleAdmin(KYC_OPERATOR_ROLE, OWNER_ROLE);
         _setRoleAdmin(ORACLE_ROLE, OWNER_ROLE);
+    }
+
+    /// @notice Name the address the protocol's fees are sent to. Only OWNER_ROLE.
+    /// @dev Zero is accepted on purpose: it stops the sending, and fees are kept
+    ///      where they accrue until an address is named again.
+    /// @param treasury_ The address that receives the fees, or zero to keep them in place
+    function setTreasury(address treasury_) external onlyRole(OWNER_ROLE) {
+        treasury = treasury_;
+        emit TreasurySet(treasury_);
     }
 
     /// @notice Reverts with AccessControlUnauthorizedAccount if `account` lacks `role`.

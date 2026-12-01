@@ -18,7 +18,7 @@ On-chain role: `UNDERWRITING_CURATOR_ROLE` on `ProtocolRoles`.
    - `vaultName`: display name
    - `vaultManager_`: the Curator wallet (you) or a delegated Curator address
    - `bufferRatioBps`: typically 2000 (20%) for pilot
-   - `managementFeeBps`: typically 50 (0.5% annualized) for pilot
+   - `managementFeeBps`: typically 50 (0.5% annualized) for pilot. From the next contract generation this fee goes to the protocol treasury by itself; what the Syndicate earns is the underwriting fee, sent to the vault's Syndicate with every premium
 2. Sign the `VaultFactory.createVault(...)` transaction from your Safe.
 3. Once mined, copy the returned vault address from the tx receipt.
 4. Tell the cedant to paste the address into the `VaultProvisioningRecorder` panel on `/app/cedant/onboard` (Step 3), which calls `/api/cedant/[id]/provision-vault` and persists `cedant_profiles.primary_vault_address`.

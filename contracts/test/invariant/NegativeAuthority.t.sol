@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test, console2} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
 
 import {ProtocolRoles} from "../../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../../src/ComplianceRegistry.sol";
@@ -170,6 +171,18 @@ contract NegativeAuthorityTest is Test {
         _registerCompliance();
         _registerAllocatorAndOracle();
         _registerDistributorAndAssessor();
+        _registerRoles();
+    }
+
+    /// @dev Where the protocol's fees go is governance's to say, and nobody else's.
+    function _registerRoles() internal {
+        _add(
+            "roles.setTreasury",
+            address(roles),
+            abi.encodeCall(roles.setTreasury, (address(1))),
+            IAccessControl.AccessControlUnauthorizedAccount.selector,
+            roles.OWNER_ROLE()
+        );
     }
 
     function _registerVault() internal {

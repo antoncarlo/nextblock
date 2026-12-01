@@ -25,8 +25,12 @@ interface IVaultRegistry {
 ///         according to a documented, parametric split:
 ///           - LP quota        -> forwarded atomically to the portfolio's vault
 ///                                (enters UPR, earned over the coverage window)
-///           - protocol fee    -> accrued here, claimable by OWNER_ROLE (pull pattern)
-///           - underwriting fee-> accrued here, claimable by OWNER_ROLE (pull pattern)
+///           - protocol fee    -> sent at once to the protocol treasury
+///           - underwriting fee-> sent at once to the Syndicate of the portfolio's
+///                                vault; not charged when the vault has none
+///         A fee that cannot be sent (no treasury named, or a recipient that
+///         cannot receive) is kept here and collected by OWNER_ROLE, so a
+///         premium is never refused because of where its fee was going.
 ///         Single-vault-per-portfolio for MVP; the portfolioVault mapping is the
 ///         extension point for multi-vault splits (Phase 6 VaultAllocator).
 ///         A portfolio is bound only to a vault the factory created, and only by
@@ -34,7 +38,8 @@ interface IVaultRegistry {
 ///         one that may move a binding, while no premium has been paid.
 /// @dev Conservation invariant: gross == lpQuota + protocolFee + underwritingFee
 ///      for every receipt, and address(this) USDC balance always equals
-///      accruedProtocolFees + accruedUnderwritingFees (LP quota never parks here).
+///      accruedProtocolFees + accruedUnderwritingFees: what could not be sent,
+///      and nothing else (LP quota never parks here).
 ///      Fee rounding is UP (protocol liability convention); rounding dust therefore
 ///      reduces the LP quota, never inflates it. No claim settlement, NAV oracle
 ///      or AI assessor logic lives here.
@@ -91,10 +96,14 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Per-portfolio premium split accounting.
     mapping(uint256 => PremiumAccounting) public premiumAccounting;
 
-    /// @notice Protocol fees accrued and not yet claimed.
+    /// @notice Protocol fees held here because they could not be sent, not yet collected.
     uint256 public accruedProtocolFees;
-    /// @notice Underwriting fees accrued and not yet claimed.
+    /// @notice Underwriting fees held here because they could not be sent, not yet collected.
     uint256 public accruedUnderwritingFees;
+    /// @notice Lifetime protocol fees sent to the treasury as premiums arrived.
+    uint256 public totalProtocolFeesPaid;
+    /// @notice Lifetime underwriting fees sent to Syndicates as premiums arrived.
+    uint256 public totalUnderwritingFeesPaid;
     /// @notice Lifetime gross premium received.
     uint256 public totalGrossReceived;
 
@@ -115,6 +124,10 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     event PremiumSplitUpdated(uint256 protocolFeeBps, uint256 underwritingFeeBps);
     /// @notice Emitted when a portfolio is bound to its funded vault.
     event PortfolioVaultSet(uint256 indexed portfolioId, address indexed vault);
+    /// @notice Emitted when the protocol fee of a premium is sent to the treasury.
+    event ProtocolFeePaid(uint256 indexed portfolioId, address indexed treasury, uint256 amount);
+    /// @notice Emitted when the underwriting fee of a premium is sent to the vault's Syndicate.
+    event UnderwritingFeePaid(uint256 indexed portfolioId, address indexed syndicate, uint256 amount);
     /// @notice Emitted when governance names the factory whose vaults may be bound.
     event VaultFactorySet(address indexed vaultFactory);
 
@@ -264,11 +277,11 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         // LP quota so the caller can never gain from rounding. For dust-sized
         // premiums the fees are capped sequentially at the remaining gross, so
         // the split can never underflow (fees may consume 100% of a dust premium).
-        (uint256 lpQuota, uint256 protocolFee, uint256 underwritingFee) = _split(grossAmount);
-
-        // Accrue fees (pull pattern).
-        accruedProtocolFees += protocolFee;
-        accruedUnderwritingFees += underwritingFee;
+        // The underwriting fee pays whoever underwrites: the Syndicate of the
+        // vault. A vault with none has nobody to pay, so none is charged and
+        // that part of the premium goes to the providers with the rest.
+        address syndicate = _underwriterOf(vault);
+        (uint256 lpQuota, uint256 protocolFee, uint256 underwritingFee) = _split(grossAmount, syndicate != address(0));
 
         // Book per-portfolio accounting.
         PremiumAccounting storage acc = premiumAccounting[portfolioId];
@@ -281,6 +294,11 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         emit ProtocolFeeAccrued(portfolioId, protocolFee);
         emit UnderwritingFeeAccrued(portfolioId, underwritingFee);
 
+        // Each fee leaves at once for whoever it belongs to. One that cannot be
+        // sent is kept here instead: the premium still goes through.
+        _payProtocolFee(portfolioId, protocolFee);
+        _payUnderwritingFee(portfolioId, syndicate, underwritingFee);
+
         // Forward the LP quota to the vault (enters UPR there).
         if (lpQuota > 0) {
             usdc.forceApprove(vault, lpQuota);
@@ -289,9 +307,12 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         }
     }
 
-    // --- Fee Claims (pull pattern) ---
+    // --- Fees that could not be sent ---
 
-    /// @notice Transfer accrued protocol fees to `recipient`. Only OWNER_ROLE.
+    /// @notice Transfer the protocol fees held here to `recipient`. Only OWNER_ROLE.
+    /// @dev Fees are sent to the treasury as premiums arrive. What is held here is
+    ///      what could not be: no treasury was named, or it could not receive.
+    /// @param recipient The address that receives them
     function claimProtocolFees(address recipient) external onlyProtocolRole(OWNER_ROLE) nonReentrant {
         if (recipient == address(0)) revert PremiumDistributor__InvalidParams();
         uint256 amount = accruedProtocolFees;
@@ -301,7 +322,9 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         emit ProtocolFeesClaimed(recipient, amount);
     }
 
-    /// @notice Transfer accrued underwriting fees to `recipient`. Only OWNER_ROLE.
+    /// @notice Transfer the underwriting fees held here to `recipient`. Only OWNER_ROLE.
+    /// @dev Held here only when the Syndicate they were meant for could not receive them.
+    /// @param recipient The address that receives them
     function claimUnderwritingFees(address recipient) external onlyProtocolRole(OWNER_ROLE) nonReentrant {
         if (recipient == address(0)) revert PremiumDistributor__InvalidParams();
         uint256 amount = accruedUnderwritingFees;
@@ -318,19 +341,88 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         return premiumAccounting[portfolioId];
     }
 
-    /// @notice Preview the split for a gross amount under the current configuration.
+    /// @notice Preview the split for a gross amount under the current configuration,
+    ///         for a vault that has a Syndicate.
+    /// @param grossAmount Gross premium in USDC (6 decimals)
+    /// @return lpQuota What would be forwarded to the vault
+    /// @return protocolFee What would go to the protocol treasury
+    /// @return underwritingFee What would go to the Syndicate of the vault
     function previewSplit(uint256 grossAmount)
         external
         view
         returns (uint256 lpQuota, uint256 protocolFee, uint256 underwritingFee)
     {
-        return _split(grossAmount);
+        return _split(grossAmount, true);
+    }
+
+    /// @notice Preview the split a premium of this portfolio would have: with no
+    ///         underwriting fee when the vault it is bound to has no Syndicate.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @param grossAmount Gross premium in USDC (6 decimals)
+    /// @return lpQuota What would be forwarded to the vault
+    /// @return protocolFee What would go to the protocol treasury
+    /// @return underwritingFee What would go to the Syndicate of the vault
+    /// @return syndicate Who would receive the underwriting fee; zero when none is charged
+    function previewPortfolioSplit(uint256 portfolioId, uint256 grossAmount)
+        external
+        view
+        returns (uint256 lpQuota, uint256 protocolFee, uint256 underwritingFee, address syndicate)
+    {
+        address vault = portfolioVault[portfolioId];
+        if (vault == address(0)) revert PremiumDistributor__VaultNotSet(portfolioId);
+        syndicate = _underwriterOf(vault);
+        (lpQuota, protocolFee, underwritingFee) = _split(grossAmount, syndicate != address(0));
+    }
+
+    /// @dev Who underwrites for a vault: the Syndicate it names, while that
+    ///      address still holds the curator role. Zero when there is none.
+    function _underwriterOf(address vault) internal view returns (address syndicate) {
+        syndicate = InsuranceVault(vault).vaultManager();
+        if (syndicate != address(0) && !protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, syndicate)) {
+            syndicate = address(0);
+        }
+    }
+
+    /// @dev Sends the protocol fee to the treasury, or keeps it here.
+    function _payProtocolFee(uint256 portfolioId, uint256 amount) internal {
+        if (amount == 0) return;
+        address treasury = protocolRoles.treasury();
+        if (treasury != address(0) && _trySend(treasury, amount)) {
+            totalProtocolFeesPaid += amount;
+            emit ProtocolFeePaid(portfolioId, treasury, amount);
+        } else {
+            accruedProtocolFees += amount;
+        }
+    }
+
+    /// @dev Sends the underwriting fee to the Syndicate, or keeps it here.
+    function _payUnderwritingFee(uint256 portfolioId, address syndicate, uint256 amount) internal {
+        if (amount == 0) return;
+        if (_trySend(syndicate, amount)) {
+            totalUnderwritingFeesPaid += amount;
+            emit UnderwritingFeePaid(portfolioId, syndicate, amount);
+        } else {
+            accruedUnderwritingFees += amount;
+        }
+    }
+
+    /// @dev A transfer that reports failure instead of reverting. The premium must
+    ///      go through whether or not a fee recipient can receive: USDC can refuse
+    ///      an address, and a refused fee is no reason to refuse the cedant.
+    function _trySend(address to, uint256 amount) internal returns (bool sent) {
+        // The call is to the settlement asset, fixed at construction; its outcome is
+        // read below and decides where the amount is recorded.
+        // slither-disable-next-line low-level-calls
+        (bool ok, bytes memory ret) = address(usdc).call(abi.encodeCall(IERC20.transfer, (to, amount)));
+        sent = ok && (ret.length == 0 || (ret.length == 32 && abi.decode(ret, (bool))));
     }
 
     /// @dev Fee-first split with sequential capping: protocol fee first, then
     ///      underwriting fee on the remainder cap, then LP quota. Guarantees
     ///      lpQuota + protocolFee + underwritingFee == grossAmount for any input.
-    function _split(uint256 grossAmount)
+    ///      With no underwriter the underwriting fee is zero and its part stays
+    ///      in the LP quota.
+    function _split(uint256 grossAmount, bool hasUnderwriter)
         internal
         view
         returns (uint256 lpQuota, uint256 protocolFee, uint256 underwritingFee)
@@ -339,8 +431,10 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         if (protocolFee > grossAmount) protocolFee = grossAmount;
 
         uint256 remaining = grossAmount - protocolFee;
-        underwritingFee = Math.mulDiv(grossAmount, underwritingFeeBps, BASIS_POINTS, Math.Rounding.Ceil);
-        if (underwritingFee > remaining) underwritingFee = remaining;
+        if (hasUnderwriter) {
+            underwritingFee = Math.mulDiv(grossAmount, underwritingFeeBps, BASIS_POINTS, Math.Rounding.Ceil);
+            if (underwritingFee > remaining) underwritingFee = remaining;
+        }
 
         lpQuota = remaining - underwritingFee;
     }

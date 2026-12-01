@@ -97,7 +97,10 @@ PROTOCOL_ROLES=<roles> TIMELOCK_ADDRESS=<timelock> RENOUNCE_DEPLOYER=true \
   --sender <deployer>
 ```
 The script asserts the timelock already holds OWNER_ROLE and
-DEFAULT_ADMIN_ROLE before renouncing. Only after the simulation is reviewed
+DEFAULT_ADMIN_ROLE before renouncing. From the next contract generation it
+also asserts that the protocol treasury is named and is not the retiring key:
+phase 1 names the Safe, and a key that has renounced answers to nobody for
+the fees it would go on receiving. Only after the simulation is reviewed
 may an authorized broadcast be considered. After execution, the deployer
 must show `false` for OWNER_ROLE and DEFAULT_ADMIN_ROLE in
 `GovernanceCheck`, and a post-handover rehearsal (one more timelocked op)

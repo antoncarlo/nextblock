@@ -155,6 +155,8 @@ CM="$("$CAST" call "$VAULT" "claimManager()(address)" --rpc-url "$RPC")"
 if [ "$CM" != "0x0000000000000000000000000000000000000000" ]; then ok "the vault has a claim manager bound ($CM)"; else die "the vault has no claim manager"; fi
 eq "the premium route sends premium only to this factory's vaults" \
    "$(lcase "$("$CAST" call "$DISTRIBUTOR" "vaultFactory()(address)" --rpc-url "$RPC")")" "$(lcase "$FACTORY")"
+eq "fees go to the configured owner until governance names the Safe" \
+   "$(lcase "$("$CAST" call "$ROLES" "treasury()(address)" --rpc-url "$RPC")")" "$(lcase "$OWNER")"
 eq "the redemption queue is an approved venue" \
    "$("$CAST" call "$COMPLIANCE" "approvedVenue(address)(bool)" "$QUEUE" --rpc-url "$RPC")" true
 eq "the vault serves its redemption queue first" \
@@ -182,6 +184,8 @@ fi
 TL="$(jget protocolTimelock)"
 if [ -n "$TL" ]; then ok "phase 1 recorded protocolTimelock $TL in the deployment record"; else die "protocolTimelock was not recorded"; fi
 eq "phase 1 recorded the Safe" "$(jget safe)" "$SAFE"
+eq "phase 1 named the Safe as the treasury the fees go to" \
+   "$(lcase "$("$CAST" call "$ROLES" "treasury()(address)" --rpc-url "$RPC")")" "$(lcase "$SAFE")"
 eq "timelock holds OWNER_ROLE"         "$(has "$(role OWNER_ROLE)" "$TL")" true
 eq "timelock holds DEFAULT_ADMIN_ROLE" "$(has $ZERO32 "$TL")" true
 eq "deployer still holds OWNER_ROLE (phase 2 is pending)" "$(has "$(role OWNER_ROLE)" $DEPLOYER)" true

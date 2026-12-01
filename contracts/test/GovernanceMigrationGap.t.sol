@@ -185,6 +185,42 @@ contract GovernanceMigrationGapTest is Test {
         assertTrue(roles.hasRole(ownerRole, address(timelock)), "the timelock still governs");
     }
 
+    /// @notice Phase 2 refuses while the protocol's fees would still go to the key
+    ///         that is about to give up governance, or to nobody.
+    /// @dev The deployment names its owner as treasury, which is the deploy key
+    ///      until phase 1 names the Safe. A key that has renounced answers to
+    ///      nobody for what it receives, so the migration must not complete
+    ///      before the treasury is somebody else.
+    function test_phaseTwoRefusesWhileTheTreasuryIsTheRetiringKey() public {
+        bytes32 ownerRole = roles.OWNER_ROLE();
+        bytes32 adminRole = roles.DEFAULT_ADMIN_ROLE();
+        vm.startPrank(address(timelock));
+        roles.grantRole(ownerRole, deployer);
+        roles.grantRole(adminRole, deployer);
+        vm.stopPrank();
+        _completeStageA();
+        bytes32 rehearsalId = _rehearseATimelockOperation();
+        GovernanceMigration migration = new GovernanceMigration();
+
+        vm.prank(address(timelock));
+        roles.setTreasury(deployer);
+        vm.expectRevert(bytes("the treasury is still the retiring key"));
+        migration.runPhaseTwoWithConfig(address(roles), address(timelock), deployer, rehearsalId);
+
+        vm.prank(address(timelock));
+        roles.setTreasury(address(0));
+        vm.expectRevert(bytes("no treasury named"));
+        migration.runPhaseTwoWithConfig(address(roles), address(timelock), deployer, rehearsalId);
+        assertTrue(roles.hasRole(ownerRole, deployer), "nothing renounced");
+
+        // With the Safe named, and everything else in place, it completes.
+        vm.prank(address(timelock));
+        roles.setTreasury(safe);
+        migration.runPhaseTwoWithConfig(address(roles), address(timelock), deployer, rehearsalId);
+        assertFalse(roles.hasRole(ownerRole, deployer), "OWNER_ROLE renounced");
+        assertEq(roles.treasury(), safe, "fees go to the Safe");
+    }
+
     // --- Helpers ---
 
     /// @dev Replays `script/GovernanceMigration.s.sol` phase 1 then phase 2.
@@ -198,6 +234,8 @@ contract GovernanceMigrationGapTest is Test {
         timelock = new ProtocolTimelock(MIN_DELAY, proposers, executors, address(0));
         roles.grantRole(roles.OWNER_ROLE(), address(timelock));
         roles.grantRole(roles.DEFAULT_ADMIN_ROLE(), address(timelock));
+        // Phase 1 also names the Safe as the treasury: fees no longer go to the deploy key.
+        roles.setTreasury(safe);
 
         // Phase 2, the step the script calls IRREVERSIBLE.
         roles.renounceRole(roles.OWNER_ROLE(), deployer);

@@ -10,6 +10,7 @@ import {AIAssessor} from "../src/AIAssessor.sol";
 import {BordereauOracle} from "../src/BordereauOracle.sol";
 import {NextBlockLens} from "../src/NextBlockLens.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
+import {PremiumDistributor} from "../src/PremiumDistributor.sol";
 
 /// @title DemoFlowTest
 /// @notice Phase 12 suite: the end-to-end demo must complete with exact USDC
@@ -38,12 +39,17 @@ contract DemoFlowTest is Test {
         // Fresh stack: total supply is exactly what the demo minted.
         assertEq(usdc.totalSupply(), demo.LP_CAPITAL() + demo.PREMIUM());
 
-        // Actor ends with exactly the claim payout.
-        assertEq(usdc.balanceOf(actor), demo.CLAIM_AMOUNT());
+        // The demo's one key is the claimant, the treasury and the Syndicate of
+        // the vault: it ends with the claim payout and the two fees of the premium.
+        PremiumDistributor.PremiumAccounting memory pm = demo.distributor().getPremiumAccounting(demo.pid());
+        uint256 fees = pm.protocolFees + pm.underwritingFees;
+        assertGt(pm.protocolFees, 0, "a protocol fee was charged");
+        assertGt(pm.underwritingFees, 0, "an underwriting fee was charged");
+        assertEq(usdc.balanceOf(actor), demo.CLAIM_AMOUNT() + fees);
 
-        // Distributor holds exactly the accrued fees; vault holds the rest.
-        uint256 fees = demo.distributor().accruedProtocolFees() + demo.distributor().accruedUnderwritingFees();
-        assertEq(usdc.balanceOf(address(demo.distributor())), fees);
+        // Nothing waits in the distributor; the vault holds the rest.
+        assertEq(usdc.balanceOf(address(demo.distributor())), 0);
+        assertEq(demo.distributor().accruedProtocolFees() + demo.distributor().accruedUnderwritingFees(), 0);
         assertEq(
             usdc.balanceOf(address(demo.vault())), demo.LP_CAPITAL() + (demo.PREMIUM() - fees) - demo.CLAIM_AMOUNT()
         );

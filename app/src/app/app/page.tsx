@@ -313,7 +313,7 @@ function SyndicateManagerView() {
       <Hero
         label="Syndicate Portal"
         title={`Welcome back, ${userName}`}
-        subtitle="Deploy and manage reinsurance vaults, decide which ceded portfolios they back, and earn management fees."
+        subtitle="Deploy and manage reinsurance vaults, decide which ceded portfolios they back, and earn the underwriting fee on the premium they take."
         stats={[]}
         ctas={[
           { label: "My Dashboard", href: "/app/syndicates/dashboard", primary: true },
