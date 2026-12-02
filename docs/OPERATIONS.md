@@ -153,6 +153,20 @@ venue's own. `needsSync(vault, venue)` answers whether the call is due. The
 deploy scripts of the redemption queue and of the lending market already make
 the call for the venue they approve.
 
+### Paying the premium of days already covered
+
+The part of a premium that pays for days of cover already gone is set aside in
+`PastPremiumPool` and paid in USDC to who held the vault's shares on those days.
+Nobody operates the pool. A payment is started by anyone, with
+`pay(id, holder)` or `payMany(id, holders)`, and the money goes to the holder.
+
+The workflow `past-premium-keeper` starts them once a day: it asks the subgraph
+for every address that ever held shares (entity `ShareHolder`) and runs
+`script/PastPremiumKeeper.s.sol`. It does nothing until the repository variables
+`PAST_PREMIUM_POOL_ADDRESS` and `PROTOCOL_SUBGRAPH_URL` are set, which is done
+once, after the generation that has the pool is deployed and the subgraph points
+at it. An address the Sentinel has blocked is passed over and its part waits.
+
 Shares waiting in the redemption queue keep counting for the investor who
 lodged them until the epoch is settled and they are burned. For this the queue
 keeps one open request per investor: someone with a settled request not yet

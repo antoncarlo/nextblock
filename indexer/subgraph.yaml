@@ -415,6 +415,7 @@ templates:
         - Vault
         - VaultDeposit
         - VaultWithdrawal
+        - ShareHolder
         - Claim
         - Portfolio
         - ProtocolEvent
@@ -444,4 +445,6 @@ templates:
           handler: handlePortfolioUnderwritten
         - event: SyndicateAssigned(indexed address,indexed address)
           handler: handleSyndicateAssigned
+        - event: Transfer(indexed address,indexed address,uint256)
+          handler: handleShareTransfer
       file: ./src/insurance-vault.ts
