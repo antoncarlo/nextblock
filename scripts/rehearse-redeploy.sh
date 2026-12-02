@@ -163,6 +163,10 @@ eq "and so will every vault the factory creates" \
 POOL="$(jget pastPremiumPool)"
 eq "a premium for days already covered is set aside in the pool of this deployment" \
    "$(lcase "$("$CAST" call "$DISTRIBUTOR" "pastPremiumPool()(address)" --rpc-url "$RPC")")" "$(lcase "$POOL")"
+eq "premium still owed is taken out of claims: the distributor names the ClaimManager" \
+   "$(lcase "$("$CAST" call "$DISTRIBUTOR" "claimManager()(address)" --rpc-url "$RPC")")" "$(lcase "$(jget claimManager)")"
+eq "and the ClaimManager names the distributor" \
+   "$(lcase "$("$CAST" call "$(jget claimManager)" "premiumDistributor()(address)" --rpc-url "$RPC")")" "$(lcase "$DISTRIBUTOR")"
 eq "which pays by the ledger the vaults report to" \
    "$(lcase "$("$CAST" call "$POOL" "ledger()(address)" --rpc-url "$RPC")")" "$(lcase "$LEDGER")"
 eq "the seed vault is shared, and knows what a dedicated vault is" \

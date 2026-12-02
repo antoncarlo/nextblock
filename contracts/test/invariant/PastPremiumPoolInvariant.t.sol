@@ -14,6 +14,7 @@ import {PortfolioRegistry} from "../../src/PortfolioRegistry.sol";
 import {PremiumDistributor} from "../../src/PremiumDistributor.sol";
 import {VaultAllocator} from "../../src/VaultAllocator.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
+import {ClaimManager} from "../../src/ClaimManager.sol";
 
 /// @title PastPremiumPoolHandler
 /// @author Anton Carlo Santoro
@@ -36,6 +37,11 @@ contract PastPremiumPoolHandler is Test {
     uint256 public portfolioId;
     uint256 public coverEnd;
     address[] public lps;
+
+    /// @dev Every invariant asks the pool about every amount set aside and every
+    ///      investor, after every action: past this many, premiums and claims
+    ///      stop, so that a run stays a matter of seconds.
+    uint256 public constant MAX_SET_ASIDES = 10;
 
     // --- What was reached ---
     uint256 public premiums;
@@ -60,6 +66,17 @@ contract PastPremiumPoolHandler is Test {
     uint256 public paidWhileBlocked;
     /// @dev A premium after which the vault's value was not what it was before.
     uint256 public jumps;
+
+    // --- Claims ---
+    ClaimManager public claims;
+    address public committee;
+    uint256 public claimsPaid;
+    uint256 public claimsWithSomethingKept;
+    uint256 public claimsKeptWhole;
+    /// @dev A claim that paid the cedant anything but the claim less what it owed.
+    uint256 public claimsMispaid;
+    /// @dev A claim after which what the cedant owed had not fallen by what was kept.
+    uint256 public offsetsNotBooked;
 
     constructor(
         InsuranceVault vault_,
@@ -88,6 +105,50 @@ contract PastPremiumPoolHandler is Test {
         keeper = keeper_;
         portfolioId = portfolioId_;
         coverEnd = coverEnd_;
+    }
+
+    /// @dev Set once by the test: who decides claims.
+    function setClaims(ClaimManager claims_, address committee_) external {
+        claims = claims_;
+        committee = committee_;
+    }
+
+    /// @dev The cedant files a claim for a loss now, the committee approves it
+    ///      and it is paid. A claim the vault cannot reserve is rejected, so that
+    ///      none is left holding the exits.
+    function payClaim(uint256 amount) external {
+        if (pool.setAsideCount() >= MAX_SET_ASIDES) return;
+        amount = bound(amount, 1e6, 20_000e6);
+        vm.prank(cedant);
+        try claims.submitClaim(
+            address(vault),
+            portfolioId,
+            amount,
+            ClaimManager.ClaimType.PARAMETRIC,
+            keccak256("e"),
+            uint64(block.timestamp)
+        ) returns (
+            uint256 claimId
+        ) {
+            skip(claims.PARAMETRIC_CHALLENGE_WINDOW() + 1);
+            vm.startPrank(committee);
+            try claims.approveClaim(claimId, amount) {}
+            catch {
+                claims.rejectClaim(claimId, "not reservable");
+                vm.stopPrank();
+                return;
+            }
+            vm.stopPrank();
+            uint256 owed = distributor.premiumOwed(portfolioId);
+            uint256 kept = owed < amount ? owed : amount;
+            uint256 before = usdc.balanceOf(cedant);
+            claims.executeClaim(claimId);
+            if (usdc.balanceOf(cedant) - before != amount - kept) claimsMispaid++;
+            if (distributor.premiumOwed(portfolioId) != owed - kept) offsetsNotBooked++;
+            claimsPaid++;
+            if (kept != 0) claimsWithSomethingKept++;
+            if (kept == amount) claimsKeptWhole++;
+        } catch {}
     }
 
     function lpCount() external view returns (uint256) {
@@ -156,6 +217,7 @@ contract PastPremiumPoolHandler is Test {
     /// @dev The cedant pays. Before the end part of it is for days gone; after
     ///      the end all of it is. The vault's value must not move either way.
     function payPremium(uint256 gross) external {
+        if (pool.setAsideCount() >= MAX_SET_ASIDES) return;
         gross = bound(gross, 1e6, 300_000e6);
         uint256 count = pool.setAsideCount();
         uint256 assetsBefore = vault.totalAssets();
@@ -251,6 +313,7 @@ contract PastPremiumPoolInvariantTest is StdInvariant, Test {
     address internal keeper = makeAddr("keeper");
     address internal company = makeAddr("company");
     address internal kycOperator = makeAddr("kycOperator");
+    address internal committee = makeAddr("committee");
     DeployRedemptionQueue internal deploy;
     DeployStack internal stack;
     ComplianceRegistry internal compliance;
@@ -267,7 +330,7 @@ contract PastPremiumPoolInvariantTest is StdInvariant, Test {
                 owner: governance,
                 curator: syndicate,
                 sentinel: sentinel,
-                committee: makeAddr("committee"),
+                committee: committee,
                 allocatorBot: keeper,
                 oracleNode: makeAddr("oracleNode"),
                 cedant: company,
@@ -302,7 +365,12 @@ contract PastPremiumPoolInvariantTest is StdInvariant, Test {
 
         handler = new PastPremiumPoolHandler(vault, deploy.queue(), pool, distributor, compliance, usdc, lps);
         handler.setCover(company, sentinel, keeper, id, coverEnd);
-        bytes4[] memory selectors = new bytes4[](11);
+        ClaimManager claimManager = stack.claimManager();
+        handler.setClaims(claimManager, committee);
+        vm.prank(governance);
+        claimManager.setParametricEligible(id, true);
+        bytes4[] memory selectors = new bytes4[](12);
+        selectors[11] = handler.payClaim.selector;
         selectors[0] = handler.pass.selector;
         selectors[1] = handler.deposit.selector;
         selectors[2] = handler.exit.selector;
@@ -418,6 +486,16 @@ contract PastPremiumPoolInvariantTest is StdInvariant, Test {
         assertEq(handler.jumps(), 0);
     }
 
+    /// @notice A cedant is paid a claim less the premium it owes, never more;
+    ///         what is kept is booked as premium received; the ClaimManager
+    ///         holds nothing.
+    function invariant_aClaimIsPaidLessWhatIsOwed() public view {
+        assertEq(handler.claimsMispaid(), 0);
+        assertEq(handler.offsetsNotBooked(), 0);
+        assertEq(usdc.balanceOf(address(stack.claimManager())), 0);
+        assertLe(distributor.premiumOffset(handler.portfolioId()), 120_000e6);
+    }
+
     /// @notice The distributor keeps only fees it could not send.
     function invariant_nothingParksInTheDistributor() public view {
         assertEq(
@@ -433,6 +511,7 @@ contract PastPremiumPoolInvariantTest is StdInvariant, Test {
         handler.pass(40 days);
         handler.pass(40 days);
         handler.transfer(0, 2, 50_000e18);
+        handler.payClaim(15_000e6);
         handler.payPremium(60_000e6);
         handler.setBlocked(1, true);
         handler.pay(0, 1, 3);
@@ -448,6 +527,8 @@ contract PastPremiumPoolInvariantTest is StdInvariant, Test {
         handler.payEverybody(1);
         handler.payEverybody(0);
 
+        assertEq(handler.claimsPaid(), 1);
+        assertEq(handler.claimsKeptWhole(), 1);
         assertEq(handler.premiums(), 2);
         assertEq(handler.premiumsWithAPastPart(), 2);
         assertEq(handler.premiumsAfterTheEnd(), 1);
@@ -463,5 +544,6 @@ contract PastPremiumPoolInvariantTest is StdInvariant, Test {
         invariant_whatIsOwedIsThere();
         invariant_paymentsGoWhereTheyAreOwed();
         invariant_nothingParksInTheDistributor();
+        invariant_aClaimIsPaidLessWhatIsOwed();
     }
 }

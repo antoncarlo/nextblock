@@ -3,6 +3,44 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: a claim is paid less the premium its cedant still owes]
+
+### Changed
+- **`ClaimManager.executeClaim` (BREAKING behaviour):** a cedant that still owes premium on the
+  portfolio is paid the claim less what it owes. The part kept leaves the reserve of the claim all the
+  same: the vault sends it to the `PremiumDistributor`, which treats it as premium received (same
+  fees, same division by days, counted in `premiumAccounting.gross`). The claim is PAID in full as
+  far as the reserve, the receipt and `ClaimPaid` go; the new event
+  `ClaimOffsetAgainstPremium(claimId, portfolioId, offset, paid)` says how much went where.
+  `InsuranceVault` is unchanged: the ClaimManager still holds no funds.
+- When the vault can take no premium for days to come (the cover has ended, the portfolio is not on
+  risk, or the claims have used up the line) the whole LP quota of the amount kept is set aside for
+  who held the shares so far. When there is nobody to pay either, nothing is kept and the claim is
+  paid whole.
+
+### Added
+- `PremiumDistributor`: `premiumOwed(id)` (ceded premium less gross received, never below zero),
+  `isUnsettled(id)` (cover ended and premium still owed), `claimOffset(id, claimAmount)`,
+  `receiveClaimOffset(id, amount)` (only the ClaimManager; the money must already be there),
+  `premiumOffset(id)`, `claimManager`, `setClaimManager` (OWNER_ROLE), events `ClaimManagerSet`,
+  `PremiumOffsetAgainstClaim`.
+- `ClaimManager`: `premiumDistributor`, `setPremiumDistributor` (OWNER_ROLE), event
+  `PremiumDistributorSet`. Until it is set a claim is paid whole, as before.
+- Deployment: `DeployStack` makes the two contracts name each other; `SanityCheck` and the redeploy
+  rehearsal verify it. Subgraph: `Claim.premiumOffset`.
+
+### Known limits
+- `premiumOwed` is measured against `cededPremium`, the premium the cedant declared on submission:
+  no schedule of instalments exists on-chain, so the whole unpaid amount counts as owed from the
+  first day of cover.
+- If the vault's list of portfolios with premium is full (64), an offset with a part for days to come
+  cannot enter it and the claim cannot be executed until the list has room.
+- The offset must also be written in the contract with the cedant: the code applies it by itself.
+
+### Tests
+- `test/ClaimOffset.t.sol` (9, with fuzz), a claims action and one invariant more in
+  `test/invariant/PastPremiumPoolInvariant.t.sol`. 15 mutations of the new code, all caught.
+
 ## [Generation 3: a premium is paid to who held the shares on the days it pays for]
 
 ### Changed

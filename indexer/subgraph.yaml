@@ -178,6 +178,8 @@ dataSources:
           handler: handleClaimRejected
         - event: ClaimPaid(indexed uint256,indexed address,uint256,uint256)
           handler: handleClaimPaid
+        - event: ClaimOffsetAgainstPremium(indexed uint256,indexed uint256,uint256,uint256)
+          handler: handleClaimOffsetAgainstPremium
       file: ./src/claim-manager.ts
 
   - kind: ethereum

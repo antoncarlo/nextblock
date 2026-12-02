@@ -188,6 +188,8 @@ type Claim @entity {
   "meaningful only after a dispute resolution"
   disputeUpheld: Boolean!
   approvedAmount: BigInt
+  "the part of the paid claim kept as premium the cedant still owed; null when nothing was kept"
+  premiumOffset: BigInt
   paidAmount: BigInt
   paidTo: Bytes
   receiptId: BigInt

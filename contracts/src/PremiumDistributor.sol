@@ -116,6 +116,13 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Per portfolio, the part of the LP quota set aside for days already covered.
     mapping(uint256 => uint256) public pastPremium;
 
+    /// @notice The only address that pays premium out of a claim: the ClaimManager.
+    ///         Set by OWNER_ROLE. Until it is set no claim is offset.
+    address public claimManager;
+
+    /// @notice Per portfolio, the premium that was paid out of its claims.
+    mapping(uint256 => uint256) public premiumOffset;
+
     // --- Accounting ---
     struct PremiumAccounting {
         uint256 gross; // total premium received for the portfolio
@@ -163,6 +170,10 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     event VaultFactorySet(address indexed vaultFactory);
     /// @notice Emitted when governance names the pool for the premium of days already covered.
     event PastPremiumPoolSet(address indexed pool);
+    /// @notice Emitted when governance names the ClaimManager.
+    event ClaimManagerSet(address indexed claimManager);
+    /// @notice Emitted when premium still owed is taken out of a claim of the portfolio.
+    event PremiumOffsetAgainstClaim(uint256 indexed portfolioId, address indexed vault, uint256 amount);
     /// @notice Emitted when part of a premium is set aside for who held the vault's
     ///         shares from `from` to `to`, under `poolId` in the PastPremiumPool.
     event PastPremiumSetAside(
@@ -201,6 +212,10 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     error PremiumDistributor__NotDedicatedCedant(uint256 portfolioId, address vault, address cedant);
     /// @notice Only the company a vault is dedicated to pays premium into it.
     error PremiumDistributor__NotDedicatedPayer(address caller, address vault);
+    /// @notice Only the ClaimManager pays premium out of a claim.
+    error PremiumDistributor__NotClaimManager(address caller);
+    /// @notice The amount is not here, or is not one `claimOffset` would have answered.
+    error PremiumDistributor__OffsetRefused(uint256 portfolioId, uint256 amount);
 
     // --- Modifiers ---
     /// @dev Reverts unless msg.sender holds `role` in the central ProtocolRoles manager.
@@ -262,6 +277,15 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         if (pool == address(0)) revert PremiumDistributor__InvalidParams();
         pastPremiumPool = IPastPremiumPool(pool);
         emit PastPremiumPoolSet(pool);
+    }
+
+    /// @notice Name the ClaimManager, the only address that pays premium out of
+    ///         a claim. Only OWNER_ROLE.
+    /// @param claimManager_ The ClaimManager of this deployment
+    function setClaimManager(address claimManager_) external onlyProtocolRole(OWNER_ROLE) {
+        if (claimManager_ == address(0)) revert PremiumDistributor__InvalidParams();
+        claimManager = claimManager_;
+        emit ClaimManagerSet(claimManager_);
     }
 
     /// @notice Bind a portfolio to the vault that will receive its LP quota.
@@ -383,6 +407,110 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         _forwardLpQuota(vault, portfolioId, lpQuota, pf.inceptionTime, pf.expiryTime);
     }
 
+    // --- Premium paid out of a claim ---
+
+    /// @notice Take premium the cedant still owes out of a claim it is being
+    ///         paid. Only the ClaimManager, after the vault has sent `amount`
+    ///         here out of the reserve of the claim.
+    /// @dev The amount is premium like any other: the same fees, the same
+    ///      division by days. Nothing is pulled: the money must already be here,
+    ///      over and above the fees held (checked once it has been passed on:
+    ///      the fees held must still be here), and must be an amount
+    ///      `claimOffset` answers now. No role of the cedant is asked for: it is not paying,
+    ///      it is being paid less.
+    /// @param portfolioId The portfolio of the claim
+    /// @param amount USDC the vault sent here (6 decimals)
+    function receiveClaimOffset(uint256 portfolioId, uint256 amount) external nonReentrant {
+        if (msg.sender != claimManager) revert PremiumDistributor__NotClaimManager(msg.sender);
+        address vault = portfolioVault[portfolioId];
+        (uint256 past, uint256 from, uint256 to, bool routable) = _offsetRoute(vault, portfolioId, amount);
+        if (amount == 0 || !routable || amount > premiumOwed(portfolioId)) {
+            revert PremiumDistributor__OffsetRefused(portfolioId, amount);
+        }
+        emit PremiumReceived(portfolioId, vault, amount);
+        emit PremiumOffsetAgainstClaim(portfolioId, vault, amount);
+
+        address syndicate = _underwriterOf(vault);
+        (uint256 lpQuota, uint256 protocolFee, uint256 underwritingFee) = _split(amount, syndicate != address(0));
+        PremiumAccounting storage acc = premiumAccounting[portfolioId];
+        acc.gross += amount;
+        acc.lpQuota += lpQuota;
+        acc.protocolFees += protocolFee;
+        acc.underwritingFees += underwritingFee;
+        totalGrossReceived += amount;
+        premiumOffset[portfolioId] += amount;
+        emit ProtocolFeeAccrued(portfolioId, protocolFee);
+        emit UnderwritingFeeAccrued(portfolioId, underwritingFee);
+        _payProtocolFee(portfolioId, protocolFee);
+        _payUnderwritingFee(portfolioId, syndicate, underwritingFee);
+
+        _send(vault, portfolioId, lpQuota, past, from, to);
+
+        // The amount was here: what is left is the fees held, and nothing was
+        // passed on out of them.
+        if (usdc.balanceOf(address(this)) < accruedProtocolFees + accruedUnderwritingFees) {
+            revert PremiumDistributor__OffsetRefused(portfolioId, amount);
+        }
+    }
+
+    /// @notice Premium the cedant still owes on a portfolio: what it ceded, less
+    ///         what has been received, whoever paid and however.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @return USDC still owed (6 decimals), never below zero
+    function premiumOwed(uint256 portfolioId) public view returns (uint256) {
+        uint256 ceded = portfolioRegistry.getPortfolio(portfolioId).cededPremium;
+        uint256 received = premiumAccounting[portfolioId].gross;
+        return ceded > received ? ceded - received : 0;
+    }
+
+    /// @notice True when the cover of a portfolio has ended and premium is still owed.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @return Whether the portfolio is unsettled
+    function isUnsettled(uint256 portfolioId) external view returns (bool) {
+        return
+            block.timestamp >= portfolioRegistry.getPortfolio(portfolioId).expiryTime && premiumOwed(portfolioId) != 0;
+    }
+
+    /// @notice How much of a claim of `claimAmount` on a portfolio is taken as
+    ///         premium still owed, were it paid now. Zero when nothing is owed,
+    ///         and when the amount could not be passed on to who it belongs to.
+    /// @param portfolioId The portfolio of the claim
+    /// @param claimAmount The amount of the claim (6 decimals)
+    /// @return offset The part of the claim taken as premium
+    function claimOffset(uint256 portfolioId, uint256 claimAmount) external view returns (uint256 offset) {
+        address vault = portfolioVault[portfolioId];
+        if (claimManager == address(0) || vault == address(0)) return 0;
+        offset = premiumOwed(portfolioId);
+        if (offset > claimAmount) offset = claimAmount;
+        if (offset == 0) return 0;
+        (,,, bool routable) = _offsetRoute(vault, portfolioId, offset);
+        if (!routable) return 0;
+    }
+
+    /// @dev Where the LP quota of an amount taken out of a claim goes. As for a
+    ///      premium, while the vault can take the days to come. When it cannot
+    ///      (the cover has ended, the portfolio is not on risk, or the claims
+    ///      have used up the line) there are no days to come to pay for: all of
+    ///      it is for the days gone. Not routable when there is nobody to pay.
+    function _offsetRoute(address vault, uint256 portfolioId, uint256 amount)
+        internal
+        view
+        returns (uint256 past, uint256 from, uint256 to, bool routable)
+    {
+        if (vault == address(0)) return (0, 0, 0, false);
+        PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(portfolioId);
+        (uint256 lpQuota,,) = _split(amount, _underwriterOf(vault) != address(0));
+        (past, from, to) = _pastPart(vault, portfolioId, lpQuota, pf.inceptionTime, pf.expiryTime);
+        if (
+            block.timestamp < pf.expiryTime && portfolioRegistry.isAllocatable(portfolioId)
+                && InsuranceVault(vault).portfolioAllocation(portfolioId) != 0
+        ) {
+            return (past, from, to, true);
+        }
+        if (to == 0) return (0, 0, 0, lpQuota == 0);
+        return (lpQuota, from, to, true);
+    }
+
     /// @dev The LP quota is divided by the days it pays for. Days already
     ///      covered: set aside for who held the shares then. Days to come: to the
     ///      vault, where it is earned over what is left of the cover.
@@ -390,6 +518,14 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         internal
     {
         (uint256 past, uint256 from, uint256 to) = _pastPart(vault, portfolioId, lpQuota, inception, expiry);
+        _send(vault, portfolioId, lpQuota, past, from, to);
+    }
+
+    /// @dev Sends `past` of an LP quota to the pool, for the days `from` to `to`,
+    ///      and the rest to the vault.
+    function _send(address vault, uint256 portfolioId, uint256 lpQuota, uint256 past, uint256 from, uint256 to)
+        internal
+    {
         if (past > 0) {
             pastPremium[portfolioId] += past;
             usdc.forceApprove(address(pastPremiumPool), past);

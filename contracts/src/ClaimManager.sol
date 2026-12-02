@@ -9,6 +9,15 @@ import {InsuranceVault} from "./InsuranceVault.sol";
 import {AIAssessor} from "./AIAssessor.sol";
 import {ClaimReceipt} from "./ClaimReceipt.sol";
 
+/// @notice What the ClaimManager asks of the PremiumDistributor when it pays a
+///         claim of a cedant that still owes premium.
+interface IPremiumOffset {
+    /// @notice How much of a claim of `claimAmount` is taken as premium still owed.
+    function claimOffset(uint256 portfolioId, uint256 claimAmount) external view returns (uint256);
+    /// @notice Take `amount`, already sent by the vault, as premium of the portfolio.
+    function receiveClaimOffset(uint256 portfolioId, uint256 amount) external;
+}
+
 /// @title ClaimManager
 /// @author Anton Carlo Santoro
 /// @notice Canonical source of claim state for the NextBlock protocol.
@@ -103,6 +112,10 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Mandatory dispute window (seconds) for non-parametric claims.
     uint64 public disputeWindow;
 
+    /// @notice Where premium a cedant still owes is taken out of its claims. Set
+    ///         by OWNER_ROLE. Until it is set a claim is paid whole.
+    IPremiumOffset public premiumDistributor;
+
     /// @notice Monotonic id of the next claim.
     uint256 public nextClaimId;
     mapping(uint256 => Claim) private _claims;
@@ -170,6 +183,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     event ClaimPaid(uint256 indexed claimId, address indexed to, uint256 amount, uint256 receiptId);
     /// @notice Emitted when the dispute window is reconfigured.
     event DisputeWindowUpdated(uint64 window);
+    /// @notice Emitted when governance names the PremiumDistributor.
+    event PremiumDistributorSet(address indexed premiumDistributor);
+    /// @notice Emitted when a claim is paid to a cedant that still owed premium:
+    ///         `offset` went to the premium, `paid` to the cedant.
+    event ClaimOffsetAgainstPremium(uint256 indexed claimId, uint256 indexed portfolioId, uint256 offset, uint256 paid);
     /// @notice Emitted when a portfolio is enabled for, or barred from, parametric claims.
     event ParametricEligibilitySet(uint256 indexed portfolioId, address indexed by, bool eligible);
 
@@ -246,6 +264,15 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         }
         disputeWindow = window;
         emit DisputeWindowUpdated(window);
+    }
+
+    /// @notice Name the PremiumDistributor, which takes premium a cedant still
+    ///         owes out of its claims. Only OWNER_ROLE.
+    /// @param premiumDistributor_ The PremiumDistributor of this deployment
+    function setPremiumDistributor(address premiumDistributor_) external onlyProtocolRole(OWNER_ROLE) {
+        if (premiumDistributor_ == address(0)) revert ClaimManager__InvalidParams();
+        premiumDistributor = IPremiumOffset(premiumDistributor_);
+        emit PremiumDistributorSet(premiumDistributor_);
     }
 
     // --- Owner: which portfolios may claim on an objective trigger ---
@@ -549,6 +576,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Execute an approved claim: the VAULT pays the claimant from the
     ///         standing reserve. Permissionless: all authority checks already
     ///         happened (committee approval); a freeze still blocks execution.
+    /// @dev A cedant that still owes premium on the portfolio is paid the claim
+    ///      less what it owes. The part kept leaves the vault's reserve all the
+    ///      same, as premium: to the PremiumDistributor, which passes it on as it
+    ///      would a premium the cedant had paid. The claim is paid in full as far
+    ///      as the reserve and the receipt go.
     function executeClaim(uint256 claimId) external nonReentrant {
         Claim storage c = _getClaim(claimId);
         if (c.status != ClaimStatus.APPROVED) revert ClaimManager__InvalidStatus(claimId, c.status);
@@ -563,7 +595,18 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         // making double payout impossible.
         c.status = ClaimStatus.PAID;
 
-        InsuranceVault(c.vault).payPortfolioClaim(claimId, c.portfolioId, c.claimant, c.approvedAmount);
+        IPremiumOffset distributor = premiumDistributor;
+        uint256 offset =
+            address(distributor) == address(0) ? 0 : distributor.claimOffset(c.portfolioId, c.approvedAmount);
+        if (offset > c.approvedAmount) offset = c.approvedAmount;
+        if (offset < c.approvedAmount) {
+            InsuranceVault(c.vault).payPortfolioClaim(claimId, c.portfolioId, c.claimant, c.approvedAmount - offset);
+        }
+        if (offset != 0) {
+            emit ClaimOffsetAgainstPremium(claimId, c.portfolioId, offset, c.approvedAmount - offset);
+            InsuranceVault(c.vault).payPortfolioClaim(claimId, c.portfolioId, address(distributor), offset);
+            distributor.receiveClaimOffset(c.portfolioId, offset);
+        }
 
         // Burn the receipt (marks it exercised).
         claimReceipt.markExercised(c.receiptId);

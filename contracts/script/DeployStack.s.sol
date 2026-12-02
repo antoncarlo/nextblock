@@ -346,6 +346,10 @@ contract DeployStack is Script, ProtocolRoleConstants {
         // held the shares then. Without it a late premium would be refused.
         pastPremiumPool = new PastPremiumPool(address(usdc), address(shareLedger), address(distributor));
         distributor.setPastPremiumPool(address(pastPremiumPool));
+        // A cedant that still owes premium is paid its claims less what it owes:
+        // the two contracts name each other, and neither acts for anyone else.
+        distributor.setClaimManager(address(claimManager));
+        claimManager.setPremiumDistributor(address(distributor));
         // The factory binds the claim manager into every vault it creates. This grant
         // must land BEFORE the first createVault, not in the later wiring phase,
         // or the vault is born with no claim path — exactly the state this
@@ -485,6 +489,12 @@ contract DeployStack is Script, ProtocolRoleConstants {
                 || address(pastPremiumPool.ledger()) != address(shareLedger)
         ) {
             revert DeployStack__VerificationFailed("pastPremiumPool binding");
+        }
+        if (
+            distributor.claimManager() != address(claimManager)
+                || address(claimManager.premiumDistributor()) != address(distributor)
+        ) {
+            revert DeployStack__VerificationFailed("claim offset binding");
         }
         // A deployment with no treasury would keep every fee inside the contracts.
         if (protocolRoles.treasury() != ownerAddr) {

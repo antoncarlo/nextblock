@@ -6974,6 +6974,43 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
   },
   {
     "type": "function",
+    "name": "claimManager",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "claimOffset",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "claimAmount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "offset",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "claimProtocolFees",
     "inputs": [
       {
@@ -7035,6 +7072,25 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
             "internalType": "uint256"
           }
         ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isUnsettled",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
       }
     ],
     "stateMutability": "view"
@@ -7131,6 +7187,44 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
       },
       {
         "name": "underwritingFees",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "premiumOffset",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "premiumOwed",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -7262,6 +7356,24 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
   },
   {
     "type": "function",
+    "name": "receiveClaimOffset",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "receivePremium",
     "inputs": [
       {
@@ -7273,6 +7385,19 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
         "name": "grossAmount",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setClaimManager",
+    "inputs": [
+      {
+        "name": "claimManager_",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "outputs": [],
@@ -7420,6 +7545,19 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
   },
   {
     "type": "event",
+    "name": "ClaimManagerSet",
+    "inputs": [
+      {
+        "name": "claimManager",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "PastPremiumPoolSet",
     "inputs": [
       {
@@ -7511,6 +7649,31 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
       },
       {
         "name": "lpQuota",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PremiumOffsetAgainstClaim",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "amount",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -7740,6 +7903,17 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
   },
   {
     "type": "error",
+    "name": "PremiumDistributor__NotClaimManager",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "PremiumDistributor__NotDedicatedCedant",
     "inputs": [
       {
@@ -7795,6 +7969,22 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
     "type": "error",
     "name": "PremiumDistributor__NothingToClaim",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "PremiumDistributor__OffsetRefused",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
   },
   {
     "type": "error",
@@ -10638,6 +10828,19 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "function",
+    "name": "premiumDistributor",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IPremiumOffset"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "protocolRoles",
     "inputs": [],
     "outputs": [
@@ -10711,6 +10914,19 @@ export const CLAIM_MANAGER_ABI = [
         "name": "eligible",
         "type": "bool",
         "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setPremiumDistributor",
+    "inputs": [
+      {
+        "name": "premiumDistributor_",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "outputs": [],
@@ -10956,6 +11172,37 @@ export const CLAIM_MANAGER_ABI = [
   },
   {
     "type": "event",
+    "name": "ClaimOffsetAgainstPremium",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "offset",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "paid",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "ClaimPaid",
     "inputs": [
       {
@@ -11118,6 +11365,19 @@ export const CLAIM_MANAGER_ABI = [
         "type": "bool",
         "indexed": false,
         "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PremiumDistributorSet",
+    "inputs": [
+      {
+        "name": "premiumDistributor",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
       }
     ],
     "anonymous": false

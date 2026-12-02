@@ -7,6 +7,7 @@ import {stdJson} from "forge-std/StdJson.sol";
 
 import {ProtocolRoles, ProtocolRoleConstants} from "../src/ProtocolRoles.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
+import {ClaimManager} from "../src/ClaimManager.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {NextBlockLens} from "../src/NextBlockLens.sol";
 import {PremiumDistributor} from "../src/PremiumDistributor.sol";
@@ -113,6 +114,14 @@ contract SanityCheck is Script, ProtocolRoleConstants {
         }
         if (pool.distributor() != _addr("premiumDistributor") || address(pool.ledger()) != address(ledger)) {
             revert SanityCheck__Failed("pastPremiumPool bindings");
+        }
+        // Premium still owed is taken out of claims: the ClaimManager and the
+        // distributor name each other.
+        if (
+            PremiumDistributor(_addr("premiumDistributor")).claimManager() != _addr("claimManager")
+                || address(ClaimManager(_addr("claimManager")).premiumDistributor()) != _addr("premiumDistributor")
+        ) {
+            revert SanityCheck__Failed("claim offset binding");
         }
         if (MockUSDC(_addr("usdc")).balanceOf(address(pool)) < pool.totalSetAside() - pool.totalPaid()) {
             revert SanityCheck__Failed("pastPremiumPool holds less than it owes");
