@@ -140,6 +140,19 @@ Two things to keep in mind when operating one:
   company alone. A keeper or an operator holding `PREMIUM_DEPOSITOR_ROLE`
   cannot pay it on the company's behalf.
 
+## The ledger of who held the shares
+
+Present from the next contract generation. Every vault tells one contract,
+`ShareTimeLedger`, of each movement of its shares; nobody operates it and it
+has no setting. One thing is an operator's duty: **when governance approves or
+revokes a venue** (`ComplianceRegistry.setApprovedVenue`), call
+`ShareTimeLedger.syncHolder(vault, venue)` for every vault in the same batch,
+or right after. Anyone may call it and it can only copy what the registry
+says. Until it is called, the ledger keeps counting the venue's shares as the
+venue's own. `needsSync(vault, venue)` answers whether the call is due. The
+deploy scripts of the redemption queue and of the lending market already make
+the call for the venue they approve.
+
 ## RPC provider (BASE_SEPOLIA_RPC_URL)
 
 Every server-side read goes through `app/src/lib/server/chain-client.ts`: the configured

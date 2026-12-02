@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
@@ -116,6 +117,7 @@ contract InsuranceVaultTest is Test {
                 owner: admin,
                 vaultManager: managerA,
                 dedicatedCedant: address(0),
+                shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: 2000, // 20% buffer
                 managementFeeBps: 50, // 0.5% management fee
                 protocolRoles: address(protocolRoles),

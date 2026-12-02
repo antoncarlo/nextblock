@@ -10,6 +10,8 @@ import {InsuranceVault} from "../src/InsuranceVault.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {NextBlockLens} from "../src/NextBlockLens.sol";
 import {PremiumDistributor} from "../src/PremiumDistributor.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
+import {VaultFactory} from "../src/VaultFactory.sol";
 
 /// @title SanityCheck
 /// @author Anton Carlo Santoro
@@ -88,6 +90,18 @@ contract SanityCheck is Script, ProtocolRoleConstants {
         // The premium route binds a portfolio only to a vault of this factory.
         if (address(PremiumDistributor(_addr("premiumDistributor")).vaultFactory()) != _addr("vaultFactory")) {
             revert SanityCheck__Failed("premiumDistributor.vaultFactory binding");
+        }
+        // The vault reports its share movements to the ledger of this deployment,
+        // and so will every vault the factory creates. What the ledger counts is
+        // what the vault has issued, less what venues hold for others.
+        ShareTimeLedger ledger = ShareTimeLedger(_addr("shareTimeLedger"));
+        if (address(ledger).code.length == 0) revert SanityCheck__Failed("no code: shareTimeLedger");
+        if (address(vault.shareLedger()) != address(ledger)) revert SanityCheck__Failed("vault.shareLedger binding");
+        if (VaultFactory(_addr("vaultFactory")).shareLedger() != address(ledger)) {
+            revert SanityCheck__Failed("vaultFactory.shareLedger binding");
+        }
+        if (ledger.countedSupply(address(vault)) > vault.totalSupply()) {
+            revert SanityCheck__Failed("ledger counts more shares than the vault issued");
         }
         // The seed vault is shared. The read also proves the vault is of the
         // generation that knows dedicated vaults: an earlier one reverts here.

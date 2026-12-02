@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 
 import {ProtocolRoles} from "../../src/ProtocolRoles.sol";
+import {ShareTimeLedger} from "../../src/ShareTimeLedger.sol";
 import {ClaimReceipt} from "../../src/ClaimReceipt.sol";
 import {AIAssessor} from "../../src/AIAssessor.sol";
 import {ClaimManager} from "../../src/ClaimManager.sol";
@@ -54,7 +55,9 @@ abstract contract RegisteredVaultHelper is Test {
         }
 
         VaultDeployer deployer = new VaultDeployer();
-        factory = new VaultFactory(p.usdc, p.roles, p.compliance, p.portfolios, address(deployer), claimManager);
+        factory = new VaultFactory(
+            p.usdc, p.roles, p.compliance, p.portfolios, address(deployer), claimManager, address(new ShareTimeLedger())
+        );
         deployer.bindFactory(address(factory));
         // The factory binds the claim manager into the vault it creates, and may
         // do so only while it holds this role.

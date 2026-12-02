@@ -75,6 +75,10 @@ contract DeployLendingMarket is Script {
         // 4. Approve the market as a custody venue (governance's call: the deployer holds OWNER_ROLE).
         stack.compliance().setApprovedVenue(market, true);
 
+        // 5. Tell the ledger of who held the shares that the market is a venue:
+        //    collateral it holds is not counted as the market's own.
+        stack.shareLedger().syncHolder(address(stack.vault()), market);
+
         vm.stopBroadcast();
 
         console2.log("=== NextBlock lending market deployed ===");

@@ -3,6 +3,58 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: the ledger of who held the shares, and when]
+
+### Added
+- `src/ShareTimeLedger.sol`: one contract for the protocol, records kept per vault. It remembers who
+  held a vault's shares and for how long, so that a premium can later be given to who carried the risk
+  on the days it pays for. It holds no funds, has no owner, no role and no parameter. **This step only
+  records**: the path of the premium is unchanged.
+  - `onShareUpdate(from, to, value)`: called by a vault from `_update` on every mint, burn and
+    transfer. No external call and no caller check: the records written are the caller's own, so a
+    contract that is not a vault writes only where nobody reads.
+  - Views on the past: `liveTimeAt`, `liveTimeBetween`, `creditAt`, `creditBetween`,
+    `shareOf(vault, holder, from, to, amount)`. Every division rounds down: the parts of all holders
+    together never exceed the whole. An instant in the future and an interval that ends before it starts
+    are refused (`ShareTimeLedger__TimeInFuture`, `ShareTimeLedger__InvalidInterval`).
+  - Venues: shares held by an approved venue (redemption queue, lending market) are held for others and
+    are not counted; their part of the time goes to the other holders. `syncHolder(vault, holder)`,
+    open to anyone, copies what `ComplianceRegistry.approvedVenue` says; `needsSync` tells when the
+    two disagree. Event `HolderCountingSet(vault, holder, counted)`.
+- `InsuranceVault.shareLedger` (immutable), new field `shareLedger` in `VaultInitParams`; a vault
+  cannot be created with the zero address. `_update` tells the ledger last, once balances are final.
+- `VaultFactory.shareLedger` (immutable): the constructor takes a ninth argument `shareLedger_` and
+  refuses zero. Every vault of the factory reports to that one ledger from its first share.
+
+### Changed
+- `DeployStack` deploys the ledger before the factory, checks the binding on the factory and on the
+  seed vault, and writes the key `shareTimeLedger` in the deployment record. `SanityCheck` and
+  `scripts/rehearse-redeploy.sh` check the same binding. `DeployRedemptionQueue`,
+  `DeployLendingMarket` and `DeployLendingLayer` call `syncHolder` for the venue they approve.
+
+### Deliberate non-guarantees
+- A venue approved later by governance is counted until someone calls `syncHolder`; the credit it
+  gathered in the meantime stays in its name. Calling `syncHolder` is part of approving a venue
+  (`docs/OPERATIONS.md`).
+- Shares pledged in the lending market are not counted for the borrower: provisional rule, to be
+  confirmed before the lending market is switched on for this generation.
+- Shares in the redemption queue are not yet counted for the investor who queued them: that is the next
+  step, and no premium is divided by the ledger before it.
+
+### Tests
+- `test/ShareTimeLedger.t.sol` (the ledger alone, with a reference computed in the test and compared
+  by fuzz), `test/ShareTimeLedgerVault.t.sol` (through a real vault built by `DeployStack`),
+  `test/invariant/ShareTimeLedgerInvariant.t.sol` (what is counted is what is held; the parts never
+  exceed the whole; the past does not change; the queue gathers nothing; `fail_on_revert`, with a
+  deterministic test proving the handler reaches the states the invariants are about).
+
+### Cost and sizes
+- Measured on the `DeployStack` stack, without and with the hook: deposit 113,790 -> 228,523 gas,
+  transfer 65,274 -> 169,187, redeem 140,427 -> 238,070. The cost of a movement does not grow with the
+  length of the history (shown by test).
+- `InsuranceVault` 17,591 -> 17,805 bytes; `VaultDeployer` 20,985 -> 21,315: margin under EIP-170
+  3,591 -> 3,261 bytes. `ShareTimeLedger` 6,093 bytes; `VaultFactory` 5,094.
+
 ## [Generation 3: a vault dedicated to one company, or shared]
 
 ### Added

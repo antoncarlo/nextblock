@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../src/PortfolioRegistry.sol";
 import {PolicyRegistry} from "../src/PolicyRegistry.sol";
@@ -87,6 +88,7 @@ contract BranchCoverageTest is Test {
                 owner: admin,
                 vaultManager: managerA,
                 dedicatedCedant: address(0),
+                shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: 2000,
                 managementFeeBps: 0,
                 protocolRoles: address(protocolRoles),

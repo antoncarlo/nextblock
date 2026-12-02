@@ -5,6 +5,7 @@ import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 
 import {ProtocolRoles, ProtocolRoleConstants} from "../src/ProtocolRoles.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../src/PortfolioRegistry.sol";
 import {PolicyRegistry} from "../src/PolicyRegistry.sol";
@@ -114,6 +115,7 @@ contract DeployStack is Script, ProtocolRoleConstants {
     AdapterRegistry public adapterRegistry;
     VaultFactory public factory;
     VaultDeployer public vaultDeployer;
+    ShareTimeLedger public shareLedger;
     InsuranceVault public vault;
     NextBlockLens public lens;
 
@@ -322,13 +324,17 @@ contract DeployStack is Script, ProtocolRoleConstants {
 
     function _deployVault() internal {
         vaultDeployer = new VaultDeployer();
+        // The ledger of who held the shares, and for how long. Every vault the
+        // factory creates reports to it from its first share.
+        shareLedger = new ShareTimeLedger();
         factory = new VaultFactory(
             address(usdc),
             address(protocolRoles),
             address(compliance),
             address(portfolioRegistry),
             address(vaultDeployer),
-            address(claimManager)
+            address(claimManager),
+            address(shareLedger)
         );
         // Bind-once: only this factory can deploy vaults through the deployer.
         vaultDeployer.bindFactory(address(factory));
@@ -460,6 +466,11 @@ contract DeployStack is Script, ProtocolRoleConstants {
         if (vault.dedicatedCedant() != address(0)) {
             revert DeployStack__VerificationFailed("seed vault is not shared");
         }
+        // Every vault reports its share movements to the one ledger, and the
+        // seed vault's first movement will be recorded there.
+        if (factory.shareLedger() != address(shareLedger) || address(vault.shareLedger()) != address(shareLedger)) {
+            revert DeployStack__VerificationFailed("shareLedger binding");
+        }
         // A deployment with no treasury would keep every fee inside the contracts.
         if (protocolRoles.treasury() != ownerAddr) {
             revert DeployStack__VerificationFailed("protocolRoles.treasury");
@@ -537,6 +548,7 @@ contract DeployStack is Script, ProtocolRoleConstants {
         vm.serializeAddress(obj, "adapterRegistry", address(adapterRegistry));
         vm.serializeAddress(obj, "vaultFactory", address(factory));
         vm.serializeAddress(obj, "vaultDeployer", address(vaultDeployer));
+        vm.serializeAddress(obj, "shareTimeLedger", address(shareLedger));
         vm.serializeAddress(obj, "vault", address(vault));
         vm.serializeAddress(obj, "owner", ownerAddr);
         vm.serializeAddress(obj, "curator", curatorAddr);

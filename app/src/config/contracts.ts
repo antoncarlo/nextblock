@@ -49,6 +49,11 @@ export const VAULT_FACTORY_ABI = [
         "name": "claimManager_",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "shareLedger_",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "stateMutability": "nonpayable"
@@ -461,6 +466,19 @@ export const VAULT_FACTORY_ABI = [
   },
   {
     "type": "function",
+    "name": "shareLedger",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "transferOwnership",
     "inputs": [
       {
@@ -691,6 +709,11 @@ export const INSURANCE_VAULT_ABI = [
           },
           {
             "name": "dedicatedCedant",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "shareLedger",
             "type": "address",
             "internalType": "address"
           },
@@ -1823,6 +1846,19 @@ export const INSURANCE_VAULT_ABI = [
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "shareLedger",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IShareTimeLedger"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",

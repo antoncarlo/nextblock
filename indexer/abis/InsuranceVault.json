@@ -43,6 +43,11 @@
             "internalType": "address"
           },
           {
+            "name": "shareLedger",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
             "name": "bufferRatioBps",
             "type": "uint256",
             "internalType": "uint256"
@@ -1171,6 +1176,19 @@
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "shareLedger",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IShareTimeLedger"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",

@@ -49,6 +49,23 @@ package an external auditor needs to start.
   vault; only the absolute ceilings bound it, and an unset ceiling (zero) bounds nothing. Tests:
   `test/DedicatedVault.t.sol`.
 
+### ShareTimeLedger (who held the shares, and when)
+- **Role:** records, per vault, the time-weighted holding of every address, so that a premium can be
+  divided among who held shares on the days it pays for. Holds no funds, no owner, no role, no
+  parameter. Recording only: nothing is paid from it yet.
+- **Threats:** it sits on the path of every deposit, exit and transfer, so a revert in it blocks the
+  vault (mitigated: the hook makes no external call, reads only its own storage, and its casts are
+  bounded by `SafeCast` far above any reachable supply or duration); a foreign caller writing false
+  history (mitigated: records are keyed by caller, a non-vault writes only into records nobody reads);
+  rounding that pays out more than the whole (mitigated: every division rounds down; invariant and
+  fuzz against a reference model); rewriting the past (mitigated: points are append-only, two writes in
+  the same second overwrite the last point only; invariant).
+- **Deliberate non-guarantees:** shares held by an approved venue are not counted, and their part goes
+  to the other holders; a venue approved after deployment is counted until `syncHolder` is called,
+  and keeps the credit gathered until then; the hook adds about 100,000 gas to each share movement.
+  Tests: `test/ShareTimeLedger.t.sol`, `test/ShareTimeLedgerVault.t.sol`,
+  `test/invariant/ShareTimeLedgerInvariant.t.sol`.
+
 ### RedemptionQueue (periodic-window pro-rata exit)
 - **Threats:** bank-run first-come advantage (mitigated: pro-rata settle, order-independent);
   last-claimer dust underflow (FIXED: `sharesReturned` capped at `escrowedShares`); settling
@@ -94,7 +111,7 @@ package an external auditor needs to start.
 | Layer | Files |
 |---|---|
 | Unit + fuzz | one `*.t.sol` per module under `test/` (success / revert / events / boundary fuzz) |
-| Invariant | `test/invariant/`: `VaultInvariant`, `LendingMarketInvariant`, `RedemptionQueueInvariant`, `PremiumDistributorInvariant` |
+| Invariant | `test/invariant/`: `VaultInvariant`, `LendingMarketInvariant`, `RedemptionQueueInvariant`, `PremiumDistributorInvariant`, `ShareTimeLedgerInvariant` |
 | Dedicated / shared vaults | `test/DedicatedVault.t.sol`: each rule broken and refused, shared vault unchanged, creation to paid claim on the `DeployStack` stack with one key per role |
 | Governance | `test/governance/`: `GovernancePhase2Rehearsal` (timelock lifecycle), `RoleSeparation` (Sentinel cannot move funds) |
 | Base fork (84532) | `test/fork/`: `ClaimLifecycleFork`, `GovernancePhase2Fork`, `LendingMarketFork`, `RedemptionQueueFork` |

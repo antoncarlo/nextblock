@@ -18,6 +18,12 @@ interface IClaimHold {
     function exitsHeld(address vault) external view returns (bool);
 }
 
+/// @notice What the vault tells the ledger of who held its shares, and when.
+interface IShareTimeLedger {
+    /// @notice A movement of the caller's shares: a mint when `from` is zero, a burn when `to` is.
+    function onShareUpdate(address from, address to, uint256 value) external;
+}
+
 /// @title InsuranceVault
 /// @notice ERC-4626 vault holding the capital of Liquidity Providers and the premium
 ///         of the ceded portfolios it holds a line on. Tracks NAV via totalAssets().
@@ -148,6 +154,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         Set when the vault is created and never changed.
     address public immutable dedicatedCedant;
 
+    /// @notice The ledger told of every movement of this vault's shares, so that
+    ///         who held them, and for how long, can be answered later.
+    IShareTimeLedger public immutable shareLedger;
+
     // --- Events ---
     /// @notice Emitted when accrued management fees are collected.
     event FeesCollected(address indexed recipient, uint256 amount);
@@ -254,7 +264,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // --- Constructor ---
 
     /// @notice Constructor parameters packed in a struct to stay within
-    ///         legacy-codegen stack limits (12 fields, 3 dynamic strings).
+    ///         legacy-codegen stack limits (13 fields, 3 dynamic strings).
     struct VaultInitParams {
         IERC20 asset;
         string name;
@@ -263,6 +273,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         address owner;
         address vaultManager;
         address dedicatedCedant;
+        address shareLedger;
         uint256 bufferRatioBps;
         uint256 managementFeeBps;
         address protocolRoles;
@@ -274,9 +285,12 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     constructor(VaultInitParams memory p) ERC4626(p.asset) ERC20(p.name, p.symbol) {
         owner = p.owner;
         dedicatedCedant = p.dedicatedCedant;
+        shareLedger = IShareTimeLedger(p.shareLedger);
         if (p.protocolRoles == address(0)) revert InsuranceVault__InvalidParams();
         // Compliance and portfolio registries are mandatory: RWA shares cannot be ungated.
-        if (p.complianceRegistry == address(0) || p.portfolioRegistry == address(0)) {
+        // So is the ledger: a vault that told nobody who held its shares could
+        // not pay a premium to who carried the risk.
+        if (p.complianceRegistry == address(0) || p.portfolioRegistry == address(0) || p.shareLedger == address(0)) {
             revert InsuranceVault__InvalidParams();
         }
         // Parametric bounds, documented above (no magic numbers).
@@ -312,6 +326,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function _update(address from, address to, uint256 value) internal override {
         complianceRegistry.requireCanTransfer(from, to, value);
         super._update(from, to, value);
+        // Last, once the balances are final. The ledger calls nobody back.
+        shareLedger.onShareUpdate(from, to, value);
     }
 
     /// @notice Deposits are capped by compliance eligibility, the vault depositCap

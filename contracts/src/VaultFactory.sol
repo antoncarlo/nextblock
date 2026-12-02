@@ -38,6 +38,10 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
     ///         keeps this factory's runtime bytecode under the 24,576B limit).
     VaultDeployer public immutable vaultDeployer;
 
+    /// @notice The ledger every vault of this factory reports its share movements
+    ///         to, from its first share: a vault cannot be created without one.
+    address public immutable shareLedger;
+
     // --- State ---
     /// @notice All vaults deployed by this factory.
     address[] public deployedVaults;
@@ -88,17 +92,20 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         address complianceRegistry_,
         address portfolioRegistry_,
         address vaultDeployer_,
-        address claimManager_
+        address claimManager_,
+        address shareLedger_
     ) Ownable(msg.sender) {
         if (
             asset_ == address(0) || protocolRoles_ == address(0) || complianceRegistry_ == address(0)
                 || portfolioRegistry_ == address(0) || vaultDeployer_ == address(0) || claimManager_ == address(0)
+                || shareLedger_ == address(0)
         ) {
             revert VaultFactory__InvalidParams();
         }
         vaultDeployer = VaultDeployer(vaultDeployer_);
         asset = asset_;
         claimManagerAddr = claimManager_;
+        shareLedger = shareLedger_;
         protocolRoles = ProtocolRoles(protocolRoles_);
         complianceRegistry = complianceRegistry_;
         portfolioRegistry = portfolioRegistry_;
@@ -204,6 +211,7 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
                 owner: msg.sender, // owner of the vault = caller
                 vaultManager: vaultManager_,
                 dedicatedCedant: dedicatedCedant_,
+                shareLedger: shareLedger,
                 bufferRatioBps: bufferRatioBps_,
                 managementFeeBps: managementFeeBps_,
                 protocolRoles: address(protocolRoles),

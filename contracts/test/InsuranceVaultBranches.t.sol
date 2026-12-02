@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../src/PortfolioRegistry.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
@@ -58,7 +59,7 @@ contract InsuranceVaultBranchesTest is Test {
         vm.stopPrank();
     }
 
-    function _params(address roles_) internal view returns (InsuranceVault.VaultInitParams memory) {
+    function _params(address roles_) internal returns (InsuranceVault.VaultInitParams memory) {
         return InsuranceVault.VaultInitParams({
             asset: IERC20(address(usdc)),
             name: "NextBlock Balanced Core",
@@ -67,6 +68,7 @@ contract InsuranceVaultBranchesTest is Test {
             owner: admin,
             vaultManager: managerA,
             dedicatedCedant: address(0),
+            shareLedger: address(new ShareTimeLedger()),
             bufferRatioBps: BUFFER_2000,
             managementFeeBps: FEE_50,
             protocolRoles: roles_,
