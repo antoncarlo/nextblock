@@ -11,6 +11,7 @@ import {MockUSDC} from "../src/MockUSDC.sol";
 import {NextBlockLens} from "../src/NextBlockLens.sol";
 import {PremiumDistributor} from "../src/PremiumDistributor.sol";
 import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
+import {PastPremiumPool} from "../src/PastPremiumPool.sol";
 import {VaultFactory} from "../src/VaultFactory.sol";
 
 /// @title SanityCheck
@@ -102,6 +103,19 @@ contract SanityCheck is Script, ProtocolRoleConstants {
         }
         if (ledger.countedSupply(address(vault)) > vault.totalSupply()) {
             revert SanityCheck__Failed("ledger counts more shares than the vault issued");
+        }
+        // The premium of days already covered is set aside in the pool of this
+        // deployment, which pays by that same ledger.
+        PastPremiumPool pool = PastPremiumPool(_addr("pastPremiumPool"));
+        if (address(pool).code.length == 0) revert SanityCheck__Failed("no code: pastPremiumPool");
+        if (address(PremiumDistributor(_addr("premiumDistributor")).pastPremiumPool()) != address(pool)) {
+            revert SanityCheck__Failed("premiumDistributor.pastPremiumPool binding");
+        }
+        if (pool.distributor() != _addr("premiumDistributor") || address(pool.ledger()) != address(ledger)) {
+            revert SanityCheck__Failed("pastPremiumPool bindings");
+        }
+        if (MockUSDC(_addr("usdc")).balanceOf(address(pool)) < pool.totalSetAside() - pool.totalPaid()) {
+            revert SanityCheck__Failed("pastPremiumPool holds less than it owes");
         }
         // The seed vault is shared. The read also proves the vault is of the
         // generation that knows dedicated vaults: an earlier one reverts here.

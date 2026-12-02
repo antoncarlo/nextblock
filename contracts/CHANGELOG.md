@@ -3,6 +3,48 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: a premium is paid to who held the shares on the days it pays for]
+
+### Changed
+- `PremiumDistributor.receivePremium` divides the LP quota by the days it pays for. The part for days
+  of cover already gone is set aside in the new `PastPremiumPool` and paid in USDC to who held the
+  vault's shares on those days; only the part for days to come goes to the vault, where it is earned
+  over what is left of the cover. The division is `(min(now, expiry) - start) / (expiry - start)`,
+  rounded down, with `start` the later of the inception and the vault's first line. The fees are
+  taken first, on the whole premium, as before.
+- **A premium after the end of the cover is accepted (BREAKING behaviour):** an EXPIRED portfolio
+  takes premium when its vault underwrote it; all of it is set aside. PAUSED, REJECTED and
+  never-approved portfolios are refused as before. A premium no longer raises the share price for
+  who happens to hold shares on the day it arrives.
+- With no counted share in the whole interval there is nobody to pay: nothing is set aside and the
+  quota goes to the vault as before. Until governance names a pool the distributor behaves as before.
+- `InsuranceVault.underwrites` mapping is replaced by `underwrittenSince(portfolioId)` (instant of
+  the first line, never cleared); `underwrites(portfolioId)` remains as a view with the same answer.
+
+### Added
+- `PastPremiumPool` (no owner, no role, no parameter): `setAside` (only the distributor), `pay(id,
+  holder)` and `payMany(id, holders)` (anyone; at most 100 addresses; the USDC goes to the holder,
+  never to the caller), views `owedTo`, `getSetAside`, `setAsideCount`, `paidTo`, `totalSetAside`,
+  `totalPaid`. Each address is paid once per amount; parts are rounded down and the rounding stays
+  in the pool; a blocked address is not paid and its part waits; a venue is never paid.
+- `PremiumDistributor`: `setPastPremiumPool` (OWNER_ROLE), `pastPremiumPool`, `pastPremium(id)`,
+  `previewDays(id, lpQuota)`, events `PastPremiumPoolSet`, `PastPremiumSetAside`.
+- Deployment: `DeployStack` deploys the pool, names it in the distributor and records it as
+  `pastPremiumPool`; `SanityCheck` and the redeploy rehearsal verify the bindings.
+
+### Known limits
+- A portfolio whose line was written after cover ended, or whose vault had no counted share during
+  the cover, cannot take a premium after expiry: the vault refuses premium on an EXPIRED portfolio.
+- Shares pledged in a venue are counted for nobody (provisional rule of the ledger): their days earn
+  no past premium.
+- Each premium is one amount set aside, and each holder is paid per amount: many small premiums mean
+  many payments.
+
+### Tests
+- `test/PremiumByDay.t.sol` (13, with the Anna, Bruno, Carla example to the unit),
+  `test/invariant/PastPremiumPoolInvariant.t.sol` (6 invariants and the proof that the handler
+  reaches the states). 23 mutations of the new code, all caught.
+
 ## [Generation 3: shares in the redemption queue keep counting for who lodged them]
 
 ### Changed

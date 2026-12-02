@@ -160,6 +160,11 @@ eq "the vault reports its share movements to the ledger of this deployment" \
    "$(lcase "$("$CAST" call "$VAULT" "shareLedger()(address)" --rpc-url "$RPC")")" "$(lcase "$LEDGER")"
 eq "and so will every vault the factory creates" \
    "$(lcase "$("$CAST" call "$FACTORY" "shareLedger()(address)" --rpc-url "$RPC")")" "$(lcase "$LEDGER")"
+POOL="$(jget pastPremiumPool)"
+eq "a premium for days already covered is set aside in the pool of this deployment" \
+   "$(lcase "$("$CAST" call "$DISTRIBUTOR" "pastPremiumPool()(address)" --rpc-url "$RPC")")" "$(lcase "$POOL")"
+eq "which pays by the ledger the vaults report to" \
+   "$(lcase "$("$CAST" call "$POOL" "ledger()(address)" --rpc-url "$RPC")")" "$(lcase "$LEDGER")"
 eq "the seed vault is shared, and knows what a dedicated vault is" \
    "$(lcase "$("$CAST" call "$VAULT" "dedicatedCedant()(address)" --rpc-url "$RPC")")" "0x0000000000000000000000000000000000000000"
 eq "fees go to the configured owner until governance names the Safe" \

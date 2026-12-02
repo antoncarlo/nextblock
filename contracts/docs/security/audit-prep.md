@@ -117,7 +117,7 @@ package an external auditor needs to start.
 | Layer | Files |
 |---|---|
 | Unit + fuzz | one `*.t.sol` per module under `test/` (success / revert / events / boundary fuzz) |
-| Invariant | `test/invariant/`: `VaultInvariant`, `LendingMarketInvariant`, `RedemptionQueueInvariant`, `PremiumDistributorInvariant`, `ShareTimeLedgerInvariant` |
+| Invariant | `test/invariant/`: `VaultInvariant`, `LendingMarketInvariant`, `RedemptionQueueInvariant`, `PremiumDistributorInvariant`, `ShareTimeLedgerInvariant`, `PastPremiumPoolInvariant` |
 | Dedicated / shared vaults | `test/DedicatedVault.t.sol`: each rule broken and refused, shared vault unchanged, creation to paid claim on the `DeployStack` stack with one key per role |
 | Governance | `test/governance/`: `GovernancePhase2Rehearsal` (timelock lifecycle), `RoleSeparation` (Sentinel cannot move funds) |
 | Base fork (84532) | `test/fork/`: `ClaimLifecycleFork`, `GovernancePhase2Fork`, `LendingMarketFork`, `RedemptionQueueFork` |

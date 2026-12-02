@@ -19,12 +19,34 @@ interface IVaultRegistry {
     function isVault(address vault) external view returns (bool);
 }
 
+/// @notice What the distributor asks of the ledger of who held a vault's shares.
+interface IHoldingLedger {
+    /// @notice Seconds between `from` and `to` during which `vault` had counted shares.
+    function liveTimeBetween(address vault, uint256 from, uint256 to) external view returns (uint256);
+}
+
+/// @notice Where the distributor sets aside the premium of days already covered.
+interface IPastPremiumPool {
+    /// @notice The ledger the pool pays by.
+    function ledger() external view returns (IHoldingLedger);
+    /// @notice Set `amount` aside for who held the shares of `vault` from `from` to `to`.
+    function setAside(address vault, uint256 portfolioId, uint256 from, uint256 to, uint256 amount)
+        external
+        returns (uint256 id);
+}
+
 /// @title PremiumDistributor
 /// @author Anton Carlo Santoro
 /// @notice Receives ceded premium USDC from authorized cedants and distributes it
 ///         according to a documented, parametric split:
-///           - LP quota        -> forwarded atomically to the portfolio's vault
-///                                (enters UPR, earned over the coverage window)
+///           - LP quota        -> divided by the days it pays for. The part for
+///                                days of cover still to come is forwarded to
+///                                the portfolio's vault (enters UPR, earned over
+///                                what is left of the cover). The part for days
+///                                already covered is set aside in the
+///                                PastPremiumPool and paid to who held the
+///                                vault's shares on those days. A premium paid
+///                                after the cover has ended is all of this kind
 ///           - protocol fee    -> sent at once to the protocol treasury
 ///           - underwriting fee-> sent at once to the Syndicate of the portfolio's
 ///                                vault; not charged when the vault has none
@@ -39,7 +61,8 @@ interface IVaultRegistry {
 /// @dev Conservation invariant: gross == lpQuota + protocolFee + underwritingFee
 ///      for every receipt, and address(this) USDC balance always equals
 ///      accruedProtocolFees + accruedUnderwritingFees: what could not be sent,
-///      and nothing else (LP quota never parks here).
+///      and nothing else (LP quota never parks here: it is in the vault or in
+///      the PastPremiumPool before the call returns).
 ///      Fee rounding is UP (protocol liability convention); rounding dust therefore
 ///      reduces the LP quota, never inflates it. No claim settlement, NAV oracle
 ///      or AI assessor logic lives here.
@@ -84,6 +107,14 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     ///         OWNER_ROLE. Until it is set no address counts as a vault, and no
     ///         portfolio can be bound.
     IVaultRegistry public vaultFactory;
+
+    /// @notice Where the premium of days already covered is set aside. Set by
+    ///         OWNER_ROLE. Until it is set, the whole LP quota goes to the vault
+    ///         and a premium after the end of the cover is refused, as before.
+    IPastPremiumPool public pastPremiumPool;
+
+    /// @notice Per portfolio, the part of the LP quota set aside for days already covered.
+    mapping(uint256 => uint256) public pastPremium;
 
     // --- Accounting ---
     struct PremiumAccounting {
@@ -130,6 +161,18 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     event UnderwritingFeePaid(uint256 indexed portfolioId, address indexed syndicate, uint256 amount);
     /// @notice Emitted when governance names the factory whose vaults may be bound.
     event VaultFactorySet(address indexed vaultFactory);
+    /// @notice Emitted when governance names the pool for the premium of days already covered.
+    event PastPremiumPoolSet(address indexed pool);
+    /// @notice Emitted when part of a premium is set aside for who held the vault's
+    ///         shares from `from` to `to`, under `poolId` in the PastPremiumPool.
+    event PastPremiumSetAside(
+        uint256 indexed portfolioId,
+        address indexed vault,
+        uint256 indexed poolId,
+        uint256 from,
+        uint256 to,
+        uint256 amount
+    );
 
     // --- Errors ---
     /// @notice Caller lacks the required ProtocolRoles role.
@@ -212,6 +255,15 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         emit VaultFactorySet(vaultFactory_);
     }
 
+    /// @notice Name the pool where the premium of days already covered is set
+    ///         aside. Only OWNER_ROLE.
+    /// @param pool The PastPremiumPool of this deployment
+    function setPastPremiumPool(address pool) external onlyProtocolRole(OWNER_ROLE) {
+        if (pool == address(0)) revert PremiumDistributor__InvalidParams();
+        pastPremiumPool = IPastPremiumPool(pool);
+        emit PastPremiumPoolSet(pool);
+    }
+
     /// @notice Bind a portfolio to the vault that will receive its LP quota.
     ///         The vault must be one the factory created. The caller must be the
     ///         Syndicate of that vault, holding UNDERWRITING_CURATOR_ROLE, or
@@ -260,7 +312,11 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Receive a ceded premium and distribute it according to the split.
     ///         Caller must hold AUTHORIZED_CEDANT_ROLE or PREMIUM_DEPOSITOR_ROLE
     ///         and must have approved this contract for `grossAmount` USDC.
-    /// @param portfolioId Portfolio the premium belongs to (must be APPROVED/ACTIVE)
+    /// @dev The cover is never closed to its premium: one paid after the end is
+    ///      accepted when the vault underwrote the portfolio, and goes whole to
+    ///      who held the vault's shares during the cover.
+    /// @param portfolioId Portfolio the premium belongs to (APPROVED or ACTIVE, or
+    ///        EXPIRED when its vault underwrote it)
     /// @param grossAmount Gross premium in USDC (6 decimals)
     function receivePremium(uint256 portfolioId, uint256 grossAmount) external nonReentrant {
         if (
@@ -279,8 +335,19 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         if (dedicated != address(0) && msg.sender != dedicated) {
             revert PremiumDistributor__NotDedicatedPayer(msg.sender, vault);
         }
-        if (!portfolioRegistry.isAllocatable(portfolioId)) {
-            revert PremiumDistributor__PortfolioNotAllocatable(portfolioId);
+        PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(portfolioId);
+        if (
+            pf.status != PortfolioRegistry.PortfolioStatus.APPROVED
+                && pf.status != PortfolioRegistry.PortfolioStatus.ACTIVE
+        ) {
+            // After the end of the cover the premium is still owed, to who
+            // carried the risk. Never approved, rejected or paused: refused.
+            if (
+                pf.status != PortfolioRegistry.PortfolioStatus.EXPIRED || address(pastPremiumPool) == address(0)
+                    || !InsuranceVault(vault).underwrites(portfolioId)
+            ) {
+                revert PremiumDistributor__PortfolioNotAllocatable(portfolioId);
+            }
         }
 
         // Pull the gross premium.
@@ -313,11 +380,26 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         _payProtocolFee(portfolioId, protocolFee);
         _payUnderwritingFee(portfolioId, syndicate, underwritingFee);
 
-        // Forward the LP quota to the vault (enters UPR there).
-        if (lpQuota > 0) {
-            usdc.forceApprove(vault, lpQuota);
-            InsuranceVault(vault).recordPortfolioPremium(portfolioId, lpQuota);
-            emit PremiumAllocated(portfolioId, vault, lpQuota);
+        _forwardLpQuota(vault, portfolioId, lpQuota, pf.inceptionTime, pf.expiryTime);
+    }
+
+    /// @dev The LP quota is divided by the days it pays for. Days already
+    ///      covered: set aside for who held the shares then. Days to come: to the
+    ///      vault, where it is earned over what is left of the cover.
+    function _forwardLpQuota(address vault, uint256 portfolioId, uint256 lpQuota, uint256 inception, uint256 expiry)
+        internal
+    {
+        (uint256 past, uint256 from, uint256 to) = _pastPart(vault, portfolioId, lpQuota, inception, expiry);
+        if (past > 0) {
+            pastPremium[portfolioId] += past;
+            usdc.forceApprove(address(pastPremiumPool), past);
+            uint256 poolId = pastPremiumPool.setAside(vault, portfolioId, from, to, past);
+            emit PastPremiumSetAside(portfolioId, vault, poolId, from, to, past);
+        }
+        if (lpQuota > past) {
+            usdc.forceApprove(vault, lpQuota - past);
+            InsuranceVault(vault).recordPortfolioPremium(portfolioId, lpQuota - past);
+            emit PremiumAllocated(portfolioId, vault, lpQuota - past);
         }
     }
 
@@ -386,6 +468,41 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
         if (vault == address(0)) revert PremiumDistributor__VaultNotSet(portfolioId);
         syndicate = _underwriterOf(vault);
         (lpQuota, protocolFee, underwritingFee) = _split(grossAmount, syndicate != address(0));
+    }
+
+    /// @notice How a premium of this portfolio paid now would be divided between
+    ///         the days already covered and the days to come.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @param lpQuota The LP quota of the premium, after the fees
+    /// @return past The part set aside for who held the vault's shares so far
+    /// @return future The part forwarded to the vault
+    function previewDays(uint256 portfolioId, uint256 lpQuota) external view returns (uint256 past, uint256 future) {
+        address vault = portfolioVault[portfolioId];
+        if (vault == address(0)) revert PremiumDistributor__VaultNotSet(portfolioId);
+        PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(portfolioId);
+        (past,,) = _pastPart(vault, portfolioId, lpQuota, pf.inceptionTime, pf.expiryTime);
+        future = lpQuota - past;
+    }
+
+    /// @dev The part of an LP quota that pays for days of cover already gone, and
+    ///      those days. The cover a vault gives starts at the later of the
+    ///      inception and its first line: before that it carried no risk, and
+    ///      those days are nobody's among its investors. Days on which no share
+    ///      was counted are nobody's either: with none at all, nothing is set aside.
+    function _pastPart(address vault, uint256 portfolioId, uint256 lpQuota, uint256 inception, uint256 expiry)
+        internal
+        view
+        returns (uint256 past, uint256 from, uint256 to)
+    {
+        if (address(pastPremiumPool) == address(0)) return (0, 0, 0);
+        from = InsuranceVault(vault).underwrittenSince(portfolioId);
+        if (from == 0) return (0, 0, 0);
+        if (from < inception) from = inception;
+        to = block.timestamp < expiry ? block.timestamp : expiry;
+        if (to <= from) return (0, 0, 0);
+        if (pastPremiumPool.ledger().liveTimeBetween(vault, from, to) == 0) return (0, 0, 0);
+        // Rounded down: the rounding goes to the days to come, while there are any.
+        past = to == expiry ? lpQuota : lpQuota * (to - from) / (expiry - from);
     }
 
     /// @dev Who underwrites for a vault: the Syndicate it names, while that

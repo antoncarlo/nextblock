@@ -108,7 +108,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      it in `submitClaim` so a cedant cannot name a vault that never
     ///      underwrote the portfolio being claimed. Without it, the claim path
     ///      delegated vault selection entirely to off-chain committee judgement.
-    mapping(uint256 => bool) public underwrites;
+    ///      It holds the instant of the first line rather than a flag: a premium
+    ///      for days already covered goes to who held shares on those days, and
+    ///      the vault was on risk for none before this instant.
+    mapping(uint256 => uint64) public underwrittenSince;
 
     /// @notice Total USDC committed to portfolio underwriting.
     uint256 public totalPortfolioAllocated;
@@ -440,6 +443,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         return Math.min(userAssets, available);
     }
 
+    /// @notice True once this vault has written a line on `portfolioId`. Never cleared.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @return True when the vault underwrote it
+    function underwrites(uint256 portfolioId) external view returns (bool) {
+        return underwrittenSince[portfolioId] != 0;
+    }
+
     /// @notice Cap redemptions at available buffer (in shares).
     function maxRedeem(address owner_) public view override returns (uint256) {
         uint256 maxAssets = maxWithdraw(owner_);
@@ -541,8 +551,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         }
         // Committing capital puts this vault on risk for the portfolio, and keeps
         // it on risk for losses during cover even after the allocation unwinds.
-        if (!underwrites[portfolioId]) {
-            underwrites[portfolioId] = true;
+        if (underwrittenSince[portfolioId] == 0) {
+            underwrittenSince[portfolioId] = uint64(block.timestamp);
             emit PortfolioUnderwritten(portfolioId);
         }
 
