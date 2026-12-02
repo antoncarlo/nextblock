@@ -108,6 +108,15 @@ contract RedemptionQueueHandler is Test {
     function request(uint256 actorSeed, uint256 sharesSeed) external {
         if (queue.paused()) return;
         address lp = lps[actorSeed % lps.length];
+        // One open position at a time: an earlier settled request is claimed
+        // first, as the queue requires.
+        uint256 last = queue.lastRequestEpoch(lp);
+        if (last != queue.currentEpochId() && queue.sharesRequested(last, lp) != 0 && !queue.claimed(last, lp)) {
+            vm.prank(lp);
+            (uint256 paid, uint256 returned) = queue.claim(last);
+            ghost_totalReturned += returned;
+            ghost_totalPaid += paid;
+        }
         uint256 bal = vault.balanceOf(lp);
         if (bal == 0) return;
         uint256 shares = bound(sharesSeed, 1, bal);

@@ -60,7 +60,13 @@ package an external auditor needs to start.
   rounding that pays out more than the whole (mitigated: every division rounds down; invariant and
   fuzz against a reference model); rewriting the past (mitigated: points are append-only, two writes in
   the same second overwrite the last point only; invariant).
-- **Deliberate non-guarantees:** shares held by an approved venue are not counted, and their part goes
+- **Redemption queue:** shares waiting in the queue the vault is bound to keep counting for the
+  investor who lodged them, whole until the epoch is settled and then for the part not burned. Only
+  the bound queue can add to what is counted; the settlement and claim notices are namespaced by
+  caller and can only lower it, so an unbound queue cannot be trapped and a stranger changes nothing.
+  One open position per investor (`RQ__ClaimFirst`) keeps every read of the past at a fixed number of
+  lookups. Rounding leaves at most one share unit per position counted for nobody, never the reverse.
+- **Deliberate non-guarantees:** shares pledged in a lending market are not counted, and their part goes
   to the other holders; a venue approved after deployment is counted until `syncHolder` is called,
   and keeps the credit gathered until then; the hook adds about 100,000 gas to each share movement.
   Tests: `test/ShareTimeLedger.t.sol`, `test/ShareTimeLedgerVault.t.sol`,

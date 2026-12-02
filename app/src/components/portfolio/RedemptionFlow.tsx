@@ -142,7 +142,13 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
 
   const noticeDays = Math.max(1, Math.round(q.epochDurationSec / 86_400));
   const submitDisabled =
-    wrongChain || parsedShares <= 0n || parsedShares > heldShares || queueUnavailable || q.paused || busy;
+    wrongChain ||
+    parsedShares <= 0n ||
+    parsedShares > heldShares ||
+    queueUnavailable ||
+    q.paused ||
+    (!withinBuffer && q.mustClaimFirst) ||
+    busy;
 
   return (
     <Card title="Withdraw">
@@ -155,6 +161,11 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
             {q.claimable.sharesReturned > 0n &&
               ` + ${fmtShares(q.claimable.sharesReturned)} ${SHARE_SYMBOL} returned`}
           </p>
+          {q.mustClaimFirst && (
+            <p className="mt-1 text-xs text-emerald-800">
+              Collect it before you queue another withdrawal: one request is open at a time.
+            </p>
+          )}
           <button
             type="button"
             onClick={() =>

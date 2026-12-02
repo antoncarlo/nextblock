@@ -153,6 +153,12 @@ venue's own. `needsSync(vault, venue)` answers whether the call is due. The
 deploy scripts of the redemption queue and of the lending market already make
 the call for the venue they approve.
 
+Shares waiting in the redemption queue keep counting for the investor who
+lodged them until the epoch is settled and they are burned. For this the queue
+keeps one open request per investor: someone with a settled request not yet
+collected is refused a new one (`RQ__ClaimFirst`) until they collect it. The
+withdrawal screens say so and offer the collection first.
+
 ## RPC provider (BASE_SEPOLIA_RPC_URL)
 
 Every server-side read goes through `app/src/lib/server/chain-client.ts`: the configured

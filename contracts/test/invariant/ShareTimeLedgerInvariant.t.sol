@@ -10,13 +10,17 @@ import {ComplianceRegistry} from "../../src/ComplianceRegistry.sol";
 import {InsuranceVault} from "../../src/InsuranceVault.sol";
 import {RedemptionQueue} from "../../src/RedemptionQueue.sol";
 import {ShareTimeLedger} from "../../src/ShareTimeLedger.sol";
+import {PortfolioRegistry} from "../../src/PortfolioRegistry.sol";
+import {PremiumDistributor} from "../../src/PremiumDistributor.sol";
+import {VaultAllocator} from "../../src/VaultAllocator.sol";
 import {MockUSDC} from "../../src/MockUSDC.sol";
 
 /// @title ShareTimeLedgerHandler
 /// @author Anton Carlo Santoro
 /// @notice Drives a real vault, with its ledger on the path of every share
 ///         movement: deposits, exits, transfers between investors, shares given
-///         to the redemption queue, shares moved to and from a venue, a venue
+///         to the redemption queue, epochs settled in full and in part, claims,
+///         capital committed to a line, shares moved to and from a venue, a venue
 ///         approved or revoked with the ledger brought in step at once or late,
 ///         and time passing.
 /// @dev Every action is guarded so that it does what its name says or does
@@ -46,6 +50,19 @@ contract ShareTimeLedgerHandler is Test {
     /// @dev The venue held shares the ledger did not count.
     uint256 public uncountedWhileHolding;
     uint256 public sameSecondMovements;
+    uint256 public settlements;
+    uint256 public partialSettlements;
+    uint256 public fullSettlements;
+    uint256 public claims;
+    uint256 public sharesGivenBack;
+    /// @dev A claim made while the ledger still counted shares in the queue for the claimant.
+    uint256 public claimsWithSharesLeft;
+    /// @dev A claim after which the claimant's credit was not what it was before it.
+    uint256 public claimsThatChangedCredit;
+    uint256 public lines;
+    address public keeper;
+    VaultAllocator public allocator;
+    uint256 public portfolioId;
     uint256 internal lastMovementAt;
 
     // --- What the ledger answered along the way ---
@@ -118,6 +135,8 @@ contract ShareTimeLedgerHandler is Test {
 
     function giveNotice(uint256 who, uint256 shares) external {
         address lp = lps[who % lps.length];
+        // One open position at a time: an earlier settled request is claimed first.
+        _claimIfDue(lp);
         uint256 held = vault.balanceOf(lp);
         if (held == 0) return;
         shares = bound(shares, 1, held);
@@ -128,6 +147,41 @@ contract ShareTimeLedgerHandler is Test {
         } catch {}
         vm.stopPrank();
         _moved();
+    }
+
+    /// @dev The keeper settles the epoch once its notice has run. What the vault
+    ///      cannot free stays in the queue, still counting for who lodged it.
+    function settle() external {
+        if (queue.exitsHeld()) return;
+        uint256 matures = queue.currentEpochMaturesAt();
+        if (block.timestamp < matures) vm.warp(matures);
+        uint256 id = queue.currentEpochId();
+        vm.prank(keeper);
+        queue.settleEpoch();
+        (uint256 requested, uint256 burned,,,) = queue.epochs(id);
+        if (requested != 0) {
+            settlements++;
+            if (burned != 0 && burned < requested) partialSettlements++;
+            if (burned == requested) fullSettlements++;
+        }
+        _moved();
+    }
+
+    function claim(uint256 who) external {
+        _claimIfDue(lps[who % lps.length]);
+    }
+
+    /// @dev Capital committed to a line cannot be freed: this is what makes a
+    ///      settlement partial. Refused by the allocator when over its limits.
+    function commit(uint256 amount) external {
+        amount = bound(amount, 1e6, 400_000e6);
+        vm.startPrank(keeper);
+        try allocator.proposeAllocation(address(vault), portfolioId, amount) returns (uint256 proposal) {
+            try allocator.executeAllocation(proposal) {
+                lines++;
+            } catch {}
+        } catch {}
+        vm.stopPrank();
     }
 
     function toVenue(uint256 who, uint256 shares) external {
@@ -173,6 +227,26 @@ contract ShareTimeLedgerHandler is Test {
         ledger.syncHolder(address(vault), holder);
         syncs++;
         _observe();
+    }
+
+    function _claimIfDue(address lp) internal {
+        uint256 last = queue.lastRequestEpoch(lp);
+        if (last == queue.currentEpochId() || queue.sharesRequested(last, lp) == 0 || queue.claimed(last, lp)) return;
+        if (ledger.queuedSharesOf(address(vault), lp) != 0) claimsWithSharesLeft++;
+        uint256 creditBefore = ledger.creditAt(address(vault), lp, block.timestamp);
+        vm.prank(lp);
+        (, uint256 back) = queue.claim(last);
+        if (ledger.creditAt(address(vault), lp, block.timestamp) != creditBefore) claimsThatChangedCredit++;
+        claims++;
+        if (back != 0) sharesGivenBack++;
+        _moved();
+    }
+
+    /// @dev Set once by the test: who settles and commits, and on which portfolio.
+    function setUnderwriting(address keeper_, VaultAllocator allocator_, uint256 portfolioId_) external {
+        keeper = keeper_;
+        allocator = allocator_;
+        portfolioId = portfolioId_;
     }
 
     function wait(uint256 elapsed) external {
@@ -230,12 +304,16 @@ contract ShareTimeLedgerHandler is Test {
 ///         1. What the ledger counts for a holder is what the vault says it
 ///            holds, or nothing at all when it is marked as a venue.
 ///         2. What it counts in total is the sum of what it counts for each,
-///            and never more than the vault has issued.
+///            in its balance and in the redemption queue, and never more than
+///            the vault has issued.
 ///         3. The parts of all holders together never exceed the time there was
 ///            to divide, and that time never exceeds the time that has passed.
 ///         4. The past does not change: what the ledger said of an instant when
 ///            it was the present, it still says.
 ///         5. The redemption queue, a venue from its deployment, gathers nothing.
+///         6. Shares in the queue count for the investors who lodged them, for
+///            no more than the queue is counted for, and the queue for no more
+///            than it holds, apart from a unit of rounding per position.
 /// forge-config: default.invariant.runs = 64
 /// forge-config: default.invariant.depth = 100
 /// forge-config: default.invariant.fail-on-revert = true
@@ -290,7 +368,10 @@ contract ShareTimeLedgerInvariantTest is StdInvariant, Test {
             vault, queue, ledger, compliance, stack.usdc(), governance, makeAddr("venue"), lps
         );
 
-        bytes4[] memory selectors = new bytes4[](9);
+        bytes4[] memory selectors = new bytes4[](12);
+        selectors[9] = handler.settle.selector;
+        selectors[10] = handler.claim.selector;
+        selectors[11] = handler.commit.selector;
         selectors[0] = handler.deposit.selector;
         selectors[1] = handler.exit.selector;
         selectors[2] = handler.transfer.selector;
@@ -302,22 +383,69 @@ contract ShareTimeLedgerInvariantTest is StdInvariant, Test {
         selectors[8] = handler.wait.selector;
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
         targetContract(address(handler));
+
+        // An approved portfolio bound to the vault, so that capital can be
+        // committed and a settlement can come out partial.
+        PortfolioRegistry portfolios = stack.portfolioRegistry();
+        PremiumDistributor distributor = stack.distributor();
+        vm.prank(makeAddr("company"));
+        uint256 id = portfolios.submitPortfolio(
+            PortfolioRegistry.SubmissionParams({
+                name: "EU Property CAT",
+                metadataURI: "ipfs://x",
+                documentHash: keccak256("d"),
+                lineOfBusiness: "Property CAT",
+                jurisdiction: "EU",
+                structureType: PortfolioRegistry.StructureType.QUOTA_SHARE,
+                coverageLimit: 50_000_000e6,
+                cededPremium: 20_000e6,
+                inceptionTime: uint64(block.timestamp),
+                expiryTime: uint64(block.timestamp + 36_500 days)
+            })
+        );
+        vm.startPrank(makeAddr("syndicate"));
+        portfolios.startReview(id);
+        portfolios.approvePortfolio(id, 6_500);
+        vm.stopPrank();
+        vm.prank(governance);
+        distributor.setPortfolioVault(id, address(vault));
+        handler.setUnderwriting(makeAddr("allocatorKey"), stack.allocator(), id);
     }
 
     function invariant_whatIsCountedIsWhatIsHeld() public view {
         address[6] memory all = handler.holders();
         uint256 sum;
+        uint256 queued;
         for (uint256 i = 0; i < 6; i++) {
             uint256 counted = ledger.countedSharesOf(address(vault), all[i]);
             if (ledger.isCounted(address(vault), all[i])) {
                 assertEq(counted, vault.balanceOf(all[i]), "a counted holder is counted for what it holds");
             } else {
-                assertEq(counted, 0, "a venue is counted for nothing");
+                assertEq(counted, 0, "a venue is counted for nothing of its own");
             }
             sum += counted;
+            queued += ledger.queuedSharesOf(address(vault), all[i]);
         }
-        assertEq(ledger.countedSupply(address(vault)), sum, "the total is the sum of the parts");
-        assertLe(sum, vault.totalSupply(), "never more than the vault has issued");
+        // Each position in a settled epoch may leave one unit of rounding counted
+        // in total and for nobody. Never the reverse.
+        uint256 total = ledger.countedSupply(address(vault));
+        uint256 dust = handler.queued();
+        assertGe(total, sum + queued, "the parts never exceed the total");
+        assertLe(total - sum - queued, dust, "and fall short of it by rounding alone");
+        assertLe(total, vault.totalSupply() + dust, "never more than the vault has issued");
+    }
+
+    function invariant_whatCountsInTheQueueIsInTheQueue() public view {
+        address[6] memory all = handler.holders();
+        uint256 queued;
+        for (uint256 i = 0; i < 6; i++) {
+            queued += ledger.queuedSharesOf(address(vault), all[i]);
+        }
+        uint256 supply = ledger.queuedSupply(address(vault), address(queue));
+        assertLe(queued, supply, "investors in the queue are counted for no more than the queue is");
+        assertLe(supply, vault.balanceOf(address(queue)) + handler.queued(), "and the queue for what it holds");
+        assertEq(ledger.queuedSharesOf(address(vault), address(queue)), 0);
+        assertEq(handler.claimsThatChangedCredit(), 0, "a claim neither adds to nor takes from what was gathered");
     }
 
     function invariant_thePartsNeverExceedTheWhole() public view {
@@ -359,6 +487,20 @@ contract ShareTimeLedgerInvariantTest is StdInvariant, Test {
         handler.giveNotice(1, 1e23);
         handler.wait(2 days);
 
+        // An epoch settled in full, claimed; then capital is committed and the
+        // next one comes out partial, with shares still counting until the claim.
+        handler.settle();
+        handler.claim(1);
+        handler.exit(1, 1e21);
+        handler.commit(200_000e6);
+        handler.giveNotice(2, 4e23);
+        handler.giveNotice(1, 19e22);
+        handler.wait(1 days);
+        handler.settle();
+        handler.wait(1 days);
+        handler.claim(2);
+        handler.giveNotice(1, 1e21);
+
         // A venue approved with the ledger brought in step late: it holds shares
         // while the two disagree, then it is uncounted while still holding them.
         handler.setVenue(true, false);
@@ -386,11 +528,18 @@ contract ShareTimeLedgerInvariantTest is StdInvariant, Test {
         assertGt(handler.outOfStepWhileHolding(), 0, "registry and ledger disagreed while the venue held shares");
         assertGt(handler.uncountedWhileHolding(), 0, "the venue held shares that were not counted");
         assertGt(handler.sameSecondMovements(), 0, "two movements in one second");
+        assertGt(handler.fullSettlements(), 0, "an epoch settled in full");
+        assertGt(handler.partialSettlements(), 0, "an epoch settled in part");
+        assertGt(handler.lines(), 0, "capital committed to a line");
+        assertGt(handler.claims(), 0, "claims");
+        assertGt(handler.sharesGivenBack(), 0, "a claim that gave shares back");
+        assertGt(handler.claimsWithSharesLeft(), 0, "a claim while shares were still counted in the queue");
         assertGt(vault.balanceOf(address(queue)), 0, "the queue holds shares in escrow");
 
         invariant_whatIsCountedIsWhatIsHeld();
         invariant_thePartsNeverExceedTheWhole();
         invariant_thePastDoesNotChange();
         invariant_theQueueGathersNothing();
+        invariant_whatCountsInTheQueueIsInTheQueue();
     }
 }

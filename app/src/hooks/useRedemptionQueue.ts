@@ -32,8 +32,13 @@ export interface RedemptionQueueData {
   instantRedeemable: bigint;
   /** Shares the LP has already escrowed into the current open epoch. */
   openEpochRequested: bigint;
-  /** The most recent settled epoch the LP may claim, if any. */
+  /** The epoch of the LP's last request before the open one, if any: what it may claim. */
   claimable: ClaimableEpoch | null;
+  /**
+   * True when the queue keeps one open request per LP and this LP has a settled
+   * one it has not collected: a new request is refused until it does.
+   */
+  mustClaimFirst: boolean;
   refetch: () => void;
 }
 
@@ -77,6 +82,8 @@ export function useRedemptionQueue(queue?: `0x${string}`): RedemptionQueueData {
       { address: qAddr, abi: REDEMPTION_QUEUE_ABI, functionName: 'epochDuration' },
       { address: qAddr, abi: REDEMPTION_QUEUE_ABI, functionName: 'currentEpochId' },
       { address: qAddr, abi: REDEMPTION_QUEUE_ABI, functionName: 'currentEpochMaturesAt' },
+      // Fails on a queue of an earlier generation: handled below.
+      { address: qAddr, abi: REDEMPTION_QUEUE_ABI, functionName: 'lastRequestEpoch', args: [userAddr] },
     ],
     query: { enabled: !!queue },
   });
@@ -84,8 +91,17 @@ export function useRedemptionQueue(queue?: `0x${string}`): RedemptionQueueData {
   const qa = (q ?? []) as ReadResult[];
   const vaultAddr = asAddr(qa[0]);
   const currentEpochId = asBig(qa[3]);
-  const prevEpochId = currentEpochId > 0n ? currentEpochId - 1n : 0n;
+  // A queue that keeps one open request per LP says which epoch that is. An
+  // earlier queue does not, and the epoch just settled is looked at instead.
+  const tracksLastRequest = qa[5]?.status === 'success';
+  const lastRequestEpoch = asBig(qa[5]);
   const hasPrev = currentEpochId > 0n;
+  const prevEpochId =
+    tracksLastRequest && lastRequestEpoch < currentEpochId
+      ? lastRequestEpoch
+      : currentEpochId > 0n
+        ? currentEpochId - 1n
+        : 0n;
 
   // Stage 2: vault + per-epoch reads (enabled once the vault is resolved).
   const v: `0x${string}` = vaultAddr ?? ZERO;
@@ -131,6 +147,7 @@ export function useRedemptionQueue(queue?: `0x${string}`): RedemptionQueueData {
     instantRedeemable: asBig(pa[1]),
     openEpochRequested: asBig(pa[2]),
     claimable,
+    mustClaimFirst: tracksLastRequest && !!claimable && claimable.settled && !claimable.alreadyClaimed,
     refetch: () => {
       refetchQ();
       refetchP();

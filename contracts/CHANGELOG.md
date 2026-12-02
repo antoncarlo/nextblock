@@ -3,6 +3,50 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: shares in the redemption queue keep counting for who lodged them]
+
+### Changed
+- An investor who has given notice carries the risk until its shares are burned. `ShareTimeLedger` now
+  keeps counting shares that wait in the redemption queue, in the name of the investor who lodged them:
+  whole until the epoch is settled, then for the part that was not burned (rounded down), until the
+  claim puts what is left back in the investor's balance. Step 2 left them counted for nobody.
+- `RedemptionQueue` tells the ledger three facts, each at a fixed cost: `onRedemptionRequested` (from
+  `requestRedemption`), `onEpochSettled` (from `settleEpoch`), `onRedemptionClaimed` (from `claim`).
+  It reads the ledger from its vault at construction (`shareLedger`, immutable), so it serves only
+  vaults of this generation.
+- **One open request per LP (BREAKING behaviour):** `requestRedemption` reverts with
+  `RQ__ClaimFirst(epochId)` while the LP has a settled request it has not claimed. New view
+  `lastRequestEpoch(lp)`. A second request in the same open epoch is still added to the first.
+
+### Added (ShareTimeLedger)
+- `onRedemptionRequested(vault, holder, epochId, shares)`: only the queue the vault is bound to
+  (`ComplianceRegistry.exitQueue`), else `ShareTimeLedger__NotTheExitQueue`. Refuses a settled epoch
+  (`ShareTimeLedger__EpochSettled`) and a second open position (`ShareTimeLedger__ClaimFirst`). A
+  bound queue the ledger had not been told of is marked as a venue there and then.
+- `onEpochSettled(vault, epochId, burned)` and `onRedemptionClaimed(vault, holder, epochId)`: taken
+  from whichever queue lodged, never revert on a caller that lodged nothing, and can only lower what
+  is counted. A queue governance has unbound therefore still settles and pays those in it.
+- Views `queuedSharesOf(vault, holder)`, `queuedSupply(vault, queue)`; `creditAt` and the views
+  built on it include what the holder had in the queue. Events `QueuedSharesSet`, `QueueEpochSettled`.
+
+### Deliberate non-guarantees
+- Rounding: each position in a settled epoch may leave one share unit (10^-18 of a share) counted in
+  total and for nobody. The parts never exceed the whole.
+- The queue gives back shares rounded in favour of early claimers, as before; the ledger counts each
+  position rounded down. The two differ by at most one share unit per position.
+
+### Tests
+- `test/ShareTimeLedgerVault.t.sol`: a queued investor is owed what a holder who left on the day of
+  the settlement is owed; partial settlement; the claim neither adds nor takes; the past does not
+  change; claim first; only the bound queue is listened to; an unbound queue still lets its investors
+  out; a queue bound by hand is learnt at the first notice.
+- `test/invariant/ShareTimeLedgerInvariant.t.sol`: the handler now settles epochs in full and in part,
+  claims and commits capital to a line; new invariant on what counts in the queue.
+
+### Sizes
+- `ShareTimeLedger` 6,093 -> 10,990 bytes; `RedemptionQueue` 6,341 -> 7,073. `InsuranceVault` and
+  `VaultDeployer` unchanged.
+
 ## [Generation 3: the ledger of who held the shares, and when]
 
 ### Added

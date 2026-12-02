@@ -9,6 +9,8 @@ import {SafeCast} from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 interface ILedgerCompliance {
     /// @notice True when `venue` holds shares for others (a queue, a lending market).
     function approvedVenue(address venue) external view returns (bool);
+    /// @notice The redemption queue `vault` serves before any other exit, or zero.
+    function exitQueue(address vault) external view returns (address);
 }
 
 /// @notice What the ledger asks a vault when a holder is synced.
@@ -52,10 +54,22 @@ interface ILedgerVault {
 ///      straight line from the point before it.
 ///
 ///      WHICH SHARES COUNT. Shares held by an approved venue (a redemption queue,
-///      a lending market) are held for somebody else and are not counted: their
-///      part of the time goes to the other holders. The hook does not ask the
-///      compliance registry, so a venue is marked here by `syncHolder`, which
-///      anyone may call and which only ever copies what the registry says.
+///      a lending market) are held for somebody else and are not counted as the
+///      venue's own. The hook does not ask the compliance registry, so a venue is
+///      marked here by `syncHolder`, which anyone may call and which only ever
+///      copies what the registry says.
+///
+///      SHARES IN THE REDEMPTION QUEUE. An investor who has given notice still
+///      carries the risk until its shares are burned, so they keep counting for
+///      it. The queue a vault is bound to tells the ledger three facts, each at a
+///      fixed cost: an investor lodged shares in an epoch; the epoch was settled
+///      and so many of its shares were burned; an investor claimed. Between the
+///      settlement and its claim an investor counts for the part of its shares
+///      that was not burned, rounded down. Only the bound queue can lodge; the
+///      two later facts are taken from whichever queue lodged, and can only
+///      lower what is counted, so a queue that is no longer bound can still let
+///      its investors out. An investor has one open position at a time.
+///      Shares pledged in a lending market are not counted for anybody.
 contract ShareTimeLedger {
     using SafeCast for uint256;
 
@@ -87,6 +101,26 @@ contract ShareTimeLedger {
         uint104 credit;
     }
 
+    /// @dev A point of what a holder has in a redemption queue: two slots.
+    ///      `units` is what it lodged in `epochId` of `queue`, zero once claimed;
+    ///      `credit` is what its queued shares had gathered up to this instant.
+    struct QueuedPoint {
+        uint48 time;
+        uint104 units;
+        uint104 credit;
+        address queue;
+        uint64 epochId;
+    }
+
+    /// @dev An epoch of a queue. `settledAt` is zero while it takes requests;
+    ///      `rateAtSettle` is the vault's rate at that instant.
+    struct QueueEpoch {
+        uint48 settledAt;
+        uint104 requested;
+        uint104 burned;
+        uint256 rateAtSettle;
+    }
+
     /// @dev `rateLast` is the vault's rate when the holder was last updated.
     struct HolderState {
         uint248 rateLast;
@@ -97,12 +131,21 @@ contract ShareTimeLedger {
     mapping(address vault => VaultPoint[]) private _vaultPoints;
     mapping(address vault => mapping(address holder => HolderPoint[])) private _holderPoints;
     mapping(address vault => mapping(address holder => HolderState)) private _holders;
+    mapping(address vault => mapping(address holder => QueuedPoint[])) private _queuedPoints;
+    mapping(address vault => mapping(address holder => uint256)) private _queuedRateLast;
+    mapping(address vault => mapping(address queue => mapping(uint256 epochId => QueueEpoch))) private _queueEpochs;
+    mapping(address vault => mapping(address queue => uint256)) private _queuedSupply;
 
     // --- Events ---
     /// @notice Emitted when a holder starts or stops being counted for a vault.
     /// @dev Share movements emit nothing here: the vault's own Transfer event
     ///      already says everything this contract records about them.
     event HolderCountingSet(address indexed vault, address indexed holder, bool counted);
+
+    /// @notice Emitted when the shares an investor has in a queue start, or change, counting for it.
+    event QueuedSharesSet(address indexed vault, address indexed holder, uint256 indexed epochId, uint256 units);
+    /// @notice Emitted when an epoch of a queue is settled: `burned` of its shares stop counting.
+    event QueueEpochSettled(address indexed vault, address indexed queue, uint256 indexed epochId, uint256 burned);
 
     // --- Errors ---
     /// @notice The zero address holds no shares and cannot be synced.
@@ -111,6 +154,13 @@ contract ShareTimeLedger {
     error ShareTimeLedger__TimeInFuture(uint256 time, uint256 nowTime);
     /// @notice An interval ends before it starts.
     error ShareTimeLedger__InvalidInterval(uint256 from, uint256 to);
+
+    /// @notice Only the queue a vault is bound to can lodge shares for an investor.
+    error ShareTimeLedger__NotTheExitQueue(address vault, address caller);
+    /// @notice The epoch has been settled and takes no more shares.
+    error ShareTimeLedger__EpochSettled(uint256 epochId);
+    /// @notice The investor has an open position in another epoch: it claims that one first.
+    error ShareTimeLedger__ClaimFirst(address holder, uint256 epochId);
 
     // --- The hook ---
 
@@ -130,6 +180,109 @@ contract ShareTimeLedger {
         if (counted != supply) _writeVaultPoint(msg.sender, rate, live, counted);
     }
 
+    // --- The redemption queue ---
+
+    /// @notice An investor lodged `shares` in `epochId` of the calling queue: they
+    ///         keep counting for the investor. The caller is the queue `vault` is bound to.
+    /// @dev The transfer to the queue has already taken them out of what is
+    ///      counted (the queue is a venue); this puts them back, in the investor's name.
+    /// @param vault The vault whose shares were lodged
+    /// @param holder The investor
+    /// @param epochId The epoch of the queue that took them
+    /// @param shares The number of share units lodged
+    function onRedemptionRequested(address vault, address holder, uint256 epochId, uint256 shares) external {
+        if (ILedgerVault(vault).complianceRegistry().exitQueue(vault) != msg.sender) {
+            revert ShareTimeLedger__NotTheExitQueue(vault, msg.sender);
+        }
+        // The bound queue is a venue by the registry's own rule. If nobody has
+        // told the ledger yet, it learns it here: what the queue holds, these
+        // shares included, is not its own.
+        if (!_holders[vault][msg.sender].uncounted) _setCounting(vault, msg.sender, true);
+        QueueEpoch storage epoch = _queueEpochs[vault][msg.sender][epochId];
+        if (epoch.settledAt != 0) revert ShareTimeLedger__EpochSettled(epochId);
+
+        (uint256 rate, uint256 live, uint256 supply) = _advance(vault);
+        QueuedPoint[] storage points = _queuedPoints[vault][holder];
+        uint256 units = 0;
+        uint256 credit = 0;
+        if (points.length != 0) {
+            QueuedPoint memory last = points[points.length - 1];
+            credit = last.credit;
+            if (last.units != 0) {
+                // One open position at a time: the same epoch of the same queue.
+                if (last.queue != msg.sender || last.epochId != epochId) {
+                    revert ShareTimeLedger__ClaimFirst(holder, last.epochId);
+                }
+                units = last.units;
+                credit += units * (rate - _queuedRateLast[vault][holder]) / CREDIT_UNIT;
+            }
+        }
+        units += shares;
+
+        _queuedRateLast[vault][holder] = rate;
+        epoch.requested = (uint256(epoch.requested) + shares).toUint104();
+        _queuedSupply[vault][msg.sender] += shares;
+        _writeQueuedPoint(vault, holder, units, credit, msg.sender, epochId);
+        _writeVaultPoint(vault, rate, live, supply + shares);
+        emit QueuedSharesSet(vault, holder, epochId, units);
+    }
+
+    /// @notice The calling queue settled `epochId`: `burned` of the shares lodged in it
+    ///         were redeemed and stop counting, for everybody in the epoch alike.
+    /// @dev Never reverts on a caller that lodged nothing: its records are empty
+    ///      and nothing changes. Takes effect once per epoch.
+    /// @param vault The vault
+    /// @param epochId The epoch settled
+    /// @param burned The share units of the epoch that were burned
+    function onEpochSettled(address vault, uint256 epochId, uint256 burned) external {
+        QueueEpoch storage epoch = _queueEpochs[vault][msg.sender][epochId];
+        if (epoch.settledAt != 0) return;
+        if (burned > epoch.requested) burned = epoch.requested;
+
+        (uint256 rate, uint256 live, uint256 supply) = _advance(vault);
+        epoch.settledAt = uint48(block.timestamp);
+        epoch.burned = uint104(burned);
+        epoch.rateAtSettle = rate;
+        if (burned != 0) {
+            _queuedSupply[vault][msg.sender] -= burned;
+            _writeVaultPoint(vault, rate, live, supply > burned ? supply - burned : 0);
+        }
+        emit QueueEpochSettled(vault, msg.sender, epochId, burned);
+    }
+
+    /// @notice An investor claimed its settled `epochId` from the calling queue: its
+    ///         position there is closed. Shares the queue gives back reach its
+    ///         balance through the vault's hook and are counted from there.
+    /// @dev Does nothing unless the investor's open position is in that epoch of
+    ///      the caller, and the epoch is settled.
+    /// @param vault The vault
+    /// @param holder The investor
+    /// @param epochId The epoch claimed
+    function onRedemptionClaimed(address vault, address holder, uint256 epochId) external {
+        QueuedPoint[] storage points = _queuedPoints[vault][holder];
+        if (points.length == 0) return;
+        QueuedPoint memory last = points[points.length - 1];
+        if (last.units == 0 || last.queue != msg.sender || last.epochId != epochId) return;
+        QueueEpoch memory epoch = _queueEpochs[vault][msg.sender][epochId];
+        if (epoch.settledAt == 0) return;
+
+        (uint256 rate, uint256 live, uint256 supply) = _advance(vault);
+        uint256 left = _leftAfterSettlement(last.units, epoch);
+        // Every unit until the settlement, then only what was left of them.
+        uint256 credit = last.credit;
+        credit += uint256(last.units) * (epoch.rateAtSettle - _queuedRateLast[vault][holder]) / CREDIT_UNIT;
+        credit += left * (rate - epoch.rateAtSettle) / CREDIT_UNIT;
+
+        _queuedRateLast[vault][holder] = rate;
+        _writeQueuedPoint(vault, holder, 0, credit, address(0), 0);
+        if (left != 0) {
+            uint256 queued = _queuedSupply[vault][msg.sender];
+            _queuedSupply[vault][msg.sender] = queued > left ? queued - left : 0;
+            _writeVaultPoint(vault, rate, live, supply > left ? supply - left : 0);
+        }
+        emit QueuedSharesSet(vault, holder, epochId, 0);
+    }
+
     // --- Venues ---
 
     /// @notice Make the ledger agree with the compliance registry of `vault` on
@@ -143,10 +296,22 @@ contract ShareTimeLedger {
     /// @return counted Whether the holder's shares are counted after the call
     function syncHolder(address vault, address holder) external returns (bool counted) {
         if (holder == address(0)) revert ShareTimeLedger__InvalidHolder();
-        HolderState storage state = _holders[vault][holder];
         bool uncounted = ILedgerVault(vault).complianceRegistry().approvedVenue(holder);
-        if (state.uncounted == uncounted) return !uncounted;
-        uint256 held = uncounted ? 0 : IERC20(vault).balanceOf(holder);
+        if (_holders[vault][holder].uncounted != uncounted) _setCounting(vault, holder, uncounted);
+        return !uncounted;
+    }
+
+    /// @dev Stops or starts counting what `holder` has in its own balance.
+    function _setCounting(address vault, address holder, bool uncounted) internal {
+        HolderState storage state = _holders[vault][holder];
+        // A queue that stops being a venue is counted for what it holds beyond
+        // the shares already counted for the investors who lodged them.
+        uint256 held = 0;
+        if (!uncounted) {
+            held = IERC20(vault).balanceOf(holder);
+            uint256 queued = _queuedSupply[vault][holder];
+            held = held > queued ? held - queued : 0;
+        }
 
         (uint256 rate, uint256 live, uint256 supply) = _advance(vault);
         (uint256 shares, uint256 credit) = _settled(vault, holder, state, rate);
@@ -158,7 +323,6 @@ contract ShareTimeLedger {
         _writeHolderPoint(vault, holder, held, credit);
         _writeVaultPoint(vault, rate, live, supply);
         emit HolderCountingSet(vault, holder, !uncounted);
-        return !uncounted;
     }
 
     // --- Views: now ---
@@ -173,6 +337,22 @@ contract ShareTimeLedger {
     function countedSharesOf(address vault, address holder) external view returns (uint256) {
         HolderPoint[] storage points = _holderPoints[vault][holder];
         return points.length == 0 ? 0 : points[points.length - 1].shares;
+    }
+
+    /// @notice The share units counted now for `holder` in a redemption queue of
+    ///         `vault`: what it lodged, or what is left of it once the epoch is settled.
+    function queuedSharesOf(address vault, address holder) external view returns (uint256) {
+        QueuedPoint[] storage points = _queuedPoints[vault][holder];
+        if (points.length == 0) return 0;
+        QueuedPoint memory last = points[points.length - 1];
+        if (last.units == 0) return 0;
+        QueueEpoch memory epoch = _queueEpochs[vault][last.queue][last.epochId];
+        return epoch.settledAt == 0 ? last.units : _leftAfterSettlement(last.units, epoch);
+    }
+
+    /// @notice The share units `queue` holds that are counted for the investors who lodged them.
+    function queuedSupply(address vault, address queue) external view returns (uint256) {
+        return _queuedSupply[vault][queue];
     }
 
     /// @notice False when `holder` is marked as a venue of `vault` here.
@@ -212,13 +392,7 @@ contract ShareTimeLedger {
     /// @param time An instant not later than now
     function creditAt(address vault, address holder, uint256 time) public view returns (uint256) {
         (uint256 rateThen,) = _vaultAt(vault, time);
-        HolderPoint[] storage points = _holderPoints[vault][holder];
-        uint256 index = _lastHolderPointAtOrBefore(points, time);
-        if (index == type(uint256).max) return 0;
-        HolderPoint memory point = points[index];
-        if (point.shares == 0) return point.credit;
-        (uint256 rateAtPoint,) = _vaultAt(vault, point.time);
-        return point.credit + uint256(point.shares) * (rateThen - rateAtPoint) / CREDIT_UNIT;
+        return _heldCreditAt(vault, holder, time, rateThen) + _queuedCreditAt(vault, holder, time, rateThen);
     }
 
     /// @notice Seconds between `from` and `to` during which `vault` had counted shares.
@@ -248,6 +422,78 @@ contract ShareTimeLedger {
     }
 
     // --- Internal ---
+
+    /// @dev Credit gathered up to `time` by the shares the holder had in its own balance.
+    function _heldCreditAt(address vault, address holder, uint256 time, uint256 rateThen)
+        internal
+        view
+        returns (uint256)
+    {
+        HolderPoint[] storage points = _holderPoints[vault][holder];
+        uint256 index = _lastHolderPointAtOrBefore(points, time);
+        if (index == type(uint256).max) return 0;
+        HolderPoint memory point = points[index];
+        if (point.shares == 0) return point.credit;
+        (uint256 rateAtPoint,) = _vaultAt(vault, point.time);
+        return point.credit + uint256(point.shares) * (rateThen - rateAtPoint) / CREDIT_UNIT;
+    }
+
+    /// @dev Credit gathered up to `time` by the shares the holder had in a queue.
+    function _queuedCreditAt(address vault, address holder, uint256 time, uint256 rateThen)
+        internal
+        view
+        returns (uint256)
+    {
+        QueuedPoint[] storage points = _queuedPoints[vault][holder];
+        uint256 low = 0;
+        uint256 high = points.length;
+        while (low < high) {
+            uint256 mid = (low + high) / 2;
+            if (points[mid].time <= time) low = mid + 1;
+            else high = mid;
+        }
+        if (low == 0) return 0;
+        QueuedPoint memory point = points[low - 1];
+        if (point.units == 0) return point.credit;
+        (uint256 rateAtPoint,) = _vaultAt(vault, point.time);
+        QueueEpoch memory epoch = _queueEpochs[vault][point.queue][point.epochId];
+        // Until the epoch is settled every unit lodged is a share; from then on
+        // only the part that was not burned.
+        if (epoch.settledAt == 0 || time <= epoch.settledAt) {
+            return point.credit + uint256(point.units) * (rateThen - rateAtPoint) / CREDIT_UNIT;
+        }
+        return uint256(point.credit) + uint256(point.units) * (epoch.rateAtSettle - rateAtPoint) / CREDIT_UNIT
+            + _leftAfterSettlement(point.units, epoch) * (rateThen - epoch.rateAtSettle) / CREDIT_UNIT;
+    }
+
+    /// @dev What is left of `units` lodged in a settled epoch. Rounds down, so that
+    ///      the positions of an epoch together never count more than was left in it.
+    function _leftAfterSettlement(uint256 units, QueueEpoch memory epoch) internal pure returns (uint256) {
+        return units * (uint256(epoch.requested) - epoch.burned) / epoch.requested;
+    }
+
+    function _writeQueuedPoint(
+        address vault,
+        address holder,
+        uint256 units,
+        uint256 credit,
+        address queue,
+        uint256 epochId
+    ) internal {
+        QueuedPoint memory point = QueuedPoint({
+            time: uint48(block.timestamp),
+            units: units.toUint104(),
+            credit: credit.toUint104(),
+            queue: queue,
+            epochId: epochId.toUint64()
+        });
+        uint256 length = _queuedPoints[vault][holder].length;
+        if (length != 0 && _queuedPoints[vault][holder][length - 1].time == point.time) {
+            _queuedPoints[vault][holder][length - 1] = point;
+        } else {
+            _queuedPoints[vault][holder].push(point);
+        }
+    }
 
     /// @dev The vault's rate, live time and counted supply as of now. Writes nothing.
     function _advance(address vault) internal view returns (uint256 rate, uint256 live, uint256 supply) {
