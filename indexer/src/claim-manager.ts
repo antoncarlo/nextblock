@@ -13,6 +13,7 @@ import {
   ClaimApproved,
   ClaimRejected,
   ClaimPaid,
+  ClaimOffsetAgainstPremium,
 } from "../generated/ClaimManager/ClaimManager";
 import { Claim } from "../generated/schema";
 import { logEvent, LogParams } from "./helpers";
@@ -156,6 +157,22 @@ export function handleClaimRejected(event: ClaimRejected): void {
   p.claimId = event.params.claimId;
   p.actor = event.params.committee;
   logEvent(event, "ClaimManager", "ClaimRejected", p);
+}
+
+// The cedant still owed premium: part of the claim was kept as premium. The
+// claim is paid in full all the same (ClaimPaid carries the whole amount);
+// what reached the cedant is the amount less this.
+export function handleClaimOffsetAgainstPremium(event: ClaimOffsetAgainstPremium): void {
+  const c = touch(event.params.claimId, event.block.timestamp);
+  if (c != null) {
+    c.premiumOffset = event.params.offset;
+    c.save();
+  }
+  const p = new LogParams();
+  p.claimId = event.params.claimId;
+  p.portfolioId = event.params.portfolioId;
+  p.amount = event.params.offset;
+  logEvent(event, "ClaimManager", "ClaimOffsetAgainstPremium", p);
 }
 
 export function handleClaimPaid(event: ClaimPaid): void {
