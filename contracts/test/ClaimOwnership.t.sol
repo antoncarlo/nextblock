@@ -75,6 +75,7 @@ contract ClaimOwnershipTest is Test {
                 vaultName: "Claim Ownership",
                 owner: governance,
                 vaultManager: curator,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
                 protocolRoles: address(roles),

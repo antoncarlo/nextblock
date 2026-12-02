@@ -89,6 +89,7 @@ contract RedemptionQueueForkTest is Test {
                 vaultName: "Balanced Core",
                 owner: admin,
                 vaultManager: managerA,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2000,
                 managementFeeBps: 0, // fee=0 isolates queue accounting on the fork
                 protocolRoles: address(roles),

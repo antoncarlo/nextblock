@@ -5,6 +5,7 @@ import { useWalletRole, useActiveRole } from '@/components/shared/WalletRoleIndi
 import { ClaimLifecyclePanel } from '@/components/claims/ClaimLifecyclePanel';
 import { PortfolioPanel } from '@/components/portfolio/PortfolioPanel';
 import { PremiumRoutePanel } from '@/components/portfolio/PremiumRoutePanel';
+import { CedantDedicatedVaults } from '@/components/portfolio/CedantDedicatedVaults';
 import { CedantPathSteps } from '@/components/shared/CedantPathSteps';
 // ─── Pagina principale ────────────────────────────────────────────────────────
 export default function MyCompanyPage() {
@@ -96,6 +97,9 @@ Submit a ceded portfolio, pay its premium once it is approved, and file claims a
             <CedantPathSteps active={3} />
           </div>
           <PortfolioPanel mode="cedant" />
+          <div className="mt-6 empty:hidden">
+            <CedantDedicatedVaults />
+          </div>
           <div className="mt-6">
             <PremiumRoutePanel mode="cedant" />
           </div>

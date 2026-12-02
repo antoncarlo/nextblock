@@ -10,6 +10,10 @@
  * Author: Anton Carlo Santoro
  */
 
+// Extension-qualified so the smoke scripts can run the module directly under
+// node --experimental-strip-types.
+import { describeDedicationError } from '../vault/dedication.ts';
+
 const ZERO = '0x0000000000000000000000000000000000000000';
 
 export interface VaultManagerEntry {
@@ -69,6 +73,8 @@ export function describeBindingError(message: string): string {
   if (/user rejected|denied transaction|rejected the request/i.test(message)) {
     return 'You cancelled the transaction in your wallet.';
   }
+  const dedication = describeDedicationError(message);
+  if (dedication) return dedication;
   if (has('NotVaultSyndicate')) return BINDING_REFUSAL_TEXT['not-syndicate'];
   if (has('AlreadyBound')) return BINDING_REFUSAL_TEXT['already-bound'];
   if (has('VaultNotRegistered')) return 'That address is not a vault created by the protocol factory.';

@@ -66,6 +66,7 @@ contract InsuranceVaultBranchesTest is Test {
             vaultName: "Balanced Core",
             owner: admin,
             vaultManager: managerA,
+            dedicatedCedant: address(0),
             bufferRatioBps: BUFFER_2000,
             managementFeeBps: FEE_50,
             protocolRoles: roles_,

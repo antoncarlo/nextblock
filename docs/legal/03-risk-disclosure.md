@@ -57,6 +57,8 @@ The acknowledgement is recorded as part of the on-chain signing flow
 
 5.2 **Cedant default.** If the Cedant misrepresents its underwriting profile, fails to honour its bordereau obligations or otherwise breaches Cedant terms, recovery may be limited to indemnity claims under contract — there is no guarantee fund and no NextBlock balance sheet backing.
 
+5.3 **Vaults dedicated to one company.** A Vault may be created dedicated to a single Cedant. Such a Vault backs portfolios of that Cedant only, and the percentage limits that spread a shared Vault across portfolios and Cedants do not apply to it: **all the capital it commits is exposed to one company**. Only absolute ceilings set by governance bound that exposure. Whether a Vault is dedicated or shared is fixed when it is created, cannot be changed, and is shown on the page of the Vault.
+
 ## 6. Counterparty and regulatory risk
 
 6.1 **NextBlock is a software provider**, not a regulated insurer or investment firm. The legal characterisation of vault shares (security token / collective investment scheme interest / receipt for ceded participation / other) is a function of the LP's jurisdiction and the cedant's structure — **counsel review is required**.

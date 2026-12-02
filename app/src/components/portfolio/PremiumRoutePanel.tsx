@@ -12,6 +12,13 @@ import { useAllPortfolios, PortfolioStatus, type PortfolioView } from '@/hooks/u
 import { useMultiVaultInfo, useVaultAddresses } from '@/hooks/useVaultData';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { useTreasury } from '@/hooks/useTreasury';
+import { useVaultDedication } from '@/hooks/useVaultDedication';
+import {
+  DEDICATION_REFUSAL_TEXT,
+  describeDedicationError,
+  payerDedicationRefusal,
+  portfoliosOfferedTo,
+} from '@/lib/vault/dedication';
 import { premiumSplit, protocolFeeLabel, underwritingFeeLabel } from '@/lib/fees/destinations';
 import { formatUSDC, shortenAddress } from '@/lib/formatting';
 import {
@@ -127,10 +134,18 @@ function BindPortfolioToVault({
     });
   }, [vaults, vaultInfos]);
 
-  const chosenPortfolio = portfolioId || portfolios[0]?.portfolioId.toString() || '';
   const vaultList = bindableVaults(managed, address, access.isOwner);
   const chosenVault = vault && vaultList.includes(vault) ? vault : (vaultList[0] ?? '');
   const chosenManager = managed.find((m) => m.address === chosenVault)?.manager;
+
+  // A vault dedicated to one company is offered that company's portfolios only:
+  // the distributor refuses any other, whoever asks.
+  const dedication = useVaultDedication(chosenVault ? (chosenVault as `0x${string}`) : undefined);
+  const offered = portfoliosOfferedTo(portfolios, dedication);
+  const chosenPortfolio =
+    portfolioId && offered.some((p) => p.portfolioId.toString() === portfolioId)
+      ? portfolioId
+      : (offered[0]?.portfolioId.toString() ?? '');
 
   const { data: boundRaw, refetch: refetchBound } = useReadContract({
     address: addresses.premiumDistributor as `0x${string}`,
@@ -180,9 +195,11 @@ function BindPortfolioToVault({
           <select
             value={chosenPortfolio}
             onChange={(e) => setPortfolioId(e.target.value)}
-            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+            disabled={offered.length === 0}
+            className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm disabled:opacity-60"
           >
-            {portfolios.map((p) => (
+            {offered.length === 0 && <option value="">No portfolio for this vault</option>}
+            {offered.map((p) => (
               <option key={p.portfolioId.toString()} value={p.portfolioId.toString()}>
                 #{p.portfolioId.toString()} · {p.name}
               </option>
@@ -209,6 +226,18 @@ function BindPortfolioToVault({
           </select>
         </label>
       </div>
+
+      {dedication.kind === 'dedicated' && (
+        <p className="mt-3 p-2 text-xs leading-5 glass-note glass-note-info" role="status">
+          This vault is dedicated to one company (
+          <span className="font-mono" title={dedication.company}>
+            {shortenAddress(dedication.company as `0x${string}`)}
+          </span>
+          ). Only that company&apos;s approved portfolios are listed: a portfolio of another company cannot
+          be bound to it.
+          {offered.length === 0 && ' It has no approved portfolio yet.'}
+        </p>
+      )}
 
       <p className="mt-3 text-xs text-gray-500">
         {alreadyBound ? (
@@ -300,6 +329,10 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
   });
   const noLine = !notBound && typeof entryAssetsRaw === 'bigint' && lineRaw === 0n;
 
+  // Into a vault dedicated to one company only that company pays.
+  const dedication = useVaultDedication(notBound ? undefined : (boundVault as `0x${string}`));
+  const payerRefusal = payerDedicationRefusal(dedication, address);
+
   // The split comes from the contract. Reimplementing its rounding here would
   // eventually disagree with it, and this number is what people act on.
   const { data: plainSplitRaw } = useReadContract({
@@ -379,7 +412,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
 
   const busy = approvePending || payPending;
   const error = payError ?? approveError;
-  const disabled = busy || !chosen || gross <= 0n || notEnough || notBound || noLine;
+  const disabled = busy || !chosen || gross <= 0n || notEnough || notBound || noLine || payerRefusal !== null;
 
   function pay() {
     if (disabled) return;
@@ -460,6 +493,11 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
           <code>VaultNotSet</code>. The curator binds it first.
         </p>
       )}
+      {payerRefusal && (
+        <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn" role="status">
+          {DEDICATION_REFUSAL_TEXT[payerRefusal]}
+        </p>
+      )}
       {noLine && (
         <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
           The vault has not written a line on this portfolio yet. A vault takes premium only
@@ -497,7 +535,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
 
       {error && (
         <p className="mt-3 p-2 text-xs glass-note glass-note-error">
-          {error.message.slice(0, 180)}
+          {describeDedicationError(error.message) ?? error.message.slice(0, 180)}
         </p>
       )}
 

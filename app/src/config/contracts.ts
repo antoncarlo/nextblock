@@ -224,6 +224,50 @@ export const VAULT_FACTORY_ABI = [
   },
   {
     "type": "function",
+    "name": "createDedicatedVault",
+    "inputs": [
+      {
+        "name": "name",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "symbol",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "vaultName",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "bufferRatioBps_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "managementFeeBps_",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "createUnassignedVault",
     "inputs": [
       {
@@ -443,6 +487,25 @@ export const VAULT_FACTORY_ABI = [
   },
   {
     "type": "event",
+    "name": "DedicatedVaultCreated",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "cedant",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "OwnershipTransferred",
     "inputs": [
       {
@@ -533,6 +596,17 @@ export const VAULT_FACTORY_ABI = [
   },
   {
     "type": "error",
+    "name": "VaultFactory__CedantIsCurator",
+    "inputs": [
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "VaultFactory__InvalidParams",
     "inputs": []
   },
@@ -542,6 +616,17 @@ export const VAULT_FACTORY_ABI = [
     "inputs": [
       {
         "name": "manager",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "VaultFactory__NotACedant",
+    "inputs": [
+      {
+        "name": "cedant",
         "type": "address",
         "internalType": "address"
       }
@@ -601,6 +686,11 @@ export const INSURANCE_VAULT_ABI = [
           },
           {
             "name": "vaultManager",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "dedicatedCedant",
             "type": "address",
             "internalType": "address"
           },
@@ -1083,6 +1173,19 @@ export const INSURANCE_VAULT_ABI = [
         "name": "",
         "type": "uint8",
         "internalType": "uint8"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "dedicatedCedant",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "stateMutability": "view"
@@ -2561,6 +2664,17 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "error",
+    "name": "InsuranceVault__CedantIsCurator",
+    "inputs": [
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "InsuranceVault__ClaimReserveInsufficientFunds",
     "inputs": [
       {
@@ -2666,6 +2780,22 @@ export const INSURANCE_VAULT_ABI = [
     "inputs": [
       {
         "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InsuranceVault__NotDedicatedCedant",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "cedant",
         "type": "address",
         "internalType": "address"
       }
@@ -7422,6 +7552,43 @@ export const PREMIUM_DISTRIBUTOR_ABI = [
     "type": "error",
     "name": "PremiumDistributor__InvalidParams",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "PremiumDistributor__NotDedicatedCedant",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "PremiumDistributor__NotDedicatedPayer",
+    "inputs": [
+      {
+        "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
   },
   {
     "type": "error",
@@ -14264,6 +14431,25 @@ export const NEXTBLOCK_LENS_ABI = [
         "name": "",
         "type": "bytes32",
         "internalType": "bytes32"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "dedicatedCedantOf",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "stateMutability": "view"

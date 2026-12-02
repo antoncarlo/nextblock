@@ -72,6 +72,7 @@ contract PassiveBreachTest is Test {
                 vaultName: "Passive Breach",
                 owner: governance,
                 vaultManager: curator,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
                 protocolRoles: address(roles),

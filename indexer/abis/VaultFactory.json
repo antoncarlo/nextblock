@@ -206,6 +206,50 @@
   },
   {
     "type": "function",
+    "name": "createDedicatedVault",
+    "inputs": [
+      {
+        "name": "name",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "symbol",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "vaultName",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "bufferRatioBps_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "managementFeeBps_",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "createUnassignedVault",
     "inputs": [
       {
@@ -425,6 +469,25 @@
   },
   {
     "type": "event",
+    "name": "DedicatedVaultCreated",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "cedant",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "OwnershipTransferred",
     "inputs": [
       {
@@ -515,6 +578,17 @@
   },
   {
     "type": "error",
+    "name": "VaultFactory__CedantIsCurator",
+    "inputs": [
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "VaultFactory__InvalidParams",
     "inputs": []
   },
@@ -524,6 +598,17 @@
     "inputs": [
       {
         "name": "manager",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "VaultFactory__NotACedant",
+    "inputs": [
+      {
+        "name": "cedant",
         "type": "address",
         "internalType": "address"
       }

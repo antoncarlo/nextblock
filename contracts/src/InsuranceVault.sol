@@ -143,6 +143,11 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         limits and the advisory oracle guard.
     address public vaultAllocator;
 
+    /// @notice The company this vault is dedicated to, or zero for a shared vault.
+    ///         A dedicated vault writes lines only on that company's portfolios.
+    ///         Set when the vault is created and never changed.
+    address public immutable dedicatedCedant;
+
     // --- Events ---
     /// @notice Emitted when accrued management fees are collected.
     event FeesCollected(address indexed recipient, uint256 amount);
@@ -211,6 +216,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     error InsuranceVault__PremiumQueueFull(uint256 maxItems);
     /// @notice The vault holds no line on the portfolio, so it takes no premium for it.
     error InsuranceVault__NoLineOnPortfolio(uint256 portfolioId);
+    /// @notice The vault is dedicated to one company and this portfolio is another's.
+    error InsuranceVault__NotDedicatedCedant(uint256 portfolioId, address cedant);
+    /// @notice The company a vault is dedicated to may not also be an Underwriting Curator.
+    error InsuranceVault__CedantIsCurator(address cedant);
     /// @notice The Sentinel has paused this vault: it moves no funds.
     error InsuranceVault__Paused();
 
@@ -245,7 +254,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // --- Constructor ---
 
     /// @notice Constructor parameters packed in a struct to stay within
-    ///         legacy-codegen stack limits (11 fields, 3 dynamic strings).
+    ///         legacy-codegen stack limits (12 fields, 3 dynamic strings).
     struct VaultInitParams {
         IERC20 asset;
         string name;
@@ -253,6 +262,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         string vaultName;
         address owner;
         address vaultManager;
+        address dedicatedCedant;
         uint256 bufferRatioBps;
         uint256 managementFeeBps;
         address protocolRoles;
@@ -263,6 +273,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @notice Deploys the vault from packed init params (EIP-170-friendly) and wires registries, compliance and roles.
     constructor(VaultInitParams memory p) ERC4626(p.asset) ERC20(p.name, p.symbol) {
         owner = p.owner;
+        dedicatedCedant = p.dedicatedCedant;
         if (p.protocolRoles == address(0)) revert InsuranceVault__InvalidParams();
         // Compliance and portfolio registries are mandatory: RWA shares cannot be ungated.
         if (p.complianceRegistry == address(0) || p.portfolioRegistry == address(0)) {
@@ -497,6 +508,14 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (newAllocation > pf.coverageLimit) {
             revert InsuranceVault__AllocationExceedsCoverage(portfolioId, newAllocation, pf.coverageLimit);
         }
+        // A dedicated vault backs one company only, and that company never
+        // holds the role that approves portfolios: it would approve its own.
+        if (dedicatedCedant != address(0)) {
+            if (pf.cedant != dedicatedCedant) revert InsuranceVault__NotDedicatedCedant(portfolioId, pf.cedant);
+            if (protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, dedicatedCedant)) {
+                revert InsuranceVault__CedantIsCurator(dedicatedCedant);
+            }
+        }
 
         portfolioAllocation[portfolioId] = newAllocation;
         totalPortfolioAllocated += amount;
@@ -627,6 +646,9 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function assignSyndicate(address syndicate) external onlyProtocolRole(OWNER_ROLE) {
         if (vaultManager != address(0)) revert InsuranceVault__AlreadyCurated(vaultManager);
         if (syndicate == address(0)) revert InsuranceVault__InvalidParams();
+        // The company a vault is dedicated to never curates it: the underwriting
+        // fee on its own premium would come straight back to it.
+        if (syndicate == dedicatedCedant) revert InsuranceVault__CedantIsCurator(syndicate);
         if (!protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, syndicate)) {
             revert InsuranceVault__NotACurator(syndicate);
         }

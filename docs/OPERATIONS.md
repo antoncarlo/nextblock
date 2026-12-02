@@ -123,6 +123,23 @@ Runbook and authorization gates: `docs/GOVERNANCE_PHASE2.md`.
   cannot be undone for that key; any later change goes through the Safe and the
   timelock (`contracts/script/GovernanceMigration.s.sol`, `RENOUNCE_DEPLOYER=true`).
 
+## Dedicated and shared vaults
+
+Present from the next contract generation. A vault is created shared (by a
+Syndicate, or by governance with no Syndicate) or dedicated to one company (by
+governance only, `VaultFactory.createDedicatedVault`). The dedication is fixed
+at creation. Procedure and checks: `docs/runbook/02-curator-actions.md`,
+section 1b.
+
+Two things to keep in mind when operating one:
+
+- the percentage concentration limits are not applied to a dedicated vault.
+  Set the absolute ceilings (`VaultAllocator.setAbsoluteExposureCaps`) before
+  capital is committed: they are the only bound on its exposure;
+- a premium for a portfolio bound to a dedicated vault is accepted from the
+  company alone. A keeper or an operator holding `PREMIUM_DEPOSITOR_ROLE`
+  cannot pay it on the company's behalf.
+
 ## RPC provider (BASE_SEPOLIA_RPC_URL)
 
 Every server-side read goes through `app/src/lib/server/chain-client.ts`: the configured

@@ -155,6 +155,8 @@ CM="$("$CAST" call "$VAULT" "claimManager()(address)" --rpc-url "$RPC")"
 if [ "$CM" != "0x0000000000000000000000000000000000000000" ]; then ok "the vault has a claim manager bound ($CM)"; else die "the vault has no claim manager"; fi
 eq "the premium route sends premium only to this factory's vaults" \
    "$(lcase "$("$CAST" call "$DISTRIBUTOR" "vaultFactory()(address)" --rpc-url "$RPC")")" "$(lcase "$FACTORY")"
+eq "the seed vault is shared, and knows what a dedicated vault is" \
+   "$(lcase "$("$CAST" call "$VAULT" "dedicatedCedant()(address)" --rpc-url "$RPC")")" "0x0000000000000000000000000000000000000000"
 eq "fees go to the configured owner until governance names the Safe" \
    "$(lcase "$("$CAST" call "$ROLES" "treasury()(address)" --rpc-url "$RPC")")" "$(lcase "$OWNER")"
 eq "the redemption queue is an approved venue" \

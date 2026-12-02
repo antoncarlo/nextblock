@@ -455,6 +455,11 @@ contract DeployStack is Script, ProtocolRoleConstants {
         if (address(distributor.vaultFactory()) != address(factory)) {
             revert DeployStack__VerificationFailed("distributor.vaultFactory binding");
         }
+        // The seed vault is a shared one, and answers the question at all: a
+        // vault of an earlier generation would not.
+        if (vault.dedicatedCedant() != address(0)) {
+            revert DeployStack__VerificationFailed("seed vault is not shared");
+        }
         // A deployment with no treasury would keep every fee inside the contracts.
         if (protocolRoles.treasury() != ownerAddr) {
             revert DeployStack__VerificationFailed("protocolRoles.treasury");

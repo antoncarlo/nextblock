@@ -1,6 +1,7 @@
 'use client';
 
 import { usePassiveBreach } from '@/hooks/usePassiveBreach';
+import { useVaultDedication } from '@/hooks/useVaultDedication';
 import { formatUSDC } from '@/lib/formatting';
 
 /**
@@ -19,6 +20,22 @@ import { formatUSDC } from '@/lib/formatting';
  */
 export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${string}` }) {
   const { breaches, checked, isLoading, isUnavailable } = usePassiveBreach(vaultAddress);
+  const dedication = useVaultDedication(vaultAddress);
+
+  // A vault dedicated to one company has no percentage threshold to sit within:
+  // saying "within thresholds" there would read as a protection it does not have.
+  if (dedication.kind === 'dedicated') {
+    return (
+      <div className="glass" style={cardStyle}>
+        <h3 style={titleStyle}>Concentration</h3>
+        <p style={mutedStyle}>
+          This vault is dedicated to one company, so the percentage limits per portfolio and per company do not
+          apply to it. Its exposure is bounded by the absolute ceilings set by governance, which the allocation
+          is checked against every time a line is written.
+        </p>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

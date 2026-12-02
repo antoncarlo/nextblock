@@ -41,6 +41,13 @@ package an external auditor needs to start.
   never reverts).
 - **Failure modes:** allocator mis-binding (only OWNER via timelock can rebind); fee accrual on
   every state change keeps share price honest.
+- **Dedicated vaults:** `dedicatedCedant` is immutable (zero = shared). A dedicated vault writes a
+  line only on its company's portfolios, and none while that company holds the curator role; the
+  company cannot be its Syndicate. The premium route applies the same rule at binding and at payment
+  (`PremiumDistributor`), so the vault check is a second barrier, not the only one. **Deliberate
+  non-guarantee:** `VaultAllocator` does not apply the percentage concentration limits to a dedicated
+  vault; only the absolute ceilings bound it, and an unset ceiling (zero) bounds nothing. Tests:
+  `test/DedicatedVault.t.sol`.
 
 ### RedemptionQueue (periodic-window pro-rata exit)
 - **Threats:** bank-run first-come advantage (mitigated: pro-rata settle, order-independent);
@@ -88,6 +95,7 @@ package an external auditor needs to start.
 |---|---|
 | Unit + fuzz | one `*.t.sol` per module under `test/` (success / revert / events / boundary fuzz) |
 | Invariant | `test/invariant/`: `VaultInvariant`, `LendingMarketInvariant`, `RedemptionQueueInvariant`, `PremiumDistributorInvariant` |
+| Dedicated / shared vaults | `test/DedicatedVault.t.sol`: each rule broken and refused, shared vault unchanged, creation to paid claim on the `DeployStack` stack with one key per role |
 | Governance | `test/governance/`: `GovernancePhase2Rehearsal` (timelock lifecycle), `RoleSeparation` (Sentinel cannot move funds) |
 | Base fork (84532) | `test/fork/`: `ClaimLifecycleFork`, `GovernancePhase2Fork`, `LendingMarketFork`, `RedemptionQueueFork` |
 

@@ -266,6 +266,7 @@ contract VaultFactoryTest is Test {
             vaultName: "X",
             owner: admin,
             vaultManager: managerA,
+            dedicatedCedant: address(0),
             bufferRatioBps: 2000,
             managementFeeBps: 0,
             protocolRoles: address(protocolRoles),

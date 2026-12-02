@@ -76,6 +76,8 @@ type Vault @entity {
   symbol: String!
   displayName: String!
   manager: Bytes!
+  "the company the vault is dedicated to; null for a shared vault"
+  dedicatedCedant: Bytes
   bufferRatioBps: BigInt!
   managementFeeBps: BigInt!
   createdAt: BigInt!

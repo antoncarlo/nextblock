@@ -154,6 +154,10 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     error PremiumDistributor__AlreadyBound(uint256 portfolioId, address vault);
     /// @notice No accrued fees for the caller.
     error PremiumDistributor__NothingToClaim();
+    /// @notice The vault is dedicated to one company and this portfolio is another's.
+    error PremiumDistributor__NotDedicatedCedant(uint256 portfolioId, address vault, address cedant);
+    /// @notice Only the company a vault is dedicated to pays premium into it.
+    error PremiumDistributor__NotDedicatedPayer(address caller, address vault);
 
     // --- Modifiers ---
     /// @dev Reverts unless msg.sender holds `role` in the central ProtocolRoles manager.
@@ -222,14 +226,18 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
     function setPortfolioVault(uint256 portfolioId, address vault) external {
         if (vault == address(0)) revert PremiumDistributor__InvalidParams();
         // Reverts if the portfolio does not exist.
-        // Existence check: getPortfolio reverts on unknown id (return unused by design).
-        // slither-disable-next-line unused-return
-        portfolioRegistry.getPortfolio(portfolioId);
+        address cedant = portfolioRegistry.getPortfolio(portfolioId).cedant;
         if (premiumAccounting[portfolioId].gross != 0) {
             revert PremiumDistributor__VaultChangeAfterFunding(portfolioId);
         }
         if (address(vaultFactory) == address(0) || !vaultFactory.isVault(vault)) {
             revert PremiumDistributor__VaultNotRegistered(vault);
+        }
+        // A dedicated vault takes the portfolios of its company and no other,
+        // whoever asks: governance included.
+        address dedicated = InsuranceVault(vault).dedicatedCedant();
+        if (dedicated != address(0) && cedant != dedicated) {
+            revert PremiumDistributor__NotDedicatedCedant(portfolioId, vault, cedant);
         }
 
         if (!protocolRoles.hasRole(OWNER_ROLE, msg.sender)) {
@@ -265,6 +273,12 @@ contract PremiumDistributor is ProtocolRoleConstants, ReentrancyGuard {
 
         address vault = portfolioVault[portfolioId];
         if (vault == address(0)) revert PremiumDistributor__VaultNotSet(portfolioId);
+        // Into a dedicated vault only its company pays. A shared vault takes
+        // premium from any authorised source, as before.
+        address dedicated = InsuranceVault(vault).dedicatedCedant();
+        if (dedicated != address(0) && msg.sender != dedicated) {
+            revert PremiumDistributor__NotDedicatedPayer(msg.sender, vault);
+        }
         if (!portfolioRegistry.isAllocatable(portfolioId)) {
             revert PremiumDistributor__PortfolioNotAllocatable(portfolioId);
         }

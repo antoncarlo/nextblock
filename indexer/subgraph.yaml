@@ -72,6 +72,8 @@ dataSources:
       eventHandlers:
         - event: VaultCreated(indexed address,string,string,string,indexed address,uint256,uint256)
           handler: handleVaultCreated
+        - event: DedicatedVaultCreated(indexed address,indexed address)
+          handler: handleDedicatedVaultCreated
       file: ./src/vault-factory.ts
 
   - kind: ethereum

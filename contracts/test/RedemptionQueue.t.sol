@@ -62,6 +62,7 @@ contract RedemptionQueueTest is Test {
                 vaultName: "Balanced Core",
                 owner: admin,
                 vaultManager: managerA,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2000,
                 // Fee = 0 so these unit tests isolate the QUEUE math: with no
                 // policies/premium (UPR = 0) and no fee accrual, totalAssets ==

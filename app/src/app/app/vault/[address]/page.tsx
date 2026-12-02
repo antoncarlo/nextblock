@@ -12,6 +12,7 @@ import {
 import { useVaultLines } from "@/hooks/useVaultLines";
 import { useProtocolAccess } from "@/hooks/useProtocolAccess";
 import { VaultLinesPanel } from "@/components/vault/VaultLinesPanel";
+import { VaultDedicationNotice } from "@/components/vault/VaultDedicationNotice";
 import { BufferVisualization } from "@/components/vault/BufferVisualization";
 import { YieldTicker } from "@/components/vault/YieldTicker";
 import { DepositSidebar } from "@/components/deposit/DepositSidebar";
@@ -273,6 +274,9 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
                   )}
                 </div>
               </div>
+
+              {/* Dedicated to one company, or shared */}
+              <VaultDedicationNotice vaultAddress={vaultAddress} />
 
               {/* NAV Ticker */}
               <YieldTicker totalAssets={assets} totalSupply={shares} />

@@ -267,6 +267,7 @@ contract RedemptionQueueInvariantTest is Test {
                 vaultName: "Invariant",
                 owner: admin,
                 vaultManager: managerA,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2000,
                 managementFeeBps: 0, // fee=0 -> isolate queue accounting
                 protocolRoles: address(protocolRoles),

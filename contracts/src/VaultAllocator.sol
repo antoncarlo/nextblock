@@ -462,6 +462,10 @@ contract VaultAllocator is ProtocolRoleConstants {
         view
         returns (bool portfolioBreached, bool cedantBreached, uint256 portfolioExcess, uint256 cedantExcess)
     {
+        // The percentage limits do not apply to a dedicated vault, so it is
+        // never in breach of them.
+        if (InsuranceVault(vault).dedicatedCedant() != address(0)) return (false, false, 0, 0);
+
         uint256 base = investableBase(vault);
 
         uint256 held = InsuranceVault(vault).portfolioAllocation(portfolioId);
@@ -546,16 +550,21 @@ contract VaultAllocator is ProtocolRoleConstants {
         uint256 base = investableBase(vault);
         InsuranceVault v = InsuranceVault(vault);
 
+        // A vault dedicated to one company is concentrated on it by construction:
+        // the two percentage limits say nothing there and are left out. Every
+        // absolute ceiling below still applies to it.
+        bool shared = v.dedicatedCedant() == address(0);
+
         uint256 wouldBePortfolio = v.portfolioAllocation(portfolioId) + amount;
         uint256 portfolioLimit = base * maxPortfolioConcentrationBps / BASIS_POINTS;
-        if (wouldBePortfolio > portfolioLimit) {
+        if (shared && wouldBePortfolio > portfolioLimit) {
             revert VaultAllocator__PortfolioConcentrationExceeded(portfolioId, wouldBePortfolio, portfolioLimit);
         }
 
         address cedant = portfolioRegistry.getPortfolio(portfolioId).cedant;
         uint256 wouldBeCedant = cedantExposure(vault, cedant) + amount;
         uint256 cedantLimit = base * maxCedantConcentrationBps / BASIS_POINTS;
-        if (wouldBeCedant > cedantLimit) {
+        if (shared && wouldBeCedant > cedantLimit) {
             revert VaultAllocator__CedantConcentrationExceeded(cedant, wouldBeCedant, cedantLimit);
         }
 

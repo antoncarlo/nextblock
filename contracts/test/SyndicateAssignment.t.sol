@@ -55,6 +55,7 @@ contract SyndicateAssignmentTest is Test {
                 vaultName: "Awaiting curation",
                 owner: admin,
                 vaultManager: manager,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2000,
                 managementFeeBps: 0,
                 protocolRoles: address(roles),

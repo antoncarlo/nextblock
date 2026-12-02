@@ -3,6 +3,44 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: a vault dedicated to one company, or shared]
+
+### Added
+- A vault is born either **dedicated** to one company or **shared**. `InsuranceVault.dedicatedCedant`
+  (immutable; the zero address means shared) is set at creation and no function writes it afterwards.
+  `VaultInitParams` gains the field `dedicatedCedant`.
+- `VaultFactory.createDedicatedVault(name, symbol, vaultName, cedant, bufferRatioBps, managementFeeBps)`,
+  `OWNER_ROLE`. The vault is created with no Syndicate. The company must hold `AUTHORIZED_CEDANT_ROLE`
+  and must not hold `UNDERWRITING_CURATOR_ROLE`. Event `DedicatedVaultCreated(vault, cedant)`, emitted
+  after `VaultCreated`, whose shape is unchanged. Errors `VaultFactory__NotACedant`,
+  `VaultFactory__CedantIsCurator`. `createVault` and `createUnassignedVault` create shared vaults, as before.
+- `NextBlockLens.dedicatedCedantOf(vault)`: the company, or zero; a vault of an earlier generation is
+  answered as shared. The dashboard structs keep their shape.
+
+### Changed (dedicated vaults only; a shared vault behaves exactly as before)
+- `PremiumDistributor.setPortfolioVault` refuses to bind to a dedicated vault a portfolio whose cedant is
+  not that company, whoever asks, governance included (`PremiumDistributor__NotDedicatedCedant`).
+- `PremiumDistributor.receivePremium`: into a dedicated vault only its company pays
+  (`PremiumDistributor__NotDedicatedPayer`); `PREMIUM_DEPOSITOR_ROLE` does not open it.
+- `InsuranceVault.allocateToPortfolio` refuses a line on a portfolio of another company
+  (`InsuranceVault__NotDedicatedCedant`), and any new line while the company holds the curator role
+  (`InsuranceVault__CedantIsCurator`). `assignSyndicate` refuses the company as Syndicate of its own vault.
+- `VaultAllocator`: the two percentage limits (per portfolio, per cedant) are not applied to a dedicated
+  vault, and `passiveBreachStatus` / `isInPassiveBreach` report no breach for it. **Every absolute
+  ceiling still applies**: `maxPortfolioExposure`, and `maxCedantExposure` measured across all vaults.
+  This is a risk decision: on a dedicated vault the absolute ceilings are what bounds the exposure.
+- Claims need no new rule: `submitClaim` already requires the cedant of the portfolio and a vault that
+  underwrote it, and a dedicated vault underwrites only its company's portfolios. Shown by test.
+- `DeployStack`, `SanityCheck` and `scripts/rehearse-redeploy.sh` check that the seed vault is shared.
+
+### Tests
+- `test/DedicatedVault.t.sol`: every rule broken and refused, a shared vault unchanged, one run from
+  creation to a paid claim on the stack `DeployStack` builds with one key per role.
+
+### Sizes
+- `InsuranceVault` 17,086 -> 17,591 bytes. `VaultDeployer`, which carries the vault's creation code,
+  20,372 -> 20,985: margin under EIP-170 4,204 -> 3,591 bytes.
+
 ## [Generation 3: fees leave by themselves]
 
 ### Changed (BREAKING behaviour, additive ABI)

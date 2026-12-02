@@ -211,6 +211,7 @@ contract PremiumRouteBindingTest is Test, ProtocolRoleConstants {
                 vaultName: "Outside",
                 owner: syndicateB,
                 vaultManager: syndicateB,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
                 protocolRoles: address(roles),

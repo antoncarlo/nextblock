@@ -31,6 +31,33 @@ On-chain role: `UNDERWRITING_CURATOR_ROLE` on `ProtocolRoles`.
 
 ---
 
+## 1b. A vault dedicated to one company (governance, not the Curator)
+
+Present from the next contract generation. A vault is born either **shared**, as in section 1, or **dedicated** to one company. The choice is made at creation and can never be changed.
+
+**What "dedicated" means**:
+
+- only portfolios of that company can be bound to the vault, and only on those a line is written;
+- only that company pays premium into it (`PREMIUM_DEPOSITOR_ROLE` does not open it), and so only that company can claim there;
+- the two percentage concentration limits (40% per portfolio, 60% per company) are **not applied**: the vault is on one company by construction. The absolute ceilings (`VaultAllocator.setAbsoluteExposureCaps`) still apply and are what bounds the exposure, so they are set **before** capital is committed. The page of the vault says this to investors.
+
+**What it does not mean**: the company decides nothing about the money in the vault, which is the investors'. Its portfolios are approved by a Curator, its claims by the committee, and the company itself may not hold `UNDERWRITING_CURATOR_ROLE` (no new line is written while it does) nor be the Syndicate of its own vault.
+
+**Procedure** (`OWNER_ROLE`: Safe, then timelock):
+
+1. The company holds `AUTHORIZED_CEDANT_ROLE` (section 5) and is not a curator.
+2. In `/app/admin`, panel "Create a vault dedicated to one company": fill in the names, the address of the company, buffer and management fee. The panel reads the two roles and says in words what would be refused.
+3. "Open in the governance console" pre-fills `VaultFactory.createDedicatedVault(...)`. Download the schedule batch, run it from the Safe, wait the delay, run the execute batch.
+4. Bind the allocator to the new vault (`setVaultAllocator`, `OWNER_ROLE`), as for any vault the factory creates after the deployment.
+5. The vault has no Syndicate, so the first binding of a portfolio (section 2) is made by governance. With no Syndicate no underwriting fee is charged. Governance may assign an independent Syndicate later (`assignSyndicate`); from then it binds, and the underwriting fee is charged and paid to it.
+
+**Verify**:
+- `VaultCreated` followed by `DedicatedVaultCreated(vault, company)`
+- `vault.dedicatedCedant()` is the company; the public page of the vault reads "Dedicated to one company"
+- the company's dashboard (`/app/my-company`) lists it under "Your dedicated vault"
+
+---
+
 ## 2. Bind a portfolio to its vault, and have its line written
 
 **Trigger**: a portfolio has been approved (section 3) and a vault is to carry it.

@@ -86,6 +86,7 @@ contract BranchCoverageTest is Test {
                 vaultName: "Balanced Core",
                 owner: admin,
                 vaultManager: managerA,
+                dedicatedCedant: address(0),
                 bufferRatioBps: 2000,
                 managementFeeBps: 0,
                 protocolRoles: address(protocolRoles),

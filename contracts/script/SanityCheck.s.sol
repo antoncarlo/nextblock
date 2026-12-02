@@ -89,6 +89,11 @@ contract SanityCheck is Script, ProtocolRoleConstants {
         if (address(PremiumDistributor(_addr("premiumDistributor")).vaultFactory()) != _addr("vaultFactory")) {
             revert SanityCheck__Failed("premiumDistributor.vaultFactory binding");
         }
+        // The seed vault is shared. The read also proves the vault is of the
+        // generation that knows dedicated vaults: an earlier one reverts here.
+        if (vault.dedicatedCedant() != address(0)) {
+            revert SanityCheck__Failed("seed vault is not shared");
+        }
         // Fees leave for the treasury as they arise. With none named they stay in
         // the contracts, which is the state this deployment exists to avoid.
         if (ProtocolRoles(_addr("protocolRoles")).treasury() == address(0)) {
