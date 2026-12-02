@@ -50,7 +50,6 @@ contract PastPremiumKeeper is Script {
         returns (uint256 batches, uint256 paid)
     {
         PastPremiumPool pool = PastPremiumPool(poolAddr);
-        uint256 most = pool.MAX_BATCH();
         uint256 count = pool.setAsideCount();
         for (uint256 id = 0; id < count; id++) {
             PastPremiumPool.SetAside memory s = pool.getSetAside(id);
@@ -58,21 +57,34 @@ contract PastPremiumKeeper is Script {
             uint256 next = 0;
             while (next < holders.length) {
                 if (batches >= maxActions) return (batches, paid);
-                address[] memory owed = new address[](most);
-                uint256 n = 0;
-                while (next < holders.length && n < most) {
-                    if (pool.owedTo(id, holders[next]) != 0) owed[n++] = holders[next];
-                    next++;
-                }
-                if (n == 0) break;
-                assembly ("memory-safe") {
-                    mstore(owed, n)
-                }
+                address[] memory owed;
+                (owed, next) = _nextOwed(pool, id, holders, next);
+                if (owed.length == 0) break;
                 vm.broadcast(pk);
                 pool.payMany(id, owed);
                 batches++;
-                paid += n;
+                paid += owed.length;
             }
         }
+    }
+
+    /// @dev From `next` on, the addresses owed something of amount `id`, up to
+    ///      what one transaction pays, and where to resume.
+    function _nextOwed(PastPremiumPool pool, uint256 id, address[] memory holders, uint256 next)
+        internal
+        view
+        returns (address[] memory owed, uint256 resumeAt)
+    {
+        uint256 most = pool.MAX_BATCH();
+        owed = new address[](most);
+        uint256 n = 0;
+        while (next < holders.length && n < most) {
+            if (pool.owedTo(id, holders[next]) != 0) owed[n++] = holders[next];
+            next++;
+        }
+        assembly ("memory-safe") {
+            mstore(owed, n)
+        }
+        resumeAt = next;
     }
 }
