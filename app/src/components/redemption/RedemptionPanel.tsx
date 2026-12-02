@@ -190,11 +190,16 @@ export function RedemptionPanel({ queueAddress }: RedemptionPanelProps) {
                 <ActionButton
                   label="Request Redemption"
                   onClick={requestRedemption}
-                  disabled={wrongChain || parsedShares <= 0n || q.paused || busy}
+                  disabled={wrongChain || parsedShares <= 0n || q.paused || q.mustClaimFirst || busy}
                   primary={!withinBuffer}
                 />
               </div>
             </div>
+            {q.mustClaimFirst && (
+              <p className="text-[11px] leading-snug text-gray-500">
+                Claim your settled epoch above before you queue again: one request is open at a time.
+              </p>
+            )}
 
             {busy && <p className="text-center text-xs text-gray-400">Confirm in wallet / waiting for confirmation...</p>}
             {isSuccess && (

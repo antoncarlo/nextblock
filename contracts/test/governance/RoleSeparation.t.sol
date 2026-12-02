@@ -5,6 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {MockUSDC} from "../../src/MockUSDC.sol";
+import {ShareTimeLedger} from "../../src/ShareTimeLedger.sol";
 import {PolicyRegistry} from "../../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../../src/ClaimReceipt.sol";
 import {InsuranceVault} from "../../src/InsuranceVault.sol";
@@ -71,6 +72,8 @@ contract RoleSeparationTest is Test {
                 vaultName: "Balanced Core",
                 owner: admin,
                 vaultManager: managerA,
+                dedicatedCedant: address(0),
+                shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: 2000,
                 managementFeeBps: 0,
                 protocolRoles: address(roles),

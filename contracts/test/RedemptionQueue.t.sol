@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {PolicyRegistry} from "../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../src/ClaimReceipt.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
@@ -62,6 +63,8 @@ contract RedemptionQueueTest is Test {
                 vaultName: "Balanced Core",
                 owner: admin,
                 vaultManager: managerA,
+                dedicatedCedant: address(0),
+                shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: 2000,
                 // Fee = 0 so these unit tests isolate the QUEUE math: with no
                 // policies/premium (UPR = 0) and no fee accrual, totalAssets ==

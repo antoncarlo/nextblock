@@ -123,6 +123,42 @@ Runbook and authorization gates: `docs/GOVERNANCE_PHASE2.md`.
   cannot be undone for that key; any later change goes through the Safe and the
   timelock (`contracts/script/GovernanceMigration.s.sol`, `RENOUNCE_DEPLOYER=true`).
 
+## Dedicated and shared vaults
+
+Present from the next contract generation. A vault is created shared (by a
+Syndicate, or by governance with no Syndicate) or dedicated to one company (by
+governance only, `VaultFactory.createDedicatedVault`). The dedication is fixed
+at creation. Procedure and checks: `docs/runbook/02-curator-actions.md`,
+section 1b.
+
+Two things to keep in mind when operating one:
+
+- the percentage concentration limits are not applied to a dedicated vault.
+  Set the absolute ceilings (`VaultAllocator.setAbsoluteExposureCaps`) before
+  capital is committed: they are the only bound on its exposure;
+- a premium for a portfolio bound to a dedicated vault is accepted from the
+  company alone. A keeper or an operator holding `PREMIUM_DEPOSITOR_ROLE`
+  cannot pay it on the company's behalf.
+
+## The ledger of who held the shares
+
+Present from the next contract generation. Every vault tells one contract,
+`ShareTimeLedger`, of each movement of its shares; nobody operates it and it
+has no setting. One thing is an operator's duty: **when governance approves or
+revokes a venue** (`ComplianceRegistry.setApprovedVenue`), call
+`ShareTimeLedger.syncHolder(vault, venue)` for every vault in the same batch,
+or right after. Anyone may call it and it can only copy what the registry
+says. Until it is called, the ledger keeps counting the venue's shares as the
+venue's own. `needsSync(vault, venue)` answers whether the call is due. The
+deploy scripts of the redemption queue and of the lending market already make
+the call for the venue they approve.
+
+Shares waiting in the redemption queue keep counting for the investor who
+lodged them until the epoch is settled and they are burned. For this the queue
+keeps one open request per investor: someone with a settled request not yet
+collected is refused a new one (`RQ__ClaimFirst`) until they collect it. The
+withdrawal screens say so and offer the collection first.
+
 ## RPC provider (BASE_SEPOLIA_RPC_URL)
 
 Every server-side read goes through `app/src/lib/server/chain-client.ts`: the configured

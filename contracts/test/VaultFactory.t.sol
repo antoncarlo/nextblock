@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {PolicyRegistry} from "../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../src/ClaimReceipt.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
@@ -52,7 +53,8 @@ contract VaultFactoryTest is Test {
             address(compliance),
             address(portfolioRegistry),
             address(vaultDeployer),
-            address(claimManager)
+            address(claimManager),
+            address(new ShareTimeLedger())
         );
         vaultDeployer.bindFactory(address(factory));
 
@@ -194,21 +196,47 @@ contract VaultFactoryTest is Test {
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(0), address(protocolRoles), address(compliance), address(portfolioRegistry), address(1), address(1)
+            address(0),
+            address(protocolRoles),
+            address(compliance),
+            address(portfolioRegistry),
+            address(1),
+            address(1),
+            address(new ShareTimeLedger())
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(usdc), address(0), address(compliance), address(portfolioRegistry), address(1), address(1)
+            address(usdc),
+            address(0),
+            address(compliance),
+            address(portfolioRegistry),
+            address(1),
+            address(1),
+            address(new ShareTimeLedger())
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(usdc), address(protocolRoles), address(0), address(portfolioRegistry), address(1), address(1)
+            address(usdc),
+            address(protocolRoles),
+            address(0),
+            address(portfolioRegistry),
+            address(1),
+            address(1),
+            address(new ShareTimeLedger())
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
-        new VaultFactory(address(usdc), address(protocolRoles), address(compliance), address(0), address(1), address(1));
+        new VaultFactory(
+            address(usdc),
+            address(protocolRoles),
+            address(compliance),
+            address(0),
+            address(1),
+            address(1),
+            address(new ShareTimeLedger())
+        );
 
         vm.stopPrank();
     }
@@ -233,9 +261,10 @@ contract VaultFactoryTest is Test {
         VaultDeployer dep = factory.vaultDeployer();
 
         // Direct deploy bypassing the factory's curator gate: rejected.
+        InsuranceVault.VaultInitParams memory params = _dummyParams();
         vm.prank(notAdmin);
         vm.expectRevert(abi.encodeWithSelector(VaultDeployer.VaultDeployer__NotFactory.selector, notAdmin));
-        dep.deploy(_dummyParams());
+        dep.deploy(params);
 
         // Re-binding to a different "factory": rejected (one-shot).
         vm.prank(admin);
@@ -254,11 +283,12 @@ contract VaultFactoryTest is Test {
         fresh.bindFactory(address(0));
 
         // Unbound deployer: nobody can deploy.
+        InsuranceVault.VaultInitParams memory params = _dummyParams();
         vm.expectRevert(abi.encodeWithSelector(VaultDeployer.VaultDeployer__NotFactory.selector, address(this)));
-        fresh.deploy(_dummyParams());
+        fresh.deploy(params);
     }
 
-    function _dummyParams() internal view returns (InsuranceVault.VaultInitParams memory) {
+    function _dummyParams() internal returns (InsuranceVault.VaultInitParams memory) {
         return InsuranceVault.VaultInitParams({
             asset: IERC20(address(usdc)),
             name: "X",
@@ -266,6 +296,8 @@ contract VaultFactoryTest is Test {
             vaultName: "X",
             owner: admin,
             vaultManager: managerA,
+            dedicatedCedant: address(0),
+            shareLedger: address(new ShareTimeLedger()),
             bufferRatioBps: 2000,
             managementFeeBps: 0,
             protocolRoles: address(protocolRoles),

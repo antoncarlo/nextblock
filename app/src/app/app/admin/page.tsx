@@ -7,6 +7,7 @@ import { LensProtocolStatus } from '@/components/admin/LensProtocolStatus';
 import { KybReviewQueue } from '@/components/admin/KybReviewQueue';
 import { RoleHandoffPanel } from '@/components/admin/RoleHandoffPanel';
 import { WhitelistPanel } from '@/components/admin/WhitelistPanel';
+import { DedicatedVaultPanel } from '@/components/admin/DedicatedVaultPanel';
 import { NavOracleStatus } from '@/components/admin/NavOracleStatus';
 import { ClaimReceipts } from '@/components/admin/ClaimReceipts';
 import { ClaimLifecyclePanel } from '@/components/claims/ClaimLifecyclePanel';
@@ -131,6 +132,7 @@ export default function AdminPage() {
         <div className="space-y-6">
           <ClaimLifecyclePanel />
           <ClaimReceipts />
+          <DedicatedVaultPanel />
         </div>
       </div>
 

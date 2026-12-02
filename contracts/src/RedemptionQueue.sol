@@ -15,6 +15,20 @@ interface IQueuedVault {
     function complianceRegistry() external view returns (address);
     /// @notice The claim manager that holds the vault's exits while a claim is undecided.
     function claimManager() external view returns (address);
+    /// @notice The ledger of who held the vault's shares, and when.
+    function shareLedger() external view returns (address);
+}
+
+/// @title IQueueLedger
+/// @notice What the queue tells that ledger, so that shares waiting here keep
+///         counting for the investor who lodged them until they are burned.
+interface IQueueLedger {
+    /// @notice `holder` lodged `shares` of `vault` in `epochId`.
+    function onRedemptionRequested(address vault, address holder, uint256 epochId, uint256 shares) external;
+    /// @notice `epochId` was settled and `burned` of its shares were redeemed.
+    function onEpochSettled(address vault, uint256 epochId, uint256 burned) external;
+    /// @notice `holder` claimed its settled `epochId`.
+    function onRedemptionClaimed(address vault, address holder, uint256 epochId) external;
 }
 
 /// @title IExitGates
@@ -75,6 +89,8 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
     IERC4626 public immutable vault;
     /// @notice The vault's underlying settlement asset (USDC on Base).
     IERC20 public immutable asset;
+    /// @notice The ledger of who held the vault's shares, read from the vault.
+    IQueueLedger public immutable shareLedger;
 
     // --- Config ---
     /// @notice Notice period: minimum time a request waits before it can settle.
@@ -102,6 +118,9 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
     mapping(uint256 => mapping(address => uint256)) public sharesRequested;
     /// @notice epochId => (lp => already claimed).
     mapping(uint256 => mapping(address => bool)) public claimed;
+
+    /// @notice lp => the last epoch it lodged a request in.
+    mapping(address => uint256) public lastRequestEpoch;
 
     /// @notice Total nbUSDC currently escrowed by the queue (accounting guard).
     uint256 public escrowedShares;
@@ -145,6 +164,10 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice The vault is not bound to this queue, so notice given here would
     ///         earn no priority: the queue takes no requests.
     error RQ__NotBound();
+    /// @notice The LP has an earlier request it has not claimed: one position is
+    ///         open at a time, so that the premium its queued shares earn can be
+    ///         followed. It claims `epochId` first.
+    error RQ__ClaimFirst(uint256 epochId);
 
     modifier onlyRole(bytes32 role) {
         if (!protocolRoles.hasRole(role, msg.sender)) revert RQ__Unauthorized(role, msg.sender);
@@ -159,6 +182,7 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
         protocolRoles = ProtocolRoles(protocolRoles_);
         vault = IERC4626(vault_);
         asset = IERC20(IERC4626(vault_).asset());
+        shareLedger = IQueueLedger(IQueuedVault(vault_).shareLedger());
         epochDuration = epochDuration_;
         currentEpochStart = uint64(block.timestamp);
     }
@@ -178,14 +202,22 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
         if (IExitGates(IQueuedVault(v).complianceRegistry()).exitQueue(v) != address(this)) revert RQ__NotBound();
 
         epochId = currentEpochId;
+        uint256 last = lastRequestEpoch[msg.sender];
+        if (last != epochId && sharesRequested[last][msg.sender] != 0 && !claimed[last][msg.sender]) {
+            revert RQ__ClaimFirst(last);
+        }
         // Pull escrow first (queue is an approvedVenue, so canReceive passes).
         IERC20(address(vault)).safeTransferFrom(msg.sender, address(this), shares);
 
+        lastRequestEpoch[msg.sender] = epochId;
         sharesRequested[epochId][msg.sender] += shares;
         epochs[epochId].totalSharesRequested += shares;
         escrowedShares += shares;
 
         emit RedemptionRequested(epochId, msg.sender, shares);
+        // The shares wait here, but until they are burned the risk is still the
+        // LP's: the ledger keeps counting them in its name.
+        shareLedger.onRedemptionRequested(v, msg.sender, epochId, shares);
     }
 
     // --- Keeper: settle ----------------------------------------------------
@@ -238,6 +270,9 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
         // Open the next epoch.
         currentEpochId = epochId + 1;
         currentEpochStart = uint64(block.timestamp);
+
+        // What was burned stops counting for those in the epoch, all alike.
+        if (requested > 0) shareLedger.onEpochSettled(address(vault), epochId, settleShares);
     }
 
     // slither-disable-end reentrancy-no-eth
@@ -277,6 +312,9 @@ contract RedemptionQueue is ProtocolRoleConstants, ReentrancyGuard {
             assetsPaid = (userSettledShares * e.settledAssets) / e.settledShares;
             if (assetsPaid > 0) asset.safeTransfer(msg.sender, assetsPaid);
         }
+        // The position is closed in the ledger; shares given back are counted
+        // again from the LP's own balance.
+        shareLedger.onRedemptionClaimed(address(vault), msg.sender, epochId);
         if (sharesReturned > 0) {
             // Absorb floor-rounding dust: integer pro-rata can over-allocate
             // sharesReturned by up to 1 wei per LP, so the last claimer would

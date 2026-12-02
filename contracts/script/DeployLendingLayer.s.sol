@@ -6,6 +6,8 @@ import {console2} from "forge-std/console2.sol";
 
 import {ProtocolRoles, ProtocolRoleConstants} from "../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
+import {InsuranceVault} from "../src/InsuranceVault.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {LendingMarketFactory} from "../src/lending/LendingMarketFactory.sol";
 
 /// @title DeployLendingLayer
@@ -114,6 +116,9 @@ contract DeployLendingLayer is Script, ProtocolRoleConstants {
             })
         );
         ComplianceRegistry(g.compliance).setApprovedVenue(market, true);
+        // The ledger of who held the shares learns that the market is a venue:
+        // collateral it holds is not counted as the market's own.
+        ShareTimeLedger(address(InsuranceVault(g.vault).shareLedger())).syncHolder(g.vault, market);
 
         if (!hadCurator) roles.revokeRole(UNDERWRITING_CURATOR_ROLE, deployer);
 

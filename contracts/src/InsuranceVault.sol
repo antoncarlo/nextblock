@@ -18,6 +18,12 @@ interface IClaimHold {
     function exitsHeld(address vault) external view returns (bool);
 }
 
+/// @notice What the vault tells the ledger of who held its shares, and when.
+interface IShareTimeLedger {
+    /// @notice A movement of the caller's shares: a mint when `from` is zero, a burn when `to` is.
+    function onShareUpdate(address from, address to, uint256 value) external;
+}
+
 /// @title InsuranceVault
 /// @notice ERC-4626 vault holding the capital of Liquidity Providers and the premium
 ///         of the ceded portfolios it holds a line on. Tracks NAV via totalAssets().
@@ -102,7 +108,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      it in `submitClaim` so a cedant cannot name a vault that never
     ///      underwrote the portfolio being claimed. Without it, the claim path
     ///      delegated vault selection entirely to off-chain committee judgement.
-    mapping(uint256 => bool) public underwrites;
+    ///      It holds the instant of the first line rather than a flag: a premium
+    ///      for days already covered goes to who held shares on those days, and
+    ///      the vault was on risk for none before this instant.
+    mapping(uint256 => uint64) public underwrittenSince;
 
     /// @notice Total USDC committed to portfolio underwriting.
     uint256 public totalPortfolioAllocated;
@@ -142,6 +151,15 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         allocation must pass through proposal lifecycle, concentration
     ///         limits and the advisory oracle guard.
     address public vaultAllocator;
+
+    /// @notice The company this vault is dedicated to, or zero for a shared vault.
+    ///         A dedicated vault writes lines only on that company's portfolios.
+    ///         Set when the vault is created and never changed.
+    address public immutable dedicatedCedant;
+
+    /// @notice The ledger told of every movement of this vault's shares, so that
+    ///         who held them, and for how long, can be answered later.
+    IShareTimeLedger public immutable shareLedger;
 
     // --- Events ---
     /// @notice Emitted when accrued management fees are collected.
@@ -211,6 +229,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     error InsuranceVault__PremiumQueueFull(uint256 maxItems);
     /// @notice The vault holds no line on the portfolio, so it takes no premium for it.
     error InsuranceVault__NoLineOnPortfolio(uint256 portfolioId);
+    /// @notice The vault is dedicated to one company and this portfolio is another's.
+    error InsuranceVault__NotDedicatedCedant(uint256 portfolioId, address cedant);
+    /// @notice The company a vault is dedicated to may not also be an Underwriting Curator.
+    error InsuranceVault__CedantIsCurator(address cedant);
     /// @notice The Sentinel has paused this vault: it moves no funds.
     error InsuranceVault__Paused();
 
@@ -245,7 +267,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // --- Constructor ---
 
     /// @notice Constructor parameters packed in a struct to stay within
-    ///         legacy-codegen stack limits (11 fields, 3 dynamic strings).
+    ///         legacy-codegen stack limits (13 fields, 3 dynamic strings).
     struct VaultInitParams {
         IERC20 asset;
         string name;
@@ -253,6 +275,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         string vaultName;
         address owner;
         address vaultManager;
+        address dedicatedCedant;
+        address shareLedger;
         uint256 bufferRatioBps;
         uint256 managementFeeBps;
         address protocolRoles;
@@ -263,9 +287,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @notice Deploys the vault from packed init params (EIP-170-friendly) and wires registries, compliance and roles.
     constructor(VaultInitParams memory p) ERC4626(p.asset) ERC20(p.name, p.symbol) {
         owner = p.owner;
+        dedicatedCedant = p.dedicatedCedant;
+        shareLedger = IShareTimeLedger(p.shareLedger);
         if (p.protocolRoles == address(0)) revert InsuranceVault__InvalidParams();
         // Compliance and portfolio registries are mandatory: RWA shares cannot be ungated.
-        if (p.complianceRegistry == address(0) || p.portfolioRegistry == address(0)) {
+        // So is the ledger: a vault that told nobody who held its shares could
+        // not pay a premium to who carried the risk.
+        if (p.complianceRegistry == address(0) || p.portfolioRegistry == address(0) || p.shareLedger == address(0)) {
             revert InsuranceVault__InvalidParams();
         }
         // Parametric bounds, documented above (no magic numbers).
@@ -301,6 +329,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function _update(address from, address to, uint256 value) internal override {
         complianceRegistry.requireCanTransfer(from, to, value);
         super._update(from, to, value);
+        // Last, once the balances are final. The ledger calls nobody back.
+        shareLedger.onShareUpdate(from, to, value);
     }
 
     /// @notice Deposits are capped by compliance eligibility, the vault depositCap
@@ -413,6 +443,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         return Math.min(userAssets, available);
     }
 
+    /// @notice True once this vault has written a line on `portfolioId`. Never cleared.
+    /// @param portfolioId Portfolio id in the PortfolioRegistry
+    /// @return True when the vault underwrote it
+    function underwrites(uint256 portfolioId) external view returns (bool) {
+        return underwrittenSince[portfolioId] != 0;
+    }
+
     /// @notice Cap redemptions at available buffer (in shares).
     function maxRedeem(address owner_) public view override returns (uint256) {
         uint256 maxAssets = maxWithdraw(owner_);
@@ -497,6 +534,14 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (newAllocation > pf.coverageLimit) {
             revert InsuranceVault__AllocationExceedsCoverage(portfolioId, newAllocation, pf.coverageLimit);
         }
+        // A dedicated vault backs one company only, and that company never
+        // holds the role that approves portfolios: it would approve its own.
+        if (dedicatedCedant != address(0)) {
+            if (pf.cedant != dedicatedCedant) revert InsuranceVault__NotDedicatedCedant(portfolioId, pf.cedant);
+            if (protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, dedicatedCedant)) {
+                revert InsuranceVault__CedantIsCurator(dedicatedCedant);
+            }
+        }
 
         portfolioAllocation[portfolioId] = newAllocation;
         totalPortfolioAllocated += amount;
@@ -506,8 +551,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         }
         // Committing capital puts this vault on risk for the portfolio, and keeps
         // it on risk for losses during cover even after the allocation unwinds.
-        if (!underwrites[portfolioId]) {
-            underwrites[portfolioId] = true;
+        if (underwrittenSince[portfolioId] == 0) {
+            underwrittenSince[portfolioId] = uint64(block.timestamp);
             emit PortfolioUnderwritten(portfolioId);
         }
 
@@ -627,6 +672,9 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function assignSyndicate(address syndicate) external onlyProtocolRole(OWNER_ROLE) {
         if (vaultManager != address(0)) revert InsuranceVault__AlreadyCurated(vaultManager);
         if (syndicate == address(0)) revert InsuranceVault__InvalidParams();
+        // The company a vault is dedicated to never curates it: the underwriting
+        // fee on its own premium would come straight back to it.
+        if (syndicate == dedicatedCedant) revert InsuranceVault__CedantIsCurator(syndicate);
         if (!protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, syndicate)) {
             revert InsuranceVault__NotACurator(syndicate);
         }

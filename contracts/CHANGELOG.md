@@ -3,6 +3,182 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: a premium is paid to who held the shares on the days it pays for]
+
+### Changed
+- `PremiumDistributor.receivePremium` divides the LP quota by the days it pays for. The part for days
+  of cover already gone is set aside in the new `PastPremiumPool` and paid in USDC to who held the
+  vault's shares on those days; only the part for days to come goes to the vault, where it is earned
+  over what is left of the cover. The division is `(min(now, expiry) - start) / (expiry - start)`,
+  rounded down, with `start` the later of the inception and the vault's first line. The fees are
+  taken first, on the whole premium, as before.
+- **A premium after the end of the cover is accepted (BREAKING behaviour):** an EXPIRED portfolio
+  takes premium when its vault underwrote it; all of it is set aside. PAUSED, REJECTED and
+  never-approved portfolios are refused as before. A premium no longer raises the share price for
+  who happens to hold shares on the day it arrives.
+- With no counted share in the whole interval there is nobody to pay: nothing is set aside and the
+  quota goes to the vault as before. Until governance names a pool the distributor behaves as before.
+- `InsuranceVault.underwrites` mapping is replaced by `underwrittenSince(portfolioId)` (instant of
+  the first line, never cleared); `underwrites(portfolioId)` remains as a view with the same answer.
+
+### Added
+- `PastPremiumPool` (no owner, no role, no parameter): `setAside` (only the distributor), `pay(id,
+  holder)` and `payMany(id, holders)` (anyone; at most 100 addresses; the USDC goes to the holder,
+  never to the caller), views `owedTo`, `getSetAside`, `setAsideCount`, `paidTo`, `totalSetAside`,
+  `totalPaid`. Each address is paid once per amount; parts are rounded down and the rounding stays
+  in the pool; a blocked address is not paid and its part waits; a venue is never paid.
+- `PremiumDistributor`: `setPastPremiumPool` (OWNER_ROLE), `pastPremiumPool`, `pastPremium(id)`,
+  `previewDays(id, lpQuota)`, events `PastPremiumPoolSet`, `PastPremiumSetAside`.
+- Deployment: `DeployStack` deploys the pool, names it in the distributor and records it as
+  `pastPremiumPool`; `SanityCheck` and the redeploy rehearsal verify the bindings.
+
+### Known limits
+- A portfolio whose line was written after cover ended, or whose vault had no counted share during
+  the cover, cannot take a premium after expiry: the vault refuses premium on an EXPIRED portfolio.
+- Shares pledged in a venue are counted for nobody (provisional rule of the ledger): their days earn
+  no past premium.
+- Each premium is one amount set aside, and each holder is paid per amount: many small premiums mean
+  many payments.
+
+### Tests
+- `test/PremiumByDay.t.sol` (13, with the Anna, Bruno, Carla example to the unit),
+  `test/invariant/PastPremiumPoolInvariant.t.sol` (6 invariants and the proof that the handler
+  reaches the states). 23 mutations of the new code, all caught.
+
+## [Generation 3: shares in the redemption queue keep counting for who lodged them]
+
+### Changed
+- An investor who has given notice carries the risk until its shares are burned. `ShareTimeLedger` now
+  keeps counting shares that wait in the redemption queue, in the name of the investor who lodged them:
+  whole until the epoch is settled, then for the part that was not burned (rounded down), until the
+  claim puts what is left back in the investor's balance. Step 2 left them counted for nobody.
+- `RedemptionQueue` tells the ledger three facts, each at a fixed cost: `onRedemptionRequested` (from
+  `requestRedemption`), `onEpochSettled` (from `settleEpoch`), `onRedemptionClaimed` (from `claim`).
+  It reads the ledger from its vault at construction (`shareLedger`, immutable), so it serves only
+  vaults of this generation.
+- **One open request per LP (BREAKING behaviour):** `requestRedemption` reverts with
+  `RQ__ClaimFirst(epochId)` while the LP has a settled request it has not claimed. New view
+  `lastRequestEpoch(lp)`. A second request in the same open epoch is still added to the first.
+
+### Added (ShareTimeLedger)
+- `onRedemptionRequested(vault, holder, epochId, shares)`: only the queue the vault is bound to
+  (`ComplianceRegistry.exitQueue`), else `ShareTimeLedger__NotTheExitQueue`. Refuses a settled epoch
+  (`ShareTimeLedger__EpochSettled`) and a second open position (`ShareTimeLedger__ClaimFirst`). A
+  bound queue the ledger had not been told of is marked as a venue there and then.
+- `onEpochSettled(vault, epochId, burned)` and `onRedemptionClaimed(vault, holder, epochId)`: taken
+  from whichever queue lodged, never revert on a caller that lodged nothing, and can only lower what
+  is counted. A queue governance has unbound therefore still settles and pays those in it.
+- Views `queuedSharesOf(vault, holder)`, `queuedSupply(vault, queue)`; `creditAt` and the views
+  built on it include what the holder had in the queue. Events `QueuedSharesSet`, `QueueEpochSettled`.
+
+### Deliberate non-guarantees
+- Rounding: each position in a settled epoch may leave one share unit (10^-18 of a share) counted in
+  total and for nobody. The parts never exceed the whole.
+- The queue gives back shares rounded in favour of early claimers, as before; the ledger counts each
+  position rounded down. The two differ by at most one share unit per position.
+
+### Tests
+- `test/ShareTimeLedgerVault.t.sol`: a queued investor is owed what a holder who left on the day of
+  the settlement is owed; partial settlement; the claim neither adds nor takes; the past does not
+  change; claim first; only the bound queue is listened to; an unbound queue still lets its investors
+  out; a queue bound by hand is learnt at the first notice.
+- `test/invariant/ShareTimeLedgerInvariant.t.sol`: the handler now settles epochs in full and in part,
+  claims and commits capital to a line; new invariant on what counts in the queue.
+
+### Sizes
+- `ShareTimeLedger` 6,093 -> 10,990 bytes; `RedemptionQueue` 6,341 -> 7,073. `InsuranceVault` and
+  `VaultDeployer` unchanged.
+
+## [Generation 3: the ledger of who held the shares, and when]
+
+### Added
+- `src/ShareTimeLedger.sol`: one contract for the protocol, records kept per vault. It remembers who
+  held a vault's shares and for how long, so that a premium can later be given to who carried the risk
+  on the days it pays for. It holds no funds, has no owner, no role and no parameter. **This step only
+  records**: the path of the premium is unchanged.
+  - `onShareUpdate(from, to, value)`: called by a vault from `_update` on every mint, burn and
+    transfer. No external call and no caller check: the records written are the caller's own, so a
+    contract that is not a vault writes only where nobody reads.
+  - Views on the past: `liveTimeAt`, `liveTimeBetween`, `creditAt`, `creditBetween`,
+    `shareOf(vault, holder, from, to, amount)`. Every division rounds down: the parts of all holders
+    together never exceed the whole. An instant in the future and an interval that ends before it starts
+    are refused (`ShareTimeLedger__TimeInFuture`, `ShareTimeLedger__InvalidInterval`).
+  - Venues: shares held by an approved venue (redemption queue, lending market) are held for others and
+    are not counted; their part of the time goes to the other holders. `syncHolder(vault, holder)`,
+    open to anyone, copies what `ComplianceRegistry.approvedVenue` says; `needsSync` tells when the
+    two disagree. Event `HolderCountingSet(vault, holder, counted)`.
+- `InsuranceVault.shareLedger` (immutable), new field `shareLedger` in `VaultInitParams`; a vault
+  cannot be created with the zero address. `_update` tells the ledger last, once balances are final.
+- `VaultFactory.shareLedger` (immutable): the constructor takes a ninth argument `shareLedger_` and
+  refuses zero. Every vault of the factory reports to that one ledger from its first share.
+
+### Changed
+- `DeployStack` deploys the ledger before the factory, checks the binding on the factory and on the
+  seed vault, and writes the key `shareTimeLedger` in the deployment record. `SanityCheck` and
+  `scripts/rehearse-redeploy.sh` check the same binding. `DeployRedemptionQueue`,
+  `DeployLendingMarket` and `DeployLendingLayer` call `syncHolder` for the venue they approve.
+
+### Deliberate non-guarantees
+- A venue approved later by governance is counted until someone calls `syncHolder`; the credit it
+  gathered in the meantime stays in its name. Calling `syncHolder` is part of approving a venue
+  (`docs/OPERATIONS.md`).
+- Shares pledged in the lending market are not counted for the borrower: provisional rule, to be
+  confirmed before the lending market is switched on for this generation.
+- Shares in the redemption queue are not yet counted for the investor who queued them: that is the next
+  step, and no premium is divided by the ledger before it.
+
+### Tests
+- `test/ShareTimeLedger.t.sol` (the ledger alone, with a reference computed in the test and compared
+  by fuzz), `test/ShareTimeLedgerVault.t.sol` (through a real vault built by `DeployStack`),
+  `test/invariant/ShareTimeLedgerInvariant.t.sol` (what is counted is what is held; the parts never
+  exceed the whole; the past does not change; the queue gathers nothing; `fail_on_revert`, with a
+  deterministic test proving the handler reaches the states the invariants are about).
+
+### Cost and sizes
+- Measured on the `DeployStack` stack, without and with the hook: deposit 113,790 -> 228,523 gas,
+  transfer 65,274 -> 169,187, redeem 140,427 -> 238,070. The cost of a movement does not grow with the
+  length of the history (shown by test).
+- `InsuranceVault` 17,591 -> 17,805 bytes; `VaultDeployer` 20,985 -> 21,315: margin under EIP-170
+  3,591 -> 3,261 bytes. `ShareTimeLedger` 6,093 bytes; `VaultFactory` 5,094.
+
+## [Generation 3: a vault dedicated to one company, or shared]
+
+### Added
+- A vault is born either **dedicated** to one company or **shared**. `InsuranceVault.dedicatedCedant`
+  (immutable; the zero address means shared) is set at creation and no function writes it afterwards.
+  `VaultInitParams` gains the field `dedicatedCedant`.
+- `VaultFactory.createDedicatedVault(name, symbol, vaultName, cedant, bufferRatioBps, managementFeeBps)`,
+  `OWNER_ROLE`. The vault is created with no Syndicate. The company must hold `AUTHORIZED_CEDANT_ROLE`
+  and must not hold `UNDERWRITING_CURATOR_ROLE`. Event `DedicatedVaultCreated(vault, cedant)`, emitted
+  after `VaultCreated`, whose shape is unchanged. Errors `VaultFactory__NotACedant`,
+  `VaultFactory__CedantIsCurator`. `createVault` and `createUnassignedVault` create shared vaults, as before.
+- `NextBlockLens.dedicatedCedantOf(vault)`: the company, or zero; a vault of an earlier generation is
+  answered as shared. The dashboard structs keep their shape.
+
+### Changed (dedicated vaults only; a shared vault behaves exactly as before)
+- `PremiumDistributor.setPortfolioVault` refuses to bind to a dedicated vault a portfolio whose cedant is
+  not that company, whoever asks, governance included (`PremiumDistributor__NotDedicatedCedant`).
+- `PremiumDistributor.receivePremium`: into a dedicated vault only its company pays
+  (`PremiumDistributor__NotDedicatedPayer`); `PREMIUM_DEPOSITOR_ROLE` does not open it.
+- `InsuranceVault.allocateToPortfolio` refuses a line on a portfolio of another company
+  (`InsuranceVault__NotDedicatedCedant`), and any new line while the company holds the curator role
+  (`InsuranceVault__CedantIsCurator`). `assignSyndicate` refuses the company as Syndicate of its own vault.
+- `VaultAllocator`: the two percentage limits (per portfolio, per cedant) are not applied to a dedicated
+  vault, and `passiveBreachStatus` / `isInPassiveBreach` report no breach for it. **Every absolute
+  ceiling still applies**: `maxPortfolioExposure`, and `maxCedantExposure` measured across all vaults.
+  This is a risk decision: on a dedicated vault the absolute ceilings are what bounds the exposure.
+- Claims need no new rule: `submitClaim` already requires the cedant of the portfolio and a vault that
+  underwrote it, and a dedicated vault underwrites only its company's portfolios. Shown by test.
+- `DeployStack`, `SanityCheck` and `scripts/rehearse-redeploy.sh` check that the seed vault is shared.
+
+### Tests
+- `test/DedicatedVault.t.sol`: every rule broken and refused, a shared vault unchanged, one run from
+  creation to a paid claim on the stack `DeployStack` builds with one key per role.
+
+### Sizes
+- `InsuranceVault` 17,086 -> 17,591 bytes. `VaultDeployer`, which carries the vault's creation code,
+  20,372 -> 20,985: margin under EIP-170 4,204 -> 3,591 bytes.
+
 ## [Generation 3: fees leave by themselves]
 
 ### Changed (BREAKING behaviour, additive ABI)

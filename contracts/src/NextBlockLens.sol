@@ -644,6 +644,18 @@ contract NextBlockLens is ProtocolRoleConstants {
         v.depositCap = cap_;
     }
 
+    /// @notice The company a vault is dedicated to, or zero for a shared vault.
+    /// @dev A vault of an earlier generation does not know the question and is
+    ///      answered as shared, which is what it is.
+    /// @param vault The vault to ask
+    /// @return cedant The company, or the zero address
+    function dedicatedCedantOf(address vault) external view returns (address cedant) {
+        if (!_live(vault)) return address(0);
+        try InsuranceVault(vault).dedicatedCedant() returns (address c) {
+            cedant = c;
+        } catch {}
+    }
+
     /// @dev A module is live only if configured AND deployed (has code). This is
     ///      what lets dashboards degrade gracefully during gradual rollout.
     function _live(address module) internal view returns (bool) {

@@ -107,6 +107,11 @@ contract DeployRedemptionQueue is Script {
         //    it at this point of the staging deploy.
         compliance.setExitQueue(address(stack.vault()), address(queue));
 
+        // 5. Tell the ledger of who held the shares that the queue is a venue: the
+        //    shares it holds in escrow are held for others. The hook of the vault
+        //    does not ask the registry, so the ledger is brought in step here.
+        stack.shareLedger().syncHolder(address(stack.vault()), address(queue));
+
         vm.stopBroadcast();
 
         console2.log("=== NextBlock redemption queue deployed ===");

@@ -62,6 +62,15 @@ export const REDEMPTION_QUEUE_ABI = [
     inputs: [{ name: 'epochId', type: 'uint256' }, { name: 'lp', type: 'address' }],
     outputs: [{ name: 'assetsPaid', type: 'uint256' }, { name: 'sharesReturned', type: 'uint256' }],
   },
+  // Present from the generation whose queue keeps one open request per LP;
+  // an earlier queue does not answer it, and the read is allowed to fail.
+  {
+    type: 'function',
+    name: 'lastRequestEpoch',
+    stateMutability: 'view',
+    inputs: [{ name: 'lp', type: 'address' }],
+    outputs: [{ type: 'uint256' }],
+  },
   // --- writes ---
   {
     type: 'function',
@@ -85,6 +94,7 @@ export const REDEMPTION_QUEUE_ABI = [
   { type: 'error', name: 'RQ__AlreadyClaimed', inputs: [{ name: 'epochId', type: 'uint256' }] },
   { type: 'error', name: 'RQ__Blocked', inputs: [{ name: 'lp', type: 'address' }] },
   { type: 'error', name: 'RQ__NotBound', inputs: [] },
+  { type: 'error', name: 'RQ__ClaimFirst', inputs: [{ name: 'epochId', type: 'uint256' }] },
 ] as const;
 
 /** A refusal of the queue in plain words; undefined when the error is not one of its own. */
@@ -94,6 +104,9 @@ export function describeQueueRefusal(message: string): string | undefined {
   }
   if (message.includes('RQ__Blocked')) {
     return 'This wallet is blocked by the Sentinel. What the queue owes it stays in the queue until the block is lifted.';
+  }
+  if (message.includes('RQ__ClaimFirst')) {
+    return 'You have an earlier withdrawal that was settled and not collected. Collect it first: one request is open at a time.';
   }
   if (message.includes('RQ__QueuePaused')) return 'The queue is paused by the Sentinel.';
   if (message.includes('RQ__AlreadyClaimed')) return 'This epoch has already been claimed.';

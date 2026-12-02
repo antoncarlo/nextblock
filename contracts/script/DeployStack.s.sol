@@ -5,6 +5,8 @@ import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 
 import {ProtocolRoles, ProtocolRoleConstants} from "../src/ProtocolRoles.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
+import {PastPremiumPool} from "../src/PastPremiumPool.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../src/PortfolioRegistry.sol";
 import {PolicyRegistry} from "../src/PolicyRegistry.sol";
@@ -114,6 +116,8 @@ contract DeployStack is Script, ProtocolRoleConstants {
     AdapterRegistry public adapterRegistry;
     VaultFactory public factory;
     VaultDeployer public vaultDeployer;
+    ShareTimeLedger public shareLedger;
+    PastPremiumPool public pastPremiumPool;
     InsuranceVault public vault;
     NextBlockLens public lens;
 
@@ -322,18 +326,26 @@ contract DeployStack is Script, ProtocolRoleConstants {
 
     function _deployVault() internal {
         vaultDeployer = new VaultDeployer();
+        // The ledger of who held the shares, and for how long. Every vault the
+        // factory creates reports to it from its first share.
+        shareLedger = new ShareTimeLedger();
         factory = new VaultFactory(
             address(usdc),
             address(protocolRoles),
             address(compliance),
             address(portfolioRegistry),
             address(vaultDeployer),
-            address(claimManager)
+            address(claimManager),
+            address(shareLedger)
         );
         // Bind-once: only this factory can deploy vaults through the deployer.
         vaultDeployer.bindFactory(address(factory));
         // The distributor sends premium only to a vault this factory created.
         distributor.setVaultFactory(address(factory));
+        // The premium of days already covered is set aside here and paid to who
+        // held the shares then. Without it a late premium would be refused.
+        pastPremiumPool = new PastPremiumPool(address(usdc), address(shareLedger), address(distributor));
+        distributor.setPastPremiumPool(address(pastPremiumPool));
         // The factory binds the claim manager into every vault it creates. This grant
         // must land BEFORE the first createVault, not in the later wiring phase,
         // or the vault is born with no claim path — exactly the state this
@@ -455,6 +467,25 @@ contract DeployStack is Script, ProtocolRoleConstants {
         if (address(distributor.vaultFactory()) != address(factory)) {
             revert DeployStack__VerificationFailed("distributor.vaultFactory binding");
         }
+        // The seed vault is a shared one, and answers the question at all: a
+        // vault of an earlier generation would not.
+        if (vault.dedicatedCedant() != address(0)) {
+            revert DeployStack__VerificationFailed("seed vault is not shared");
+        }
+        // Every vault reports its share movements to the one ledger, and the
+        // seed vault's first movement will be recorded there.
+        if (factory.shareLedger() != address(shareLedger) || address(vault.shareLedger()) != address(shareLedger)) {
+            revert DeployStack__VerificationFailed("shareLedger binding");
+        }
+        // A premium for days already covered has somewhere to go, and what is
+        // set aside there is paid by the same ledger the vaults report to.
+        if (
+            address(distributor.pastPremiumPool()) != address(pastPremiumPool)
+                || pastPremiumPool.distributor() != address(distributor)
+                || address(pastPremiumPool.ledger()) != address(shareLedger)
+        ) {
+            revert DeployStack__VerificationFailed("pastPremiumPool binding");
+        }
         // A deployment with no treasury would keep every fee inside the contracts.
         if (protocolRoles.treasury() != ownerAddr) {
             revert DeployStack__VerificationFailed("protocolRoles.treasury");
@@ -532,6 +563,8 @@ contract DeployStack is Script, ProtocolRoleConstants {
         vm.serializeAddress(obj, "adapterRegistry", address(adapterRegistry));
         vm.serializeAddress(obj, "vaultFactory", address(factory));
         vm.serializeAddress(obj, "vaultDeployer", address(vaultDeployer));
+        vm.serializeAddress(obj, "shareTimeLedger", address(shareLedger));
+        vm.serializeAddress(obj, "pastPremiumPool", address(pastPremiumPool));
         vm.serializeAddress(obj, "vault", address(vault));
         vm.serializeAddress(obj, "owner", ownerAddr);
         vm.serializeAddress(obj, "curator", curatorAddr);

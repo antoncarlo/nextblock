@@ -38,6 +38,16 @@
             "internalType": "address"
           },
           {
+            "name": "dedicatedCedant",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "shareLedger",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
             "name": "bufferRatioBps",
             "type": "uint256",
             "internalType": "uint256"
@@ -516,6 +526,19 @@
         "name": "",
         "type": "uint8",
         "internalType": "uint8"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "dedicatedCedant",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "stateMutability": "view"
@@ -1156,6 +1179,19 @@
   },
   {
     "type": "function",
+    "name": "shareLedger",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IShareTimeLedger"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "symbol",
     "inputs": [],
     "outputs": [
@@ -1290,7 +1326,7 @@
     "name": "underwrites",
     "inputs": [
       {
-        "name": "",
+        "name": "portfolioId",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -1313,6 +1349,25 @@
         "name": "",
         "type": "uint256",
         "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "underwrittenSince",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ],
     "stateMutability": "view"
@@ -1994,6 +2049,17 @@
   },
   {
     "type": "error",
+    "name": "InsuranceVault__CedantIsCurator",
+    "inputs": [
+      {
+        "name": "cedant",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "InsuranceVault__ClaimReserveInsufficientFunds",
     "inputs": [
       {
@@ -2099,6 +2165,22 @@
     "inputs": [
       {
         "name": "caller",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InsuranceVault__NotDedicatedCedant",
+    "inputs": [
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "cedant",
         "type": "address",
         "internalType": "address"
       }

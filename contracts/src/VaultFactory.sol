@@ -38,6 +38,10 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
     ///         keeps this factory's runtime bytecode under the 24,576B limit).
     VaultDeployer public immutable vaultDeployer;
 
+    /// @notice The ledger every vault of this factory reports its share movements
+    ///         to, from its first share: a vault cannot be created without one.
+    address public immutable shareLedger;
+
     // --- State ---
     /// @notice All vaults deployed by this factory.
     address[] public deployedVaults;
@@ -56,6 +60,9 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         uint256 managementFeeBps
     );
 
+    /// @notice Emitted, after `VaultCreated`, when the new vault is dedicated to one company.
+    event DedicatedVaultCreated(address indexed vault, address indexed cedant);
+
     // --- Errors ---
     /// @notice Zero address/value or otherwise malformed parameters.
     error VaultFactory__InvalidParams();
@@ -63,6 +70,11 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
     error VaultFactory__UnauthorizedRole(address caller, bytes32 role);
     /// @notice The vault manager must hold the curator role.
     error VaultFactory__ManagerNotCurator(address manager);
+
+    /// @notice A vault is dedicated only to an authorised cedant.
+    error VaultFactory__NotACedant(address cedant);
+    /// @notice The company a vault is dedicated to may not also be an Underwriting Curator.
+    error VaultFactory__CedantIsCurator(address cedant);
 
     // --- Modifiers ---
     /// @dev Reverts unless msg.sender holds `role` in the central ProtocolRoles manager.
@@ -80,17 +92,20 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         address complianceRegistry_,
         address portfolioRegistry_,
         address vaultDeployer_,
-        address claimManager_
+        address claimManager_,
+        address shareLedger_
     ) Ownable(msg.sender) {
         if (
             asset_ == address(0) || protocolRoles_ == address(0) || complianceRegistry_ == address(0)
                 || portfolioRegistry_ == address(0) || vaultDeployer_ == address(0) || claimManager_ == address(0)
+                || shareLedger_ == address(0)
         ) {
             revert VaultFactory__InvalidParams();
         }
         vaultDeployer = VaultDeployer(vaultDeployer_);
         asset = asset_;
         claimManagerAddr = claimManager_;
+        shareLedger = shareLedger_;
         protocolRoles = ProtocolRoles(protocolRoles_);
         complianceRegistry = complianceRegistry_;
         portfolioRegistry = portfolioRegistry_;
@@ -119,7 +134,7 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         if (!protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, vaultManager_)) {
             revert VaultFactory__ManagerNotCurator(vaultManager_);
         }
-        vault = _create(name, symbol, vaultName, vaultManager_, bufferRatioBps_, managementFeeBps_);
+        vault = _create(name, symbol, vaultName, vaultManager_, address(0), bufferRatioBps_, managementFeeBps_);
     }
 
     /// @notice Create a vault with no syndicate, to be taken into curation later.
@@ -140,7 +155,37 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         uint256 bufferRatioBps_,
         uint256 managementFeeBps_
     ) external onlyProtocolRole(OWNER_ROLE) returns (address vault) {
-        vault = _create(name, symbol, vaultName, address(0), bufferRatioBps_, managementFeeBps_);
+        vault = _create(name, symbol, vaultName, address(0), address(0), bufferRatioBps_, managementFeeBps_);
+    }
+
+    /// @notice Create a vault dedicated to one company: only its portfolios can
+    ///         be bound to it, only it pays premium there. Permissioned:
+    ///         OWNER_ROLE. The vault is born with no syndicate, like an
+    ///         unassigned one, and the dedication can never be changed.
+    /// @dev The company must be an authorised cedant and must not be a curator:
+    ///      whoever cedes the risk does not approve it. The money in the vault
+    ///      stays the providers': approving the company's portfolios and claims
+    ///      remains with the curators, the committee and the Sentinel.
+    /// @param name Share token name
+    /// @param symbol Share token symbol
+    /// @param vaultName Display name for the vault
+    /// @param cedant The company the vault is dedicated to
+    /// @param bufferRatioBps_ Buffer ratio in basis points
+    /// @param managementFeeBps_ Annual management fee in basis points
+    /// @return vault The address of the newly deployed, dedicated vault
+    function createDedicatedVault(
+        string memory name,
+        string memory symbol,
+        string memory vaultName,
+        address cedant,
+        uint256 bufferRatioBps_,
+        uint256 managementFeeBps_
+    ) external onlyProtocolRole(OWNER_ROLE) returns (address vault) {
+        if (cedant == address(0)) revert VaultFactory__InvalidParams();
+        if (!protocolRoles.hasRole(AUTHORIZED_CEDANT_ROLE, cedant)) revert VaultFactory__NotACedant(cedant);
+        if (protocolRoles.hasRole(UNDERWRITING_CURATOR_ROLE, cedant)) revert VaultFactory__CedantIsCurator(cedant);
+        vault = _create(name, symbol, vaultName, address(0), cedant, bufferRatioBps_, managementFeeBps_);
+        emit DedicatedVaultCreated(vault, cedant);
     }
 
     /// @dev Shared deployment path. The caller validates the manager; everything
@@ -150,6 +195,7 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         string memory symbol,
         string memory vaultName,
         address vaultManager_,
+        address dedicatedCedant_,
         uint256 bufferRatioBps_,
         uint256 managementFeeBps_
     ) internal returns (address vault) {
@@ -164,6 +210,8 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
                 vaultName: vaultName,
                 owner: msg.sender, // owner of the vault = caller
                 vaultManager: vaultManager_,
+                dedicatedCedant: dedicatedCedant_,
+                shareLedger: shareLedger,
                 bufferRatioBps: bufferRatioBps_,
                 managementFeeBps: managementFeeBps_,
                 protocolRoles: address(protocolRoles),

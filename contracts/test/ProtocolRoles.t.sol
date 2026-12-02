@@ -6,6 +6,7 @@ import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol"
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {ProtocolRoles} from "../src/ProtocolRoles.sol";
+import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {PolicyRegistry} from "../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../src/ClaimReceipt.sol";
@@ -61,7 +62,8 @@ contract ProtocolRolesTest is Test {
             address(compliance),
             address(portfolioRegistry),
             address(vaultDeployer),
-            address(claimManager)
+            address(claimManager),
+            address(new ShareTimeLedger())
         );
         vaultDeployer.bindFactory(address(factory));
 
