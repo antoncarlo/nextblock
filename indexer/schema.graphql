@@ -94,6 +94,16 @@ type Vault @entity {
   withdrawals: [VaultWithdrawal!]! @derivedFrom(field: "vault")
 }
 
+"An address that has received shares of a vault at least once. Kept even when its balance returns to zero: the premium of days already covered is owed to who held shares then, whether or not they still do."
+type ShareHolder @entity(immutable: true) {
+  "vault address - holder address"
+  id: ID!
+  vault: Vault!
+  holder: Bytes!
+  firstHeldAt: BigInt!
+  firstHeldAtBlock: BigInt!
+}
+
 type VaultDeposit @entity(immutable: true) {
   "txHash-logIndex"
   id: ID!

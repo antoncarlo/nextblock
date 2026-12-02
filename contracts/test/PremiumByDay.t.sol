@@ -15,6 +15,7 @@ import {InsuranceVault} from "../src/InsuranceVault.sol";
 import {RedemptionQueue} from "../src/RedemptionQueue.sol";
 import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
+import {PastPremiumKeeper} from "../script/PastPremiumKeeper.s.sol";
 
 /// @title PremiumByDayTest
 /// @author Anton Carlo Santoro
@@ -381,6 +382,77 @@ contract PremiumByDayTest is Test, ProtocolRoleConstants {
         _pay(id, 20_000e6);
         assertEq(distributor.pastPremium(id), 2 * lpQuota);
         assertEq(pool.getSetAside(1).to, start + YEAR);
+    }
+
+    // --- The keeper ---------------------------------------------------------------------------
+
+    /// @notice The keeper pays everybody owed something, sends nothing when
+    ///         nothing is owed, and leaves a blocked address's part waiting.
+    function test_theKeeperPaysWhoIsOwedAndSendsNothingOtherwise() public {
+        _twoHoldersAndALatePremium();
+        vm.prank(sentinel);
+        compliance.setBlocked(bruno, true);
+        PastPremiumKeeper keeper = new PastPremiumKeeper();
+        uint256 pk = 0xA11CE;
+        address[] memory holders = new address[](4);
+        holders[0] = stranger;
+        holders[1] = anna;
+        holders[2] = address(queue);
+        holders[3] = bruno;
+
+        uint256 owedAnna = pool.owedTo(0, anna);
+        (uint256 batches, uint256 paid) = keeper.sweep(address(pool), holders, pk, 20);
+        assertEq(batches, 1);
+        assertEq(paid, 1);
+        assertEq(usdc.balanceOf(anna), owedAnna);
+        assertEq(usdc.balanceOf(vm.addr(pk)), 0, "the keeper is paid nothing");
+
+        (batches, paid) = keeper.sweep(address(pool), holders, pk, 20);
+        assertEq(batches, 0, "nothing owed, nothing sent");
+
+        vm.prank(sentinel);
+        compliance.setBlocked(bruno, false);
+        uint256 brunoBefore = usdc.balanceOf(bruno);
+        uint256 owedBruno = pool.owedTo(0, bruno);
+        (batches, paid) = keeper.sweep(address(pool), holders, pk, 20);
+        assertEq(paid, 1);
+        assertEq(usdc.balanceOf(bruno) - brunoBefore, owedBruno);
+    }
+
+    /// @notice More addresses than one transaction pays are paid in several, and
+    ///         a run never sends more transactions than it was allowed.
+    function test_theKeeperSplitsALongListAndStopsAtItsLimit() public {
+        uint256 many = 130;
+        address[] memory holders = new address[](many);
+        vm.startPrank(kycOperator);
+        for (uint256 i = 0; i < many; i++) {
+            holders[i] = address(uint160(0xBEEF0000 + i));
+            compliance.setWhitelist(holders[i], true);
+            compliance.setKycExpiry(holders[i], uint64(block.timestamp + 3650 days));
+        }
+        vm.stopPrank();
+        for (uint256 i = 0; i < many; i++) {
+            _deposit(holders[i], 1_000e6);
+        }
+        uint256 id = _portfolio(start, start + YEAR);
+        _line(id, 30_000e6);
+        skip(YEAR + 1 days);
+        _pay(id, 13_000e6);
+        _pay(id, 13_000e6);
+
+        PastPremiumKeeper keeper = new PastPremiumKeeper();
+        (uint256 batches, uint256 paid) = keeper.sweep(address(pool), holders, 0xA11CE, 3);
+        assertEq(batches, 3, "stopped at its limit");
+        assertEq(paid, 100 + 30 + 100);
+        (batches, paid) = keeper.sweep(address(pool), holders, 0xA11CE, 20);
+        assertEq(batches, 1);
+        assertEq(paid, 30);
+        for (uint256 i = 0; i < many; i++) {
+            assertTrue(pool.paidTo(0, holders[i]) && pool.paidTo(1, holders[i]));
+            assertGt(usdc.balanceOf(holders[i]), 0);
+        }
+        (batches,) = keeper.sweep(address(pool), holders, 0xA11CE, 20);
+        assertEq(batches, 0);
     }
 
     // --- Fuzz -------------------------------------------------------------------------------

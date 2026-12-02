@@ -32,6 +32,12 @@ Companion to `README.md` (audit package, part 1).
 - Deployment: `DeployStack` deploys the pool, names it in the distributor and records it as
   `pastPremiumPool`; `SanityCheck` and the redeploy rehearsal verify the bindings.
 
+### Added (operations)
+- `script/PastPremiumKeeper.s.sol` and the workflow `past-premium-keeper`: pay, of every amount set
+  aside, each address that is owed something, at most 100 a transaction and 20 transactions a run.
+  The list of addresses comes from the subgraph (new entity `ShareHolder`, written at the first
+  share an address receives). Inactive until the pool address and the subgraph URL are set.
+
 ### Known limits
 - A portfolio whose line was written after cover ended, or whose vault had no counted share during
   the cover, cannot take a premium after expiry: the vault refuses premium on an EXPIRED portfolio.

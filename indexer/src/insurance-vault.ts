@@ -16,8 +16,9 @@ import {
   FeesCollected,
   PortfolioUnderwritten,
   SyndicateAssigned,
+  Transfer,
 } from "../generated/templates/InsuranceVault/InsuranceVault";
-import { Vault, VaultDeposit, VaultWithdrawal, Portfolio, Claim } from "../generated/schema";
+import { Vault, VaultDeposit, VaultWithdrawal, ShareHolder, Portfolio, Claim } from "../generated/schema";
 import { eventId, logEvent, LogParams } from "./helpers";
 
 function vaultOf(addr: Address, block: ethereum.Block): Vault {
@@ -42,6 +43,23 @@ function vaultOf(addr: Address, block: ethereum.Block): Vault {
     v.feesCollected = BigInt.zero();
   }
   return v as Vault;
+}
+
+// Every address that receives shares is remembered once, and never forgotten:
+// the list is what the payments of past premium are started from. A burn sends
+// to the zero address, which holds nothing.
+export function handleShareTransfer(event: Transfer): void {
+  const to = event.params.to;
+  if (to.equals(Address.zero())) return;
+  const id = event.address.toHexString() + "-" + to.toHexString();
+  if (ShareHolder.load(id) != null) return;
+  const v = vaultOf(event.address, event.block);
+  const h = new ShareHolder(id);
+  h.vault = v.id;
+  h.holder = to;
+  h.firstHeldAt = event.block.timestamp;
+  h.firstHeldAtBlock = event.block.number;
+  h.save();
 }
 
 export function handleDeposit(event: Deposit): void {
