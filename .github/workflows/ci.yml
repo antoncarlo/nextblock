@@ -67,6 +67,7 @@ jobs:
           node --experimental-strip-types app/scripts/wallet-sanctions-smoke.ts
           node --experimental-strip-types app/scripts/email-smoke.ts
           node --experimental-strip-types app/scripts/rpc-smoke.ts
+          node --experimental-strip-types app/scripts/tx-outcome-smoke.ts
           node --experimental-strip-types app/scripts/bordereau-bond-smoke.ts
           node --experimental-strip-types app/scripts/identity-smoke.ts
           node --experimental-strip-types app/scripts/wallet-signature-smoke.ts
@@ -85,6 +86,7 @@ jobs:
           node --experimental-strip-types app/scripts/vault-lines-smoke.ts
           node --experimental-strip-types app/scripts/portfolio-binding-smoke.ts
           node --experimental-strip-types app/scripts/fee-destinations-smoke.ts
+          node --experimental-strip-types app/scripts/premium-owed-smoke.ts
           node --experimental-strip-types app/scripts/dedicated-vault-smoke.ts
 
       - name: Build

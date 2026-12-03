@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount, useChainId, useReadContract, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useAccount, useChainId, useReadContract, useWriteContract } from 'wagmi';
+import { useTxOutcome } from '@/hooks/useTxOutcome';
 import { parseUnits, formatUnits } from 'viem';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
 import { useLpPositions, type LpPosition } from '@/hooks/useLpPositions';
@@ -89,7 +90,8 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
   const allowance = typeof allowanceRaw === 'bigint' ? allowanceRaw : 0n;
 
   const { writeContract, data: txHash, isPending, error, reset } = useWriteContract();
-  const { isLoading: confirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
+  // Success is what the receipt's status says: a reverted transaction has a receipt too.
+  const { confirmed: isSuccess, reverted: isReverted, pending: confirming } = useTxOutcome(txHash);
   const busy = isPending || confirming;
 
   const withinBuffer = parsedShares > 0n && parsedShares <= instantRedeemable;
@@ -337,6 +339,11 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
                   : 'Step 3 of 3 — request withdrawal'}
       </button>
 
+      {isReverted && (
+        <p className="p-2 text-center text-xs glass-note glass-note-error" role="status">
+          The contract refused the transaction: nothing changed.
+        </p>
+      )}
       {isSuccess && (
         <p className="mt-2 text-center text-xs font-medium text-emerald-600">
           Done.{' '}

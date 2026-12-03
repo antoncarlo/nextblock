@@ -25,6 +25,10 @@ import type { NextConfig } from "next";
 //   default-src 'self' and would have blocked the font files even once the
 //   stylesheet was allowed. Self-hosting these two families (as /docs already
 //   does) would let both lines go away again.
+// - frame-src allows verify.walletconnect.org and .com: WalletConnect's Verify API
+//   loads a hidden frame from there so a wallet can tell the user which site is
+//   asking to connect. With no frame-src the frame fell under default-src 'self'
+//   and was blocked, so wallets could not confirm the domain. Nothing else is framed.
 // - frame-ancestors 'none' + X-Frame-Options DENY: the app is never embedded.
 const connectSources = [
   "'self'",
@@ -48,6 +52,7 @@ const contentSecurityPolicy = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
   `connect-src ${connectSources.join(" ")}`,
+  "frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com",
   "frame-ancestors 'none'",
 ].join("; ");
 

@@ -9,7 +9,6 @@ import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
 import {PastPremiumPool} from "../src/PastPremiumPool.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {PortfolioRegistry} from "../src/PortfolioRegistry.sol";
-import {PolicyRegistry} from "../src/PolicyRegistry.sol";
 import {ClaimReceipt} from "../src/ClaimReceipt.sol";
 import {MockUSDC} from "../src/MockUSDC.sol";
 import {InsuranceVault} from "../src/InsuranceVault.sol";
@@ -98,7 +97,6 @@ contract DeployStack is Script, ProtocolRoleConstants {
     // --- Deployed stack (storage keeps the script stack-shallow) ---
     MockUSDC public usdc;
     ProtocolRoles public protocolRoles;
-    PolicyRegistry public policyRegistry;
     ClaimReceipt public claimReceipt;
     ComplianceRegistry public compliance;
     PortfolioRegistry public portfolioRegistry;
@@ -276,7 +274,6 @@ contract DeployStack is Script, ProtocolRoleConstants {
         }
 
         protocolRoles = new ProtocolRoles(deployer);
-        policyRegistry = new PolicyRegistry(address(protocolRoles));
         claimReceipt = new ClaimReceipt(address(protocolRoles));
         compliance = new ComplianceRegistry(address(protocolRoles));
         portfolioRegistry = new PortfolioRegistry(address(protocolRoles));
@@ -430,7 +427,6 @@ contract DeployStack is Script, ProtocolRoleConstants {
         // 1. Address book validated: every module must have code.
         _requireCode(address(usdc), "usdc");
         _requireCode(address(protocolRoles), "protocolRoles");
-        _requireCode(address(policyRegistry), "policyRegistry");
         _requireCode(address(claimReceipt), "claimReceipt");
         _requireCode(address(compliance), "compliance");
         _requireCode(address(portfolioRegistry), "portfolioRegistry");
@@ -554,7 +550,6 @@ contract DeployStack is Script, ProtocolRoleConstants {
         vm.serializeAddress(obj, "deployer", deployer);
         vm.serializeAddress(obj, "usdc", address(usdc));
         vm.serializeAddress(obj, "protocolRoles", address(protocolRoles));
-        vm.serializeAddress(obj, "policyRegistry", address(policyRegistry));
         vm.serializeAddress(obj, "claimReceipt", address(claimReceipt));
         vm.serializeAddress(obj, "complianceRegistry", address(compliance));
         vm.serializeAddress(obj, "portfolioRegistry", address(portfolioRegistry));

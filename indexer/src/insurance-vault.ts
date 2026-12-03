@@ -17,6 +17,7 @@ import {
   PortfolioUnderwritten,
   SyndicateAssigned,
   Transfer,
+  FeeForwardFailed,
 } from "../generated/templates/InsuranceVault/InsuranceVault";
 import { Vault, VaultDeposit, VaultWithdrawal, ShareHolder, Portfolio, Claim } from "../generated/schema";
 import { eventId, logEvent, LogParams } from "./helpers";
@@ -227,6 +228,16 @@ export function handleFeesCollected(event: FeesCollected): void {
   p.actor = event.params.recipient;
   p.amount = event.params.amount;
   logEvent(event, "InsuranceVault", "FeesCollected", p);
+}
+
+// A management fee the vault could not send to the treasury: it stays in the vault until
+// collected. One row of the activity feed, so a treasury that refuses money does not go unseen.
+export function handleFeeForwardFailed(event: FeeForwardFailed): void {
+  const p = new LogParams();
+  p.vault = event.address;
+  p.actor = event.params.treasury;
+  p.amount = event.params.amount;
+  logEvent(event, "InsuranceVault", "FeeForwardFailed", p);
 }
 
 // The first time a vault takes on a portfolio's risk. Sticky on-chain: it fires once per portfolio.

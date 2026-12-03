@@ -122,7 +122,7 @@ export PRIVATE_KEY="$DEPLOYER_KEY" OWNER_ADDRESS="$OWNER" CURATOR_ADDRESS="$CURA
 if ! "$FORGE" script script/DeployRedemptionQueue.s.sol --rpc-url "$RPC" --broadcast > "$TMP/deploy.log" 2>&1; then
   tail -25 "$TMP/deploy.log"; die "deploy script failed"
 fi
-ROLES="$(jget protocolRoles)"; VAULT="$(jget vault)"; FACTORY="$(jget vaultFactory)"; POLICY="$(jget policyRegistry)"
+ROLES="$(jget protocolRoles)"; VAULT="$(jget vault)"; FACTORY="$(jget vaultFactory)"
 COMPLIANCE="$(jget complianceRegistry)"; DISTRIBUTOR="$(jget premiumDistributor)"
 QUEUE="$(grep -m1 'queue:' "$TMP/deploy.log" | awk '{print $NF}')"
 ok "deployed: roles $ROLES, vault $VAULT, queue $QUEUE"
@@ -149,8 +149,7 @@ eq "the asset reports USDC with 6 decimals" \
    "$("$CAST" call "$CIRCLE_USDC" "symbol()(string)" --rpc-url "$RPC" | tr -d '"') $("$CAST" call "$CIRCLE_USDC" "decimals()(uint8)" --rpc-url "$RPC")" "USDC 6"
 
 step "4. properties of this generation"
-eq "the clock is still movable (lock it deliberately, later)" \
-   "$("$CAST" call "$POLICY" "clockLocked()(bool)" --rpc-url "$RPC")" false
+if [ "$(jget policyRegistry)" = "" ]; then ok "no policy registry is deployed: nothing reads a movable clock"; else die "the deployment still records a policy registry"; fi
 CM="$("$CAST" call "$VAULT" "claimManager()(address)" --rpc-url "$RPC")"
 if [ "$CM" != "0x0000000000000000000000000000000000000000" ]; then ok "the vault has a claim manager bound ($CM)"; else die "the vault has no claim manager"; fi
 eq "the premium route sends premium only to this factory's vaults" \

@@ -78,7 +78,10 @@ export default function CreateVaultPage() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const { writeContract, data: txHash, isPending, error: writeError } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess: isConfirmed, data: receipt } = useWaitForTransactionReceipt({ hash: txHash });
+  const { isLoading: isConfirming, data: receipt } = useWaitForTransactionReceipt({ hash: txHash });
+  // Success is what the receipt's status says: a reverted transaction has a receipt too.
+  const isConfirmed = receipt?.status === 'success';
+  const isReverted = receipt?.status === 'reverted';
 
   // ON-CHAIN authorization: Syndicate role from ProtocolRoles.
   const access = useProtocolAccess();
@@ -498,6 +501,11 @@ export default function CreateVaultPage() {
             </div>
 
             {/* Error */}
+            {isReverted && (
+              <div role="status" style={{ fontSize: '13px', color: '#DC2626', marginBottom: '12px' }}>
+                The factory refused the transaction: no vault was created.
+              </div>
+            )}
             {writeError && (
               <div style={{ backgroundColor: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '8px', padding: '16px', marginBottom: '20px', display: 'flex', gap: '12px' }}>
                 <AlertCircle size={16} color="#DC2626" style={{ flexShrink: 0, marginTop: '1px' }} />
