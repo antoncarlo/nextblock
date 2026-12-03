@@ -7,6 +7,7 @@ import { useLpPositions } from '@/hooks/useLpPositions';
 import { RedemptionFlow } from '@/components/portfolio/RedemptionFlow';
 import { PositionRow } from '@/components/portfolio/PositionRow';
 import { RedemptionHistory } from '@/components/redemption/RedemptionHistory';
+import { PastPremiumPanel } from '@/components/portfolio/PastPremiumPanel';
 import { getRedemptionQueueAddress } from '@/config/redemption';
 
 /**
@@ -89,6 +90,8 @@ export default function PortfolioPage() {
                   </div>
                 )}
               </div>
+
+              <PastPremiumPanel />
 
               <RedemptionHistory />
             </div>

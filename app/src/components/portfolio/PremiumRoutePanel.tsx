@@ -21,6 +21,9 @@ import {
 } from '@/lib/vault/dedication';
 import { premiumSplit, protocolFeeLabel, underwritingFeeLabel } from '@/lib/fees/destinations';
 import { formatUSDC, shortenAddress } from '@/lib/formatting';
+import { usePastPremiumPool, usePremiumStanding } from '@/hooks/usePremiumStanding';
+import { useNowSeconds } from '@/hooks/useNowSeconds';
+import { PREMIUM_TEXT, coverEnded, daysSplit, mayKnowWhatIsOwed, takesPremium } from '@/lib/premium/owed';
 import {
   BINDING_REFUSAL_TEXT,
   bindableVaults,
@@ -72,6 +75,9 @@ const ZERO = '0x0000000000000000000000000000000000000000';
 
 export function PremiumRoutePanel({ mode }: { mode: 'cedant' | 'curator' }) {
   const { portfolios, isLoading, refetch } = useAllPortfolios();
+  // Where the distributor names a pool, the premium of a cover that has ended
+  // has somewhere to go: an expired portfolio can still be paid.
+  const hasPool = Boolean(usePastPremiumPool());
 
   const allocatable = useMemo(
     () =>
@@ -80,12 +86,16 @@ export function PremiumRoutePanel({ mode }: { mode: 'cedant' | 'curator' }) {
       ),
     [portfolios],
   );
+  const payable = useMemo(
+    () => portfolios.filter((p) => takesPremium(p.status, hasPool)),
+    [portfolios, hasPool],
+  );
 
   if (isLoading) {
     return <div className="h-32 animate-pulse rounded-xl bg-gray-100" />;
   }
 
-  if (allocatable.length === 0) {
+  if ((mode === 'curator' ? allocatable : payable).length === 0) {
     return (
       <section className="p-5 glass">
         <h3 className="text-sm font-semibold text-gray-900">Premium routing</h3>
@@ -100,7 +110,7 @@ export function PremiumRoutePanel({ mode }: { mode: 'cedant' | 'curator' }) {
   return mode === 'curator' ? (
     <BindPortfolioToVault portfolios={allocatable} onDone={refetch} />
   ) : (
-    <PayPremium portfolios={allocatable} />
+    <PayPremium portfolios={payable} />
   );
 }
 
@@ -327,7 +337,18 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
     functionName: 'entryAssets',
     query: { enabled: !notBound },
   });
-  const noLine = !notBound && typeof entryAssetsRaw === 'bigint' && lineRaw === 0n;
+  // Once the cover has ended the vault is not asked to take anything: all of
+  // the premium is for days gone, and a line is no longer needed.
+  const now = useNowSeconds();
+  const ended = Boolean(selected) && coverEnded(selected!.expiryTime, now);
+  const noLine = !ended && !notBound && typeof entryAssetsRaw === 'bigint' && lineRaw === 0n;
+
+  // What is still owed is shown to the company that owes it, not to others.
+  const mayKnow = mayKnowWhatIsOwed({ viewer: address, cedant: selected?.cedant });
+  const { standing: standings, refetch: refetchStanding } = usePremiumStanding(
+    chosen && mayKnow ? [BigInt(chosen)] : [],
+  );
+  const standing = standings.get(chosen);
 
   // Into a vault dedicated to one company only that company pays.
   const dedication = useVaultDedication(notBound ? undefined : (boundVault as `0x${string}`));
@@ -353,6 +374,16 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
     query: { enabled: Boolean(chosen) && gross > 0n && !notBound, retry: false },
   });
   const split = premiumSplit(noPortfolioPreview ? undefined : portfolioSplitRaw, plainSplitRaw);
+  // How the LP quota divides between the days gone and the days to come. Read
+  // from the contract; a deployment without the rule has no such view.
+  const { data: daysRaw } = useReadContract({
+    address: distributor,
+    abi: PREMIUM_DISTRIBUTOR_ABI,
+    functionName: 'previewDays',
+    args: chosen && split ? [BigInt(chosen), split.lpQuota] : undefined,
+    query: { enabled: Boolean(chosen) && Boolean(split) && !notBound, retry: false },
+  });
+  const days = daysSplit(daysRaw);
   const treasury = useTreasury();
 
   const { data: balanceRaw } = useReadContract({
@@ -409,6 +440,10 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
       args: [BigInt(chosen), gross],
     });
   }, [approveSuccess, approveHash, chosen, gross, distributor, payWrite, refetchAllowance]);
+
+  useEffect(() => {
+    if (paySuccess) void refetchStanding();
+  }, [paySuccess, refetchStanding]);
 
   const busy = approvePending || payPending;
   const error = payError ?? approveError;
@@ -474,19 +509,44 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
               placeholder="e.g. 50000"
               className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
             />
-            {selected && selected.cededPremium > 0n && (
+            {standing && standing.owed > 0n ? (
               <button
                 type="button"
-                onClick={() => setAmount((Number(selected.cededPremium) / 1e6).toString())}
+                onClick={() => setAmount((Number(standing.owed) / 1e6).toString())}
                 className="shrink-0 text-xs glass-btn glass-btn-secondary glass-btn-sm"
               >
-                Ceded
+                Owed
               </button>
+            ) : (
+              !standing &&
+              selected &&
+              selected.cededPremium > 0n && (
+                <button
+                  type="button"
+                  onClick={() => setAmount((Number(selected.cededPremium) / 1e6).toString())}
+                  className="shrink-0 text-xs glass-btn glass-btn-secondary glass-btn-sm"
+                >
+                  Ceded
+                </button>
+              )
             )}
           </div>
         </label>
       </div>
 
+      {standing && (
+        <p className="mt-3 text-xs text-gray-600" role="status">
+          Still owed on this portfolio:{' '}
+          <strong className="font-mono-num text-gray-900">{formatUSDC(standing.owed)}</strong>
+          {standing.offset > 0n && <> · taken out of claims so far: {formatUSDC(standing.offset)}</>}
+        </p>
+      )}
+      {standing?.unsettled && (
+        <p className="mt-2 p-3 text-xs leading-5 glass-note glass-note-warn" role="status">
+          {PREMIUM_TEXT.unsettled}
+        </p>
+      )}
+      {ended && !notBound && <p className="mt-2 p-3 text-xs leading-5 glass-note">{PREMIUM_TEXT.afterTheEnd}</p>}
       {notBound && (
         <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
           This portfolio is not bound to a vault yet, so the payment would revert with{' '}
@@ -512,7 +572,14 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
             How {formatUSDC(gross)} would be split — read from the contract, not estimated
           </p>
           <dl className="space-y-1">
-            <Row label="To the vault (LP quota, enters UPR)" value={split.lpQuota} strong />
+            {days ? (
+              <>
+                <Row label="To the vault, for the days of cover to come (enters UPR)" value={days.future} strong />
+                <Row label="To who held the shares on the days already covered" value={days.past} strong />
+              </>
+            ) : (
+              <Row label="To the vault (LP quota, enters UPR)" value={split.lpQuota} strong />
+            )}
             <Row label={protocolFeeLabel(treasury)} value={split.protocolFee} />
             <Row label={underwritingFeeLabel(split)} value={split.underwritingFee} />
           </dl>
@@ -557,7 +624,10 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
 
       {paySuccess && (
         <p className="mt-2 text-xs font-medium text-emerald-700">
-          Premium received and split. The LP quota is now unearned premium in the vault.
+          Premium received and split.{' '}
+          {days && days.past > 0n
+            ? 'The part for days already covered is set aside for who held the shares then; the rest is unearned premium in the vault.'
+            : 'The LP quota is now unearned premium in the vault.'}
         </p>
       )}
       {payRefused && (
