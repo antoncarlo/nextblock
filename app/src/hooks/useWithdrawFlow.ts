@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useReducer } from 'react';
-import { useChainId, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useChainId, useWriteContract } from 'wagmi';
+import { useTxOutcome } from './useTxOutcome';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 
 /** The institutional stack lives on Base Sepolia only. */
@@ -77,9 +78,14 @@ export function useWithdrawFlow({
     error: writeError,
   } = useWriteContract();
 
-  const { isSuccess: txConfirmed } = useWaitForTransactionReceipt({
-    hash: txHash,
-  });
+  // Success is what the receipt's status says: a reverted transaction has a receipt too.
+  const { confirmed: txConfirmed, reverted: txReverted } = useTxOutcome(txHash);
+
+  useEffect(() => {
+    if (txReverted && flow.status === 'WITHDRAWING') {
+      dispatch({ type: 'FAILED', message: 'The vault refused the withdrawal. Nothing was withdrawn.' });
+    }
+  }, [txReverted, flow.status]);
 
   useEffect(() => {
     if (txConfirmed && flow.status === 'WITHDRAWING') {

@@ -148,6 +148,10 @@ function PendingAssessmentRow({
 }) {
   const { writeContract, data: txHash, isPending } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash: txHash });
+  // Success is what the receipt's status says: a reverted transaction has a
+  // receipt too, and must not be recorded as a publication.
+  const published = receipt.data?.status === 'success';
+  const refused = receipt.data?.status === 'reverted';
   const [error, setError] = useState<string | null>(null);
 
   const rec = RECOMMENDATION_LABEL[row.recommendation];
@@ -176,7 +180,7 @@ function PendingAssessmentRow({
 
   // Post back when receipt confirms.
   useEffect(() => {
-    if (!receipt.isSuccess || !txHash) return;
+    if (!published || !txHash) return;
     (async () => {
       try {
         const ts = Math.floor(Date.now() / 1000);
@@ -196,7 +200,7 @@ function PendingAssessmentRow({
         setError(e instanceof Error ? e.message.slice(0, 200) : 'post-back failed');
       }
     })();
-  }, [receipt.isSuccess, txHash, row.id, walletAddress, signMessageAsync, onPublished]);
+  }, [published, txHash, row.id, walletAddress, signMessageAsync, onPublished]);
 
   return (
     <div className="p-4 glass">
@@ -214,18 +218,23 @@ function PendingAssessmentRow({
         sourceHash: {row.source_hash} · provider: {row.provider}
       </div>
       {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
+      {refused && (
+        <p className="mt-2 text-xs text-red-700" role="status">
+          The contract refused the transaction: nothing was published.
+        </p>
+      )}
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
           onClick={publish}
-          disabled={isPending || receipt.isLoading || receipt.isSuccess}
+          disabled={isPending || receipt.isLoading || published}
           className="text-xs glass-btn glass-btn-primary glass-btn-sm"
         >
           {isPending
             ? 'Sign tx…'
             : receipt.isLoading
               ? 'Publishing…'
-              : receipt.isSuccess
+              : published
                 ? 'Published ✓'
                 : 'Publish on-chain'}
         </button>

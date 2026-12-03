@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount, useChainId, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useAccount, useChainId, useWriteContract } from 'wagmi';
+import { useTxOutcome } from '@/hooks/useTxOutcome';
 import { erc20Abi } from 'viem';
 import { useAddresses } from '@/hooks/useAddresses';
 import { useLendingMarket } from '@/hooks/useLendingMarket';
@@ -33,7 +34,8 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   const wrongChain = chainId !== LENDING_CHAIN_ID;
 
   const { writeContract, data: txHash, isPending, error, reset } = useWriteContract();
-  const { isLoading: confirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
+  // Success is what the receipt's status says: a reverted transaction has a receipt too.
+  const { confirmed: isSuccess, reverted: isReverted, pending: confirming } = useTxOutcome(txHash);
 
   function approveUsdc() {
     if (!marketAddress) return;
@@ -138,6 +140,11 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
             </div>
             {(isPending || confirming) && (
               <p className="text-center text-xs text-gray-400">Confirm in wallet / waiting for confirmation...</p>
+            )}
+            {isReverted && (
+              <p className="p-2 text-center text-xs glass-note glass-note-error" role="status">
+                The contract refused the transaction: nothing changed.
+              </p>
             )}
             {isSuccess && (
               <p className="text-center text-xs font-medium text-emerald-600">

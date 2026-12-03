@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useReducer } from 'react';
-import { useChainId, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useChainId, useWriteContract } from 'wagmi';
+import { useTxOutcome } from './useTxOutcome';
 import { erc20Abi } from 'viem';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import { useAddresses } from './useAddresses';
@@ -93,9 +94,9 @@ export function useDepositFlow({
     error: approveError,
   } = useWriteContract();
 
-  const { isSuccess: approveConfirmed } = useWaitForTransactionReceipt({
-    hash: approveHash,
-  });
+  // Success is what the receipt's status says: a reverted transaction has a
+  // receipt too, and must not start the deposit nor be reported as one.
+  const { confirmed: approveConfirmed, reverted: approveReverted } = useTxOutcome(approveHash);
 
   // Deposit step
   const {
@@ -105,9 +106,7 @@ export function useDepositFlow({
     error: depositError,
   } = useWriteContract();
 
-  const { isSuccess: depositConfirmed } = useWaitForTransactionReceipt({
-    hash: depositHash,
-  });
+  const { confirmed: depositConfirmed, reverted: depositReverted } = useTxOutcome(depositHash);
 
   // Handle approve confirmation -> auto-proceed to deposit
   useEffect(() => {
@@ -130,6 +129,16 @@ export function useDepositFlow({
       onSuccess?.();
     }
   }, [depositConfirmed, flow.status, onSuccess]);
+
+  // A transaction the chain executed and refused ends the flow with its reason.
+  useEffect(() => {
+    if (approveReverted && flow.status === 'APPROVING') {
+      dispatch({ type: 'FAILED', message: 'The approval was refused by the contract. Nothing was deposited.' });
+    }
+    if (depositReverted && flow.status === 'DEPOSITING') {
+      dispatch({ type: 'FAILED', message: 'The vault refused the deposit. Nothing was deposited.' });
+    }
+  }, [approveReverted, depositReverted, flow.status]);
 
   // Handle errors
   useEffect(() => {
