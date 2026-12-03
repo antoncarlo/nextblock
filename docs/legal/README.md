@@ -46,7 +46,8 @@
 ## Technical references the legal text relies on
 
 - **On-chain compliance**: `ComplianceRegistry.canReceive` / `setWhitelist` / `setBlocked` ([source](../../contracts/src/ComplianceRegistry.sol))
-- **Vault accounting**: `InsuranceVault` ERC-4626 with 20% liquidity buffer, premium accrual via `depositPremium`, claim payout via `executeClaim` ([source](../../contracts/src/InsuranceVault.sol))
+- **Vault accounting**: `InsuranceVault` ERC-4626 with 20% liquidity buffer, claim payout via `executeClaim` ([source](../../contracts/src/InsuranceVault.sol))
+- **Premium**: `PremiumDistributor.receivePremium` (fees, division by days of cover, `premiumOwed`, set-off against claims), `PastPremiumPool` (payment in USDC to who held the shares on days already covered), `ShareTimeLedger` (who held the shares, and when) ([source](../../contracts/src/PremiumDistributor.sol))
 - **Claim lifecycle**: ClaimManager states (SUBMITTED → ASSESSED → DISPUTED → APPROVED → PAID/REJECTED) ([source](../../contracts/src/ClaimManager.sol))
 - **KYB pipeline**: `kyb_applications` + `kyb_review_events` + sanctions screening (migrations `0001`, `0007`)
 - **Audit trail**: immutable mirror of every claim-lifecycle on-chain log (`claim_audit_trail`, migration `0006`)

@@ -51,6 +51,8 @@ The acknowledgement is recorded as part of the on-chain signing flow
 
 4.2 **Loss on stress.** During stress events (multiple concurrent large claims, oracle failure, sanctions-driven freeze of a large LP), redemptions may be effectively unavailable for an extended period.
 
+4.3 **Shares posted as collateral.** Shares posted as collateral in a lending market do not count, while they are held there, for the premium that pays for days of cover already gone: that premium goes to the other holders. Shares lodged in the redemption queue keep counting for the LP that lodged them.
+
 ## 5. Underwriting risk (LP-specific)
 
 5.1 **Claim payouts reduce NAV.** Approved claim payouts settle in `USDC` from the Vault to the Cedant or claimant. NAV decreases accordingly. **LPs may lose part or all of their principal** if claim payouts exceed accumulated premium.
@@ -58,6 +60,8 @@ The acknowledgement is recorded as part of the on-chain signing flow
 5.2 **Cedant default.** If the Cedant misrepresents its underwriting profile, fails to honour its bordereau obligations or otherwise breaches Cedant terms, recovery may be limited to indemnity claims under contract — there is no guarantee fund and no NextBlock balance sheet backing.
 
 5.3 **Vaults dedicated to one company.** A Vault may be created dedicated to a single Cedant. Such a Vault backs portfolios of that Cedant only, and the percentage limits that spread a shared Vault across portfolios and Cedants do not apply to it: **all the capital it commits is exposed to one company**. Only absolute ceilings set by governance bound that exposure. Whether a Vault is dedicated or shared is fixed when it is created, cannot be changed, and is shown on the page of the Vault.
+
+5.4 **Premium paid late or not at all.** A Cedant may pay its premium late, in part, or not at all. A premium that arrives late is paid to whoever held Shares on the days it covers, and premium still owed is taken out of the claims due to that Cedant; neither rule guarantees that the premium is ever received. Until it is, the holders of those days have borne the risk without that part of the return.
 
 ## 6. Counterparty and regulatory risk
 

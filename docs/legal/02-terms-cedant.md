@@ -1,9 +1,9 @@
 ---
 title: Terms & Conditions — Cedant (DRAFT)
-version: 0.1.0-draft
+version: 0.2.0-draft
 status: DRAFT — not legal advice — do not execute
 counsel_review_required: true
-last_technical_review: 2026-11-30
+last_technical_review: 2026-12-03
 ---
 
 # Terms & Conditions — Cedant
@@ -53,7 +53,7 @@ These Terms ("**Agreement**") are entered into between:
 
 ## 4. Premium, NAV and claim payouts
 
-4.1 **Premium.** The Cedant transfers the ceded premium in `USDC` on Base by calling `InsuranceVault.depositPremium` (or via the Premium Distributor module). Each premium payment is recognised on a linear earned basis from the date it is collected to the end of the cover (UPR accounting); a payment made after the cover has begun is not treated as partly earned on receipt — **the Cedant cannot rely on premium being immediately treated as earned**.
+4.1 **Premium.** The Cedant pays the ceded premium in `USDC` on Base through `PremiumDistributor.receivePremium`; a Vault takes no premium any other way. Each payment is divided by the days of the cover: the part for days still to come is earned by the Vault day by day to the end of the cover (UPR accounting); the part for days already gone is set aside and paid to the investors that held the Vault's shares on those days. **The premium declared on submission of a portfolio is owed in full**: what has not been received counts as premium owed. A premium may be paid after the cover has ended, and is then wholly for the days of the cover. Where a Vault is dedicated to the Cedant, only the Cedant itself pays premium into it. **`<COUNSEL: align with the premium payment terms of the treaty, including any instalment schedule; the contracts hold none and count the whole unpaid premium as owed from the first day>`.**
 
 4.2 **NAV.** The Cedant Vault's NAV is updated periodically by the Oracle role based on Braino.ai or other approved assessment inputs. The NAV is the authoritative measure of Vault solvency.
 
@@ -73,6 +73,10 @@ These Terms ("**Agreement**") are entered into between:
 
 4.8 **Payment.** An approved claim is paid in `USDC` to the Cedant's address. A Vault paused by the Sentinel pays no claim until it is reopened, and an address blocked by the Sentinel is not paid while the block stands.
 
+4.9 **Set-off of premium owed against claims.** Where the Cedant still owes premium on a portfolio when a claim on that portfolio is paid, **the claim is paid less the premium owed**, up to the whole claim. The part kept is treated as premium paid by the Cedant on that portfolio: it bears the same fees, is divided by the days of the cover in the same way, and reduces the premium owed by the same amount. The claim is settled in full for the amount approved. The set-off is applied by the contracts at payment and needs no notice. **`<COUNSEL: confirm the enforceability of a contractual set-off against claim payments under the treaty wording and the insolvency rules applicable to the Cedant>`.**
+
+4.10 **Portfolio not settled.** A portfolio whose cover has ended while premium is still owed is not settled until that premium has been received, by payment or by set-off. **`<COUNSEL: state the consequences of an unsettled portfolio, including interest, and whether the Cedant may submit new portfolios meanwhile; the contracts do not prevent it>`.**
+
 ## 5. Compliance — sanctions, KYC operator, audit
 
 5.1 The Cedant authorises NextBlock to perform recurring sanctions / PEP / adverse-media screening on the Cedant and its declared beneficial owners.
@@ -83,7 +87,7 @@ These Terms ("**Agreement**") are entered into between:
 
 ## 6. Fees
 
-Fees borne by the Cedant include `<PROTOCOL FEE BPS>` on premium inflows, `<CLAIM SERVICING FEE>` on settled claims, and the Curator's `<MANAGEMENT FEE BPS>` accrual. **Final rates are reflected in the Cedant Vault parameters and may be updated by the Curator with `<NOTICE PERIOD>` notice for new portfolios.**
+Each premium received bears a protocol fee of `<PROTOCOL FEE BPS>`, paid to the protocol treasury, and an underwriting fee of `<UNDERWRITING FEE BPS>`, paid to the Syndicate that curates the Vault and not charged where the Vault has none; the rest is the investors' part. Both rates are set by governance and are the same for every Vault. They apply equally to a premium paid late and to premium kept out of a claim under clause 4.9. The contracts charge no fee on settled claims: `<CLAIM SERVICING FEE>`, if agreed, is charged outside them. The management fee of a Vault accrues on its assets and is borne by its investors, not by the Cedant. **`<COUNSEL: confirm the fee schedule and the notice for changes>`.**
 
 ## 7. Representations and warranties
 
