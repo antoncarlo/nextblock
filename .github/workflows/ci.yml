@@ -330,9 +330,49 @@ jobs:
       # zero-sentinel comparisons (the dangerous variant — strict equality on
       # balances — does not occur in the codebase); the remaining findings are
       # triaged inline with slither-disable comments and justifications.
+      #
+      # The contracts are compiled here, with the pinned Foundry and the same
+      # three tries as the contracts job, and Slither reads the result. Left to
+      # itself the action downloads its own Foundry on every run, with no retry:
+      # this job has failed on a first run and passed on a re-run of the same
+      # commit.
+      - name: Install Foundry
+        id: foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        continue-on-error: true
+        with:
+          version: v1.8.3
+
+      - name: Wait before retrying the Foundry download
+        if: steps.foundry.outcome == 'failure'
+        run: sleep 30
+
+      - name: Install Foundry (retry)
+        id: foundry_retry
+        if: steps.foundry.outcome == 'failure'
+        uses: foundry-rs/foundry-toolchain@v1
+        continue-on-error: true
+        with:
+          version: v1.8.3
+
+      - name: Wait longer before the last try
+        if: steps.foundry_retry.outcome == 'failure'
+        run: sleep 120
+
+      - name: Install Foundry (last try)
+        if: steps.foundry_retry.outcome == 'failure'
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.8.3
+
+      - name: Build for Slither
+        working-directory: contracts
+        run: forge build --build-info --skip "./test/**" "./script/**" --force
+
       - name: Slither (fail on medium and above)
         uses: crytic/slither-action@v0.4.1
         with:
           target: contracts/
           slither-config: contracts/slither.config.json
           fail-on: medium
+          ignore-compile: true
