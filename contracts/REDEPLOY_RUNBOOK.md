@@ -223,46 +223,18 @@ deployment made by section 2 satisfies this by construction), and that
 `REHEARSAL_OPERATION_ID` is a done operation on this timelock. Any of them failing
 stops it with a message and changes nothing.
 
-## 6. Lock real time (done on the current generation)
+## 6. Lock real time (current generation only)
 
-**From generation 3 the vault does not read this clock.** Its fees and its premium accrue on the
-time of the chain by construction, so no figure of a vault can be moved by moving the registry
-clock, locked or not. What follows concerns the `PolicyRegistry` alone, which the vault and the
-factory no longer reference; it stays in the deployment until the registry itself is retired.
+**Generation 3 has no movable clock and no step here.** The vault accrues its fees and its premium
+on the time of the chain by construction, and `DeployStack` no longer deploys a `PolicyRegistry`:
+nothing in the new generation reads one, so there is nothing to lock. The rehearsal checks that the
+deployment record names none.
 
-`lockRealTime()` is **irreversible**. On the current generation it was sent from the Safe on
-2026-10-02, before any company test, and the clock has been the block clock since. On a new
-generation it belongs at the end of the demonstration phase, not at deploy: locking it earlier
-costs the ability to show the protocol working end to end, and buys nothing that cannot be
-bought later with one transaction.
-
-What the mutable clock governs is narrow. Only `InsuranceVault` and
-`PolicyRegistry` read `registry.currentTime()`; everything else already runs on
-`block.timestamp` — claim dispute windows, NAV staleness, KYC expiry, redemption
-epochs, portfolio expiry. Inside those two it governs exactly three things:
-
-| Governed by the mutable clock | Consequence of locking |
-|---|---|
-| Premium earning (UPR recognition) | a six-month treaty takes six months to earn |
-| Management fee accrual | fees accrue in real time |
-| Policy expiry | policies expire on the wall clock |
-
-**The limit is what those numbers may be called.** An owner who can move the clock
-can move the earnings, so nothing produced while it is movable is a track record and
-none of it may be shown to an investor as one. It is an engineering instrument for
-finding faults, and that is all it is. Lock it when you want the numbers to become
-evidence. `lockRealTime()` is `OWNER_ROLE`-gated. After phase 2 that role is held by
-`OWNER_ADDRESS` and by the timelock and no longer by the deployer, so send it from the
-owner account (`--interactive` prompts for the key instead of putting it in your shell
-history), or schedule it through the timelock if you want the delay. On the current generation
-it went from the Safe directly (Transaction Builder, custom data `0x29ebe7af`, to the
-PolicyRegistry, no timelock: it removes an owner power, so no delay was needed):
-
-```bash
-POLICY_REGISTRY=$(node -p "require('./deployments/84532-staging.json').policyRegistry")
-cast send "$POLICY_REGISTRY" "lockRealTime()" --rpc-url "$BASE_SEPOLIA_RPC_URL" --interactive
-cast call "$POLICY_REGISTRY" "clockLocked()(bool)" --rpc-url "$BASE_SEPOLIA_RPC_URL"   # true afterwards
-```
+On the current generation (generation 2) the `PolicyRegistry` exists and its `lockRealTime()` was
+sent from the Safe on 2026-10-02 (Transaction Builder, custom data `0x29ebe7af`, no timelock: it
+removes an owner power). It is irreversible; `clockLocked()` answers `true`. The source stays in
+`src/` only because the subgraph still indexes that deployment; it goes when the subgraph is pointed
+at generation 3.
 
 ## 6b. (Optional) Provision capacity a syndicate can claim
 

@@ -3,6 +3,32 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: no PolicyRegistry in the deployment]
+
+### Removed
+- `DeployStack` no longer deploys a `PolicyRegistry`, and the deployment record no longer has the
+  key `policyRegistry`. Nothing in generation 3 reads it: the vault and the factory stopped
+  referencing it when the vault moved to the time of the chain. With it goes the movable clock and
+  the `lockRealTime()` step of the runbook: there is nothing left to lock.
+- `SanityCheck`, the rehearsal (which now checks that no policy registry is recorded), the address
+  book generator and the app configuration drop the key.
+- The source `src/PolicyRegistry.sol` and its tests stay for now: the subgraph still indexes the
+  generation-2 deployment of it. They go when the subgraph is pointed at generation 3.
+
+## [Generation 3: the vault values itself from its own storage]
+
+### Changed
+- **`InsuranceVault`**: the cover dates of a portfolio are copied into the vault the first time it
+  pays premium, in the slot that already held the moment of the last collection. The registry never
+  changes the dates of a portfolio, so the copy cannot go stale. Valuing the vault (every deposit,
+  withdrawal, allocation and fee accrual) no longer calls the registry once per portfolio: a deposit
+  with all 64 slots of the premium set taken went from about 5.4M gas to about 1M. No external
+  function, event or figure changes; the storage layout does (a struct replaces a mapping of
+  timestamps), which matters to nobody because vaults are not upgradeable.
+- Tests: valuation makes no call to the registry with the set full; the gas of a deposit with the
+  set full is bounded; a premium collected before the cover starts is earned from its start (a case
+  no test covered before).
+
 ## [Generation 3: a claim is paid less the premium its cedant still owes]
 
 ### Changed

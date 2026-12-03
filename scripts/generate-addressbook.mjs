@@ -61,7 +61,6 @@ export const CONTRACT_KEYS = [
   "complianceRegistry",
   "lens",
   "navOracle",
-  "policyRegistry",
   "portfolioRegistry",
   "premiumDistributor",
   "protocolRoles",

@@ -16995,7 +16995,6 @@ export const NEXTBLOCK_LENS_ABI = [
 
 export type ChainAddresses = {
   vaultFactory: `0x${string}`;
-  policyRegistry: `0x${string}`;
   usdc: `0x${string}`;
   claimReceipt: `0x${string}`;
   // Institutional protocol modules (Phases 1-8). ZERO = not yet deployed.
@@ -17033,7 +17032,6 @@ const ZERO_MODULES = {
 
 export const ZERO_ADDRESSES: ChainAddresses = {
   vaultFactory: ZERO,
-  policyRegistry: ZERO,
   usdc: ZERO,
   claimReceipt: ZERO,
   ...ZERO_MODULES,
@@ -17051,7 +17049,6 @@ export const CHAIN_ADDRESSES: Record<number, ChainAddresses> = {
   // nextBlockLens <- lens (other keys are 1:1).
   [NEXTBLOCK_CHAIN_ID]: {
     vaultFactory: NEXTBLOCK_ADDRESSES.vaultFactory,
-    policyRegistry: NEXTBLOCK_ADDRESSES.policyRegistry,
     usdc: NEXTBLOCK_ADDRESSES.usdc,
     claimReceipt: NEXTBLOCK_ADDRESSES.claimReceipt,
     protocolRoles: NEXTBLOCK_ADDRESSES.protocolRoles,

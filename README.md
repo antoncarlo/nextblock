@@ -26,7 +26,6 @@ flowchart LR
   end
   subgraph OnChain["Base (on-chain)"]
     PR[PortfolioRegistry<br/>hash + terms]
-    PL[PolicyRegistry]
     V[InsuranceVault<br/>nbUSDC · UPR · buffer]
     PD[PremiumDistributor]
     CM[ClaimManager<br/>liveness + committee]
@@ -41,7 +40,6 @@ flowchart LR
   CM -->|payout USDC| CED
   V --> RQ -->|USDC| LP
   CR -.gates.- V
-  PL --- PR
 ```
 
 Confidentiality is by design: the bordereau (which carries insured-party
