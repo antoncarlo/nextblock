@@ -4,7 +4,7 @@
 **Status:** Internal preparation only. An external audit is a separate, mandatory step
 and is NOT implied by this document.
 **Scope:** the on-chain protocol (`contracts/src`). Base-only (Base Sepolia / Base Mainnet),
-USDC settlement, `nbRV` restricted vault shares.
+USDC settlement, `nbUSDC` restricted vault shares.
 
 This document catalogues the protocol's economic/security invariants, maps each to where
 it is enforced and tested, and records the per-module threat model and failure modes — the
@@ -17,7 +17,7 @@ package an external auditor needs to start.
 | # | Invariant | Enforced in | Test coverage |
 |---|---|---|---|
 | I1 | **USDC conservation** — vault/buffer/allocation/escrow/reserve/payout reconcile with deposits, premiums, claims, fees | `InsuranceVault` accounting, `PremiumDistributor` split | `VaultInvariant.invariant_usdcConservation`, `PremiumDistributorInvariant.invariant_grossSplitConservation` + `invariant_balanceEqualsUnclaimedFees`, `RedemptionQueueInvariant.invariant_usdcConservation` |
-| I2 | **No unbacked shares** — `nbRV` minted only against valid USDC + compliance + capacity | ERC-4626 `_deposit`, compliance gate in `_update` | `VaultInvariant.invariant_totalAssetsSafe`, vault unit/fuzz |
+| I2 | **No unbacked shares** — `nbUSDC` minted only against valid USDC + compliance + capacity | ERC-4626 `_deposit`, compliance gate in `_update` | `VaultInvariant.invariant_totalAssetsSafe`, vault unit/fuzz |
 | I3 | **Solvency** — `totalAssets` + reserves cover redeemable shares & approved obligations | `totalAssets` NAV formula, `_availableBuffer` | `VaultInvariant.invariant_claimReservesBacked`, `invariant_bufferNeverOverpromises` |
 | I4 | **UPR correctness** — unearned premium accrues linearly, never booked as instant yield | `_totalUnearnedPremiums`, premium recording | `VaultInvariant.invariant_uprBoundedByPremiums`, `InsuranceVaultUprBounds` |
 | I5 | **Exposure cap** — portfolio/cedant/concentration limits not exceeded | `VaultAllocator` concentration checks, vault `allocateToPortfolio` coverage check | `VaultInvariant.invariant_allocationBounds`, `VaultAllocator` unit |
@@ -26,7 +26,7 @@ package an external auditor needs to start.
 | I8 | **Compliance transfer** — non-whitelisted/blocked cannot receive restricted shares | `ComplianceRegistry.canReceive`/`requireCanTransfer`, vault `_update` hook | `ComplianceRegistry` unit, vault hardening |
 | I9 | **Liquidity lock** — committed underwriting capital not promised as instantly redeemable beyond buffer | `_availableBuffer`, `RedemptionQueue` (above-buffer queued) | `RedemptionQueueInvariant`, `VaultInvariant.invariant_bufferNeverOverpromises` |
 | I10 | **Role separation** — Sentinel may pause/reduce risk, never move funds; Owner/Allocator bounded by caps/gates/timelock | per-module `onlyProtocolRole`, `ProtocolTimelock` holds OWNER | `governance/RoleSeparation` (cross-cutting), `GovernancePhase2Rehearsal` (timelock) |
-| I11 | **Queue escrow integrity** — escrowed nbRV + held USDC reconcile with outstanding requests/settlements | `RedemptionQueue` escrow accounting | `RedemptionQueueInvariant` (5 invariants), `RedemptionQueue` unit/fuzz/fork |
+| I11 | **Queue escrow integrity** — escrowed nbUSDC + held USDC reconcile with outstanding requests/settlements | `RedemptionQueue` escrow accounting | `RedemptionQueueInvariant` (5 invariants), `RedemptionQueue` unit/fuzz/fork |
 | I12 | **Fee ledger** — each fee is sent to its recipient as it arises (treasury, Syndicate of the vault) or held where it arose; the distributor's balance == fees held; a management fee is never paid out of reserved or committed cash and never exceeds the rate | `PremiumDistributor._payProtocolFee` / `_payUnderwritingFee`, `InsuranceVault._forwardFees` | `PremiumDistributorInvariant` (balance, held ledger, recipients), `ManagementFeeInvariant` (5 invariants), `AutomaticFees` unit/fuzz |
 
 ---
@@ -106,7 +106,7 @@ package an external auditor needs to start.
 
 ### lending/LendingMarket (isolated, permissioned)
 - **Threats:** borrow beyond LTV (health check via oracle); bad debt (socialised to lenders,
-  liquidation 5% incentive); custody of nbRV without approval (approvedVenue gate).
+  liquidation 5% incentive); custody of nbUSDC without approval (approvedVenue gate).
 - **Failure modes:** stale NAV blocks borrow (oracle guard); pause blocks supply/borrow, leaves
   exit + liquidate open.
 

@@ -20,7 +20,7 @@ runbook documents executing it against the live generation. No code change requi
 |---|---|
 | ProtocolRoles | `0x3e961139Ea0EDA926bfE8f7bfe5022D7AA108192` |
 | ComplianceRegistry | `0x60AE032A4a315fdd62387271b7649056f951D860` |
-| InsuranceVault (nbRV) | `0xc496Bb59e68c95eDC90c95dBF078910542aC08D6` |
+| InsuranceVault (nbUSDC) | `0xc496Bb59e68c95eDC90c95dBF078910542aC08D6` |
 | RedemptionQueue | `0x243205af6C2a89C33c67f967901415C06F2a9cc0` |
 | MockUSDC | `0xBA4B7F7C67844D9829a2F287aCF99bB796BC163b` |
 | Deployer EOA (current OWNER) | `0xfF6f0d49dD2187351264C4d3bbd5537bE8Ad81d2` |

@@ -14,7 +14,7 @@ On-chain role: `UNDERWRITING_CURATOR_ROLE` on `ProtocolRoles`.
 
 1. From `/app/create-vault` (Curator-only), enter:
    - `name`: official cedant name, e.g. `"NextBlock Generali Hurricane 2026"`
-   - `symbol`: short, e.g. `"nbRV-GEN-HUR"` (follow the `nbRV-XXX-YYY` convention so disclosure stays consistent)
+   - `symbol`: short, e.g. `"nbUSDC-GEN-HUR"` (follow the `nbUSDC-XXX-YYY` convention so disclosure stays consistent)
    - `vaultName`: display name
    - `vaultManager_`: the Curator wallet (you) or a delegated Curator address
    - `bufferRatioBps`: typically 2000 (20%) for pilot
