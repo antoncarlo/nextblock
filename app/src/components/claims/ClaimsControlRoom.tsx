@@ -156,8 +156,8 @@ export function ClaimsControlRoom() {
 
       <div className="border-t border-gray-100 px-4 py-2">
         <p className="text-[11px] leading-snug text-gray-400">
-          SLA age is display-only (alerting is the monitoring workstream). Evidence shown on-chain as a hash;
-          document upload/preview and notifications are later sub-projects.
+          The age of a claim is shown for information. Evidence is recorded on-chain as a hash of the
+          document.
         </p>
       </div>
     </div>
