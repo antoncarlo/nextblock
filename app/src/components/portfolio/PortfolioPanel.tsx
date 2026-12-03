@@ -21,6 +21,8 @@ import { validatePortfolioForm, type PortfolioFormInput } from '@/lib/portfolio/
 import { summarizeBordereau, summarizeBordereauRows, type BordereauResult } from '@/lib/portfolio/bordereau';
 import { parseXlsx, isZipFile } from '@/lib/portfolio/xlsx';
 import { DataSourceBadge } from '@/components/shared/DataSourceBadge';
+import { usePremiumStanding } from '@/hooks/usePremiumStanding';
+import { PREMIUM_TEXT, mayKnowWhatIsOwed } from '@/lib/premium/owed';
 
 /**
  * Portfolio onboarding panel: the institutional submit -> review -> approve ->
@@ -375,6 +377,12 @@ function PortfolioRow({
   const sc = PORTFOLIO_STATUS_COLOR[p.status];
   const pending = actions.isPending || actions.isConfirming;
   const curator = showCurator && access.isCurator;
+  // What the distributor says is still owed. A deployment without the view
+  // answers nothing, and then nothing is shown.
+  // Shown to the company that owes it and to governance, never to investors.
+  const viewer = useAccount().address;
+  const mayKnow = mayKnowWhatIsOwed({ viewer, cedant: p.cedant, isOwner: access.isOwner });
+  const standing = usePremiumStanding(mayKnow ? [p.portfolioId] : []).standing.get(p.portfolioId.toString());
 
   // Confidential-document retrieval: the reviewer signs a hash-bound message;
   // the server checks Curator/Owner (or uploader) and returns a 60s signed URL.
@@ -427,11 +435,18 @@ function PortfolioRow({
       <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-gray-600 md:grid-cols-3">
         <span>Coverage: ${formatUsdc(p.coverageLimit)}</span>
         <span>Ceded premium: ${formatUsdc(p.cededPremium)}</span>
+        {standing && <span>Premium still owed: ${formatUsdc(standing.owed)}</span>}
         <span>Jurisdiction: {p.jurisdiction || 'n/a'}</span>
         <span>Inception: {formatDate(p.inceptionTime)}</span>
         <span>Expiry: {formatDate(p.expiryTime)}</span>
         <span>Expected loss: {p.expectedLossBps} bps</span>
       </div>
+
+      {standing?.unsettled && (
+        <p className="mt-2 p-2 text-xs leading-5 glass-note glass-note-warn" role="status">
+          {PREMIUM_TEXT.unsettled}
+        </p>
+      )}
 
       {hasDocument && (curator || access.isCedant) && (
         <div className="mt-2 flex items-center gap-2">

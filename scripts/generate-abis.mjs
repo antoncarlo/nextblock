@@ -34,6 +34,7 @@ const ABIS = [
   ['COMPLIANCE_REGISTRY_ABI', 'ComplianceRegistry'],
   ['PORTFOLIO_REGISTRY_ABI', 'PortfolioRegistry'],
   ['PREMIUM_DISTRIBUTOR_ABI', 'PremiumDistributor'],
+  ['PAST_PREMIUM_POOL_ABI', 'PastPremiumPool'],
   ['NAV_ORACLE_ABI', 'NavOracle'],
   ['VAULT_ALLOCATOR_ABI', 'VaultAllocator'],
   ['CLAIM_MANAGER_ABI', 'ClaimManager'],

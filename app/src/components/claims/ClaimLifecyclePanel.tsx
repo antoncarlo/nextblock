@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useAccount, useReadContract } from 'wagmi';
 import { keccak256, stringToHex, parseUnits } from 'viem';
-import { CLAIM_MANAGER_ABI, PORTFOLIO_REGISTRY_ABI } from '@/config/contracts';
+import { CLAIM_MANAGER_ABI, PORTFOLIO_REGISTRY_ABI, PREMIUM_DISTRIBUTOR_ABI } from '@/config/contracts';
+import { PREMIUM_TEXT, claimAfterOffset, mayKnowWhatIsOwed } from '@/lib/premium/owed';
 import { useAddresses } from '@/hooks/useAddresses';
 import { formatDate } from '@/hooks/usePortfolioRegistry';
 import { describeFiling, judgeFiling, lossTimeFromInput } from '@/lib/claims/filing';
@@ -292,6 +293,35 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
   });
   const lossTime = typeof loss.data === 'bigint' && loss.data > 0n ? loss.data : undefined;
 
+  // A cedant that still owes premium is paid the claim less what it owes. The
+  // contract says how much it would keep now; a deployment before the rule
+  // has no such view and keeps nothing.
+  const { premiumDistributor } = useAddresses();
+  const viewer = useAccount().address;
+  const offsetRead = useReadContract({
+    address: premiumDistributor,
+    abi: PREMIUM_DISTRIBUTOR_ABI,
+    functionName: 'claimOffset',
+    args: [claim.portfolioId, claim.approvedAmount],
+    query: {
+      enabled:
+        Boolean(premiumDistributor) &&
+        claim.status === ClaimStatus.APPROVED &&
+        claim.approvedAmount > 0n &&
+        mayKnowWhatIsOwed({
+          viewer,
+          cedant: claim.claimant,
+          isOwner: access.isOwner,
+          isCommittee: access.isCommittee,
+        }),
+      retry: false,
+    },
+  });
+  const offset =
+    typeof offsetRead.data === 'bigint' && offsetRead.data > 0n
+      ? claimAfterOffset(claim.approvedAmount, offsetRead.data)
+      : undefined;
+
   const canAttach = claim.status === ClaimStatus.SUBMITTED && claim.hasAssessment;
   const canExecute = claim.status === ClaimStatus.APPROVED;
   const committeeCanApprove =
@@ -336,6 +366,13 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
           Anomaly: {claim.anomalous ? 'flagged' : 'no'}
         </span>
       </div>
+
+      {offset && (
+        <p className="mt-3 p-2 text-xs leading-5 glass-note glass-note-warn" role="status">
+          {PREMIUM_TEXT.offsetNote} Kept as premium: ${formatUsdc(offset.kept)}. Paid to the cedant: $
+          {formatUsdc(offset.paid)}.
+        </p>
+      )}
 
       {/* Permissionless lifecycle helpers */}
       <div className="mt-3 flex flex-wrap gap-2">
