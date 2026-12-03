@@ -69,6 +69,7 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
             Once a market is live, you will be able to post {SHARE_SYMBOL} as collateral and borrow USDC here.
           </p>
         </div>
+        <PledgedSharesNote />
         <Disclaimer />
       </div>
     );
@@ -162,6 +163,7 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
         )}
       </div>
 
+      <PledgedSharesNote />
       <Disclaimer />
     </div>
   );
@@ -198,6 +200,19 @@ function ActionButton({
     >
       {label}
     </button>
+  );
+}
+
+/** What posting shares as collateral costs: said before anybody posts them. */
+function PledgedSharesNote() {
+  return (
+    <div className="border-t border-gray-100 px-4 py-3">
+      <p className="text-xs leading-snug text-gray-600">
+        While {SHARE_SYMBOL} is posted here as collateral it does not count for the premium paid for days of cover
+        already gone: that part goes to the other holders of the vault. Shares in the redemption queue keep counting
+        for you.
+      </p>
+    </div>
   );
 }
 

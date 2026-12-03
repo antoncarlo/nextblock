@@ -1,9 +1,9 @@
 ---
 title: Terms & Conditions — Institutional LP (DRAFT)
-version: 0.1.0-draft
+version: 0.2.0-draft
 status: DRAFT — not legal advice — do not execute
 counsel_review_required: true
-last_technical_review: 2026-11-30
+last_technical_review: 2026-12-03
 ---
 
 # Terms & Conditions — Institutional Liquidity Provider
@@ -50,7 +50,7 @@ These Terms ("**Agreement**") are entered into between:
 
 3.5 **Limit per investor.** Where a limit per investor is set, it applies to the value of the Shares an address holds, whether acquired by deposit or by transfer: a transfer that would take the receiver past its limit reverts on-chain. A limit never prevents a holder from redeeming or transferring out.
 
-3.6 **Custody venues.** Shares may be held by smart contracts approved as custody venues (for example the redemption queue or a lending market). A venue is approved by governance through the protocol timelock and can be revoked at once.
+3.6 **Custody venues.** Shares may be held by smart contracts approved as custody venues (for example the redemption queue or a lending market). A venue is approved by governance through the protocol timelock and can be revoked at once. Shares lodged in the redemption queue keep counting for the LP that lodged them, as clause 4.8 sets out. **Shares posted as collateral in a lending market do not count for clause 4.8 while they are held there**: the premium for those days goes to the other holders, not to the LP that posted them and not to the market.
 
 ## 4. Deposits, redemptions, and the liquidity buffer
 
@@ -62,15 +62,17 @@ These Terms ("**Agreement**") are entered into between:
 
 4.4 **Suspension while a claim is being decided.** While a claim against a Vault awaits the decision of the Claims Committee, **no capital leaves that Vault**: withdrawals and redemptions are suspended for every holder alike, so that no holder can leave ahead of a loss the others would then bear. The share price is not changed until the claim is decided, and deposits stay open. The suspension ends when the claim is approved or rejected and, in any case, **fourteen days after the end of the claim's challenge window**. **`<COUNSEL: confirm the disclosure and notice obligations for a suspension of redemptions>`.**
 
-4.5 **Redemption queue.** Where a Vault has a redemption queue, requests lodged in it are **served before direct withdrawals**: the Vault keeps for the queue the part of its liquidity buffer that the queued Shares are worth, and a direct withdrawal can use only the remainder. Queued requests settle pro rata at the end of each period; any unsettled remainder is returned as Shares. A period that ends while withdrawals are suspended or the Vault is paused settles when they reopen. Capital for which a redemption has been requested remains part of the Vault's capital until settlement and may be allocated within the Vault's limits; the queue is served from the liquidity available at settlement.
+4.5 **Redemption queue.** Where a Vault has a redemption queue, requests lodged in it are **served before direct withdrawals**: the Vault keeps for the queue the part of its liquidity buffer that the queued Shares are worth, and a direct withdrawal can use only the remainder. Queued requests settle pro rata at the end of each period; any unsettled remainder is returned as Shares. A period that ends while withdrawals are suspended or the Vault is paused settles when they reopen. Capital for which a redemption has been requested remains part of the Vault's capital until settlement and may be allocated within the Vault's limits; the queue is served from the liquidity available at settlement. An LP has **one request open at a time**: what a settled request has paid or returned is collected before a new request is lodged.
 
 4.6 **Where proceeds may go, and who may fund a deposit.** `USDC` leaves a Vault only to the holder's own address or to another address whitelisted on `ComplianceRegistry`, and a deposit may be funded only by a whitelisted address. A holder whose whitelist entry or KYC date has lapsed may still redeem to its own address. An address blocked under clause 3.2 receives nothing, from the Vault or from the redemption queue, while the block stands.
 
 4.7 **Emergency pause.** The Sentinel may pause a Vault in response to an incident. While paused, the Vault takes no deposit, lets no capital out, writes no new underwriting line, takes no premium, and reserves or pays no claim. A pause moves no funds and is lifted by the same role. **`<COUNSEL: confirm the notice obligations for a pause>`.**
 
+4.8 **Premium for days of cover already gone.** Each day of a cover has its part of the premium, and that part belongs to **whoever held Shares of the Vault on that day**, in proportion to the Shares held and the time they were held, whenever the Cedant pays. The part of a premium that pays for days still to come enters the Vault and is earned day by day in the value of the Shares. The part that pays for days already gone, including a premium paid after the cover has ended, **does not enter the Vault and does not change the value of the Shares**: it is set aside and paid in `USDC` directly to the address that held the Shares on those days, even if that address has since redeemed. Payment needs no action by the LP and may be started by anyone; it always goes to the holder's own address. An address blocked under clause 3.2 is not paid while the block stands, and its part waits for it. The days before a Vault wrote its first line on a portfolio belong to no holder of that Vault. NextBlock does not guarantee that a Cedant pays the premium it owes, or when. **`<COUNSEL: confirm the characterisation of a distribution in USDC, as opposed to an increase in the value of the Shares, and its tax and regulatory treatment per jurisdiction>`.**
+
 ## 5. Fees
 
-5.1 Fees are documented at onboarding and may include: management fee accruing on Vault assets, performance fee on premium yield net of claims, and protocol fee on premium inflows. **Effective rates are disclosed per Vault at deposit time.**
+5.1 The fees the protocol charges are: a **protocol fee** on each premium received, paid to the protocol treasury; an **underwriting fee** on each premium received, paid to the Syndicate that curates the Vault and not charged where the Vault has none; and a **management fee** accruing on Vault assets, paid to the protocol treasury. The two fees on premium are set by governance, are the same for every Vault, and apply equally to a premium paid late and to premium kept out of a claim. The contracts charge **no performance fee**. **Effective rates are disclosed per Vault at deposit time.** **`<COUNSEL: confirm the fee disclosure; an earlier draft named a performance fee that the protocol does not charge>`.**
 
 5.2 NextBlock may revise fee parameters going forward with `<NOTICE PERIOD>` written notice; revisions never apply retroactively to already-recognised earned premium.
 
