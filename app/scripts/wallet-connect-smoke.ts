@@ -43,5 +43,17 @@ for (const wallet of ['metaMaskWallet', 'baseAccount', 'phantomWallet', 'trustWa
   check(`offers ${wallet}`, new RegExp(`\\b${wallet}\\b`).test(offered));
 }
 
+// The policy lets WalletConnect load the frame wallets use to confirm which site is asking,
+// and frames nothing else.
+const policy = readFileSync(fileURLToPath(new URL('../next.config.ts', import.meta.url)), 'utf8');
+const frameSrc = /"frame-src ([^"]*)"/.exec(policy)?.[1] ?? '';
+check('the policy allows the WalletConnect verify frame', frameSrc.includes('https://verify.walletconnect.org'), frameSrc);
+check(
+  'the policy frames nothing but this site and WalletConnect verify',
+  frameSrc.split(' ').every((s) => s === "'self'" || /^https:\/\/verify\.walletconnect\.(org|com)$/.test(s)),
+  frameSrc,
+);
+check("the app is still never embedded", policy.includes(`"frame-ancestors 'none'"`));
+
 console.log(failures === 0 ? '\nwallet connect smoke: all checks passed' : `\nwallet connect smoke: ${failures} FAILED`);
 process.exit(failures === 0 ? 0 : 1);
