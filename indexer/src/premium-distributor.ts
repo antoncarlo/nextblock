@@ -11,6 +11,8 @@ import {
   ProtocolFeesClaimed,
   UnderwritingFeesClaimed,
   PortfolioVaultSet,
+  ProtocolFeePaid,
+  UnderwritingFeePaid,
 } from "../generated/PremiumDistributor/PremiumDistributor";
 import { PremiumFlow, Portfolio } from "../generated/schema";
 import { eventId, logEvent, LogParams } from "./helpers";
@@ -95,6 +97,33 @@ export function handleUnderwritingFeesClaimed(event: UnderwritingFeesClaimed): v
   p.actor = event.params.recipient;
   p.amount = event.params.amount;
   logEvent(event, "PremiumDistributor", "UnderwritingFeesClaimed", p);
+}
+
+// A fee that left for its recipient as the premium arrived. The "accrued" row of the same
+// premium says how much the fee was; this one says it was sent, and to whom. A fee with an
+// accrued row and no paid row is still held by the distributor.
+export function handleProtocolFeePaid(event: ProtocolFeePaid): void {
+  flow(event, event.params.portfolioId, "PROTOCOL_FEE_PAID", event.params.treasury, event.params.amount);
+  const p = new LogParams();
+  p.portfolioId = event.params.portfolioId;
+  p.actor = event.params.treasury;
+  p.amount = event.params.amount;
+  logEvent(event, "PremiumDistributor", "ProtocolFeePaid", p);
+}
+
+export function handleUnderwritingFeePaid(event: UnderwritingFeePaid): void {
+  flow(
+    event,
+    event.params.portfolioId,
+    "UNDERWRITING_FEE_PAID",
+    event.params.syndicate,
+    event.params.amount,
+  );
+  const p = new LogParams();
+  p.portfolioId = event.params.portfolioId;
+  p.actor = event.params.syndicate;
+  p.amount = event.params.amount;
+  logEvent(event, "PremiumDistributor", "UnderwritingFeePaid", p);
 }
 
 export function handlePortfolioVaultSet(event: PortfolioVaultSet): void {

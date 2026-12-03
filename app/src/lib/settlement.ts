@@ -84,7 +84,9 @@ export function buildSettlementStatement(
         premiums.underwritingFees += f.amount;
         break;
       default:
-        // Fee CLAIMS are treasury withdrawals, not portfolio economics.
+        // Fee CLAIMS are treasury withdrawals, not portfolio economics. A fee PAID row
+        // is the sending of a fee already counted by its "accrued" row: counting it
+        // again would double the fee.
         continue;
     }
     timeline.push({ timestamp: f.timestamp, kind: f.kind, amount: f.amount, reference: f.txHash });

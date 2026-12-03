@@ -33,6 +33,10 @@ const flows: PremiumFlowRow[] = [
   { id: 'f4', portfolioId: PID, kind: 'UNDERWRITING_FEE', counterparty: null, amount: 6_000_000n, timestamp: 103, txHash: '0xa4' },
   // Treasury withdrawal: portfolio 0, must be excluded from economics.
   { id: 'f5', portfolioId: 0n, kind: 'PROTOCOL_FEES_CLAIMED', counterparty: '0xowner', amount: 4_000_000n, timestamp: 104, txHash: '0xa5' },
+  // The same two fees being sent as the premium arrived: already counted by the rows above,
+  // so the statement must not count them a second time.
+  { id: 'f7', portfolioId: PID, kind: 'PROTOCOL_FEE_PAID', counterparty: '0xtreasury', amount: 4_000_000n, timestamp: 102, txHash: '0xa3' },
+  { id: 'f8', portfolioId: PID, kind: 'UNDERWRITING_FEE_PAID', counterparty: '0xsyndicate', amount: 6_000_000n, timestamp: 103, txHash: '0xa4' },
   // Another portfolio: must be filtered out.
   { id: 'f6', portfolioId: 9n, kind: 'RECEIVED', counterparty: '0xced2', amount: 99_000_000n, timestamp: 105, txHash: '0xa6' },
 ];

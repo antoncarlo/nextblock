@@ -247,6 +247,10 @@ dataSources:
           handler: handleUnderwritingFeesClaimed
         - event: PortfolioVaultSet(indexed uint256,indexed address)
           handler: handlePortfolioVaultSet
+        - event: ProtocolFeePaid(indexed uint256,indexed address,uint256)
+          handler: handleProtocolFeePaid
+        - event: UnderwritingFeePaid(indexed uint256,indexed address,uint256)
+          handler: handleUnderwritingFeePaid
       file: ./src/premium-distributor.ts
 
   - kind: ethereum
@@ -403,6 +407,30 @@ dataSources:
           handler: handleAdapterExposureCapUpdated
       file: ./src/adapter-registry.ts
 
+  # The treasury fees are sent to. Named by governance on ProtocolRoles; the event is
+  # the only on-chain trace of when it changed. A deployment made before the treasury
+  # existed never emits it, and then this source stays empty.
+  - kind: ethereum
+    name: ProtocolRoles
+    network: base-sepolia
+    source:
+      address: "0xB073F2Da83F008be6C3Abce25eDe2aebD621c1ba"
+      abi: ProtocolRoles
+      startBlock: 47584430
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - ProtocolEvent
+      abis:
+        - name: ProtocolRoles
+          file: ./abis/ProtocolRoles.json
+      eventHandlers:
+        - event: TreasurySet(indexed address)
+          handler: handleTreasurySet
+      file: ./src/protocol-roles.ts
+
 templates:
   - kind: ethereum
     name: InsuranceVault
@@ -449,4 +477,6 @@ templates:
           handler: handleSyndicateAssigned
         - event: Transfer(indexed address,indexed address,uint256)
           handler: handleShareTransfer
+        - event: FeeForwardFailed(indexed address,uint256)
+          handler: handleFeeForwardFailed
       file: ./src/insurance-vault.ts
