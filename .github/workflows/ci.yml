@@ -67,6 +67,7 @@ jobs:
           node --experimental-strip-types app/scripts/wallet-sanctions-smoke.ts
           node --experimental-strip-types app/scripts/email-smoke.ts
           node --experimental-strip-types app/scripts/rpc-smoke.ts
+          node --experimental-strip-types app/scripts/tx-outcome-smoke.ts
           node --experimental-strip-types app/scripts/bordereau-bond-smoke.ts
           node --experimental-strip-types app/scripts/identity-smoke.ts
           node --experimental-strip-types app/scripts/wallet-signature-smoke.ts

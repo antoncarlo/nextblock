@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { useChainId, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useChainId, useWriteContract } from 'wagmi';
+import { useTxOutcome } from './useTxOutcome';
 import { CLAIM_MANAGER_ABI } from '@/config/contracts';
 import { useAddresses } from './useAddresses';
 import { ClaimType } from './useClaimLifecycle';
@@ -43,7 +44,10 @@ export function useClaimActions(onDone?: () => void) {
   const isWrongChain = chainId !== REQUIRED_CHAIN_ID;
 
   const { writeContract, data: txHash, isPending, error, reset } = useWriteContract();
-  const { isSuccess, isLoading: isConfirming } = useWaitForTransactionReceipt({ hash: txHash });
+  // A fetched receipt is not a successful transaction: a reverted one has a
+  // receipt too. Success is what the receipt's status says.
+  const outcome = useTxOutcome(txHash);
+  const isConfirming = outcome.pending;
 
   const [guardError, setGuardError] = useState<string | null>(null);
 
@@ -73,9 +77,13 @@ export function useClaimActions(onDone?: () => void) {
     isWrongChain,
     isPending,
     isConfirming,
-    isSuccess,
+    /** Receipt-confirmed success. Never true for a reverted transaction. */
+    isSuccess: outcome.confirmed,
+    isReverted: outcome.reverted,
     txHash,
-    error: guardError ?? (error ? error.message.split('\n')[0] : null),
+    error:
+      guardError ??
+      (error ? error.message.split('\n')[0] : outcome.reverted ? 'The transaction was mined but reverted: the contract refused it and nothing changed.' : null),
     reset: () => {
       setGuardError(null);
       reset();

@@ -154,6 +154,10 @@ function PendingBordereauRow({
 }) {
   const { writeContract, data: txHash, isPending } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash: txHash });
+  // Success is what the receipt's status says: a reverted transaction has a
+  // receipt too, and must not be recorded as a proposal.
+  const proposed = receipt.data?.status === 'success';
+  const refused = receipt.data?.status === 'reverted';
   const [error, setError] = useState<string | null>(null);
 
   const { usdc } = useAddresses();
@@ -185,10 +189,11 @@ function PendingBordereauRow({
     reset: resetApprove,
   } = useWriteContract();
   const approveReceipt = useWaitForTransactionReceipt({ hash: approveTx });
+  const approved = approveReceipt.data?.status === 'success';
   useEffect(() => {
-    if (approveReceipt.isSuccess) void allowanceRead.refetch();
+    if (approved) void allowanceRead.refetch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [approveReceipt.isSuccess]);
+  }, [approved]);
 
   // undefined while reading, null when the oracle has no bond to read (the stand-in).
   const bond: bigint | null | undefined = bondRead.isError
@@ -231,7 +236,7 @@ function PendingBordereauRow({
   };
 
   useEffect(() => {
-    if (!receipt.isSuccess || !txHash) return;
+    if (!proposed || !txHash) return;
     (async () => {
       try {
         const ts = Math.floor(Date.now() / 1000);
@@ -251,7 +256,7 @@ function PendingBordereauRow({
         setError(e instanceof Error ? e.message.slice(0, 200) : 'post-back failed');
       }
     })();
-  }, [receipt.isSuccess, txHash, row.id, walletAddress, signMessageAsync, onProposed]);
+  }, [proposed, txHash, row.id, walletAddress, signMessageAsync, onProposed]);
 
   return (
     <div className="p-4 glass">
@@ -279,6 +284,11 @@ function PendingBordereauRow({
         </p>
       )}
       {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
+      {refused && (
+        <p className="mt-2 text-xs text-red-700" role="status">
+          The contract refused the transaction: nothing was proposed.
+        </p>
+      )}
       <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
@@ -289,7 +299,7 @@ function PendingBordereauRow({
             approvePending ||
             approveReceipt.isLoading ||
             receipt.isLoading ||
-            receipt.isSuccess
+            proposed
           }
           className="text-xs glass-btn glass-btn-primary glass-btn-sm"
         >
@@ -297,9 +307,9 @@ function PendingBordereauRow({
             step,
             {
               approving: approveReceipt.isLoading,
-              approved: approveReceipt.isSuccess,
+              approved,
               proposing: receipt.isLoading,
-              proposed: receipt.isSuccess,
+              proposed,
               signing: isPending || approvePending,
             },
             formatUSDC,
