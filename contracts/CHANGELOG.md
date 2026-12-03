@@ -3,6 +3,18 @@
 All notable contract/ABI changes and security-relevant decisions.
 Companion to `README.md` (audit package, part 1).
 
+## [Generation 3: no PolicyRegistry in the deployment]
+
+### Removed
+- `DeployStack` no longer deploys a `PolicyRegistry`, and the deployment record no longer has the
+  key `policyRegistry`. Nothing in generation 3 reads it: the vault and the factory stopped
+  referencing it when the vault moved to the time of the chain. With it goes the movable clock and
+  the `lockRealTime()` step of the runbook: there is nothing left to lock.
+- `SanityCheck`, the rehearsal (which now checks that no policy registry is recorded), the address
+  book generator and the app configuration drop the key.
+- The source `src/PolicyRegistry.sol` and its tests stay for now: the subgraph still indexes the
+  generation-2 deployment of it. They go when the subgraph is pointed at generation 3.
+
 ## [Generation 3: a claim is paid less the premium its cedant still owes]
 
 ### Changed
