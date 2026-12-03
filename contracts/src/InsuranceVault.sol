@@ -128,7 +128,19 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      collected for it, and that moment. From there it is earned in a
     ///      straight line to the end of the cover.
     mapping(uint256 => uint256) private _premiumUnearned;
-    mapping(uint256 => uint64) private _premiumUnearnedFrom;
+
+    /// @dev The moment of that last collection, with the cover dates of the
+    ///      portfolio beside it in one slot. The registry never changes the dates
+    ///      of a portfolio, so they are copied here the first time it pays premium:
+    ///      valuing the vault then reads this slot instead of calling the registry
+    ///      once per portfolio, on every deposit and every withdrawal.
+    struct PremiumClock {
+        uint64 unearnedFrom;
+        uint64 inception;
+        uint64 expiry;
+    }
+
+    mapping(uint256 => PremiumClock) private _premiumClock;
 
     uint256[] private _premiumPortfolioIds;
     mapping(uint256 => bool) private _premiumPortfolioTracked;
@@ -614,7 +626,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         // earned at once: the share price jumped in this transaction, and whoever
         // had deposited a moment before took part of it (review N-08).
         _premiumUnearned[portfolioId] = _portfolioUnearned(portfolioId) + amount;
-        _premiumUnearnedFrom[portfolioId] = uint64(block.timestamp);
+        PremiumClock storage clock = _premiumClock[portfolioId];
+        clock.unearnedFrom = uint64(block.timestamp);
+        if (clock.expiry == 0) {
+            PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(portfolioId);
+            clock.inception = pf.inceptionTime;
+            clock.expiry = pf.expiryTime;
+        }
 
         portfolioPremium[portfolioId] += amount;
         if (!_premiumPortfolioTracked[portfolioId]) {
@@ -877,7 +895,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
     /// @dev Total unearned premium: the sum over the portfolios still earning.
     ///      Bounded by MAX_PREMIUM_PORTFOLIOS; a portfolio past its cover contributes
-    ///      zero and is pruned on the next state change.
+    ///      zero and is pruned on the next state change. Reads storage only: no
+    ///      call leaves the vault, so the cost per portfolio is two slots.
     function _totalUnearnedPremiums() internal view returns (uint256 total) {
         for (uint256 i = 0; i < _premiumPortfolioIds.length; i++) {
             total += _portfolioUnearned(_premiumPortfolioIds[i]);
@@ -888,18 +907,19 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      What was left to earn at the last collection is earned in a straight
     ///      line from then (or from the start of the cover, if it was collected
     ///      before) to the end of the cover. Uses real block.timestamp
-    ///      (PortfolioRegistry convention).
+    ///      (PortfolioRegistry convention) and the cover dates copied from the
+    ///      registry when the portfolio first paid premium.
     function _portfolioUnearned(uint256 portfolioId) internal view returns (uint256) {
         uint256 amt = _premiumUnearned[portfolioId];
         if (amt == 0) return 0;
 
-        PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(portfolioId);
+        PremiumClock memory clock = _premiumClock[portfolioId];
         uint64 nowTs = uint64(block.timestamp);
-        if (nowTs >= pf.expiryTime) return 0;
-        uint64 from = _premiumUnearnedFrom[portfolioId];
-        if (from < pf.inceptionTime) from = pf.inceptionTime;
+        if (nowTs >= clock.expiry) return 0;
+        uint64 from = clock.unearnedFrom;
+        if (from < clock.inception) from = clock.inception;
         if (nowTs <= from) return amt;
-        return Math.mulDiv(amt, pf.expiryTime - nowTs, pf.expiryTime - from, Math.Rounding.Ceil);
+        return Math.mulDiv(amt, clock.expiry - nowTs, clock.expiry - from, Math.Rounding.Ceil);
     }
 
     /// @dev Reverts while the Sentinel holds this vault paused (review N-06). The
@@ -1027,8 +1047,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         uint256 i = 0;
         while (i < _premiumPortfolioIds.length) {
             uint256 portfolioId = _premiumPortfolioIds[i];
-            PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(portfolioId);
-            if (uint64(block.timestamp) >= pf.expiryTime) {
+            if (uint64(block.timestamp) >= _premiumClock[portfolioId].expiry) {
                 _premiumPortfolioTracked[portfolioId] = false;
                 uint256 last = _premiumPortfolioIds.length - 1;
                 _premiumPortfolioIds[i] = _premiumPortfolioIds[last];

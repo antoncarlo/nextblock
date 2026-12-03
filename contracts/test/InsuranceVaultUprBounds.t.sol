@@ -105,6 +105,31 @@ contract InsuranceVaultUprBoundsTest is Test {
         vault.allocateToPortfolio(pid, LINE);
     }
 
+    /// @dev A portfolio whose cover starts `delay` from now, approved and with a line.
+    function _newPortfolioStartingIn(uint256 delay) internal returns (uint256 pid) {
+        vm.prank(cedant);
+        pid = portfolioRegistry.submitPortfolio(
+            PortfolioRegistry.SubmissionParams({
+                name: "Marine Cargo",
+                metadataURI: "ipfs://y",
+                documentHash: keccak256("e"),
+                lineOfBusiness: "Marine",
+                jurisdiction: "EU",
+                structureType: PortfolioRegistry.StructureType.QUOTA_SHARE,
+                coverageLimit: COVERAGE,
+                cededPremium: PREMIUM,
+                inceptionTime: uint64(block.timestamp + delay),
+                expiryTime: uint64(block.timestamp + delay + NINETY_DAYS)
+            })
+        );
+        vm.startPrank(admin);
+        portfolioRegistry.startReview(pid);
+        portfolioRegistry.approvePortfolio(pid, 6_500);
+        vm.stopPrank();
+        vm.prank(allocator);
+        vault.allocateToPortfolio(pid, LINE);
+    }
+
     function _fund(uint256 pid, uint256 amount) internal {
         vm.prank(admin);
         vault.recordPortfolioPremium(pid, amount);
@@ -161,6 +186,81 @@ contract InsuranceVaultUprBoundsTest is Test {
     }
 
     // --- Accumulator ---
+
+    /// @notice Valuing the vault reads its own storage and nothing else. With every
+    ///         slot of the set taken, a deposit does not call the registry once: the
+    ///         cover dates were copied when each portfolio first paid premium.
+    function test_valuation_neverCallsTheRegistry_whenTheSetIsFull() public {
+        uint256 max = vault.MAX_PREMIUM_PORTFOLIOS();
+        for (uint256 i = 0; i < max; i++) {
+            _fund(_newPortfolioWithLine(), PREMIUM);
+        }
+        vm.warp(block.timestamp + 10 days);
+
+        vm.expectCall(address(portfolioRegistry), bytes(""), 0);
+        uint256 upr = _upr();
+        vm.prank(lp);
+        vault.withdraw(1e6, lp, lp);
+        assertGt(upr, 0, "premium is still being earned");
+    }
+
+    /// @notice The cost of a deposit with the set full stays near the cost with it
+    ///         empty: two storage slots per portfolio, not a call to the registry.
+    ///         Before the dates were copied this was 5.4M gas at 64 portfolios; it is
+    ///         now about 1M, most of it the first read of each slot.
+    function test_depositGas_staysBoundedWithTheSetFull() public {
+        uint256 max = vault.MAX_PREMIUM_PORTFOLIOS();
+        for (uint256 i = 0; i < max; i++) {
+            _fund(_newPortfolioWithLine(), PREMIUM);
+        }
+        vm.warp(block.timestamp + 10 days);
+        vm.prank(admin);
+        usdc.mint(lp, 2e6);
+        vm.startPrank(lp);
+        usdc.approve(address(vault), 2e6);
+        vault.deposit(1e6, lp); // accrues the fee, so the next one measures valuation alone
+        uint256 g = gasleft();
+        vault.deposit(1e6, lp);
+        uint256 used = g - gasleft();
+        vm.stopPrank();
+        assertLt(used, 1_200_000, "a deposit with 64 portfolios earning premium");
+    }
+
+    /// @notice A premium collected before the cover starts is not earned until it
+    ///         does: nothing of it is earned on the day before, and half of it is
+    ///         earned half way through the cover, counted from its start.
+    function test_premiumCollectedBeforeTheCover_isEarnedFromItsStart() public {
+        uint256 pid = _newPortfolioStartingIn(30 days);
+        _fund(pid, PREMIUM);
+        uint256 inception = block.timestamp + 30 days;
+
+        vm.warp(inception - 1 days);
+        assertEq(_upr(), PREMIUM, "nothing is earned before the cover starts");
+        vm.warp(inception + NINETY_DAYS / 2);
+        assertEq(_upr(), PREMIUM / 2, "half is earned half way through the cover");
+        vm.warp(inception + NINETY_DAYS);
+        assertEq(_upr(), 0, "all of it is earned at the end");
+    }
+
+    /// @notice The copied dates give the figure the registry's dates give: at any
+    ///         moment of the cover the unearned premium is the straight-line share
+    ///         of what was collected, rounded up.
+    function testFuzz_copiedDates_matchTheRegistry(uint256 elapsed) public {
+        uint256 pid = _newPortfolioWithLine();
+        _fund(pid, PREMIUM);
+        PortfolioRegistry.Portfolio memory pf = portfolioRegistry.getPortfolio(pid);
+        uint256 from = block.timestamp < pf.inceptionTime ? pf.inceptionTime : block.timestamp;
+        elapsed = bound(elapsed, 0, uint256(pf.expiryTime - from) + 5 days);
+        vm.warp(from + elapsed);
+
+        uint256 expected;
+        if (block.timestamp < pf.expiryTime) {
+            uint256 left = pf.expiryTime - block.timestamp;
+            uint256 span = pf.expiryTime - from;
+            expected = (PREMIUM * left + span - 1) / span;
+        }
+        assertEq(_upr(), expected, "unearned premium by the registry's own dates");
+    }
 
     function test_totalPremiumReceived_accumulates() public {
         uint256 pid = _newPortfolioWithLine();
