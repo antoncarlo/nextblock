@@ -48,6 +48,19 @@ import {FactoryAgent} from "./handlers/FactoryAgent.sol";
 ///      four agents can actually falsify: I-24, I-28, I-29, I-33 and I-39.
 ///      Invariants belonging to agents not yet built are deliberately absent —
 ///      an invariant nothing can violate is a green line that means nothing.
+///
+///      The size of the campaign is written here, as in every other suite, and
+///      not left to the defaults of the tool (256 sequences of 500 steps): the
+///      invariants are read after every step and several walk every claim and
+///      every portfolio, so the cost grows faster than the length of a sequence.
+///      Measured on forge 1.8.3: 500 steps take about five minutes, 100 steps
+///      about forty seconds. At 100 steps the campaign still catches a ceiling
+///      that counts one vault only (I-51), which needs lines written on two
+///      registered vaults. The long sequences stay where they belong: the
+///      nightly campaign runs the `deep` profile at 500 steps.
+/// forge-config: default.invariant.runs = 256
+/// forge-config: default.invariant.depth = 100
+/// forge-config: default.invariant.fail-on-revert = false
 contract ProtocolInvariantTest is Test {
     // --- Deployment ---
     ProtocolRoles internal roles;
