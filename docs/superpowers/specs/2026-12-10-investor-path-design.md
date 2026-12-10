@@ -192,6 +192,26 @@ Each is checked in a browser against the live gen3 vault, with one deposit and o
 - **Whitelisted LPs** in the Market hero come from `ComplianceAccount` (`whitelisted: true`).
 - **Illustrative APY** comes from `target_apy_min_bps`/`target_apy_max_bps` of the offering terms; a vault without terms shows a dash.
 
+## Checks against the Base documentation (base-docs MCP) and the skills-nextblock rules
+
+**Base documentation (docs.base.org):**
+- **Batched calls (EIP-5792).** With a batch-capable wallet (Base Account, Coinbase Smart Wallet), approve plus action can go out as one wallet request; otherwise the calls are sent one after the other, in order (page sdks/base-earn/execute-calls). Applied to the redemption request (`approve` of the queue, then `requestRedemption`) and to deposit (`approve`, then `deposit`). The app checks what the wallet can do (`useCapabilities`) and falls back to two signatures. `baseAccount` is already in `wagmi.ts`.
+- **Denim (200 ms blocks, live on Sepolia since 2026-10-21).** The app uses neither Flashblocks nor the `pending` block tag, so nothing needs migrating (upgrades/denim/migrate-from-flashblocks). Timestamps stay in seconds.
+- **Public endpoints are rate-limited** (get-started/connect-to-base). The new screens read many values per vault and per portfolio, so they must batch reads (`useReadContracts`, multicall) and must not poll more than every 30 s. The server already uses a dedicated RPC with a public fallback.
+- **Explorer:** links to transactions in Activity go to sepolia.basescan.org, which is the explorer for Base Sepolia.
+- **Test USDC** comes from the Circle faucet (get-started/get-funds), which the deposit panel already links to.
+- **Builder Code (ERC-8021): not in this project.** NextBlock has no Builder Code, and the skill forbids creating one without the owner's confirmation. When one exists, the suffix goes on every write, because wagmi does not apply it from `createConfig` (specifications/builder-codes/for-app-developers).
+
+**skills-nextblock rules:**
+- **Asynchronous states.** A transaction receipt does not mean the operation is done. After a request, the screen shows the state read back from the chain or the subgraph: Queued, Partial, Claimable, Settled, Claimed. A reverted transaction is shown as refused (`useTxOutcome`).
+- **Compliance in view.**
+  - The Portfolio hero shows whether the wallet is whitelisted and when its KYC expires (`kycExpiry`), with a warning within 30 days of expiry.
+  - A wallet that is not eligible gets a clear state with the path to Apply and verification, not empty tables.
+  - A transfer or redemption the registry would refuse is explained before the signature.
+- **Institutional figures.** The Performance tab adds unearned premium (UPR) and claim reserves, read from `getVaultAccounting`. The Allocation tab shows cover dates (maturity), capacity, and the liquidity buffer against its floor.
+- **Wording.** Plain institutional language, no retail or gamified tone. The terms are those of the protocol: Institutional LP, Cedant, Underwriting Curator.
+- **Rule of 3 December.** Premium still owed and offsets on claims never appear on investor screens.
+
 ## Left to the builder
 
 Exact spacing and responsive behaviour within the glass style; tooltip wording; skeleton shapes; the Modified Dietz implementation details; the order of columns on narrow screens (horizontal scroll with a fade, as the mobile fixes of December already do).
