@@ -8,7 +8,7 @@
  */
 
 /** Non-stable display symbol for the vault share. */
-export const SHARE_SYMBOL = 'nbUSDC';
+export const SHARE_SYMBOL = 'nbRV';
 
 /** Full human-readable name of the vault share. */
 export const SHARE_NAME = 'NextBlock Reinsurance Vault share';

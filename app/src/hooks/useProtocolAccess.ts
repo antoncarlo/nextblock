@@ -42,7 +42,7 @@ export interface ProtocolAccess {
   isCommittee: boolean;
   isSentinel: boolean;
   isAllocator: boolean;
-  /** ComplianceRegistry.canReceive: eligible to hold nbUSDC (Institutional LP). */
+  /** ComplianceRegistry.canReceive: eligible to hold nbRV (Institutional LP). */
   isCompliantLP: boolean;
 }
 

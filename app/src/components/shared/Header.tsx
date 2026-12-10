@@ -191,7 +191,7 @@ export function Header() {
             Claims
           </Link>
 
-          {/* Borrow against nbUSDC collateral — sempre visibile */}
+          {/* Borrow against nbRV collateral — sempre visibile */}
           <Link
             href="/app/borrow"
             style={navLinkStyle(isBorrowActive)}

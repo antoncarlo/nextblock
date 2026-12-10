@@ -576,7 +576,7 @@ function WhitelistRefresh({ onSuccess }: { onSuccess: () => void }) {
  * different places, which is what makes an approved LP look broken next to an
  * approved Reinsurer. A Reinsurer and a Syndicate are completed by a role grant
  * on ProtocolRoles — the app then reads `hasRole` and lets them work. An
- * Institutional LP has no role: eligibility to hold nbUSDC is a whitelist entry
+ * Institutional LP has no role: eligibility to hold nbRV is a whitelist entry
  * on ComplianceRegistry, read as `canReceive`. Grant the LP a role and nothing
  * changes; whitelist the LP and everything does.
  */

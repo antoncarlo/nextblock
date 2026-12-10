@@ -6,7 +6,7 @@ import { getDocPage, type DocPage } from '@/lib/site/docs-content';
 
 const TITLE = 'Frequently asked questions';
 const DESCRIPTION =
-  'Plain answers about NextBlock: what the protocol is, what the nbUSDC vault share is, who can take part, how redemptions work and what is live today.';
+  'Plain answers about NextBlock: what the protocol is, what the nbRV vault share is, who can take part, how redemptions work and what is live today.';
 
 export const metadata = siteMetadata({ href: FAQ_HREF, title: TITLE, description: DESCRIPTION });
 

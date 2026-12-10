@@ -13,7 +13,7 @@ Read this before participating in the NextBlock pilot.
 - **Test ETH** on Base Sepolia is a valueless testnet asset used only to pay gas.
 - The **testnet USDC** used in the pilot is Circle's test deployment on Base
   Sepolia and has **no monetary value**. It is not redeemable for anything.
-- Vault shares (`nbUSDC`) minted in the pilot are testnet artifacts with no value.
+- Vault shares (`nbRV`) minted in the pilot are testnet artifacts with no value.
 
 ## Not a financial offering
 
