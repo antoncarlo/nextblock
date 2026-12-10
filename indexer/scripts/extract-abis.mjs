@@ -42,6 +42,7 @@ const CONTRACTS = [
   'LendingMarket',
   'RedemptionQueue',
   'ProtocolRoles',
+  'PastPremiumPool',
 ];
 
 // A data source names one ABI, so the contracts that share a data source are written as one

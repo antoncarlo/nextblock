@@ -12,6 +12,7 @@ import {
   PortfolioUnpaused,
   PortfolioExpired,
   PortfolioMetadataUpdated,
+  PortfolioRegistry,
 } from "../generated/PortfolioRegistry/PortfolioRegistry";
 import { Portfolio } from "../generated/schema";
 import { logEvent, LogParams } from "./helpers";
@@ -52,6 +53,14 @@ export function handlePortfolioSubmitted(event: PortfolioSubmitted): void {
   pf.premiumsReceivedGross = BigInt.zero();
   pf.submittedAt = event.block.timestamp;
   pf.updatedAt = event.block.timestamp;
+  // Name, line of business and jurisdiction are not in the event: read them from the
+  // registry. A failed read leaves them empty rather than inventing them.
+  const stored = PortfolioRegistry.bind(event.address).try_getPortfolio(event.params.portfolioId);
+  if (!stored.reverted) {
+    pf.name = stored.value.name;
+    pf.lineOfBusiness = stored.value.lineOfBusiness;
+    pf.jurisdiction = stored.value.jurisdiction;
+  }
   pf.save();
 
   const p = new LogParams();
