@@ -1,6 +1,8 @@
 # Generation 3 runbook (Base Sepolia staging)
 
-Branch `feat/gen3-prep`. Nothing here has been deployed. Every step that sends a transaction needs the owner's authorisation and the deployer key, and the ones marked OWNER are not done by the code.
+**Deployed on Base Sepolia on 2026-12-10** by the owner (deployer `0x090043bF030C12d8761441790EB2CF81F0eDcf2c`, forge 1.8.3, rehearsal 58/58 first). Addresses are in `contracts/deployments/84532-staging.json`. Three are not in that file: the RedemptionQueue `0x7903195dCB0347b2517c3eE31575148E5D925955`, the lending market `0x28A844459Aa08f917E1595976b8F82A814c11cde` (it is recorded in the file, but the app reads it from an environment variable) and the timelock `0xBb312b7c27828Bc0E89B9f34319680Bf99EA2c8e` (24 h delay, Safe as proposer). Governance phase 1 is done. The rehearsal operation (OPID `0xfaca857c…3684`) was scheduled from the Safe and can be executed from 2026-12-11 16:05 UTC; phase 2 follows. Subgraph: `nextblock-protocol/v4` on Goldsky. The text below is the plan as written before the deploy.
+
+Branch `feat/gen3-prep`. Nothing here had been deployed when it was written. Every step that sends a transaction needs the owner's authorisation and the deployer key, and the ones marked OWNER are not done by the code.
 
 ## 1. What the branch contains
 
