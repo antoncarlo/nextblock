@@ -128,3 +128,32 @@ export function sharePriceSeries(
   points.push({ t: now, price: Number(currentPrice) / 1e6 });
   return points;
 }
+
+export type LookThroughDimension = 'lineOfBusiness' | 'jurisdiction' | 'cedant' | 'vault';
+
+export interface Holding {
+  vault: string;
+  shares: bigint;
+  totalSupply: bigint;
+  lines: readonly { line: bigint; lineOfBusiness: string; jurisdiction: string; cedant: string }[];
+}
+
+/**
+ * What the investor is exposed to through the vaults it holds: each line of each vault, times
+ * the investor's share of that vault's supply, grouped by one dimension, largest first.
+ */
+export function lookThrough(holdings: readonly Holding[], dim: LookThroughDimension): { label: string; value: bigint }[] {
+  const totals = new Map<string, bigint>();
+  for (const h of holdings) {
+    if (h.shares === 0n || h.totalSupply === 0n) continue;
+    for (const l of h.lines) {
+      const part = (l.line * h.shares) / h.totalSupply;
+      if (part === 0n) continue;
+      const label = dim === 'vault' ? h.vault : l[dim] || 'Unspecified';
+      totals.set(label, (totals.get(label) ?? 0n) + part);
+    }
+  }
+  return [...totals.entries()]
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => (b.value > a.value ? 1 : b.value < a.value ? -1 : 0));
+}

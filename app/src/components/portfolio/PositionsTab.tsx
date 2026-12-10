@@ -1,0 +1,231 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { DataTable, type Column } from '@/components/ui/DataTable';
+import { Donut } from '@/components/ui/Donut';
+import { LineChart } from '@/components/ui/LineChart';
+import { OriginChip } from '@/components/ui/OriginChip';
+import { PastPremiumPanel } from '@/components/portfolio/PastPremiumPanel';
+import { useHoldings, type HeldVault } from '@/hooks/useHoldings';
+import { useVaultPriceSeries } from '@/hooks/useVaultPriceSeries';
+import { useBorrowCapacity } from '@/hooks/useBorrowCapacity';
+import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
+import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
+import { getRedemptionQueueAddress } from '@/config/redemption';
+import { lookThrough, type LookThroughDimension } from '@/lib/portfolio/figures';
+import { formatUSDC, formatUSDCCompact } from '@/lib/formatting';
+import { SHARE_SYMBOL } from '@/lib/disclosure';
+
+const DIMENSIONS: { id: LookThroughDimension; label: string }[] = [
+  { id: 'lineOfBusiness', label: 'Lines of business' },
+  { id: 'jurisdiction', label: 'Jurisdictions' },
+  { id: 'cedant', label: 'Cedants' },
+  { id: 'vault', label: 'Vaults' },
+];
+
+function shares(v: bigint, decimals: number): string {
+  if (decimals === 0) return '—';
+  return (Number(v) / 10 ** decimals).toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+/** I-6: what the Institutional LP holds, what it is worth, and what it can do next. */
+export function PositionsTab() {
+  const { loading, vaults, holdings } = useHoldings();
+  const [dim, setDim] = useState<LookThroughDimension>('lineOfBusiness');
+  const first = vaults[0];
+
+  const columns: Column<HeldVault>[] = [
+    {
+      key: 'vault',
+      header: 'Vault',
+      render: (v) => (
+        <div>
+          <p className="text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 16 }}>
+            {v.position.name}
+          </p>
+          <p className="text-xs text-gray-500">Held directly · {SHARE_SYMBOL}</p>
+        </div>
+      ),
+    },
+    { key: 'shares', header: 'Shares', align: 'right', render: (v) => <span className="font-mono">{shares(v.position.shares, v.decimals)}</span> },
+    {
+      key: 'price',
+      header: 'Value / share',
+      align: 'right',
+      render: (v) => <span className="font-mono">{v.price > 0n ? `$${(Number(v.price) / 1e6).toFixed(4)}` : '—'}</span>,
+    },
+    { key: 'value', header: 'Value', align: 'right', render: (v) => <span className="font-mono font-semibold">{formatUSDC(v.position.valueUsdc)}</span> },
+    {
+      key: 'manage',
+      header: '',
+      align: 'right',
+      render: (v) => (
+        <Link href={`/app/vault/${v.position.address}`} className="text-sm font-semibold" style={{ color: '#1B3A6B' }}>
+          Manage
+        </Link>
+      ),
+    },
+  ];
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <div className="space-y-6 lg:col-span-2">
+        <section className="glass">
+          <header className="flex items-start justify-between gap-3 px-5 pt-5">
+            <div>
+              <p className="section-label">Open positions</p>
+              <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
+                {vaults.length === 1 ? '1 vault' : `${vaults.length} vaults`}
+              </h2>
+            </div>
+            <OriginChip origin="ON-CHAIN" />
+          </header>
+          <DataTable
+            columns={columns}
+            groups={[{ title: `Vaults held directly — ${SHARE_SYMBOL} shares`, rows: vaults }]}
+            rowKey={(v) => v.position.address}
+            loading={loading}
+            empty={
+              <span>
+                You do not hold vault shares yet.{' '}
+                <Link href="/app" className="font-semibold" style={{ color: '#1B3A6B' }}>
+                  Browse the market
+                </Link>
+              </span>
+            }
+          />
+          <p className="px-5 pb-5 pt-3 text-xs leading-relaxed text-gray-500">
+            Shares, value per share and value are read from the vault contracts on Base Sepolia. The value of a share moves with
+            the vault&apos;s net assets: premiums earned raise it, claims paid lower it. Capital is at risk.
+          </p>
+        </section>
+
+        {first && <PriceHistory vault={first} />}
+
+        <section className="glass p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="section-label">Exposure breakdown</p>
+              <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
+                Look-through by {DIMENSIONS.find((d) => d.id === dim)?.label.toLowerCase()}
+              </h2>
+            </div>
+            <OriginChip origin="COMPUTED" title="Each vault line times your share of that vault's supply" />
+          </div>
+          <div className="my-4 flex flex-wrap gap-2">
+            {DIMENSIONS.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setDim(d.id)}
+                className={`glass-btn glass-btn-sm ${d.id === dim ? 'glass-btn-primary' : 'glass-btn-clear'}`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+          <Donut
+            slices={lookThrough(holdings, dim)}
+            format={formatUSDCCompact}
+            empty="The vaults you hold have no portfolio lines yet: your capital sits in their liquidity buffer."
+          />
+        </section>
+      </div>
+
+      <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <PastPremiumPanel />
+        <QueueCard />
+        <BorrowCard />
+      </aside>
+    </div>
+  );
+}
+
+function PriceHistory({ vault }: { vault: HeldVault }) {
+  const unit = vault.decimals > 0 ? 10n ** BigInt(vault.decimals) : 0n;
+  const series = useVaultPriceSeries(vault.position.address, vault.price, unit);
+  return (
+    <section className="glass p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="section-label">Value per share · {vault.position.name}</p>
+          <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
+            Share price over time
+          </h2>
+        </div>
+        <OriginChip origin="COMPUTED" title="Assets over shares at each deposit and withdrawal, then today's price from the vault" />
+      </div>
+      <div className="mt-4">
+        {series.state === 'unavailable' ? (
+          <p className="py-8 text-center text-sm text-gray-400">The indexer is not answering: no history is drawn.</p>
+        ) : series.state === 'loading' ? (
+          <div className="h-40 animate-pulse rounded-lg bg-gray-100" />
+        ) : (
+          <LineChart series={[{ label: 'Value per share', points: series.points }]} ranges={['1M', '6M', '1Y', 'Max']} />
+        )}
+      </div>
+      <p className="mt-3 text-xs text-gray-500">
+        Flat between deposits and withdrawals: the price is observed only when shares move. A benchmark line (ILS index) is
+        added once the data licence is in place.
+      </p>
+    </section>
+  );
+}
+
+function QueueCard() {
+  const queue = useRedemptionQueue(getRedemptionQueueAddress());
+  const summary = usePortfolioSummary();
+  if (!queue.available) return null;
+  const claimable = queue.claimable && queue.claimable.settled && queue.claimable.hasRequest && !queue.claimable.alreadyClaimed;
+  return (
+    <section className="glass p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="section-label">Redemption queue</p>
+        <OriginChip origin="ON-CHAIN" />
+      </div>
+      <p className="mt-2 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24 }}>
+        {formatUSDC(summary.inQueueValue)}
+      </p>
+      <p className="mt-1 text-xs text-gray-500">
+        {queue.openEpochRequested > 0n
+          ? `Requested in the current epoch, which matures ${new Date(queue.currentEpochMaturesAt * 1000).toLocaleString()}.`
+          : claimable
+            ? 'A settled request is ready to collect.'
+            : 'No open request.'}
+      </p>
+      <Link href="/app/portfolio?tab=redemptions" className="glass-btn glass-btn-secondary mt-4 w-full justify-center">
+        View requests
+      </Link>
+    </section>
+  );
+}
+
+function BorrowCard() {
+  const b = useBorrowCapacity();
+  if (!b.available) return null;
+  const pct = (bps: bigint) => `${(Number(bps) / 100).toFixed(0)}%`;
+  return (
+    <section className="glass p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="section-label">Borrow against {SHARE_SYMBOL}</p>
+        <OriginChip origin={b.hf.kind === 'value' ? 'COMPUTED' : 'ON-CHAIN'} />
+      </div>
+      {b.hf.kind === 'noPrice' && b.collateralShares > 0n ? (
+        <p className="mt-2 text-sm text-gray-600">Borrowing opens once the vault&apos;s price is published.</p>
+      ) : (
+        <dl className="mt-3 space-y-2 text-sm">
+          <div className="flex justify-between"><dt className="text-gray-500">Borrowed</dt><dd className="font-mono">{formatUSDC(b.borrowed)}</dd></div>
+          <div className="flex justify-between"><dt className="text-gray-500">Max LTV / liquidation</dt><dd className="font-mono">{pct(b.lltvBps)} / {pct(b.liqLtvBps)}</dd></div>
+          <div className="flex justify-between">
+            <dt className="text-gray-500">Health factor</dt>
+            <dd className="font-mono">{b.hf.kind === 'value' ? b.hf.hf.toFixed(2) : b.hf.kind === 'noDebt' ? 'No debt' : '—'}</dd>
+          </div>
+        </dl>
+      )}
+      <Link href="/app/borrow" className="glass-btn glass-btn-secondary mt-4 w-full justify-center">
+        Open Borrow
+      </Link>
+    </section>
+  );
+}

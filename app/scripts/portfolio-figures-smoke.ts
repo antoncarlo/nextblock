@@ -15,6 +15,7 @@ import {
   kycNotice,
   requestStatus,
   sharePriceSeries,
+  lookThrough,
   type Flow,
 } from '../src/lib/portfolio/figures.ts';
 
@@ -104,6 +105,30 @@ assert.equal(kycNotice(T0 + 60 * DAY, T0), 'ok');
 {
   const s = sharePriceSeries([{ timestamp: T0, assets: U(1), shares: 0n }], T0 + DAY, 1_000_000n, 10n ** 6n);
   assert.equal(s.length, 1);
+}
+
+// --- look-through: the wallet's share of each vault's lines, grouped ---
+{
+  const holdings = [
+    {
+      vault: 'Vault A',
+      shares: 25n,
+      totalSupply: 100n,
+      lines: [
+        { line: U(400), lineOfBusiness: 'Property CAT', jurisdiction: 'EU', cedant: '0xc1' },
+        { line: U(200), lineOfBusiness: 'Marine', jurisdiction: 'UK', cedant: '0xc2' },
+      ],
+    },
+    { vault: 'Vault B', shares: 0n, totalSupply: 100n, lines: [{ line: U(999), lineOfBusiness: 'Cyber', jurisdiction: 'US', cedant: '0xc3' }] },
+    { vault: 'Vault C', shares: 10n, totalSupply: 0n, lines: [{ line: U(5), lineOfBusiness: 'Cyber', jurisdiction: 'US', cedant: '0xc3' }] },
+  ];
+  const byLine = lookThrough(holdings, 'lineOfBusiness');
+  assert.deepEqual(byLine, [
+    { label: 'Property CAT', value: U(100) },
+    { label: 'Marine', value: U(50) },
+  ], 'pro-rata share of each line, largest first; nothing from a vault not held or with no supply');
+  assert.deepEqual(lookThrough(holdings, 'vault'), [{ label: 'Vault A', value: U(150) }]);
+  assert.deepEqual(lookThrough([], 'cedant'), []);
 }
 
 console.log('portfolio-figures smoke: all checks passed');
