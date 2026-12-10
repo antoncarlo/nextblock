@@ -15,7 +15,8 @@ test('vault list renders real vaults from Base Sepolia', async ({ page }) => {
   // The hero renders immediately; its figures are counted on-chain by the lens, so
   // they appear once the read lands rather than being fixed text.
   await expect(page.getByText('Syndicate-Managed Reinsurance Vaults')).toBeVisible();
-  await expect(page.getByText('Portfolios', { exact: true })).toBeVisible({ timeout: 45_000 });
+  // The word is both a hero figure and, once the vault reads land, a table column.
+  await expect(page.getByText('Portfolios', { exact: true }).first()).toBeVisible({ timeout: 45_000 });
 
   // Real chain read: at least one vault row links to its detail page.
   const vaultLinks = page.locator('tbody a[href^="/app/vault/0x"]');
@@ -58,7 +59,7 @@ test('nav shows the five institutional entries in order', async ({ page }) => {
 
 test('portfolio gates on wallet and offers the market as the next step', async ({ page }) => {
   await page.goto('/app/portfolio');
-  await expect(page.getByRole('heading', { name: 'Portfolio' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your positions' })).toBeVisible();
   await expect(page.getByText(/connect your wallet to see your positions/i)).toBeVisible();
 });
 
