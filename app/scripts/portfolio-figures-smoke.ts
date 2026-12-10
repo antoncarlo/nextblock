@@ -18,6 +18,7 @@ import {
   lookThrough,
   type Flow,
 } from '../src/lib/portfolio/figures.ts';
+import { canBatchAtomically } from '../src/lib/portfolio/batch.ts';
 
 const U = (n: number) => BigInt(n) * 1_000_000n;
 const DAY = 86_400;
@@ -130,5 +131,14 @@ assert.equal(kycNotice(T0 + 60 * DAY, T0), 'ok');
   assert.deepEqual(lookThrough(holdings, 'vault'), [{ label: 'Vault A', value: U(150) }]);
   assert.deepEqual(lookThrough([], 'cedant'), []);
 }
+
+// --- one signature for approve + request: only when the wallet says it can, on this chain ---
+assert.equal(canBatchAtomically(undefined, 84532), false);
+assert.equal(canBatchAtomically({}, 84532), false);
+assert.equal(canBatchAtomically({ 84532: { atomic: { status: 'supported' } } }, 84532), true);
+assert.equal(canBatchAtomically({ 84532: { atomic: { status: 'ready' } } }, 84532), true);
+assert.equal(canBatchAtomically({ 84532: { atomic: { status: 'unsupported' } } }, 84532), false);
+assert.equal(canBatchAtomically({ 8453: { atomic: { status: 'supported' } } }, 84532), false, 'another chain does not count');
+assert.equal(canBatchAtomically({ 84532: { atomicBatch: { supported: true } } }, 84532), true, 'the earlier form of the capability');
 
 console.log('portfolio-figures smoke: all checks passed');

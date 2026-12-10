@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount, useChainId, useReadContract, useWriteContract } from 'wagmi';
+import { useAccount, useCapabilities, useChainId, useReadContract, useSendCalls, useWaitForCallsStatus, useWriteContract } from 'wagmi';
+import { canBatchAtomically } from '@/lib/portfolio/batch';
 import { useTxOutcome } from '@/hooks/useTxOutcome';
 import { parseUnits, formatUnits } from 'viem';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
@@ -92,7 +93,15 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
   const { writeContract, data: txHash, isPending, error, reset } = useWriteContract();
   // Success is what the receipt's status says: a reverted transaction has a receipt too.
   const { confirmed: isSuccess, reverted: isReverted, pending: confirming } = useTxOutcome(txHash);
-  const busy = isPending || confirming;
+  // A wallet that can batch (Coinbase Smart Wallet, Base Account) signs approve and request
+  // once; any other wallet signs them one after the other, as before.
+  const { data: capabilities } = useCapabilities({ query: { enabled: isConnected } });
+  const canBatch = canBatchAtomically(capabilities, chainId);
+  const { sendCalls, data: batch, isPending: batchSigning, error: batchError, reset: resetBatch } = useSendCalls();
+  const { data: batchStatus } = useWaitForCallsStatus({ id: batch?.id, query: { enabled: Boolean(batch?.id) } });
+  const batchDone = batchStatus?.status === 'success';
+  const batchFailed = batchStatus?.status === 'failure';
+  const busy = isPending || confirming || batchSigning || (Boolean(batch?.id) && !batchDone && !batchFailed);
 
   const withinBuffer = parsedShares > 0n && parsedShares <= instantRedeemable;
   // Above the buffer there is only one way out, and it exists only on the vault
@@ -125,6 +134,15 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
       return;
     }
     if (!isQueueVault || !queueAddress) return;
+    if (needsApproval && canBatch) {
+      sendCalls({
+        calls: [
+          { to: activeAddress, abi: INSURANCE_VAULT_ABI, functionName: 'approve', args: [queueAddress, parsedShares] },
+          { to: queueAddress, abi: REDEMPTION_QUEUE_ABI, functionName: 'requestRedemption', args: [parsedShares] },
+        ],
+      });
+      return;
+    }
     if (needsApproval) {
       writeContract({
         address: activeAddress,
@@ -334,17 +352,19 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
               ? `Reduce to ${fmtShares(instantRedeemable)} or less`
               : withinBuffer
                 ? 'Withdraw now'
-                : needsApproval
+                : needsApproval && canBatch
+                  ? 'Request withdrawal (one signature)'
+                  : needsApproval
                   ? `Step 2 of 3 — approve ${SHARE_SYMBOL}`
                   : 'Step 3 of 3 — request withdrawal'}
       </button>
 
-      {isReverted && (
+      {(isReverted || batchFailed) && (
         <p className="p-2 text-center text-xs glass-note glass-note-error" role="status">
           The contract refused the transaction: nothing changed.
         </p>
       )}
-      {isSuccess && (
+      {(isSuccess || batchDone) && (
         <p className="mt-2 text-center text-xs font-medium text-emerald-600">
           Done.{' '}
           <button
@@ -355,6 +375,7 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
               positions.refetch();
               void refetchAllowance();
               reset();
+              resetBatch();
             }}
             className="underline"
           >
@@ -362,8 +383,8 @@ export function RedemptionFlow({ queueAddress }: { queueAddress?: `0x${string}` 
           </button>
         </p>
       )}
-      {error && (
-        <p className="mt-2 p-2 text-xs glass-note glass-note-error">{humanizeError(error.message)}</p>
+      {(error || batchError) && (
+        <p className="mt-2 p-2 text-xs glass-note glass-note-error">{humanizeError((error ?? batchError)!.message)}</p>
       )}
     </Card>
   );
