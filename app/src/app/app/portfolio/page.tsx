@@ -6,6 +6,7 @@ import { useAccount } from 'wagmi';
 import { HeroStats } from '@/components/ui/HeroStats';
 import { PageTabs, useSelectedTab, type PageTab } from '@/components/ui/PageTabs';
 import { PositionsTab } from '@/components/portfolio/PositionsTab';
+import { ActivityTab } from '@/components/portfolio/ActivityTab';
 import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
 import { useComplianceStatus } from '@/hooks/useComplianceStatus';
 import { formatUSDC } from '@/lib/formatting';
@@ -62,6 +63,7 @@ function Portfolio() {
             </div>
             <div className="mt-6">
               {tab === 'positions' && <PositionsTab />}
+              {tab === 'activity' && <ActivityTab />}
             </div>
           </>
         )}
