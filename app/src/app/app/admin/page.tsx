@@ -15,13 +15,18 @@ import { usePlatformSnapshot } from '@/hooks/usePlatformSnapshot';
 import { sharePrice as sharePriceOf } from '@/lib/platform-metrics';
 import { formatUSDC } from '@/lib/formatting';
 import { useEmailSession } from '@/hooks/useEmailSession';
+import { useLinkedWalletAccess } from '@/hooks/useLinkedWalletAccess';
 
 export default function AdminPage() {
   const { address, isConnected } = useAccount();
   const emailSession = useEmailSession();
+  const linkedWallet = useLinkedWalletAccess();
 
   // The gate is the on-chain protocol roles read from ProtocolRoles (canonical
-  // RBAC), or an authorised admin e-mail session. No address is written into
+  // RBAC), a wallet linked to an authorised admin account (the Safe signers,
+  // which hold no role of their own), or an authorised admin e-mail session.
+  // The server checks the wallet link again, with a fresh signature, before
+  // any KYB action. No address is written into
   // this bundle. It decides only what this page shows: every privileged action
   // behind it is enforced on-chain (role-gated contracts) or server-side
   // (signed KYB APIs), never by this client-side check.
@@ -29,7 +34,8 @@ export default function AdminPage() {
   const hasOnchainAdminRole =
     access.status === 'onchain' && (access.isOwner || access.isSentinel || access.isCommittee);
   const isEmailAdmin = emailSession.isEmailAuthenticated && emailSession.isAppAdmin;
-  const isAdmin = hasOnchainAdminRole || isEmailAdmin;
+  const isLinkedAdminWallet = linkedWallet.isAppAdmin || linkedWallet.canOperateKyb;
+  const isAdmin = hasOnchainAdminRole || isEmailAdmin || isLinkedAdminWallet;
 
   // Every vault whose figures were all read; one that was not is counted, not shown as zero.
   const { vaults, totals } = usePlatformSnapshot();
@@ -50,6 +56,14 @@ export default function AdminPage() {
     );
   }
 
+  if (!isAdmin && linkedWallet.loading) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <p className="text-center text-sm text-gray-500">Checking access…</p>
+      </div>
+    );
+  }
+
   if (!isAdmin) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
@@ -57,8 +71,9 @@ export default function AdminPage() {
           <h1 className="text-2xl font-bold text-gray-900">Access Denied</h1>
           <p className="mt-2 text-sm text-gray-500">
             This dashboard renders only for wallets holding an on-chain protocol
-            role (Owner, Sentinel or Claims Committee on ProtocolRoles) or for
-            email sessions with the application admin role.
+            role (Owner, Sentinel or Claims Committee on ProtocolRoles), for
+            wallets linked to an account with the application admin role, or for
+            email sessions with that role.
           </p>
           <p className="mt-1 text-xs text-gray-400">
             Connected wallet: {address ?? 'none'} · Email admin: {isEmailAdmin ? emailSession.profile?.user.email : 'none'}

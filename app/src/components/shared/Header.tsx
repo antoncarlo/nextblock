@@ -8,6 +8,7 @@ import { WalletRoleIndicator, useWalletRole, useActiveRole } from './WalletRoleI
 import { EmailAuthControls } from './EmailAuthControls';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useEmailSession } from '@/hooks/useEmailSession';
+import { useLinkedWalletAccess } from '@/hooks/useLinkedWalletAccess';
 import { useCedantStatus } from '@/hooks/useCedantStatus';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { useApplicantApplications } from '@/hooks/useApplicantApplications';
@@ -36,7 +37,11 @@ export function Header() {
   // Phone only: the menu is a list behind a button, not a strip cut at the edge.
   const [menuOpen, setMenuOpen] = useState(false);
   const { activeRole } = useActiveRole();
-  const { isAppAdmin, canOperateKyb } = useEmailSession();
+  const emailSession = useEmailSession();
+  const linkedWallet = useLinkedWalletAccess();
+  // A wallet linked to an admin account counts as one here too (the Safe signers).
+  const isAppAdmin = emailSession.isAppAdmin || linkedWallet.isAppAdmin;
+  const canOperateKyb = emailSession.canOperateKyb || linkedWallet.canOperateKyb;
   const cedant = useCedantStatus();
   const access = useProtocolAccess();
 
