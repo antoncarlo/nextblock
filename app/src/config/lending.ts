@@ -21,6 +21,7 @@ export function getLendingMarketAddress(): `0x${string}` | undefined {
 
 export const LENDING_MARKET_ABI = [
   // --- views ---
+  { type: 'function', name: 'oracle', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
   { type: 'function', name: 'lltvBps', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'liqLtvBps', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'totalSupplyAssets', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
@@ -110,5 +111,19 @@ export const LENDING_MARKET_FACTORY_ABI = [
     stateMutability: 'view',
     inputs: [{ name: 'market', type: 'address' }],
     outputs: [{ type: 'bool' }],
+  },
+] as const;
+
+/** The price feed of the market's collateral (NavShareOracle). Only the non-reverting read. */
+export const NAV_SHARE_ORACLE_ABI = [
+  {
+    type: 'function',
+    name: 'tryPriceCollateralUSDC',
+    stateMutability: 'view',
+    inputs: [{ name: 'shares', type: 'uint256' }],
+    outputs: [
+      { name: 'ok', type: 'bool' },
+      { name: 'value', type: 'uint256' },
+    ],
   },
 ] as const;
