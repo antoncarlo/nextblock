@@ -1,0 +1,205 @@
+/**
+ * Figures of the Market page (I-1): status of each vault, the hero totals, and the
+ * filtering and grouping of the vault table. Pure, framework-free, smoke-tested in
+ * app/scripts/market-figures-smoke.ts.
+ *
+ * A vault whose reads failed carries null figures: it stays in the table as "not read"
+ * and is never summed into a total as if it held nothing.
+ *
+ * Author: Anton Carlo Santoro
+ */
+
+export type MarketStatus = 'live' | 'curation' | 'paused' | 'unknown';
+
+export const STATUS_ORDER: readonly MarketStatus[] = ['live', 'curation', 'paused', 'unknown'];
+
+export interface MarketRow {
+  address: `0x${string}`;
+  name: string;
+  status: MarketStatus;
+  /** totalAssets, USDC 6 decimals; null when not read. */
+  tvl: bigint | null;
+  /** entryAssets: what the deposit cap is measured against (totalAssets plus claim reserves). */
+  entry: bigint | null;
+  /** depositCap; 0 means no cap; null when not read. */
+  cap: bigint | null;
+  /** Cash not reserved for lines, claims, unearned premium or fees; null when not read. */
+  freeBuffer: bigint | null;
+  /** The buffer floor set on the vault, in bps; null when not read. */
+  bufferBps: bigint | null;
+  /** Lines of business of the portfolios the vault holds a line on; null when not read. */
+  lines: string[] | null;
+  jurisdictions: string[] | null;
+  /** Portfolios with a line from this vault; null when not read. */
+  portfolios: number | null;
+  /** The syndicate; the zero address when none curates the vault; null when not read. */
+  manager: `0x${string}` | null;
+  dedicatedCedant: `0x${string}` | null;
+}
+
+/** What the chain answered for one vault; null where a read failed. */
+export interface MarketReads {
+  address: `0x${string}`;
+  /** getVaultInfo tuple. */
+  info: readonly unknown[] | null;
+  /** getVaultAccounting tuple. */
+  accounting: readonly bigint[] | null;
+  entry: bigint | null;
+  awaitingCuration: boolean | null;
+  dedicatedCedant: `0x${string}` | null;
+  paused: boolean | null;
+  /** getAllocatedPortfolios: ids that have or had a line. */
+  allocated: readonly bigint[] | null;
+  /** portfolioAllocation per allocated id; null where the read failed. */
+  lineAmounts: Map<bigint, bigint | null>;
+  /** Descriptors of the portfolios loaded from the registry. */
+  portfolios: Map<bigint, { lineOfBusiness: string; jurisdiction: string }>;
+}
+
+/**
+ * One table row from the reads of one vault. A read that failed leaves its figure null,
+ * so the table says "not read" instead of "no syndicate" or "no line".
+ */
+export function decodeMarketRow(r: MarketReads): MarketRow {
+  let held: number | null = r.allocated ? 0 : null;
+  let lines: string[] | null = r.allocated ? [] : null;
+  let geo: string[] | null = r.allocated ? [] : null;
+  for (const id of r.allocated ?? []) {
+    const amount = r.lineAmounts.get(id);
+    if (amount === null || amount === undefined) {
+      held = null;
+      lines = null;
+      geo = null;
+      break;
+    }
+    if (amount === 0n) continue;
+    held = (held ?? 0) + 1;
+    const p = r.portfolios.get(id);
+    if (!p) {
+      lines = null;
+      geo = null;
+    } else if (lines && geo) {
+      lines.push(p.lineOfBusiness);
+      geo.push(p.jurisdiction);
+    }
+  }
+  return {
+    address: r.address,
+    name: r.info ? String(r.info[0]) : '',
+    status: vaultStatus({ paused: r.paused, awaitingCuration: r.awaitingCuration }),
+    tvl: r.info ? (r.info[2] as bigint) : null,
+    entry: r.entry,
+    cap: r.accounting ? r.accounting[7] : null,
+    freeBuffer: r.accounting ? r.accounting[5] : null,
+    bufferBps: r.info ? (r.info[5] as bigint) : null,
+    lines: lines ? [...new Set(lines)] : null,
+    jurisdictions: geo ? [...new Set(geo)] : null,
+    portfolios: held,
+    manager: r.info ? (r.info[1] as `0x${string}`) : null,
+    dedicatedCedant: r.dedicatedCedant,
+  };
+}
+
+/** Paused wins over everything; an unread flag makes the status unknown. */
+export function vaultStatus(s: { paused: boolean | null; awaitingCuration: boolean | null }): MarketStatus {
+  if (s.paused === true) return 'paused';
+  if (s.paused === null || s.awaitingCuration === null) return 'unknown';
+  return s.awaitingCuration ? 'curation' : 'live';
+}
+
+export interface MarketTotals {
+  /** Sum over the vaults read; null when none was read. */
+  tvl: bigint | null;
+  read: number;
+  total: number;
+  /** Room left under the deposit caps of the capped vaults that take deposits (not paused),
+   *  measured as the contract does: cap minus entry assets. Null when no such vault is read. */
+  capacityOpen: bigint | null;
+  /** Read vaults with no deposit cap. */
+  uncapped: number;
+  /** Vaults whose TVL was read but whose cap or entry assets were not. */
+  capUnread: number;
+  live: number;
+}
+
+export function marketTotals(rows: readonly MarketRow[]): MarketTotals {
+  let tvl = 0n;
+  let read = 0;
+  let open = 0n;
+  let capped = 0;
+  let uncapped = 0;
+  let capUnread = 0;
+  for (const r of rows) {
+    if (r.tvl === null) continue;
+    read += 1;
+    tvl += r.tvl;
+    if (r.cap === 0n) {
+      uncapped += 1;
+      continue;
+    }
+    if (r.cap === null || r.entry === null) {
+      capUnread += 1;
+      continue;
+    }
+    if (r.status === 'paused') continue;
+    capped += 1;
+    if (r.cap > r.entry) open += r.cap - r.entry;
+  }
+  return {
+    tvl: read > 0 ? tvl : null,
+    read,
+    total: rows.length,
+    capacityOpen: capped > 0 ? open : null,
+    uncapped,
+    capUnread,
+    live: rows.filter((r) => r.status === 'live').length,
+  };
+}
+
+/** Share of the deposit cap in use, against entry assets as the contract measures it; null with no cap or no reading. */
+export function capUsage(entry: bigint | null, cap: bigint | null): number | null {
+  if (entry === null || cap === null || cap === 0n) return null;
+  return Number(entry) / Number(cap);
+}
+
+/** Free buffer as a share of the vault's assets; null for an empty or unread vault. */
+export function freeBufferShare(free: bigint | null, tvl: bigint | null): number | null {
+  if (free === null || tvl === null || tvl === 0n) return null;
+  return Number(free) / Number(tvl);
+}
+
+const uniqueSorted = (xs: string[]) =>
+  [...new Set(xs.map((x) => x.trim()).filter((x) => x.length > 0))].sort((a, b) => a.localeCompare(b));
+
+export function filterOptions(rows: readonly MarketRow[]): { lines: string[]; jurisdictions: string[] } {
+  return {
+    lines: uniqueSorted(rows.flatMap((r) => r.lines ?? [])),
+    jurisdictions: uniqueSorted(rows.flatMap((r) => r.jurisdictions ?? [])),
+  };
+}
+
+export interface MarketFilter {
+  line?: string;
+  jurisdiction?: string;
+  status?: MarketStatus;
+}
+
+export function filterMarket(rows: readonly MarketRow[], f: MarketFilter): MarketRow[] {
+  return rows.filter(
+    (r) =>
+      (!f.line || (r.lines ?? []).includes(f.line)) &&
+      (!f.jurisdiction || (r.jurisdictions ?? []).includes(f.jurisdiction)) &&
+      (!f.status || r.status === f.status),
+  );
+}
+
+export function groupByStatus(rows: readonly MarketRow[]): { status: MarketStatus; rows: MarketRow[] }[] {
+  return STATUS_ORDER.map((status) => ({ status, rows: rows.filter((r) => r.status === status) })).filter(
+    (g) => g.rows.length > 0,
+  );
+}
+
+/** A count from a capped query says it may be more. */
+export function whitelistedLabel(count: number, cap: number): string {
+  return count >= cap ? `${cap}+` : String(count);
+}

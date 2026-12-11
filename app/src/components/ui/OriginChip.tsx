@@ -25,7 +25,7 @@ const TONE: Record<Origin, { color: string; background: string }> = {
 export function OriginChip({ origin, title }: { origin: Origin; title?: string }) {
   return (
     <span
-      className="glass-chip"
+      className="glass-pill"
       title={title ?? DEFAULT_TITLE[origin]}
       style={{
         fontSize: 10,

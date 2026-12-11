@@ -62,6 +62,12 @@ export const ACTIVITY_QUERY = `query Activity($n: Int!) {
   }
 }`;
 
+/** Whitelisted, not blocked LP accounts; only ids, for a count. Capped by `first`. */
+export const WHITELISTED_QUERY = `query Whitelisted($n: Int!) {
+  ${META}
+  complianceAccounts(first: $n, where: { whitelisted: true, blocked: false }) { id }
+}`;
+
 export const COMPLIANCE_ACCOUNT_QUERY = `query ComplianceAccount($id: ID!) {
   ${META}
   complianceAccount(id: $id) {

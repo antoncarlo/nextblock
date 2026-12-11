@@ -255,7 +255,7 @@ export function RedemptionsTab() {
 function StatusChip({ status }: { status: RequestStatus }) {
   const tone: Record<RequestStatus, string> = { Queued: '#B45309', Claimable: '#047857', Partial: '#1B3A6B', Claimed: '#4B5563' };
   return (
-    <span className="glass-chip" style={{ color: tone[status], fontSize: 11, fontWeight: 600 }}>
+    <span className="glass-pill" style={{ color: tone[status], fontSize: 11, fontWeight: 600 }}>
       {status}
     </span>
   );
