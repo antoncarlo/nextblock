@@ -274,7 +274,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
                 </div>
               )}
 
-              <Link href="/app/portfolio" className="text-sm font-semibold" style={{ color: "#1B3A6B" }}>All your positions and redemptions →</Link>
+              <Link href="/app/portfolio" className="text-sm font-semibold" style={{ color: "#1B3A6B" }}>All your positions and redemptions</Link>
             </div>
             <div className="lg:sticky lg:top-24 lg:self-start">
               <DepositSidebar vaultAddress={vaultAddress} totalAssets={assets} totalSupply={shares} />
