@@ -1,67 +1,47 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useAccount } from "wagmi";
 import { useVaultAddresses, useUserPositions } from "@/hooks/useVaultData";
 import { useProtocolAccess } from "@/hooks/useProtocolAccess";
-import { useLensProtocolStatus } from "@/hooks/useNextBlockLens";
-import { VaultTable } from "@/components/vault/VaultTable";
+import { useMarketVaults } from "@/hooks/useMarketVaults";
+import { useWhitelistedCount, WHITELISTED_CAP } from "@/hooks/useWhitelistedCount";
+import { useOfferingTerms } from "@/hooks/useOfferingTerms";
+import { MarketTable } from "@/components/market/MarketTable";
+import { MarketFilters, MarketSegmented, MARKET_VIEWS } from "@/components/market/MarketControls";
+import { MarketCards } from "@/components/market/MarketCards";
+import { StrategiesEmpty } from "@/components/market/StrategiesEmpty";
+import { OriginChip } from "@/components/ui/OriginChip";
+import { useSelectedTab } from "@/components/ui/PageTabs";
+import { filterMarket, filterOptions, marketTotals, whitelistedLabel, type MarketFilter } from "@/lib/market/figures";
+import { formatUSDCCompact } from "@/lib/formatting";
 import { useWalletRole, useActiveRole } from "@/components/shared/WalletRoleIndicator";
 import Link from "next/link";
 
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
-function VaultTableSkeleton() {
+// ─── Vault list for the reinsurer and syndicate views ─────────────────────────
+function VaultList() {
+  const { data: vaultAddresses, isLoading, error } = useVaultAddresses();
+  const { rows, isLoading: rowsLoading } = useMarketVaults(vaultAddresses as readonly `0x${string}`[] | undefined);
+  const { terms } = useOfferingTerms();
+  if (error) return <VaultsFailed />;
   return (
     <div className="card-institutional overflow-hidden">
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr style={{ borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-            {["Vault", "TVL", "Syndicate", "Lines of business", "Portfolios"].map((h) => (
-              <th key={h} style={{ padding: "12px 24px", fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9A9A9A", textAlign: "left" }}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <tr key={i} style={{ borderBottom: "1px solid rgba(0,0,0,0.04)" }}>
-              <td style={{ padding: "16px 24px" }}>
-                <div style={{ height: "14px", width: "112px", borderRadius: "4px", background: "#E5E7EB" }} />
-                <div style={{ height: "11px", width: "80px", borderRadius: "4px", background: "#F3F4F6", marginTop: "6px" }} />
-              </td>
-              {[64, 96, 40, 24, 56].map((w, j) => (
-                <td key={j} style={{ padding: "16px 24px" }}>
-                  <div style={{ height: "14px", width: `${w}px`, borderRadius: "4px", background: "#E5E7EB" }} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <MarketTable rows={rows} loading={isLoading || rowsLoading} terms={terms} empty="No vault has been deployed yet." />
     </div>
   );
 }
 
-// ─── Vault List condivisa ─────────────────────────────────────────────────────
-function VaultList() {
-  const { data: vaultAddresses, isLoading, error } = useVaultAddresses();
-  if (isLoading) return <VaultTableSkeleton />;
-  if (error) return (
+function VaultsFailed() {
+  return (
     <div className="card-institutional" style={{ padding: "40px", textAlign: "center", borderColor: "rgba(220,38,38,0.2)", background: "rgba(254,242,242,0.5)" }}>
       <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", fontWeight: 500, color: "#991B1B" }}>Failed to load vaults</p>
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#B91C1C", marginTop: "4px" }}>Make sure contracts are deployed and addresses are configured.</p>
+      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#B91C1C", marginTop: "4px" }}>The vault factory could not be read. Try again in a moment.</p>
     </div>
   );
-  if (!vaultAddresses || vaultAddresses.length === 0) return (
-    <div className="card-institutional" style={{ padding: "64px 40px", textAlign: "center" }}>
-      <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#0F1218", marginBottom: "8px" }}>No vaults found</h3>
-      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "#9A9A9A" }}>Deploy contracts and run the setup script to create vaults.</p>
-    </div>
-  );
-  return <VaultTable vaultAddresses={vaultAddresses} />;
 }
 
 // ─── Hero condiviso ───────────────────────────────────────────────────────────
-function Hero({ label, title, subtitle, stats, ctas }: {
-  label: string; title: string; subtitle: string;
+function Hero({ label, title, subtitle, stats, ctas, badge }: {
+  label: string; title: string; subtitle: string; badge?: React.ReactNode;
   stats: { label: string; value: string }[];
   ctas: { label: string; href: string; primary?: boolean }[];
 }) {
@@ -70,7 +50,10 @@ function Hero({ label, title, subtitle, stats, ctas }: {
       <div className="absolute inset-0" style={{ backgroundImage: "url('/ships-illustration.jpg')", backgroundSize: "cover", backgroundPosition: "center 40%", opacity: 0.12 }} />
       <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(15,18,24,0.95) 0%, rgba(27,58,107,0.7) 100%)" }} />
       <div className="relative z-10 mx-auto" style={{ maxWidth: "1200px" }}>
-        <p className="section-label" style={{ color: "rgba(255,255,255,0.45)", marginBottom: "12px" }}>{label}</p>
+        <div className="flex flex-wrap items-start justify-between gap-3" style={{ marginBottom: "12px" }}>
+          <p className="section-label" style={{ color: "rgba(255,255,255,0.45)", margin: 0 }}>{label}</p>
+          {badge}
+        </div>
         <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(28px, 4vw, 44px)", fontWeight: 400, color: "#FFFFFF", lineHeight: 1.15, marginBottom: "16px" }}>{title}</h1>
         <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "15px", color: "rgba(255,255,255,0.6)", maxWidth: "520px", lineHeight: 1.6, marginBottom: "36px" }}>{subtitle}</p>
         {stats.length > 0 && (
@@ -175,22 +158,34 @@ function QuickActions({ actions }: { actions: { icon: string; title: string; des
   );
 }
 
-// ─── Vista Investor / Non connesso ───────────────────────────────────────────
+// ─── Vista Investor / Non connesso: the Market (I-1) ──────────────────────────
 function InvestorView() {
   const access = useProtocolAccess();
   const { address } = useAccount();
-  const { data: vaultAddrs } = useVaultAddresses();
+  const { data: vaultAddrs, isLoading: addrsLoading, error: addrsError } = useVaultAddresses();
+  const vaults = vaultAddrs as readonly `0x${string}`[] | undefined;
   const { data: positions } = useUserPositions(vaultAddrs, address);
-  // Header figures are counted on-chain by the lens; with no lens answer there are
-  // no figures, not placeholder ones.
-  const { data: protocolStatus, lensDeployed } = useLensProtocolStatus();
-  const heroStats =
-    lensDeployed && protocolStatus
+  const { rows, isLoading: rowsLoading } = useMarketVaults(vaults);
+  const { count: whitelisted } = useWhitelistedCount();
+  const totals = marketTotals(rows);
+
+  // Hero figures come from the vault reads; none is shown before they land.
+  const heroStats = [
+    ...(totals.tvl !== null
       ? [
-          { label: "Vaults", value: protocolStatus.vaultCount.toString() },
-          { label: "Portfolios", value: protocolStatus.portfolioCount.toString() },
+          { label: "Vaults live", value: `${totals.live} of ${totals.total}` },
+          { label: "Vault TVL", value: formatUSDCCompact(totals.tvl) },
+          {
+            label: "Capacity open",
+            value: totals.capacityOpen !== null
+              ? formatUSDCCompact(totals.capacityOpen) + (totals.uncapped > 0 ? ` + ${totals.uncapped} uncapped` : "")
+              : totals.uncapped > 0 ? "No cap set" : "—",
+          },
         ]
-      : [];
+      : []),
+    ...(whitelisted !== null ? [{ label: "Whitelisted LPs", value: whitelistedLabel(whitelisted, WHITELISTED_CAP) }] : []),
+  ];
+
   const [nudgeDismissed, setNudgeDismissed] = useState(false);
   useEffect(() => {
     try {
@@ -231,38 +226,23 @@ function InvestorView() {
         </div>
       )}
       <Hero
-        label="Reinsurance Tokenization Protocol"
+        label="Market · Products"
         title="Syndicate-Managed Reinsurance Vaults"
-        subtitle="Whitelisted Liquidity Providers deposit USDC into Syndicate-managed vaults that back ceded reinsurance portfolios. Returns come from earned premium net of claims, driven by insured events rather than market direction."
+        subtitle="Whitelisted LPs deposit USDC into vaults that back ceded reinsurance portfolios, and hold nbRV shares. Returns come from earned premium net of claims, driven by insured events rather than market direction. Strategies, baskets of vaults curated by a syndicate, come next."
         stats={heroStats}
         ctas={[]}
+        badge={
+          heroStats.length > 0 ? (
+            <span className="flex items-center gap-2" style={{ fontSize: 11, color: "rgba(255,255,255,0.55)" }}>
+              <OriginChip origin="ON-CHAIN" title="TVL, capacity and status read from the vault contracts" />
+              {whitelisted !== null && <OriginChip origin="INDEXED" title="Whitelisted LPs counted from the compliance registry events" />}
+            </span>
+          ) : undefined
+        }
       />
-      {/* Vault Table */}
-      <div data-track-section="vaults_table" className="mx-auto" style={{ maxWidth: "1200px", padding: "40px 32px 40px" }}>
-        <div className="flex flex-wrap items-end justify-between gap-4" style={{ marginBottom: "24px" }}>
-          <div>
-            <p className="section-label" style={{ marginBottom: "4px" }}>Active Vaults</p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", fontWeight: 400, color: "#0F1218" }}>Select a vault to deposit</h2>
-          </div>
-        </div>
-        <VaultList />
-      </div>
-      {/* How It Works — below the vaults: what the visitor came for is first. */}
-      <div data-track-section="app_how_it_works" style={{ padding: "8px 32px 24px" }}>
-        <div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-6" style={{ maxWidth: "1200px" }}>
-          {[
-            { step: "01", title: "Ceded Portfolios", body: "A Reinsurer cedes a reinsurance portfolio. Its terms, coverage limit and documents are registered on-chain, with the confidential files kept off-chain." },
-            { step: "02", title: "Syndicate-Managed Vaults", body: "A Syndicate selects and prices the portfolios its vault backs, within exposure caps and a liquidity buffer." },
-            { step: "03", title: "Earn Premiums", body: "Your deposit provides underwriting capacity. Premiums accrue as earned yield over each coverage period. Exit through the liquidity buffer, or via the pro-rata redemption queue when demand exceeds it." },
-          ].map(item => (
-            <div key={item.step} className="card-institutional" style={{ padding: "24px 28px" }}>
-              <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "32px", fontWeight: 400, color: "#1B3A6B", opacity: 0.25, lineHeight: 1, marginBottom: "12px" }}>{item.step}</div>
-              <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "17px", fontWeight: 400, color: "#0F1218", marginBottom: "8px" }}>{item.title}</h3>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "#4A4A4A", lineHeight: 1.6 }}>{item.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <Suspense fallback={null}>
+        <MarketBody rows={rows} loading={addrsLoading || rowsLoading} failed={Boolean(addrsError)} />
+      </Suspense>
       {/* CTA Apply */}
       <div data-track-section="insurer_cta" style={{ padding: "48px 32px", textAlign: "center" }}>
         <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", color: "#1B3A6B", marginBottom: "8px" }}>Are you a reinsurer or an underwriting manager?</p>
@@ -272,6 +252,66 @@ function InvestorView() {
         </Link>
       </div>
     </div>
+  );
+}
+
+/** Segmented control, filters, the explainer cards and the two catalogues. */
+function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMarketVaults>["rows"]; loading: boolean; failed: boolean }) {
+  const view = useSelectedTab(MARKET_VIEWS, "view");
+  const [filter, setFilter] = useState<MarketFilter>({});
+  const { terms } = useOfferingTerms();
+  const options = useMemo(() => filterOptions(rows), [rows]);
+  const shown = useMemo(() => filterMarket(rows, filter), [rows, filter]);
+  const totals = marketTotals(rows);
+  const filtered = Boolean(filter.line || filter.jurisdiction || filter.status);
+
+  return (
+    <>
+      <div style={{ backgroundColor: "#F2F1EE", borderBottom: "1px solid rgba(0,0,0,0.06)", padding: "16px 32px" }}>
+        <div className="mx-auto flex flex-col gap-3" style={{ maxWidth: "1200px" }}>
+          <MarketSegmented />
+          {view !== "strategies" && (
+            <MarketFilters filter={filter} onChange={setFilter} lines={options.lines} jurisdictions={options.jurisdictions} />
+          )}
+        </div>
+      </div>
+      <div className="mx-auto flex flex-col gap-10" style={{ maxWidth: "1200px", padding: "40px 32px" }}>
+        {view === "all" && <MarketCards />}
+        {view !== "strategies" && (
+          <section data-track-section="vaults_table" className="card-institutional overflow-hidden">
+            <div className="flex flex-wrap items-end justify-between gap-3" style={{ padding: "20px 16px 8px" }}>
+              <div>
+                <p className="section-label" style={{ marginBottom: "4px" }}>Vaults · curated by syndicates</p>
+                <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", fontWeight: 400, color: "#0F1218" }}>
+                  {totals.total > 0 ? `${totals.total} ${totals.total === 1 ? "vault" : "vaults"} · ${totals.live} live` : "Select a vault to deposit"}
+                </h2>
+              </div>
+              <OriginChip origin="ON-CHAIN" title="TVL, capacity, buffer and status read from the vault contracts" />
+            </div>
+            {failed ? (
+              <VaultsFailed />
+            ) : (
+              <MarketTable
+                rows={shown}
+                loading={loading}
+                terms={terms}
+                empty={
+                  filtered ? (
+                    <span>
+                      No vault matches these filters.{" "}
+                      <button type="button" className="underline" onClick={() => setFilter({})}>Clear all</button>
+                    </span>
+                  ) : (
+                    "No vault has been deployed yet."
+                  )
+                }
+              />
+            )}
+          </section>
+        )}
+        {view !== "vaults" && <StrategiesEmpty />}
+      </div>
+    </>
   );
 }
 

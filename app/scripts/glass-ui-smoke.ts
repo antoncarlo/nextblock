@@ -78,6 +78,25 @@ check('the pointer position is written on the card under it', glassLight.include
 check('it stands down on touch screens and with reduced motion', glassLight.includes('(hover: hover) and (pointer: fine)') && glassLight.includes('(prefers-reduced-motion: reduce)'));
 check('and it is mounted once for the whole site', source('app/layout.tsx').includes('<GlassLight />'));
 
+// --- the icon square is for icons -----------------------------------------------------
+// .glass-chip is a 44px rounded square an icon sits in; a word put in it is squeezed into
+// the square. Text labels (a status, a data origin) use the capsule, .glass-pill.
+{
+  const walk = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => {
+      const p = join(dir, f);
+      return statSync(p).isDirectory() ? walk(p) : p.endsWith('.tsx') ? [p] : [];
+    });
+  const squeezed: string[] = [];
+  for (const file of walk(srcDir)) {
+    const text = readFileSync(file, 'utf8');
+    for (const m of text.matchAll(/className=(?:"|\{`)[^"`]*\bglass-chip\b[^"`]*(?:"|`\})[^>]*>\s*(\S)/g)) {
+      if (m[1] !== '<') squeezed.push(`${relative(srcDir, file)}:${text.slice(0, m.index).split('\n').length}`);
+    }
+  }
+  check('no text label is squeezed into the icon square', squeezed.length === 0, squeezed.join(', '));
+}
+
 // --- readable -----------------------------------------------------------------------
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);

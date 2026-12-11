@@ -109,14 +109,14 @@ function ComplianceChips() {
   const c = useComplianceStatus();
   return (
     <div className="flex flex-wrap gap-2">
-      {c.canReceive === true && <span className="glass-chip" style={{ color: '#047857' }}>Whitelisted · ComplianceRegistry</span>}
-      {c.canReceive === false && <span className="glass-chip" style={{ color: '#B45309' }}>Not eligible to hold shares</span>}
+      {c.canReceive === true && <span className="glass-pill" style={{ color: '#047857' }}>Whitelisted · ComplianceRegistry</span>}
+      {c.canReceive === false && <span className="glass-pill" style={{ color: '#B45309' }}>Not eligible to hold shares</span>}
       {c.kycExpiry > 0 && (
-        <span className="glass-chip" style={{ color: c.notice === 'ok' ? '#4B5563' : '#B45309' }}>
+        <span className="glass-pill" style={{ color: c.notice === 'ok' ? '#4B5563' : '#B45309' }}>
           KYC until {new Date(c.kycExpiry * 1000).toLocaleDateString()}
         </span>
       )}
-      <span className="glass-chip">Base Sepolia · 84532</span>
+      <span className="glass-pill">Base Sepolia · 84532</span>
     </div>
   );
 }

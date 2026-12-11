@@ -88,7 +88,7 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
           <p className="text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 15 }}>{l.portfolio.name}</p>
           <p className="text-xs text-gray-500">
             #{l.portfolio.portfolioId.toString()}
-            {now > 0n && isExpiring(l.portfolio.expiryTime, now) && <span className="glass-chip ml-2" style={{ color: '#B45309', fontSize: 10 }}>EXPIRING</span>}
+            {now > 0n && isExpiring(l.portfolio.expiryTime, now) && <span className="glass-pill ml-2" style={{ color: '#B45309', fontSize: 10 }}>EXPIRING</span>}
           </p>
         </div>
       ),
@@ -262,7 +262,7 @@ function LimitRow({ label, usage, used }: { label: string; usage: ReturnType<typ
             {formatUSDC(used)}
             {usage?.limit != null && ` / ${formatUSDC(usage.limit)}`}
           </span>
-          <span className="glass-chip" style={{ color: tone[status], fontSize: 10, fontWeight: 600 }}>{text[status]}</span>
+          <span className="glass-pill" style={{ color: tone[status], fontSize: 10, fontWeight: 600 }}>{text[status]}</span>
         </span>
       </div>
       <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-100">
