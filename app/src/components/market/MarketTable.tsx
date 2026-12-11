@@ -71,7 +71,8 @@ export function MarketTable({
       header: 'Vault',
       render: (r) => {
         const t = terms.get(r.address.toLowerCase());
-        const syndicate = r.manager === ZERO ? 'No syndicate yet' : t?.managerName ?? shortenAddress(r.manager);
+        const syndicate =
+          r.manager === null ? 'Syndicate not read' : r.manager === ZERO ? 'No syndicate yet' : t?.managerName ?? shortenAddress(r.manager);
         return (
           <Link href={`/app/vault/${r.address}`} className="block" style={{ textDecoration: 'none' }}>
             <span className="block text-[15px] text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
@@ -79,7 +80,7 @@ export function MarketTable({
             </span>
             <span className="block text-xs text-gray-500">
               {syndicate}
-              {r.dedicatedCedant !== ZERO && <> · dedicated to {shortenAddress(r.dedicatedCedant)}</>}
+              {r.dedicatedCedant !== null && r.dedicatedCedant !== ZERO && <> · dedicated to {shortenAddress(r.dedicatedCedant)}</>}
             </span>
           </Link>
         );
@@ -89,7 +90,9 @@ export function MarketTable({
       key: 'book',
       header: 'Line · Geo',
       render: (r) =>
-        r.lines.length + r.jurisdictions.length === 0 ? (
+        r.lines === null || r.jurisdictions === null ? (
+          <NotRead />
+        ) : r.lines.length + r.jurisdictions.length === 0 ? (
           <span className="text-xs text-gray-400">No line yet</span>
         ) : (
           <span className="flex flex-wrap gap-1">
@@ -129,7 +132,7 @@ export function MarketTable({
       align: 'right',
       render: (r) => {
         if (r.tvl === null) return <NotRead />;
-        const use = capUsage(r.tvl, r.cap);
+        const use = capUsage(r.entry, r.cap);
         return (
           <span className="block tabular-nums">
             {formatUSDCCompact(r.tvl)} <span className="text-gray-400">/ {r.cap === null ? '—' : r.cap === 0n ? 'No cap' : formatUSDCCompact(r.cap)}</span>

@@ -4,11 +4,11 @@ import { useMemo } from 'react';
 import { useReadContracts } from 'wagmi';
 import { COMPLIANCE_REGISTRY_ABI, INSURANCE_VAULT_ABI } from '@/config/contracts';
 import { useAllPortfolios } from '@/hooks/usePortfolioRegistry';
-import { vaultStatus, type MarketRow } from '@/lib/market/figures';
+import { decodeMarketRow, type MarketRow } from '@/lib/market/figures';
 
 const ZERO = '0x0000000000000000000000000000000000000000' as const;
 /** Reads per vault in the first batch, decoded in this order. */
-const PER_VAULT = 6;
+const PER_VAULT = 7;
 
 type Read = { status: 'success' | 'failure'; result?: unknown } | undefined;
 const ok = (r: Read) => r?.status === 'success';
@@ -37,6 +37,7 @@ export function useMarketVaults(addresses: readonly `0x${string}`[] | undefined)
       { address: v, abi: INSURANCE_VAULT_ABI, functionName: 'dedicatedCedant' as const },
       { address: v, abi: INSURANCE_VAULT_ABI, functionName: 'complianceRegistry' as const },
       { address: v, abi: INSURANCE_VAULT_ABI, functionName: 'getAllocatedPortfolios' as const },
+      { address: v, abi: INSURANCE_VAULT_ABI, functionName: 'entryAssets' as const },
     ]),
     query: { enabled: vaults.length > 0, refetchInterval: 30_000 },
   });
@@ -76,54 +77,28 @@ export function useMarketVaults(addresses: readonly `0x${string}`[] | undefined)
   const r2 = useMemo(() => (second.data ?? []) as Read[], [second.data]);
 
   const rows = useMemo<MarketRow[]>(() => {
-    const byId = new Map(portfolios.map((p) => [p.portfolioId, p]));
+    const descriptors = new Map(
+      portfolios.map((p) => [p.portfolioId, { lineOfBusiness: p.lineOfBusiness, jurisdiction: p.jurisdiction }]),
+    );
     return vaults.map((v, i) => {
-      const info = r1[i * PER_VAULT];
-      const acc = r1[i * PER_VAULT + 1];
-      const awaiting = r1[i * PER_VAULT + 2];
-      const dedicated = r1[i * PER_VAULT + 3];
+      const at = (k: number) => r1[i * PER_VAULT + k];
       const pause = plan.pauses[i]?.registry ? r2[i] : undefined;
-
-      const infoT = ok(info) ? (info!.result as readonly unknown[]) : null;
-      const accT = ok(acc) ? (acc!.result as readonly bigint[]) : null;
-
-      // Lines this vault still holds: an allocation above zero.
-      let held: number | null = ok(r1[i * PER_VAULT + 5]) ? 0 : null;
-      const lob: string[] = [];
-      const geo: string[] = [];
+      const lineAmounts = new Map<bigint, bigint | null>();
       plan.lines.forEach((l, j) => {
-        if (l.vault !== v) return;
-        const amount = big(r2[plan.pauses.length + j]);
-        if (amount === null) {
-          held = null;
-          return;
-        }
-        if (amount === 0n) return;
-        if (held !== null) held += 1;
-        const p = byId.get(l.id);
-        if (p) {
-          lob.push(p.lineOfBusiness);
-          geo.push(p.jurisdiction);
-        }
+        if (l.vault === v) lineAmounts.set(l.id, big(r2[plan.pauses.length + j]));
       });
-
-      return {
+      return decodeMarketRow({
         address: v,
-        name: infoT ? String(infoT[0]) : '',
-        status: vaultStatus({
-          paused: ok(pause) ? pause!.result === true : null,
-          awaitingCuration: ok(awaiting) ? awaiting!.result === true : null,
-        }),
-        tvl: infoT ? (infoT[2] as bigint) : null,
-        cap: accT ? accT[7] : null,
-        freeBuffer: accT ? accT[5] : null,
-        bufferBps: infoT ? (infoT[5] as bigint) : null,
-        lines: [...new Set(lob)],
-        jurisdictions: [...new Set(geo)],
-        portfolios: held,
-        manager: infoT ? (infoT[1] as `0x${string}`) : ZERO,
-        dedicatedCedant: ok(dedicated) ? (dedicated!.result as `0x${string}`) : ZERO,
-      };
+        info: ok(at(0)) ? (at(0)!.result as readonly unknown[]) : null,
+        accounting: ok(at(1)) ? (at(1)!.result as readonly bigint[]) : null,
+        awaitingCuration: ok(at(2)) ? at(2)!.result === true : null,
+        dedicatedCedant: ok(at(3)) ? (at(3)!.result as `0x${string}`) : null,
+        allocated: ok(at(5)) ? (at(5)!.result as readonly bigint[]) : null,
+        entry: big(at(6)),
+        paused: ok(pause) ? pause!.result === true : null,
+        lineAmounts,
+        portfolios: descriptors,
+      });
     });
   }, [vaults, r1, r2, plan, portfolios]);
 

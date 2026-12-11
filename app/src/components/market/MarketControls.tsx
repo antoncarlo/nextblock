@@ -52,13 +52,13 @@ function Select({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="glass-pill inline-flex items-center gap-1 text-xs text-gray-600" style={{ padding: '4px 10px', borderRadius: 999 }}>
+    <label className="glass-pill inline-flex items-center gap-1 text-xs text-gray-600 focus-within:ring-2 focus-within:ring-[#1B3A6B]" style={{ padding: '4px 10px', borderRadius: 999 }}>
       <span>{label}:</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={options.length === 0}
-        className="bg-transparent text-xs text-gray-900 outline-none"
+        className="bg-transparent text-xs text-gray-900 focus:outline-none"
         aria-label={label}
       >
         <option value="">any</option>

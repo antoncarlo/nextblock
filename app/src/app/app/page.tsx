@@ -170,13 +170,16 @@ function InvestorView() {
   const totals = marketTotals(rows);
 
   // Hero figures come from the vault reads; none is shown before they land.
+  // A total over fewer vaults than exist says so: it is not the market's figure.
+  const tvlNote = totals.read < totals.total ? ` (${totals.read} of ${totals.total} vaults read)` : "";
+  const capNote = totals.capUnread > 0 ? ` (${totals.capUnread} not read)` : "";
   const heroStats = [
     ...(totals.tvl !== null
       ? [
           { label: "Vaults live", value: `${totals.live} of ${totals.total}` },
-          { label: "Vault TVL", value: formatUSDCCompact(totals.tvl) },
+          { label: "Vault TVL" + tvlNote, value: formatUSDCCompact(totals.tvl) },
           {
-            label: "Capacity open",
+            label: "Capacity open" + capNote,
             value: totals.capacityOpen !== null
               ? formatUSDCCompact(totals.capacityOpen) + (totals.uncapped > 0 ? ` + ${totals.uncapped} uncapped` : "")
               : totals.uncapped > 0 ? "No cap set" : "—",

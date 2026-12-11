@@ -97,6 +97,15 @@ check('and it is mounted once for the whole site', source('app/layout.tsx').incl
   check('no text label is squeezed into the icon square', squeezed.length === 0, squeezed.join(', '));
 }
 
+// --- the market filters show where the keyboard is ---------------------------------------
+{
+  const controls = source('components/market/MarketControls.tsx');
+  check(
+    'the market filters keep a visible focus',
+    !/(?<![\w:-])outline-none/.test(controls) && /focus-within:ring/.test(controls),
+  );
+}
+
 // --- readable -----------------------------------------------------------------------
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
