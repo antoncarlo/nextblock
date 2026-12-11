@@ -236,10 +236,8 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
       </div>
 
       {/* Tab bar */}
-      <div style={{ padding: "16px 32px 0" }}>
-        <div className="mx-auto" style={{ maxWidth: "1200px" }}>
-          <PageTabs tabs={VAULT_TABS} />
-        </div>
+      <div className="mx-auto" style={{ maxWidth: "1200px", padding: "16px 32px 0" }}>
+        <PageTabs tabs={VAULT_TABS} />
       </div>
 
       {/* Main content */}

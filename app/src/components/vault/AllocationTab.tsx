@@ -135,7 +135,7 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
             <p className="section-label">Exposure by dimension</p>
             <div className="flex flex-wrap gap-2">
               {DIMENSIONS.map((d) => (
-                <button key={d.id} type="button" onClick={() => setDim(d.id)} className={`glass-btn glass-btn-sm ${d.id === dim ? 'glass-btn-primary' : 'glass-btn-clear'}`}>
+                <button key={d.id} type="button" onClick={() => setDim(d.id)} className={`glass-btn glass-btn-sm ${d.id === dim ? 'glass-btn-primary' : 'glass-btn-secondary'}`}>
                   {d.label}
                 </button>
               ))}
@@ -157,8 +157,14 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
             <p className="mt-3 text-sm text-gray-400">The allocator did not answer.</p>
           ) : (
             <div className="mt-4 space-y-5">
-              <LimitRow label={largest ? `Largest portfolio — ${largest.portfolio.name}` : 'Largest portfolio'} usage={portfolioLimit} used={largest?.line ?? 0n} />
-              <LimitRow label={topCedant ? `Largest cedant — ${shortenAddress(topCedant)}` : 'Largest cedant'} usage={cedantLimit} used={topCedantLine} />
+              {largest ? (
+                <>
+                  <LimitRow label={`Largest portfolio — ${largest.portfolio.name}`} usage={portfolioLimit} used={largest.line} />
+                  <LimitRow label={`Largest cedant — ${shortenAddress(topCedant)}`} usage={cedantLimit} used={topCedantLine} />
+                </>
+              ) : (
+                <p className="text-sm text-gray-400">No line yet: there is nothing to measure against the limits.</p>
+              )}
               <p className="text-xs text-gray-500">
                 Each limit is the stricter of the percentage of the investable base ({formatUSDC(caps.investableBase)}) and the absolute cap
                 set by governance.{dedicated ? ' This vault is dedicated to one cedant, so only the absolute caps apply.' : ''} A line above a
@@ -177,8 +183,8 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
               </h2>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setOnlyExpiring(false)} className={`glass-btn glass-btn-sm ${!onlyExpiring ? 'glass-btn-primary' : 'glass-btn-clear'}`}>All</button>
-              <button type="button" onClick={() => setOnlyExpiring(true)} className={`glass-btn glass-btn-sm ${onlyExpiring ? 'glass-btn-primary' : 'glass-btn-clear'}`}>Expiring 30d</button>
+              <button type="button" onClick={() => setOnlyExpiring(false)} className={`glass-btn glass-btn-sm ${!onlyExpiring ? 'glass-btn-primary' : 'glass-btn-secondary'}`}>All</button>
+              <button type="button" onClick={() => setOnlyExpiring(true)} className={`glass-btn glass-btn-sm ${onlyExpiring ? 'glass-btn-primary' : 'glass-btn-secondary'}`}>Expiring 30d</button>
             </div>
           </header>
           <DataTable

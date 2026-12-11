@@ -119,7 +119,7 @@ export function PositionsTab() {
                 key={d.id}
                 type="button"
                 onClick={() => setDim(d.id)}
-                className={`glass-btn glass-btn-sm ${d.id === dim ? 'glass-btn-primary' : 'glass-btn-clear'}`}
+                className={`glass-btn glass-btn-sm ${d.id === dim ? 'glass-btn-primary' : 'glass-btn-secondary'}`}
               >
                 {d.label}
               </button>
