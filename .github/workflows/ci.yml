@@ -92,6 +92,7 @@ jobs:
           node --experimental-strip-types app/scripts/fee-destinations-smoke.ts
           node --experimental-strip-types app/scripts/premium-owed-smoke.ts
           node --experimental-strip-types app/scripts/dedicated-vault-smoke.ts
+          node --experimental-strip-types app/scripts/market-figures-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build
