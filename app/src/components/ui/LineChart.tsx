@@ -48,7 +48,7 @@ export function LineChart({
               key={r}
               type="button"
               onClick={() => setRange(r)}
-              className={`glass-btn glass-btn-sm ${r === range ? 'glass-btn-primary' : 'glass-btn-clear'}`}
+              className={`glass-btn glass-btn-sm ${r === range ? 'glass-btn-primary' : 'glass-btn-secondary'}`}
             >
               {r}
             </button>

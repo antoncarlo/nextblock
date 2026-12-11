@@ -1,5 +1,9 @@
 "use client";
-import { use, useState } from "react";
+import { Suspense, use } from "react";
+import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs";
+import { OriginChip } from "@/components/ui/OriginChip";
+import { PerformanceTab } from "@/components/vault/PerformanceTab";
+import { AllocationTab } from "@/components/vault/AllocationTab";
 import Link from "next/link";
 import { useAccount, useChainId } from "wagmi";
 import {
@@ -41,14 +45,29 @@ function getExplorerUrl(chainId: number, address: string): string | null {
   return `${base}/address/${address}`;
 }
 
-type Tab = "overview" | "risk";
+const VAULT_TABS: PageTab[] = [
+  { id: "overview", label: "Overview" },
+  { id: "performance", label: "Performance" },
+  { id: "allocation", label: "Allocation" },
+  { id: "risk", label: "Risk" },
+  { id: "position", label: "Your position" },
+];
 
 export default function VaultDetailPage({ params }: { params: Promise<{ address: string }> }) {
+  // The selected tab lives in the URL, which needs a Suspense boundary.
+  return (
+    <Suspense fallback={<VaultDetailSkeleton />}>
+      <VaultDetail params={params} />
+    </Suspense>
+  );
+}
+
+function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
   const resolvedParams = use(params);
   const vaultAddress = resolvedParams.address as `0x${string}`;
   const { address: userAddress, isConnected } = useAccount();
   const chainId = useChainId();
-  const [tab, setTab] = useState<Tab>("overview");
+  const tab = useSelectedTab(VAULT_TABS);
 
   const { data: vaultInfo, isLoading: vaultLoading } = useVaultInfoSafe(vaultAddress);
   const { terms: offeringTermsMap } = useOfferingTerms();
@@ -218,36 +237,49 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
       </div>
 
       {/* Tab bar */}
-      <div style={{ backgroundColor: "#F2F1EE", borderBottom: "1px solid rgba(0,0,0,0.06)", padding: "0 32px" }}>
-        <div className="mx-auto" style={{ maxWidth: "1200px", display: "flex", gap: "0" }}>
-          {(["overview", "risk"] as Tab[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              style={{
-                padding: "14px 20px",
-                fontFamily: "'Inter', sans-serif",
-                fontSize: "13px",
-                fontWeight: 500,
-                letterSpacing: "0.02em",
-                color: tab === t ? "#1B3A6B" : "#9A9A9A",
-                background: "transparent",
-                border: "none",
-                borderBottom: tab === t ? "2px solid #1B3A6B" : "2px solid transparent",
-                cursor: "pointer",
-                transition: "all 0.15s",
-                textTransform: "capitalize",
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+      <div className="mx-auto" style={{ maxWidth: "1200px", padding: "16px 32px 0" }}>
+        <PageTabs tabs={VAULT_TABS} />
       </div>
 
       {/* Main content */}
       <div className="mx-auto" style={{ maxWidth: "1200px", padding: "32px 32px 64px" }}>
-        {tab === "overview" ? (
+        {tab === "performance" ? (
+          <PerformanceTab vault={vaultAddress} />
+        ) : tab === "allocation" ? (
+          <AllocationTab vault={vaultAddress} name={name} />
+        ) : tab === "position" ? (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              {/* User position */}
+              {!isConnected ? (
+                <div className="glass p-6 text-sm text-gray-500">Connect your wallet to see your position in this vault.</div>
+              ) : !hasPosition ? (
+                <div className="glass p-6 text-sm text-gray-500">You hold no shares of this vault.</div>
+              ) : userShares && (
+                <div className="card-institutional" style={{ padding: "24px 28px", borderColor: "rgba(27,58,107,0.15)", background: "rgba(27,58,107,0.03)" }}>
+                  <p className="section-label" style={{ marginBottom: "12px", color: "#1B3A6B", display: "flex", gap: "8px", alignItems: "center" }}>Your Position <OriginChip origin="ON-CHAIN" /></p>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
+                    {[
+                      { label: "Shares", value: (Number(userShares) / 1e18).toLocaleString("en-US", { maximumFractionDigits: 6 }) },
+                      { label: "Value", value: `$${userValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+                      { label: "Max Withdraw", value: maxWithdraw !== undefined ? formatUSDC(maxWithdraw) : "—" },
+                    ].map((item) => (
+                      <div key={item.label}>
+                        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "#1B3A6B", opacity: 0.6, marginBottom: "4px" }}>{item.label}</p>
+                        <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#1B3A6B" }}>{item.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <Link href="/app/portfolio" className="text-sm font-semibold" style={{ color: "#1B3A6B" }}>All your positions and redemptions</Link>
+            </div>
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <DepositSidebar vaultAddress={vaultAddress} totalAssets={assets} totalSupply={shares} />
+            </div>
+          </div>
+        ) : tab === "overview" ? (
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Left column (2/3) */}
             <div className="space-y-6 lg:col-span-2">
@@ -280,25 +312,6 @@ export default function VaultDetailPage({ params }: { params: Promise<{ address:
 
               {/* NAV Ticker */}
               <YieldTicker totalAssets={assets} totalSupply={shares} />
-
-              {/* User position */}
-              {isConnected && hasPosition && userShares && (
-                <div className="card-institutional" style={{ padding: "24px 28px", borderColor: "rgba(27,58,107,0.15)", background: "rgba(27,58,107,0.03)" }}>
-                  <p className="section-label" style={{ marginBottom: "12px", color: "#1B3A6B" }}>Your Position</p>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
-                    {[
-                      { label: "Shares", value: (Number(userShares) / 1e18).toLocaleString("en-US", { maximumFractionDigits: 6 }) },
-                      { label: "Value", value: `$${userValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
-                      { label: "Max Withdraw", value: maxWithdraw !== undefined ? formatUSDC(maxWithdraw) : "—" },
-                    ].map((item) => (
-                      <div key={item.label}>
-                        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "#1B3A6B", opacity: 0.6, marginBottom: "4px" }}>{item.label}</p>
-                        <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#1B3A6B" }}>{item.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* Where the capital is: committed to lines, or free */}
               {committedCapital !== undefined && (

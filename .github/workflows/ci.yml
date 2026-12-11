@@ -75,6 +75,7 @@ jobs:
           node --experimental-strip-types app/scripts/linked-wallet-smoke.ts
           node --experimental-strip-types app/scripts/portfolio-figures-smoke.ts
           node --experimental-strip-types app/scripts/wallet-activity-smoke.ts
+          node --experimental-strip-types app/scripts/vault-metrics-smoke.ts
           node --experimental-strip-types app/scripts/privacy-notice-smoke.ts
           node --experimental-strip-types app/scripts/public-claims-smoke.ts
           node --experimental-strip-types app/scripts/claim-filing-smoke.ts
