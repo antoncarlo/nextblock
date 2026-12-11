@@ -24,7 +24,7 @@ Sepolia. No real money is involved at any point.
 | Role | Who | Primary screen |
 |---|---|---|
 | Cedant | Insurance company / ceding entity submitting portfolios | `/app/my-company` |
-| Investor (Institutional LP) | Party depositing test USDC for `nbUSDC` shares | vault pages (deposit) |
+| Investor (Institutional LP) | Party depositing test USDC for `nbRV` shares | vault pages (deposit) |
 | Operator / Admin | Protocol operator handling KYB review and role grants | `/app/admin` |
 
 Curators, committee members and sentinels are operator-side roles granted on

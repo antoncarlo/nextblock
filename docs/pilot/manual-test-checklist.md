@@ -20,7 +20,7 @@ expected result. The "Next action" column is what the Pilot Hub should recommend
 | 7 | KYB approved, no role | KYB `approved`, no on-chain role | KYB = ok, role = todo | "Operator must grant your on-chain role; share your wallet" |
 | 8 | KYB approved, role granted | role present on ProtocolRoles | role = ok; track "Unlocked" | "Open your role dashboard" → track route |
 | 9 | Faucet mock USDC | funded wallet, 84532 | "Mint test USDC" sends a tx; USDC balance rises (~10,000) | USDC item flips to ok |
-| 10 | Vault access (investor) | wallet eligible (`canReceive` true) | vault deposit succeeds; `nbUSDC` received | proceed in vault page |
+| 10 | Vault access (investor) | wallet eligible (`canReceive` true) | vault deposit succeeds; `nbRV` received | proceed in vault page |
 | 11 | Supabase / KYB unavailable | `SUPABASE_SERVICE_ROLE_KEY` unset (503) | KYB item = na; "backend offline" message; app does not crash | "Ask the operator to enable KYB" |
 | 12 | Health endpoint | any | `GET /api/health` returns 200 | n/a |
 

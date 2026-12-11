@@ -25,7 +25,7 @@ const JOURNEYS: Journey[] = [
       { title: 'Apply', who: 'You', body: 'Submit the Liquidity Provider application with your entity details and the wallet that will hold the shares.', href: '/app/apply', cta: 'Open the application' },
       { title: 'Review and whitelist', who: 'NextBlock compliance', body: 'The application is reviewed and screened. On approval your wallet is whitelisted on-chain. You can follow the status on the application page.' },
       { title: 'Choose a vault', who: 'You', body: 'Each vault shows its Syndicate, the portfolios it backs, its liquidity buffer and its terms.', href: '/app', cta: 'See the vaults' },
-      { title: 'Deposit USDC', who: 'You', body: 'Approve and deposit from the vault page. You receive nbUSDC, a restricted share that only whitelisted wallets can hold.' },
+      { title: 'Deposit USDC', who: 'You', body: 'Approve and deposit from the vault page. You receive nbRV, a restricted share that only whitelisted wallets can hold.' },
       { title: 'Follow your position', who: 'You', body: 'Your shares, their value and your history are in Portfolio.', href: '/app/portfolio', cta: 'Open Portfolio' },
       { title: 'Exit', who: 'You', body: 'Capital in the liquidity buffer can be withdrawn directly. Capital committed to underwriting leaves through the redemption queue, which settles pro rata at the end of each period.', href: '/app/portfolio', cta: 'Request a redemption' },
     ],

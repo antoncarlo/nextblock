@@ -404,6 +404,32 @@ dataSources:
           handler: handleTreasurySet
       file: ./src/protocol-roles.ts
 
+  # Premium set aside for days of cover already gone, and the holders it was paid to.
+  - kind: ethereum
+    name: PastPremiumPool
+    network: base-sepolia
+    source:
+      address: "0xea9C9a68234A78D1B141e07ced1147116AB2A2D7"
+      abi: PastPremiumPool
+      startBlock: 69977444
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - PastPremiumSetAside
+        - PastPremiumPayment
+        - ProtocolEvent
+      abis:
+        - name: PastPremiumPool
+          file: ./abis/PastPremiumPool.json
+      eventHandlers:
+        - event: PremiumSetAside(indexed uint256,indexed address,indexed uint256,uint256,uint256,uint256)
+          handler: handlePremiumSetAside
+        - event: PastPremiumPaid(indexed uint256,indexed address,uint256)
+          handler: handlePastPremiumPaid
+      file: ./src/past-premium-pool.ts
+
 templates:
   - kind: ethereum
     name: InsuranceVault

@@ -135,6 +135,10 @@ type Portfolio @entity {
   "portfolioId"
   id: ID!
   cedant: Bytes!
+  "read from the registry when the portfolio is submitted (not in the event)"
+  name: String
+  lineOfBusiness: String
+  jurisdiction: String
   structureType: Int!
   coverageLimit: BigInt!
   cededPremium: BigInt!
@@ -337,5 +341,29 @@ type ProtocolEvent @entity(immutable: true) {
   amount: BigInt
   timestamp: BigInt!
   blockNumber: BigInt!
+  txHash: Bytes!
+}
+
+"Part of a premium set aside for days of cover already gone, owed to who held shares then."
+type PastPremiumSetAside @entity(immutable: true) {
+  "set-aside id in the pool"
+  id: ID!
+  vault: Bytes!
+  portfolioId: BigInt!
+  from: BigInt!
+  to: BigInt!
+  amount: BigInt!
+  timestamp: BigInt!
+  txHash: Bytes!
+}
+
+"A holder paid its part of an amount set aside."
+type PastPremiumPayment @entity(immutable: true) {
+  "txHash-logIndex"
+  id: ID!
+  setAside: PastPremiumSetAside!
+  holder: Bytes!
+  amount: BigInt!
+  timestamp: BigInt!
   txHash: Bytes!
 }

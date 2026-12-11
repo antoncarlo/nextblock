@@ -10,7 +10,7 @@ export interface ClaimableEpoch {
   settled: boolean;
   /** Pro-rata USDC the LP would receive (previewClaim). */
   assetsPaid: bigint;
-  /** Unsettled nbUSDC returned to the LP (previewClaim). */
+  /** Unsettled nbRV returned to the LP (previewClaim). */
   sharesReturned: bigint;
   alreadyClaimed: boolean;
   hasRequest: boolean;
@@ -26,7 +26,7 @@ export interface RedemptionQueueData {
   /** Unix seconds at which the current open epoch can be settled. */
   currentEpochMaturesAt: number;
   // --- connected-wallet position ---
-  /** nbUSDC balance held by the LP. */
+  /** nbRV balance held by the LP. */
   userShares: bigint;
   /** Shares instantly redeemable on the vault now (within the free buffer). */
   instantRedeemable: bigint;
@@ -65,7 +65,7 @@ function bigAt(t: readonly unknown[], i: number): bigint {
 /**
  * Reads RedemptionQueue + bound-vault state for the LP exit panel. The bound
  * vault is resolved FROM the queue, then a second batched read fetches the LP's
- * nbUSDC balance, instant-redeemable amount (within buffer), the current-epoch
+ * nbRV balance, instant-redeemable amount (within buffer), the current-epoch
  * request and the most recent settled epoch's claim preview. Returns
  * `available: false` until a queue address is configured.
  */

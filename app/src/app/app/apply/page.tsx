@@ -469,9 +469,9 @@ export default function ApplyPage() {
           <div style={{ background: 'rgba(22,101,52,0.08)', border: '1px solid rgba(22,101,52,0.25)', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <div>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#166534', margin: 0 }}>Your wallet is whitelisted as an Institutional LP (eligible to hold nbUSDC)</p>
+              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#166534', margin: 0 }}>Your wallet is whitelisted as an Institutional LP (eligible to hold nbRV)</p>
               <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#166534', opacity: 0.8, margin: '2px 0 0' }}>
-                You can deposit USDC and receive nbUSDC vault shares. <Link href="/app" style={{ color: '#166534', fontWeight: 600 }}>Browse vaults</Link>
+                You can deposit USDC and receive nbRV vault shares. <Link href="/app" style={{ color: '#166534', fontWeight: 600 }}>Browse vaults</Link>
               </p>
             </div>
           </div>
@@ -589,12 +589,12 @@ export default function ApplyPage() {
                   </div>
                 </div>
                 <p id="role-lp-summary" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Provide capital to Syndicate-managed reinsurance vaults. Deposit USDC, receive restricted nbUSDC shares, and earn the premium the vault earns, net of claims and fees.
+                  Provide capital to Syndicate-managed reinsurance vaults. Deposit USDC, receive restricted nbRV shares, and earn the premium the vault earns, net of claims and fees.
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {[
                     'Deposit USDC into institutional vaults',
-                    'Hold nbUSDC shares, restricted to whitelisted wallets',
+                    'Hold nbRV shares, restricted to whitelisted wallets',
                     'Earn premium as it is earned over each coverage period',
                     'Redeem within the buffer or through the redemption queue',
                   ].map((f) => (

@@ -1,12 +1,12 @@
 # Investor Guide — NextBlock Pilot (Base Sepolia)
 
 For Institutional LP participants who deposit test USDC into a vault and receive
-restricted `nbUSDC` shares during the testnet pilot.
+restricted `nbRV` shares during the testnet pilot.
 
 > **Share disclosure.** Vault share token; not a stablecoin; not legal tender; not
 > redeemable at a fixed 1:1 value; subject to eligibility, vault terms, NAV, fees,
-> claims, liquidity and risk of loss. The share symbol is `nbUSDC`: the name says
-> which asset the vault settles in, and nothing more. An `nbUSDC` share is not a USDC
+> claims, liquidity and risk of loss. The share symbol is `nbRV`: the name says
+> which asset the vault settles in, and nothing more. An `nbRV` share is not a USDC
 > and must never be read as a 1:1 redeemable stable asset.
 
 > Testnet only. No real funds, no yield, no financial offering. See the
@@ -22,7 +22,7 @@ restricted `nbUSDC` shares during the testnet pilot.
 | 4. Test USDC | Pilot Hub faucet | balance > 0 |
 | 5. KYB / eligibility | `/app/apply` + operator | application submitted |
 | 6. LP whitelist | operator (ComplianceRegistry) | wallet eligible (`canReceive` true) |
-| 7. Deposit | vault page | `nbUSDC` shares received |
+| 7. Deposit | vault page | `nbRV` shares received |
 
 Open **`/app/pilot`** to see your wallet, network, asset and eligibility status.
 
@@ -46,7 +46,7 @@ this network; the app blocks actions on any other chain and sends no transaction
 
 ## 5. KYB and 6. LP eligibility (whitelist)
 
-Vault shares (`nbUSDC`) are compliance-restricted: only eligible wallets may
+Vault shares (`nbRV`) are compliance-restricted: only eligible wallets may
 receive them. Eligibility is enforced on-chain by the ComplianceRegistry (a
 wallet must satisfy `canReceive`).
 
@@ -62,7 +62,7 @@ When your wallet is eligible:
 
 1. Open the vaults list (the app home) and choose a vault.
 2. On the vault page, use the deposit panel to deposit test USDC.
-3. You receive restricted `nbUSDC` shares according to ERC-4626-style math.
+3. You receive restricted `nbRV` shares according to ERC-4626-style math.
 4. Withdrawals are subject to the vault liquidity buffer; amounts above the
    buffer may be queued or limited by design (this is expected institutional
    behavior, not a bug).
@@ -75,7 +75,7 @@ When your wallet is eligible:
 | Yield | No real yield; any figures are for technical validation only |
 | Redemptions | Not necessarily instant; buffer/queue applies to underwriting capital |
 | Economic loop | Allocation/premium (UPR/NAV) flows may be operator-facilitated in the pilot |
-| Compliance gate | Non-eligible wallets cannot receive `nbUSDC` by design |
+| Compliance gate | Non-eligible wallets cannot receive `nbRV` by design |
 | Production | Not a financial offering; production requires separate legal/compliance review |
 
 ## If you are blocked

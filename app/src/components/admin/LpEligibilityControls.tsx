@@ -54,7 +54,7 @@ export function LpEligibilityControls({
   return (
     <div className="space-y-2">
       <p className="text-xs text-gray-500">
-        Eligible to hold nbUSDC. Not a protocol role — the vault reads{' '}
+        Eligible to hold nbRV. Not a protocol role — the vault reads{' '}
         <code>canReceive</code> before minting a share, and on every transfer afterwards.
       </p>
 
