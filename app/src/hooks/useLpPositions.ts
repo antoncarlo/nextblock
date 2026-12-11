@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useAccount, useReadContracts } from 'wagmi';
 import { useVaultAddresses } from '@/hooks/useVaultData';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
+import { decodePositions } from '@/lib/portfolio/positions';
 
 /** One protocol vault seen from the connected wallet's point of view. */
 export interface LpPosition {
@@ -31,12 +32,6 @@ export interface LpPositions {
 
 const ZERO = '0x0000000000000000000000000000000000000000' as const;
 
-function big(r: { status: string; result?: unknown } | undefined): bigint {
-  return r?.status === 'success' && typeof r.result === 'bigint' ? r.result : 0n;
-}
-function str(r: { status: string; result?: unknown } | undefined): string {
-  return r?.status === 'success' && typeof r.result === 'string' ? r.result : '';
-}
 
 /**
  * The connected wallet's position across every vault the factory has deployed.
@@ -75,25 +70,22 @@ export function useLpPositions(): LpPositions {
     query: { enabled: vaults.length > 0 },
   });
 
+  // Second read, once the balances are known: what each balance is worth, as the vault converts it.
+  const balances = vaults.map((_, i) => {
+    const r = data?.[i * 4 + 2];
+    return r?.status === 'success' && typeof r.result === 'bigint' ? r.result : 0n;
+  });
+  const { data: values } = useReadContracts({
+    allowFailure: true,
+    contracts: vaults.map((v, i) => ({ address: v, abi: INSURANCE_VAULT_ABI, functionName: 'convertToAssets' as const, args: [balances[i]] as const })),
+    query: { enabled: vaults.length > 0 && balances.some((b) => b > 0n), refetchInterval: 60_000 },
+  });
+
   const all = useMemo<LpPosition[]>(() => {
     if (!data) return [];
-    return vaults.map((v, i) => {
-      const [nameR, symbolR, balR, maxR] = data.slice(i * 4, i * 4 + 4);
-      const shares = big(balR);
-      // maxRedeem is capped by the free buffer, but never report more than held.
-      const instant = big(maxR) > shares ? shares : big(maxR);
-      return {
-        address: v,
-        name: str(nameR) || str(symbolR) || v,
-        shares,
-        instantRedeemable: instant,
-        // Share price is read where it is displayed; the panel only needs the
-        // held amount to answer "do I have anything here".
-        valueUsdc: 0n,
-        unreadable: balR?.status !== 'success',
-      };
-    });
-  }, [data, vaults]);
+    const reads = vaults.flatMap((_, i) => [...data.slice(i * 4, i * 4 + 4), values?.[i]]);
+    return decodePositions(vaults, reads as Parameters<typeof decodePositions>[1]);
+  }, [data, values, vaults]);
 
   const held = useMemo(() => all.filter((p) => p.shares > 0n), [all]);
 

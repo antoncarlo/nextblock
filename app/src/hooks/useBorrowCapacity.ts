@@ -13,8 +13,8 @@ export interface BorrowCapacity {
   borrowed: bigint;
   lltvBps: bigint;
   liqLtvBps: bigint;
-  /** Collateral value in USDC from the published NAV; null when no valid price is published. */
-  collateralValue: bigint | null;
+  /** Collateral value in USDC from the published NAV; null when no valid price is published, undefined while loading. */
+  collateralValue: bigint | null | undefined;
   /** The market's own verdict; null while unknown. */
   isHealthy: boolean | null;
   hf: HealthFactor;
@@ -43,6 +43,7 @@ export function useBorrowCapacity(): BorrowCapacity {
   const big = (i: number) => (ok(i) && typeof data?.[i]?.result === 'bigint' ? (data[i].result as bigint) : 0n);
   const collateralShares = big(0);
   const borrowed = big(1);
+  // 0n when the read failed: healthFactor then reports 'unknown', never 0.
   const liqLtvBps = big(3);
   const oracle = ok(5) ? (data?.[5]?.result as `0x${string}`) : undefined;
 
@@ -54,7 +55,7 @@ export function useBorrowCapacity(): BorrowCapacity {
     query: { enabled: enabled && !!oracle, refetchInterval: 60_000 },
   });
   const priced = price.data as readonly [boolean, bigint] | undefined;
-  const collateralValue = priced && priced[0] ? priced[1] : null;
+  const collateralValue = price.isPending || !oracle ? undefined : priced && priced[0] ? priced[1] : null;
 
   return {
     available: enabled && ok(2),

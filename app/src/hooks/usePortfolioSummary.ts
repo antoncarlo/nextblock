@@ -7,14 +7,17 @@ import { useLpPositions } from '@/hooks/useLpPositions';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
 import { useWalletActivity } from '@/hooks/useWalletActivity';
 import { useNowSeconds } from '@/hooks/useNowSeconds';
-import { annualisedReturn, gainSinceFirstDeposit } from '@/lib/portfolio/figures';
+import { useBorrowCapacity } from '@/hooks/useBorrowCapacity';
+import { annualisedReturn, gainSinceFirstDeposit, historyUsable, portfolioTotal } from '@/lib/portfolio/figures';
 
 const ZERO = '0x0000000000000000000000000000000000000000' as const;
 
 export interface PortfolioSummary {
   loading: boolean;
-  /** Shares held plus what sits in the redemption queue, in USDC. */
+  /** Shares held, what sits in the redemption queue and collateral in the lending market, in USDC. */
   totalValue: bigint;
+  /** False when collateral could not be valued (no published price): totalValue leaves it out. */
+  totalComplete: boolean;
   /** Part of totalValue that is in the queue: requested shares and a settled, uncollected payment. */
   inQueueValue: bigint;
   vaultsHeld: number;
@@ -34,6 +37,7 @@ export function usePortfolioSummary(): PortfolioSummary {
   const positions = useLpPositions();
   const queue = useRedemptionQueue(getRedemptionQueueAddress());
   const activity = useWalletActivity();
+  const borrow = useBorrowCapacity();
   const vault = queue.vault ?? ZERO;
   const now = Number(useNowSeconds());
 
@@ -56,13 +60,20 @@ export function usePortfolioSummary(): PortfolioSummary {
       : 0n;
   const inQueueValue = value(queue.openEpochRequested) + pendingClaim;
   const held = positions.held.filter((p) => !p.unreadable);
-  const totalValue = held.reduce((s, p) => s + p.valueUsdc, 0n) + inQueueValue;
+  const { total: totalValue, complete: totalComplete } = portfolioTotal({
+    held: held.map((p) => p.valueUsdc),
+    inQueue: inQueueValue,
+    collateralShares: borrow.collateralShares,
+    collateralValue: borrow.collateralValue ?? null,
+  });
 
-  const ready = activity.state === 'ready';
+  // Gain needs complete history and a complete total; otherwise it is not shown.
+  const ready = historyUsable(activity.state, activity.stale) && totalComplete && !positions.loading;
   const g = ready ? gainSinceFirstDeposit(activity.activity.flows, totalValue) : null;
   return {
     loading: positions.loading,
     totalValue,
+    totalComplete,
     inQueueValue,
     vaultsHeld: held.length,
     gain: g ? g.gain : null,

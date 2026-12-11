@@ -19,6 +19,8 @@ import {
   type Flow,
 } from '../src/lib/portfolio/figures.ts';
 import { canBatchAtomically } from '../src/lib/portfolio/batch.ts';
+import { decodePositions } from '../src/lib/portfolio/positions.ts';
+import { historyUsable, portfolioTotal, requestsEmptyMessage } from '../src/lib/portfolio/figures.ts';
 
 const U = (n: number) => BigInt(n) * 1_000_000n;
 const DAY = 86_400;
@@ -140,5 +142,35 @@ assert.equal(canBatchAtomically({ 84532: { atomic: { status: 'ready' } } }, 8453
 assert.equal(canBatchAtomically({ 84532: { atomic: { status: 'unsupported' } } }, 84532), false);
 assert.equal(canBatchAtomically({ 8453: { atomic: { status: 'supported' } } }, 84532), false, 'another chain does not count');
 assert.equal(canBatchAtomically({ 84532: { atomicBatch: { supported: true } } }, 84532), true, 'the earlier form of the capability');
+
+// --- review fixes (2026-12-10) ---
+// #1 a held share is worth what the vault says, never zero
+{
+  const ok = (result: unknown) => ({ status: 'success' as const, result });
+  const [p] = decodePositions(['0x57dC0c76Ac17949B482E5A729DaEebC36e72ACE2'], [
+    ok('Balanced'), ok('nbUSDC-BAL'), ok(100n * 10n ** 18n), ok(40n * 10n ** 18n), ok(U(102)),
+  ]);
+  assert.equal(p.valueUsdc, U(102), 'value is convertToAssets of the balance');
+  assert.equal(p.instantRedeemable, 40n * 10n ** 18n);
+  assert.equal(p.unreadable, false);
+  const [q] = decodePositions(['0x57dC0c76Ac17949B482E5A729DaEebC36e72ACE2'], [
+    ok('Balanced'), ok('x'), { status: 'failure' as const }, ok(0n), ok(0n),
+  ]);
+  assert.equal(q.unreadable, true, 'a failed balance read is unknown, not empty');
+}
+// #2 a stale indexer gives no gain
+assert.equal(historyUsable('ready', false), true);
+assert.equal(historyUsable('ready', true), false);
+assert.equal(historyUsable('unavailable', false), false);
+// #3 shares posted as collateral still belong to the investor
+assert.deepEqual(portfolioTotal({ held: [U(100)], inQueue: U(5), collateralShares: 0n, collateralValue: null }), { total: U(105), complete: true });
+assert.deepEqual(portfolioTotal({ held: [U(50)], inQueue: 0n, collateralShares: 10n, collateralValue: U(50) }), { total: U(100), complete: true });
+assert.deepEqual(portfolioTotal({ held: [U(50)], inQueue: 0n, collateralShares: 10n, collateralValue: null }), { total: U(50), complete: false }, 'collateral without a price: the total is incomplete');
+// #4 the requests table does not claim "none" when the indexer is down
+assert.match(requestsEmptyMessage('unavailable'), /indexer/i);
+assert.match(requestsEmptyMessage('ready'), /No redemption request yet/);
+// #5 no health factor while inputs are unknown
+assert.deepEqual(healthFactor(undefined, U(10), 8000n), { kind: 'unknown' });
+assert.deepEqual(healthFactor(U(100), U(40), 0n), { kind: 'unknown' }, 'an unread liquidation LTV is not 0%');
 
 console.log('portfolio-figures smoke: all checks passed');

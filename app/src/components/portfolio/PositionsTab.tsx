@@ -211,8 +211,10 @@ function BorrowCard() {
         <p className="section-label">Borrow against {SHARE_SYMBOL}</p>
         <OriginChip origin={b.hf.kind === 'value' ? 'COMPUTED' : 'ON-CHAIN'} />
       </div>
-      {b.hf.kind === 'noPrice' && b.collateralShares > 0n ? (
-        <p className="mt-2 text-sm text-gray-600">Borrowing opens once the vault&apos;s price is published.</p>
+      {b.hf.kind === 'unknown' && b.collateralShares > 0n ? (
+        <div className="mt-3 h-16 animate-pulse rounded-lg bg-gray-100" />
+      ) : b.hf.kind === 'noPrice' && b.collateralShares > 0n ? (
+        <p className="mt-2 text-sm text-gray-600">Borrowing opens once the price is published.</p>
       ) : (
         <dl className="mt-3 space-y-2 text-sm">
           <div className="flex justify-between"><dt className="text-gray-500">Borrowed</dt><dd className="font-mono">{formatUSDC(b.borrowed)}</dd></div>

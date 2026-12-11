@@ -58,13 +58,15 @@ export function annualisedReturn(flows: readonly Flow[], currentValue: bigint, n
   return Math.pow(1 + r, YEAR / period) - 1;
 }
 
-export type HealthFactor = { kind: 'noPrice' } | { kind: 'noDebt' } | { kind: 'value'; hf: number };
+export type HealthFactor = { kind: 'unknown' } | { kind: 'noPrice' } | { kind: 'noDebt' } | { kind: 'value'; hf: number };
 
 /**
  * Health of a loan: collateral value at the liquidation LTV, over the debt. Above 1 the loan is
  * safe. Without a published price there is nothing to say; without debt there is no ratio.
+ * `undefined` collateral value (still loading) or a liquidation LTV of 0 (not read) say nothing.
  */
-export function healthFactor(collateralValueUsdc: bigint | null, borrowed: bigint, liqLtvBps: bigint): HealthFactor {
+export function healthFactor(collateralValueUsdc: bigint | null | undefined, borrowed: bigint, liqLtvBps: bigint): HealthFactor {
+  if (collateralValueUsdc === undefined || liqLtvBps === 0n) return { kind: 'unknown' };
   if (collateralValueUsdc === null) return { kind: 'noPrice' };
   if (borrowed === 0n) return { kind: 'noDebt' };
   const limit = (collateralValueUsdc * liqLtvBps) / 10_000n;
@@ -156,4 +158,33 @@ export function lookThrough(holdings: readonly Holding[], dim: LookThroughDimens
   return [...totals.entries()]
     .map(([label, value]) => ({ label, value }))
     .sort((a, b) => (b.value > a.value ? 1 : b.value < a.value ? -1 : 0));
+}
+
+/** History from the indexer is used for gain and return only when it is there and current. */
+export function historyUsable(state: 'idle' | 'loading' | 'ready' | 'unavailable', stale: boolean): boolean {
+  return state === 'ready' && !stale;
+}
+
+/**
+ * Everything the investor owns: shares held, what sits in the queue, and shares posted as
+ * collateral in the lending market. Collateral without a published price cannot be valued:
+ * the total is then marked incomplete rather than silently lower.
+ */
+export function portfolioTotal(input: {
+  held: readonly bigint[];
+  inQueue: bigint;
+  collateralShares: bigint;
+  collateralValue: bigint | null;
+}): { total: bigint; complete: boolean } {
+  const base = input.held.reduce((s, v) => s + v, 0n) + input.inQueue;
+  if (input.collateralShares === 0n) return { total: base, complete: true };
+  if (input.collateralValue === null) return { total: base, complete: false };
+  return { total: base + input.collateralValue, complete: true };
+}
+
+/** What the requests table says when it has no row. */
+export function requestsEmptyMessage(state: 'idle' | 'loading' | 'ready' | 'unavailable'): string {
+  return state === 'unavailable'
+    ? 'The indexer is not answering, so earlier requests cannot be listed. A request in the current epoch is still shown from the chain.'
+    : 'No redemption request yet. Requests above the free buffer appear here from the moment they are signed.';
 }

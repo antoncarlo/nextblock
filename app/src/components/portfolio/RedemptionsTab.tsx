@@ -12,7 +12,7 @@ import { useWalletActivity } from '@/hooks/useWalletActivity';
 import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
 import { getRedemptionQueueAddress, REDEMPTION_QUEUE_ABI } from '@/config/redemption';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
-import { estimatedFill, requestStatus, type RequestStatus } from '@/lib/portfolio/figures';
+import { estimatedFill, requestStatus, requestsEmptyMessage, type RequestStatus } from '@/lib/portfolio/figures';
 import { formatUSDC } from '@/lib/formatting';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
 
@@ -190,8 +190,11 @@ export function RedemptionsTab() {
               selectedKey={selected || rows[0]?.epochId.toString()}
               onSelect={(r) => setSelected(r.epochId.toString())}
               loading={state === 'loading'}
-              empty="No redemption request yet. Requests above the free buffer appear here from the moment they are signed."
+              empty={requestsEmptyMessage(state)}
             />
+            {state === 'unavailable' && rows.length > 0 && (
+              <p className="px-5 pt-3 text-xs text-amber-700">{requestsEmptyMessage('unavailable')}</p>
+            )}
             <p className="px-5 pb-5 pt-3 text-xs leading-relaxed text-gray-500">
               Paid is what reached your wallet. Est. fill is the share of the current epoch the free buffer would pay if it were
               settled now: an estimate that moves with deposits, premiums and other requests until settlement. The payer is always

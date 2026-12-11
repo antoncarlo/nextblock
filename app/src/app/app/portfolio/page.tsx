@@ -80,7 +80,12 @@ function Summary() {
   return (
     <HeroStats
       items={[
-        { label: 'Total position value', value: s.loading ? '…' : formatUSDC(s.totalValue), origin: 'ON-CHAIN' },
+        {
+          label: 'Total position value',
+          value: s.loading ? '…' : formatUSDC(s.totalValue),
+          origin: 'ON-CHAIN',
+          note: s.totalComplete ? undefined : 'Collateral in the lending market is left out until its price is published',
+        },
         {
           label: 'Gain since first deposit',
           value: gain === null ? '—' : `${gain >= 0n ? '+' : ''}${formatUSDC(gain)}`,
