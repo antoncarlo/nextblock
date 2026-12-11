@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, use } from "react";
 import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs";
+import { OriginChip } from "@/components/ui/OriginChip";
 import { PerformanceTab } from "@/components/vault/PerformanceTab";
 import { AllocationTab } from "@/components/vault/AllocationTab";
 import Link from "next/link";
@@ -256,11 +257,11 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
                 <div className="glass p-6 text-sm text-gray-500">You hold no shares of this vault.</div>
               ) : userShares && (
                 <div className="card-institutional" style={{ padding: "24px 28px", borderColor: "rgba(27,58,107,0.15)", background: "rgba(27,58,107,0.03)" }}>
-                  <p className="section-label" style={{ marginBottom: "12px", color: "#1B3A6B" }}>Your Position</p>
+                  <p className="section-label" style={{ marginBottom: "12px", color: "#1B3A6B", display: "flex", gap: "8px", alignItems: "center" }}>Your Position <OriginChip origin="ON-CHAIN" /></p>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
                     {[
                       { label: "Shares", value: (Number(userShares) / 1e18).toLocaleString("en-US", { maximumFractionDigits: 6 }) },
-                      { label: "Value", value: `${userValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
+                      { label: "Value", value: `$${userValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
                       { label: "Max Withdraw", value: maxWithdraw !== undefined ? formatUSDC(maxWithdraw) : "—" },
                     ].map((item) => (
                       <div key={item.label}>

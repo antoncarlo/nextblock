@@ -75,18 +75,24 @@ export type LimitStatus = 'within' | 'near' | 'breach' | 'none';
  */
 export function limitUsage(input: {
   used: bigint;
+  /** Exposure the absolute cap is measured on, when it differs (the cedant cap is protocol-wide). */
+  usedAbs?: bigint;
   base: bigint;
   pctCapBps: bigint;
   absCap: bigint;
   dedicated: boolean;
   breach: boolean;
 }): { limit: bigint | null; ratio: number | null; status: LimitStatus } {
-  const caps: bigint[] = [];
-  if (!input.dedicated && input.pctCapBps > 0n) caps.push((input.base * input.pctCapBps) / 10_000n);
-  if (input.absCap > 0n) caps.push(input.absCap);
-  if (caps.length === 0) return { limit: null, ratio: null, status: input.breach ? 'breach' : 'none' };
-  const limit = caps.reduce((m, c) => (c < m ? c : m));
-  const ratio = limit === 0n ? (input.used > 0n ? Infinity : 0) : Number((input.used * 1_000_000n) / limit) / 1_000_000;
+  // Each cap with the exposure it is measured on; the one closest to (or past) its limit binds.
+  const checks: { used: bigint; limit: bigint }[] = [];
+  if (!input.dedicated && input.pctCapBps > 0n) checks.push({ used: input.used, limit: (input.base * input.pctCapBps) / 10_000n });
+  if (input.absCap > 0n) checks.push({ used: input.usedAbs ?? input.used, limit: input.absCap });
+  if (checks.length === 0) return { limit: null, ratio: null, status: input.breach ? 'breach' : 'none' };
+  const r = (c: { used: bigint; limit: bigint }) =>
+    c.limit === 0n ? (c.used > 0n ? Infinity : 0) : Number((c.used * 1_000_000n) / c.limit) / 1_000_000;
+  const binding = checks.reduce((m, c) => (r(c) > r(m) ? c : m));
+  const limit = binding.limit;
+  const ratio = r(binding);
   const status: LimitStatus = input.breach || ratio > 1 ? 'breach' : ratio >= 0.8 ? 'near' : 'within';
   return { limit, ratio, status };
 }
@@ -97,4 +103,26 @@ export function weightedExpectedLossBps(lines: readonly { line: bigint; expected
   if (total === 0n) return null;
   const weighted = lines.reduce((s, l) => s + l.line * BigInt(l.expectedLossBps), 0n);
   return Number(weighted / total);
+}
+
+/**
+ * Where the vault's gross capital is, as fractions: lines, claim reserves, free capital.
+ * `totalAssets` is already net of claim reserves, so the gross base adds them back. `floorAt`
+ * is where the free part must start for the buffer to hold (bufferRatioBps of net assets).
+ */
+export function capitalSplit(input: {
+  totalAssets: bigint;
+  portfolioAllocated: bigint;
+  pendingClaims: bigint;
+  bufferRatioBps: bigint;
+}): { gross: bigint; lines: number; reserves: number; free: number; floorAt: number | null } | null {
+  const gross = input.totalAssets + input.pendingClaims;
+  if (gross === 0n) return null;
+  const f = (v: bigint) => Number((v * 1_000_000n) / gross) / 1_000_000;
+  const freeAbs = input.totalAssets > input.portfolioAllocated ? input.totalAssets - input.portfolioAllocated : 0n;
+  const lines = f(input.portfolioAllocated < gross ? input.portfolioAllocated : gross);
+  const reserves = f(input.pendingClaims);
+  const free = f(freeAbs);
+  const floor = (input.totalAssets * input.bufferRatioBps) / 10_000n;
+  return { gross, lines, reserves, free, floorAt: input.bufferRatioBps > 0n ? 1 - f(floor) : null };
 }

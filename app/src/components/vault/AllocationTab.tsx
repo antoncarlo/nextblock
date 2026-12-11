@@ -12,7 +12,7 @@ import { useNowSeconds } from '@/hooks/useNowSeconds';
 import { useVaultFigures } from '@/hooks/useVaultFigures';
 import { useVaultLines, type VaultLine } from '@/hooks/useVaultLines';
 import { lookThrough, type LookThroughDimension } from '@/lib/portfolio/figures';
-import { hhi, isExpiring, limitUsage, type LimitStatus } from '@/lib/vault/metrics';
+import { capitalSplit, hhi, isExpiring, limitUsage, type LimitStatus } from '@/lib/vault/metrics';
 import { formatUSDC, formatUSDCCompact, shortenAddress } from '@/lib/formatting';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
@@ -35,9 +35,11 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
 
   const lines = book.held.filter((l) => l.line > 0n);
   const a = f.accounting;
-  const total = f.totalAssets ?? 0n;
-  const committed = a ? a.portfolioAllocated + a.pendingClaims : 0n;
-  const free = total > committed ? total - committed : 0n;
+  // totalAssets is net of claim reserves: the split is over gross capital (see capitalSplit).
+  const split =
+    a && f.totalAssets !== null
+      ? capitalSplit({ totalAssets: f.totalAssets, portfolioAllocated: a.portfolioAllocated, pendingClaims: a.pendingClaims, bufferRatioBps: f.bufferRatioBps ?? 0n })
+      : null;
 
   // Largest portfolio and largest cedant: the exposures the limits bind first.
   const largest = lines.reduce<VaultLine | null>((m, l) => (m === null || l.line > m.line ? l : m), null);
@@ -45,23 +47,31 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
   for (const l of lines) byCedant.set(l.portfolio.cedant, (byCedant.get(l.portfolio.cedant) ?? 0n) + l.line);
   const [topCedant, topCedantLine] = [...byCedant.entries()].reduce<[string, bigint]>((m, e) => (e[1] > m[1] ? e : m), ['', 0n]);
 
-  const { data: breachRead } = useReadContracts({
+  // The contract's own verdicts: which limit is passively breached, and the cedant's exposure
+  // across every vault of the factory (the absolute cedant cap is protocol-wide).
+  const { data: limitReads } = useReadContracts({
     allowFailure: true,
     contracts: largest
-      ? [{ address: vaultAllocator, abi: VAULT_ALLOCATOR_ABI, functionName: 'isInPassiveBreach' as const, args: [vault, largest.portfolio.portfolioId] as const }]
+      ? [
+          { address: vaultAllocator, abi: VAULT_ALLOCATOR_ABI, functionName: 'passiveBreachStatus' as const, args: [vault, largest.portfolio.portfolioId] as const },
+          { address: vaultAllocator, abi: VAULT_ALLOCATOR_ABI, functionName: 'protocolCedantExposure' as const, args: [vault, topCedant as `0x${string}`] as const },
+        ]
       : [],
-    query: { enabled: !!largest },
+    query: { enabled: !!largest && !!topCedant, refetchInterval: 30_000 },
   });
-  const breach = breachRead?.[0]?.status === 'success' && breachRead[0].result === true;
+  const breachTuple = limitReads?.[0]?.status === 'success' ? (limitReads[0].result as readonly [boolean, boolean, bigint, bigint]) : null;
+  const portfolioBreached = breachTuple?.[0] === true;
+  const cedantBreached = breachTuple?.[1] === true;
+  const cedantProtocolWide = limitReads?.[1]?.status === 'success' ? (limitReads[1].result as bigint) : undefined;
   const dedicated = f.dedicatedCedant !== ZERO;
   const caps = f.caps;
   const portfolioLimit =
     caps && largest
-      ? limitUsage({ used: largest.line, base: caps.investableBase, pctCapBps: caps.portfolioBps, absCap: caps.portfolioAbs, dedicated, breach })
+      ? limitUsage({ used: largest.line, base: caps.investableBase, pctCapBps: caps.portfolioBps, absCap: caps.portfolioAbs, dedicated, breach: portfolioBreached })
       : null;
   const cedantLimit =
     caps && topCedantLine > 0n
-      ? limitUsage({ used: topCedantLine, base: caps.investableBase, pctCapBps: caps.cedantBps, absCap: caps.cedantAbs, dedicated, breach: false })
+      ? limitUsage({ used: topCedantLine, usedAbs: cedantProtocolWide, base: caps.investableBase, pctCapBps: caps.cedantBps, absCap: caps.cedantAbs, dedicated, breach: cedantBreached })
       : null;
 
   const hhiLines = hhi(lines.map((l) => l.line));
@@ -105,34 +115,36 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
             <div>
               <p className="section-label">Capital allocation</p>
               <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
-                {total === 0n ? 'No capital yet' : `${((Number(committed) / Number(total)) * 100).toFixed(1)}% committed · ${((Number(free) / Number(total)) * 100).toFixed(1)}% free`}
+                {f.totalAssets === null
+                  ? 'Capital not read'
+                  : !split
+                    ? 'No capital yet'
+                    : `${(split.lines * 100).toFixed(1)}% in lines · ${(split.free * 100).toFixed(1)}% free`}
               </h2>
             </div>
             <OriginChip origin="ON-CHAIN" />
           </div>
-          {total > 0n && (
+          {split && a && (
             <div className="relative mt-4">
               <div className="flex h-3 w-full overflow-hidden rounded-full bg-gray-100">
-                <div style={{ width: `${(Number(committed) / Number(total)) * 100}%`, background: '#1B3A6B' }} />
-                <div style={{ width: `${(Number(free) / Number(total)) * 100}%`, background: '#2F7D6D' }} />
+                <div style={{ width: `${split.lines * 100}%`, background: '#1B3A6B' }} title="Lines on portfolios" />
+                <div style={{ width: `${split.reserves * 100}%`, background: '#B7873A' }} title="Claim reserves" />
+                <div style={{ width: `${split.free * 100}%`, background: '#2F7D6D' }} title="Free capital" />
               </div>
-              {f.bufferRatioBps !== null && (
-                <div
-                  className="absolute -top-1 h-5 w-0.5 bg-gray-900"
-                  style={{ left: `${100 - Number(f.bufferRatioBps) / 100}%` }}
-                  title={`Buffer floor ${(Number(f.bufferRatioBps) / 100).toFixed(0)}%`}
-                />
+              {split.floorAt !== null && (
+                <div className="absolute -top-1 h-5 w-0.5 bg-gray-900" style={{ left: `${split.floorAt * 100}%` }} title="Buffer floor: free capital must stay to the right of this mark" />
               )}
               <div className="mt-2 flex flex-wrap gap-4 text-xs text-gray-600">
-                <span>Lines and reserves {formatUSDC(committed)}</span>
-                <span>Free capital {formatUSDC(free)}</span>
-                {f.bufferRatioBps !== null && <span>Buffer floor {(Number(f.bufferRatioBps) / 100).toFixed(0)}%</span>}
+                <span>Lines {formatUSDC(a.portfolioAllocated)}</span>
+                <span>Claim reserves {formatUSDC(a.pendingClaims)}</span>
+                <span>Free capital {formatUSDC(f.totalAssets !== null && f.totalAssets > a.portfolioAllocated ? f.totalAssets - a.portfolioAllocated : 0n)}</span>
+                {f.bufferRatioBps !== null && <span>Buffer floor {(Number(f.bufferRatioBps) / 100).toFixed(0)}% of net assets</span>}
               </div>
             </div>
           )}
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <p className="section-label">Exposure by dimension</p>
+            <p className="section-label flex items-center gap-2">Exposure by dimension <OriginChip origin="ON-CHAIN" title="Lines read from the vault, descriptors from the PortfolioRegistry" /></p>
             <div className="flex flex-wrap gap-2">
               {DIMENSIONS.map((d) => (
                 <button key={d.id} type="button" onClick={() => setDim(d.id)} className={`glass-btn glass-btn-sm ${d.id === dim ? 'glass-btn-primary' : 'glass-btn-secondary'}`}>
@@ -151,7 +163,10 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
         </section>
 
         <section className="glass p-5">
-          <p className="section-label">Allocation limits · VaultAllocator</p>
+          <div className="flex items-start justify-between gap-2">
+            <p className="section-label">Allocation limits · VaultAllocator</p>
+            <OriginChip origin="COMPUTED" title="Lines and caps read from the contracts; the breach verdict is the allocator's own" />
+          </div>
           <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>Limit usage</h2>
           {!caps ? (
             <p className="mt-3 text-sm text-gray-400">The allocator did not answer.</p>
@@ -177,7 +192,7 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
         <section className="glass">
           <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
             <div>
-              <p className="section-label">Portfolio book</p>
+              <p className="section-label flex items-center gap-2">Portfolio book <OriginChip origin="ON-CHAIN" /></p>
               <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
                 {lines.length === 1 ? '1 portfolio line' : `${lines.length} portfolio lines`}
               </h2>
@@ -210,7 +225,10 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
           </dl>
         </section>
         <section className="glass p-5">
-          <p className="section-label">Top single exposures</p>
+          <div className="flex items-start justify-between gap-2">
+            <p className="section-label">Top single exposures</p>
+            <OriginChip origin="ON-CHAIN" />
+          </div>
           {top.length === 0 ? (
             <p className="mt-3 text-sm text-gray-400">None yet.</p>
           ) : (

@@ -93,7 +93,10 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
       </section>
 
       <section className="glass p-5">
-        <p className="section-label">Returns by quarter</p>
+        <div className="flex items-start justify-between gap-2">
+          <p className="section-label">Returns by quarter</p>
+          <OriginChip origin="COMPUTED" title="From the share-price series, quarter end over the previous quarter end" />
+        </div>
         <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
           Net of fees, after claims
         </h2>
