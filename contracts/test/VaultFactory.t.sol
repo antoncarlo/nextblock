@@ -193,6 +193,9 @@ contract VaultFactoryTest is Test {
 
     function test_constructor_invalidParams() public {
         vm.startPrank(admin);
+        // Built before each expectRevert: a creation inside the arguments would be
+        // the call the cheatcode watches, not the factory constructor.
+        address stl = address(new ShareTimeLedger());
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
@@ -202,40 +205,22 @@ contract VaultFactoryTest is Test {
             address(portfolioRegistry),
             address(1),
             address(1),
-            address(new ShareTimeLedger())
+            stl
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(usdc),
-            address(0),
-            address(compliance),
-            address(portfolioRegistry),
-            address(1),
-            address(1),
-            address(new ShareTimeLedger())
+            address(usdc), address(0), address(compliance), address(portfolioRegistry), address(1), address(1), stl
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(usdc),
-            address(protocolRoles),
-            address(0),
-            address(portfolioRegistry),
-            address(1),
-            address(1),
-            address(new ShareTimeLedger())
+            address(usdc), address(protocolRoles), address(0), address(portfolioRegistry), address(1), address(1), stl
         );
 
         vm.expectRevert(VaultFactory.VaultFactory__InvalidParams.selector);
         new VaultFactory(
-            address(usdc),
-            address(protocolRoles),
-            address(compliance),
-            address(0),
-            address(1),
-            address(1),
-            address(new ShareTimeLedger())
+            address(usdc), address(protocolRoles), address(compliance), address(0), address(1), address(1), stl
         );
 
         vm.stopPrank();
