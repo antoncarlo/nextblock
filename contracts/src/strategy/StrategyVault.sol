@@ -351,6 +351,13 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
     // --- Syndicate orders ---
 
+    // slither-disable-start reentrancy-no-eth
+    // allocate, requestReduce and claimReduce are nonReentrant, and their only
+    // external calls go to protocol contracts fixed at deployment (the share
+    // ledger through the fee mint, a VaultFactory vault, the vault's own bound
+    // RedemptionQueue). The writes after those calls need their results
+    // (NAV after fees, the epoch id, the USDC received).
+
     /// @notice Increase: subscribe `assets` USDC into `vault`'s open capacity.
     ///         Within the mandate no timelock applies.
     /// @param vault A NextBlock InsuranceVault
@@ -442,6 +449,8 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (IERC20(vault).balanceOf(address(this)) == 0) _release(vault);
     }
 
+    // slither-disable-end reentrancy-no-eth
+
     /// @notice Book USDC that reached the strategy from outside (late premium
     ///         paid to it, a donation): it enters the price linearly over
     ///         PROFIT_UNLOCK_PERIOD, never at once. Anyone may call it.
@@ -505,6 +514,8 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         uint256 shares = v.balanceOf(address(this));
         if (pos.requestOpen) {
             IStrategyExitQueue q = IStrategyExitQueue(pos.queue);
+            // Only the settled flag is needed; the amounts come from previewClaim.
+            // slither-disable-next-line unused-return
             (,,,, bool settled) = q.epochs(pos.epochId);
             if (settled) {
                 (uint256 paid, uint256 back) = q.previewClaim(pos.epochId, address(this));
@@ -646,7 +657,7 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             nav, uint256(_mandate.managementFeeBps) * (block.timestamp - last), BPS * YEAR, Math.Rounding.Ceil
         );
         uint256 price = _pricePerShare(nav, supply);
-        uint256 perfAssets;
+        uint256 perfAssets = 0;
         uint256 hwm = highWaterMark;
         if (price > hwm) {
             uint256 gain = Math.mulDiv(price - hwm, supply, 1e18);
@@ -654,17 +665,17 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         }
         uint256 feeAssets = mgmtAssets + perfAssets;
         lastFeeAccrual = uint64(block.timestamp);
-        uint256 mgmtShares;
-        uint256 perfShares;
+        uint256 feeShares = 0;
+        uint256 perfShares = 0;
         if (feeAssets != 0 && feeAssets < nav) {
-            uint256 feeShares = Math.mulDiv(feeAssets, supply, nav - feeAssets, Math.Rounding.Ceil);
-            perfShares = feeAssets == 0 ? 0 : Math.mulDiv(feeShares, perfAssets, feeAssets);
-            mgmtShares = feeShares - perfShares;
-            _mint(feeRecipient, feeShares);
+            feeShares = Math.mulDiv(feeAssets, supply, nav - feeAssets, Math.Rounding.Ceil);
+            perfShares = Math.mulDiv(feeShares, perfAssets, feeAssets);
         }
-        uint256 newPrice = _pricePerShare(nav, totalSupply());
+        // Every write before the mint: the mint calls the share ledger.
+        uint256 newPrice = _pricePerShare(nav, supply + feeShares);
         if (newPrice > hwm) highWaterMark = newPrice;
-        emit FeesAccrued(mgmtShares, perfShares, highWaterMark);
+        emit FeesAccrued(feeShares - perfShares, perfShares, highWaterMark);
+        if (feeShares != 0) _mint(feeRecipient, feeShares);
     }
 
     /// @dev Removes a vault with no shares and no open request from the held set.
