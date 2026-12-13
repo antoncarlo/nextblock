@@ -72,6 +72,21 @@ export interface ProtocolState {
   >;
   /** True when the NAV feed for a vault is currently usable. */
   oracleFresh: ReadonlyMap<`0x${string}`, boolean>;
+  /**
+   * The syndicate strategies, with their StrategyVault.Status (0 Draft, 1 Funding,
+   * 2 Live, 3 Refunding) and their syndicate. Empty before the factory exists.
+   */
+  strategies: readonly { address: `0x${string}`; status: number; syndicate: `0x${string}` }[];
+  /** The NAV feed of each vault: paused by the sentinel, or flagged for a deviation. */
+  feed?: ReadonlyMap<`0x${string}`, { paused: boolean; anomaly: boolean }>;
+  /** Portfolios the tracked vault has written a line on (underwrites()). */
+  underwritten?: readonly bigint[];
+  /** Portfolios the PremiumDistributor routes to a vault (portfolioVault set). */
+  routed?: readonly bigint[];
+  /** Whether each tracked holder may receive shares now (ComplianceRegistry.canReceive). */
+  eligible?: ReadonlyMap<`0x${string}`, boolean>;
+  /** Vault shares held by each agent the adapter tracks; absent when not read. */
+  shares?: ReadonlyMap<`0x${string}`, bigint>;
 }
 
 export interface Agent {

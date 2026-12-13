@@ -56,8 +56,13 @@ export interface RunConfig {
   trackedVault: `0x${string}`;
   /** Hard ceiling on actions, so a run cannot become unbounded. */
   maxActions: number;
-  /** Independent expectation of the tracked vault's books. */
-  shadow: ShadowState;
+  /**
+   * Independent expectation of the tracked vault's books. Absent on a live chain the
+   * run did not start from empty: the ledger is fed only by the Anvil campaign, and
+   * comparing an empty ledger with a vault that already holds money would report
+   * drift on the first action. Absent means not compared, and the run says so.
+   */
+  shadow?: ShadowState;
 }
 
 export interface RunResult {
@@ -111,9 +116,11 @@ export async function runScenario(client: ChainClient, config: RunConfig): Promi
     const after = await client.readState();
     findings.push(...agent.localInvariants(before, after));
 
-    findings.push(
-      ...(await gradeShadow(client, config, { seed: config.seed, index, scenario: config.scenario.id })),
-    );
+    if (config.shadow) {
+      findings.push(
+        ...(await gradeShadow(client, config, { seed: config.seed, index, scenario: config.scenario.id })),
+      );
+    }
 
     // A P0 means either money moved wrongly or the books disagree. Continuing
     // past that produces findings about a state the protocol was never
@@ -209,10 +216,11 @@ async function gradeShadow(client: ChainClient, config: RunConfig, repro: Repro)
   const observed = await client.readAccounting(config.trackedVault);
   const state = await client.readState();
 
+  const shadow = config.shadow!;
   const expected = {
-    balance: config.shadow.balance,
-    totalShares: config.shadow.totalShares,
-    sharePrice: sharePrice(config.shadow, state.blockTimestamp),
+    balance: shadow.balance,
+    totalShares: shadow.totalShares,
+    sharePrice: sharePrice(shadow, state.blockTimestamp),
   };
 
   return compare(expected, observed).map((d) => ({

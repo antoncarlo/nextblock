@@ -31,11 +31,15 @@ function busyState(): ProtocolState {
   return {
     blockTimestamp: 1_000n,
     vaults: [ADDR.vault],
-    portfolios: { submitted: [1n], underReview: [2n], approved: [3n], active: [4n] },
+    portfolios: { submitted: [1n], underReview: [2n], approved: [3n], active: [4n, 5n] },
     claims: { pending: [10n], approved: [11n] },
-    portfolioCedant: new Map(),
+    portfolioCedant: new Map([[4n, a(106)], [5n, a(999)]]),
+    feed: new Map([[ADDR.vault, { paused: true, anomaly: true }]]),
+    underwritten: [4n, 5n],
+    routed: [4n],
     accounting: new Map([[ADDR.vault, { totalAssets: 1_000n, totalShares: 1_000n, availableBuffer: 200n, deployed: 800n }]]),
     oracleFresh: new Map([[ADDR.vault, true]]),
+    strategies: [],
   };
 }
 

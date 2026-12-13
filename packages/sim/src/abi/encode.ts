@@ -64,6 +64,8 @@ const COMPLIANCE = parseAbi([
 const ORACLE = parseAbi([
   'function publishNav(address vault, uint256 nav, uint16 confidenceBps, bytes32 sourceHash)',
   'function pauseFeed(address vault)',
+  'function unpauseFeed(address vault)',
+  'function acknowledgeDeviation(address vault)',
 ]);
 
 const DISTRIBUTOR = parseAbi([
@@ -72,6 +74,17 @@ const DISTRIBUTOR = parseAbi([
 
 const FACTORY = parseAbi([
   'function createVault(string name, string symbol, string vaultName, address vaultManager_, uint256 bufferRatioBps_, uint256 managementFeeBps_) returns (address)',
+]);
+
+const STRATEGY_FACTORY = parseAbi([
+  'function createStrategy(string name, string symbol, address feeRecipient, (uint16 maxWeightBps, uint16 bufferFloorBps, uint8 maxVaults, uint16 managementFeeBps, uint16 performanceFeeBps, uint64 fundingPeriod, uint256 softCap, uint256 hardCap, bytes32 sheetHash) mandate) returns (address)',
+  'function publish(address strategy)',
+  'function attestSimulation(address strategy, bytes32 reportHash)',
+]);
+
+const STRATEGY = parseAbi([
+  'function deposit(uint256 assets, address receiver) returns (uint256)',
+  'function allocate(address vault, uint256 assets, string overrideReason) returns (uint256)',
 ]);
 
 const TIMELOCK = parseAbi([
@@ -192,6 +205,8 @@ export function encodeAction(
     case 'setKycExpiry':
       // One second into the past: an expiry, by the smallest margin that counts.
       return call(addr.compliance, COMPLIANCE, 'setKycExpiry', [ctx.lpTarget, ctx.timestamp - 1n]);
+    case 'whitelistSelf':
+      return call(addr.compliance, COMPLIANCE, 'setWhitelist', [ctx.self, true]);
     case 'setInvestorLimit':
       return call(addr.compliance, COMPLIANCE, 'setInvestorLimit', [ctx.lpTarget, n(0)]);
 
@@ -200,6 +215,10 @@ export function encodeAction(
       return call(addr.navOracle, ORACLE, 'publishNav', [n(0), n(1), n(2), unique(ctx, 'nav')]);
     case 'pauseFeed':
       return call(addr.navOracle, ORACLE, 'pauseFeed', [n(0)]);
+    case 'unpauseFeed':
+      return call(addr.navOracle, ORACLE, 'unpauseFeed', [n(0)]);
+    case 'acknowledgeDeviation':
+      return call(addr.navOracle, ORACLE, 'acknowledgeDeviation', [n(0)]);
 
     // --- premium. The policy said distributePremium; the contract says receive. ---
     case 'distributePremium':
@@ -215,6 +234,52 @@ export function encodeAction(
         BigInt(n(0)),
         0n,
       ]);
+
+    // --- strategies. Amounts are small: the chain's USDC is Circle's, from a faucet. ---
+    case 'createStrategy': {
+      const fac = addr.strategyFactory as Address;
+      return call(fac, STRATEGY_FACTORY, 'createStrategy', [
+        `Sim Strategy ${ctx.salt}`,
+        `nbST-SIM${ctx.salt}`,
+        ctx.self,
+        {
+          maxWeightBps: Number(n(0)),
+          bufferFloorBps: Number(n(1)),
+          maxVaults: Number(n(2)),
+          managementFeeBps: 100,
+          performanceFeeBps: 1_000,
+          fundingPeriod: 7n * 24n * 3600n,
+          softCap: 1_000_000_000n, // 1,000 USDC
+          hardCap: 10_000_000_000n, // 10,000 USDC
+          sheetHash: unique(ctx, 'sheet'),
+        },
+      ]);
+    }
+    case 'createStrategyBadMandate':
+      return call(addr.strategyFactory as Address, STRATEGY_FACTORY, 'createStrategy', [
+        `Sim Bad ${ctx.salt}`,
+        `nbST-BAD${ctx.salt}`,
+        ctx.self,
+        {
+          maxWeightBps: 5_000,
+          bufferFloorBps: 2_000,
+          maxVaults: 4,
+          managementFeeBps: 201, // one basis point above the ceiling
+          performanceFeeBps: 1_000,
+          fundingPeriod: 7n * 24n * 3600n,
+          softCap: 1_000_000_000n,
+          hardCap: 10_000_000_000n,
+          sheetHash: unique(ctx, 'sheet'),
+        },
+      ]);
+    case 'publish':
+      return call(addr.strategyFactory as Address, STRATEGY_FACTORY, 'publish', [n(0)]);
+    case 'attestSimulation':
+      return call(addr.strategyFactory as Address, STRATEGY_FACTORY, 'attestSimulation', [n(0), unique(ctx, 'report')]);
+    case 'strategyDeposit':
+      return call(action.contract, STRATEGY, 'deposit', [n(0), ctx.self]);
+    case 'allocate':
+      return call(action.contract, STRATEGY, 'allocate', [n(0), n(1), '']);
 
     // --- governance ---
     case 'schedule':
@@ -263,9 +328,10 @@ export const ENCODABLE = new Set([
   'proposeAllocation', 'proposeDeallocation',
   'submitClaim', 'approveClaim', 'rejectClaim', 'freezeClaim', 'disputeClaim', 'executeClaim',
   'submitPortfolio', 'startReview', 'approvePortfolio', 'rejectPortfolio', 'activatePortfolio', 'pausePortfolio', 'markExpired',
-  'setWhitelist', 'setKycExpiry', 'setInvestorLimit',
-  'publishNav', 'pauseFeed',
+  'setWhitelist', 'setKycExpiry', 'setInvestorLimit', 'whitelistSelf',
+  'publishNav', 'pauseFeed', 'unpauseFeed', 'acknowledgeDeviation',
   'distributePremium',
   'createVault',
   'schedule', 'execute',
+  'createStrategy', 'createStrategyBadMandate', 'publish', 'attestSimulation', 'strategyDeposit', 'allocate',
 ]);
