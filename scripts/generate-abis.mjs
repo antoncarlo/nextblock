@@ -42,6 +42,8 @@ const ABIS = [
   ['BORDEREAU_ORACLE_ABI', 'BordereauOracle'],
   ['UMA_BORDEREAU_ORACLE_ABI', 'UmaBordereauOracle'],
   ['ADAPTER_REGISTRY_ABI', 'AdapterRegistry'],
+  ['STRATEGY_FACTORY_ABI', 'StrategyFactory'],
+  ['STRATEGY_VAULT_ABI', 'StrategyVault'],
   ['NEXTBLOCK_LENS_ABI', 'NextBlockLens'],
 ];
 

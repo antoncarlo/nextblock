@@ -91,6 +91,10 @@ const ROLE_KEYS = [
   "sentinel",
 ];
 
+// Contracts deployed after the generation, written into the record by their own
+// deploy script. OPTIONAL: exported when present, format-validated when present.
+export const OPTIONAL_CONTRACT_KEYS = ["strategyFactory"];
+
 const METADATA_KEYS = ["chainId", "schemaVersion", "timestamp", "lensVersion"];
 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
@@ -149,6 +153,14 @@ export function loadDeployment() {
       }
     }
   }
+  for (const key of OPTIONAL_CONTRACT_KEYS) {
+    if (key in data) {
+      const value = data[key];
+      if (typeof value !== "string" || !ADDRESS_RE.test(value) || value === ZERO_ADDRESS) {
+        problems.push(`malformed optional contract address: ${key}`);
+      }
+    }
+  }
   if (problems.length > 0) {
     fail(`invalid deployment record:\n  - ${problems.join("\n  - ")}`);
   }
@@ -158,6 +170,7 @@ export function loadDeployment() {
       (key) =>
         !CONTRACT_KEYS.includes(key) &&
         !ROLE_KEYS.includes(key) &&
+        !OPTIONAL_CONTRACT_KEYS.includes(key) &&
         !METADATA_KEYS.includes(key),
     )
     .sort();
@@ -177,6 +190,12 @@ export function renderAddressBook(data) {
     .sort()
     .map((key) => `  ${key}: "${data[key]}",`)
     .join("\n");
+
+  const presentOptional = OPTIONAL_CONTRACT_KEYS.filter((key) => key in data).sort();
+  const optionalEntries =
+    presentOptional.length > 0
+      ? presentOptional.map((key) => `  ${key}: "${data[key]}",`).join("\n")
+      : "  // None deployed yet.";
 
   const presentRoles = ROLE_KEYS.filter((key) => key in data).sort();
   const roleEntries =
@@ -202,6 +221,11 @@ export const NEXTBLOCK_DEPLOYMENT_TIMESTAMP = ${data.timestamp} as const;
 export const NEXTBLOCK_ADDRESSES = {
 ${addressEntries}
 } as const;
+
+/** Contracts deployed after the generation; a key is absent until its deploy. */
+export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<${OPTIONAL_CONTRACT_KEYS.map((k) => `"${k}"`).join(" | ")}, \`0x\${string}\`>> = {
+${optionalEntries}
+};
 
 export const NEXTBLOCK_ROLES = {
 ${roleEntries}

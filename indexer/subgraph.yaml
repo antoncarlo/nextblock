@@ -479,3 +479,48 @@ templates:
         - event: FeeForwardFailed(indexed address,uint256)
           handler: handleFeeForwardFailed
       file: ./src/insurance-vault.ts
+
+  - kind: ethereum
+    name: StrategyVault
+    network: base-sepolia
+    source:
+      abi: StrategyVault
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Strategy
+        - StrategyPosition
+        - StrategyOrder
+        - StrategyFlow
+        - ProtocolEvent
+      abis:
+        - name: StrategyVault
+          file: ./abis/StrategyVault.json
+      eventHandlers:
+        - event: Published(indexed bytes32,uint64)
+          handler: handlePublished
+        - event: Activated(uint256)
+          handler: handleActivated
+        - event: FundingFailed(uint256)
+          handler: handleFundingFailed
+        - event: Allocated(indexed address,uint256,uint256)
+          handler: handleAllocated
+        - event: AllocationOverride(indexed address,uint256,string)
+          handler: handleAllocationOverride
+        - event: ReductionRequested(indexed address,indexed address,indexed uint256,uint256)
+          handler: handleReductionRequested
+        - event: ReductionClaimed(indexed address,indexed uint256,uint256,uint256)
+          handler: handleReductionClaimed
+        - event: VaultHeld(indexed address,bool)
+          handler: handleVaultHeld
+        - event: FeesAccrued(uint256,uint256,uint256)
+          handler: handleFeesAccrued
+        - event: ProfitLocked(uint256,uint256,uint64)
+          handler: handleProfitLocked
+        - event: Deposit(indexed address,indexed address,uint256,uint256)
+          handler: handleStrategyDeposit
+        - event: Withdraw(indexed address,indexed address,indexed address,uint256,uint256)
+          handler: handleStrategyWithdraw
+      file: ./src/strategy-vault.ts
