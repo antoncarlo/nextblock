@@ -1,0 +1,200 @@
+'use client';
+
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { DataTable, type Column } from '@/components/ui/DataTable';
+import { OriginChip } from '@/components/ui/OriginChip';
+import { ModelPending } from '@/components/ui/ModelPending';
+import { StrategiesEmpty } from '@/components/market/StrategiesEmpty';
+import { useStrategies } from '@/hooks/useStrategies';
+import {
+  capacityLeft,
+  cashShareBps,
+  compareMandates,
+  fundingProgressBps,
+  groupStrategies,
+  sharePrice,
+  type StrategyRow,
+} from '@/lib/strategy/figures';
+import { formatUSDC, formatUSDCCompact, shortenAddress } from '@/lib/formatting';
+import { pct, StatusPill } from './StrategyUi';
+
+const MAX_COMPARE = 3;
+
+/**
+ * The strategies of the Market (I-2): every published strategy, grouped by status, with
+ * what its mandate fixes on-chain and what its vaults hold now. A draft is not shown to
+ * investors. Target loss ratio and illustrative APY belong to the strategy sheet and the
+ * risk model: they are not invented here.
+ */
+export function StrategyCatalogue() {
+  const { deployed, rows, isLoading, failed } = useStrategies();
+  const published = useMemo(() => rows.filter((r) => r.status !== 'draft'), [rows]);
+  const [picked, setPicked] = useState<string[]>([]);
+
+  if (!deployed || (!isLoading && published.length === 0)) return <StrategiesEmpty />;
+
+  const toggle = (a: string) =>
+    setPicked((p) => (p.includes(a) ? p.filter((x) => x !== a) : p.length >= MAX_COMPARE ? p : [...p, a]));
+  const chosen = published.filter((r) => picked.includes(r.address));
+
+  const columns: Column<StrategyRow>[] = [
+    {
+      key: 'pick',
+      header: '',
+      render: (r) => (
+        <input
+          type="checkbox"
+          aria-label={`Compare ${r.name ?? r.address}`}
+          checked={picked.includes(r.address)}
+          disabled={!picked.includes(r.address) && picked.length >= MAX_COMPARE}
+          onChange={() => toggle(r.address)}
+        />
+      ),
+    },
+    {
+      key: 'strategy',
+      header: 'Strategy',
+      render: (r) => (
+        <Link href={`/app/strategy/${r.address}`} className="block" style={{ textDecoration: 'none' }}>
+          <span className="block text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 15 }}>
+            {r.name ?? 'Not read'}
+          </span>
+          <span className="text-xs text-gray-500">
+            {r.syndicate ? shortenAddress(r.syndicate) : 'syndicate not read'} · {r.heldVaults ? `${r.heldVaults.length} vaults` : 'vaults not read'}
+          </span>
+        </Link>
+      ),
+    },
+    { key: 'weight', header: 'Max weight', align: 'right', render: (r) => <span className="font-mono text-[13px]">{pct(r.mandate?.maxWeightBps)}</span> },
+    {
+      key: 'nav',
+      header: 'USDC per nbST',
+      align: 'right',
+      render: (r) => {
+        const p = sharePrice(r.nav, r.supply);
+        return <span className="font-mono text-[13px]">{p === null ? '—' : formatUSDC(p)}</span>;
+      },
+    },
+    {
+      key: 'aum',
+      header: 'AUM / capacity',
+      align: 'right',
+      render: (r) => (
+        <span className="font-mono text-[13px]">
+          {r.nav === null ? 'Not read' : formatUSDCCompact(r.nav)} / {r.mandate ? formatUSDCCompact(r.mandate.hardCap) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'cash',
+      header: 'Cash / floor',
+      align: 'right',
+      render: (r) => (
+        <span className="font-mono text-[13px]">
+          {pct(cashShareBps(r.idle, r.nav))} / {pct(r.mandate?.bufferFloorBps)}
+        </span>
+      ),
+    },
+    {
+      key: 'fees',
+      header: 'Fees',
+      align: 'right',
+      render: (r) => (
+        <span className="font-mono text-[13px]">
+          {pct(r.mandate?.managementFeeBps)} / {pct(r.mandate?.performanceFeeBps)}
+        </span>
+      ),
+    },
+    {
+      key: 'state',
+      header: 'Status',
+      align: 'right',
+      render: (r) =>
+        r.status === 'funding' ? (
+          <span className="text-xs text-gray-600">{pct(fundingProgressBps(r.nav, r.mandate?.softCap))} of soft cap</span>
+        ) : r.exitsHeld ? (
+          <span className="text-xs text-amber-700">Entries and exits held</span>
+        ) : (
+          <StatusPill status={r.status} />
+        ),
+    },
+  ];
+
+  const groups = groupStrategies(published).map((g) => ({ title: `${g.title} · ${g.rows.length}`, rows: g.rows }));
+  const open = published.reduce((n, r) => n + (capacityLeft(r.nav, r.mandate?.hardCap) ?? 0n), 0n);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section data-track-section="market_strategies" className="card-institutional overflow-hidden">
+        <div className="flex flex-wrap items-end justify-between gap-3" style={{ padding: '20px 16px 8px' }}>
+          <div>
+            <p className="section-label" style={{ marginBottom: 4 }}>Strategies · curated by syndicates</p>
+            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22, fontWeight: 400, color: '#0F1218' }}>
+              {published.length} {published.length === 1 ? 'strategy' : 'strategies'} · {formatUSDCCompact(open)} capacity open
+            </h2>
+            <p className="mt-1 text-xs text-gray-500">Tick two or three strategies: the comparison below follows your selection.</p>
+          </div>
+          <OriginChip origin="ON-CHAIN" title="Mandate, NAV, cash and status read from the strategy contracts" />
+        </div>
+        {failed ? (
+          <p className="p-6 text-sm text-red-700">The strategy factory could not be read. Try again in a moment.</p>
+        ) : (
+          <DataTable columns={columns} groups={groups} rowKey={(r) => r.address} loading={isLoading} empty="No strategy has been published yet." />
+        )}
+        <p className="px-4 pb-4 pt-2 text-xs text-gray-500">
+          Maximum weight, buffer floor and fees are fixed by the mandate when the strategy is created and never change. NAV, cash
+          and status are read from the contracts. Target loss ratio and illustrative APY come from the strategy sheet and the
+          risk model, and appear when the model is connected.
+        </p>
+      </section>
+
+      {chosen.length >= 2 && <Comparison rows={chosen} />}
+      <ModelPending what="Target loss ratio, illustrative APY and modelled tail risk per strategy" />
+    </div>
+  );
+}
+
+function Comparison({ rows }: { rows: StrategyRow[] }) {
+  const lines = compareMandates(rows);
+  return (
+    <section className="card-institutional overflow-hidden" style={{ borderColor: 'rgba(27,58,107,0.4)' }}>
+      <div style={{ padding: '20px 20px 8px' }}>
+        <p className="section-label" style={{ marginBottom: 4 }}>Side-by-side comparison · {rows.length} selected</p>
+        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 20, fontWeight: 400, color: '#0F1218' }}>
+          {rows.map((r) => r.name ?? 'Not read').join(' vs ')}
+        </h2>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead>
+            <tr>
+              <th className="px-5 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">Parameter</th>
+              {rows.map((r) => (
+                <th key={r.address} className="px-5 py-2 text-right text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                  {r.name ?? shortenAddress(r.address)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((l) => (
+              <tr key={l.label} style={{ background: l.kind ? 'rgba(180,83,9,0.06)' : undefined, borderTop: '1px solid rgba(15,18,24,0.06)' }}>
+                <td className="px-5 py-2 text-gray-700">{l.label}</td>
+                {l.values.map((v, i) => (
+                  <td key={i} className="px-5 py-2 text-right font-mono text-[13px] text-gray-900">
+                    {v}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="px-5 pb-4 pt-2 text-xs text-gray-500">
+        Shaded rows are where the mandates differ in kind, not only in degree: a higher weight per vault or fewer vaults
+        means a more concentrated book.
+      </p>
+    </section>
+  );
+}

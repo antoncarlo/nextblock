@@ -34,6 +34,11 @@ export const NEXTBLOCK_ADDRESSES = {
   vaultFactory: "0x1F617d338F877d95b7aefEc6D1AAdedbcC61a692",
 } as const;
 
+/** Contracts deployed after the generation; a key is absent until its deploy. */
+export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<"strategyFactory", `0x${string}`>> = {
+  // None deployed yet.
+};
+
 export const NEXTBLOCK_ROLES = {
   allocatorBot: "0xe10E5ed4f28405f3D65691BF0D35Da3dC81A23D8",
   cedant: "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",

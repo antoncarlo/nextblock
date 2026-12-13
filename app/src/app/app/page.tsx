@@ -9,7 +9,7 @@ import { useOfferingTerms } from "@/hooks/useOfferingTerms";
 import { MarketTable } from "@/components/market/MarketTable";
 import { MarketFilters, MarketSegmented, MARKET_VIEWS } from "@/components/market/MarketControls";
 import { MarketCards } from "@/components/market/MarketCards";
-import { StrategiesEmpty } from "@/components/market/StrategiesEmpty";
+import { StrategyCatalogue } from "@/components/strategy/StrategyCatalogue";
 import { OriginChip } from "@/components/ui/OriginChip";
 import { useSelectedTab } from "@/components/ui/PageTabs";
 import { filterMarket, filterOptions, marketTotals, whitelistedLabel, type MarketFilter } from "@/lib/market/figures";
@@ -312,7 +312,7 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
             )}
           </section>
         )}
-        {view !== "vaults" && <StrategiesEmpty />}
+        {view !== "vaults" && <StrategyCatalogue />}
       </div>
     </>
   );
@@ -367,7 +367,7 @@ function SyndicateManagerView() {
       <QuickActions actions={[
         { icon: "", title: "Deploy Vault", desc: "Create a new reinsurance vault", href: "/app/create-vault" },
         { icon: "", title: "My Dashboard", desc: "Monitor your syndicates and performance", href: "/app/syndicates/dashboard" },
-        { icon: "", title: "All Syndicates", desc: "Browse all approved syndicate managers", href: "/app/syndicates" },
+        { icon: "", title: "Strategy Builder", desc: "Build a strategy of vaults under an immutable mandate", href: "/app/syndicate" },
         { icon: "", title: "Review Portfolios", desc: "Approve, reject or activate submitted portfolios", href: "/app/syndicates/dashboard" },
       ]} />
       <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 32px" }}>

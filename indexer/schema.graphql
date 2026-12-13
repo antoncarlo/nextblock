@@ -367,3 +367,96 @@ type PastPremiumPayment @entity(immutable: true) {
   timestamp: BigInt!
   txHash: Bytes!
 }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Syndicate strategies (StrategyFactory + StrategyVault template). A strategy
+# issues nbST and holds nbRV of the cedant vaults inside an immutable mandate.
+# ─────────────────────────────────────────────────────────────────────────────
+
+type Strategy @entity {
+  "strategy address"
+  id: ID!
+  syndicate: Bytes!
+  name: String!
+  symbol: String!
+  "digest of the published strategy sheet"
+  sheetHash: Bytes!
+  maxWeightBps: Int!
+  bufferFloorBps: Int!
+  maxVaults: Int!
+  managementFeeBps: Int!
+  performanceFeeBps: Int!
+  fundingPeriod: BigInt!
+  softCap: BigInt!
+  hardCap: BigInt!
+  "DRAFT | FUNDING | LIVE | REFUNDING"
+  status: String!
+  "attested simulation report (Wavenure); null until attested"
+  simulationReportHash: Bytes
+  simulationAttester: Bytes
+  fundingDeadline: BigInt
+  createdAt: BigInt!
+  createdAtBlock: BigInt!
+  publishedAt: BigInt
+  activatedAt: BigInt
+  depositCount: Int!
+  withdrawCount: Int!
+  totalDeposited: BigInt!
+  totalWithdrawn: BigInt!
+  "assets per 1e18 nbST, from the last fee accrual"
+  highWaterMark: BigInt!
+  lockedProfit: BigInt!
+  positions: [StrategyPosition!]! @derivedFrom(field: "strategy")
+  orders: [StrategyOrder!]! @derivedFrom(field: "strategy")
+  flows: [StrategyFlow!]! @derivedFrom(field: "strategy")
+}
+
+"A vault a strategy holds or has held."
+type StrategyPosition @entity {
+  "strategy address - vault address"
+  id: ID!
+  strategy: Strategy!
+  vault: Bytes!
+  held: Boolean!
+  "USDC subscribed into the vault, cumulative"
+  allocated: BigInt!
+  "USDC received back through the vault's queue, cumulative"
+  reducedAssets: BigInt!
+  requestOpen: Boolean!
+  openEpochId: BigInt
+  openShares: BigInt
+}
+
+"Increase, Reduce request, Reduce claim, or an allocation made against the compatibility check."
+type StrategyOrder @entity(immutable: true) {
+  "txHash-logIndex"
+  id: ID!
+  strategy: Strategy!
+  vault: Bytes!
+  "INCREASE | OVERRIDE | REDUCE_REQUEST | REDUCE_CLAIM"
+  kind: String!
+  assets: BigInt
+  shares: BigInt
+  epochId: BigInt
+  queue: Bytes
+  "the reason disclosed to holders, for OVERRIDE"
+  reason: String
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: Bytes!
+}
+
+"nbST subscribed or redeemed."
+type StrategyFlow @entity(immutable: true) {
+  "txHash-logIndex"
+  id: ID!
+  strategy: Strategy!
+  "DEPOSIT | WITHDRAW"
+  kind: String!
+  owner: Bytes!
+  assets: BigInt!
+  shares: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: Bytes!
+}

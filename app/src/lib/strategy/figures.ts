@@ -1,0 +1,322 @@
+/**
+ * Figures of the strategies (I-2, S-1..S-6): status, mandate, NAV per nbST, funding,
+ * buffer, the order check of the syndicate and the publication checklist. Pure,
+ * framework-free, smoke-tested in app/scripts/strategy-figures-smoke.ts.
+ *
+ * The order check mirrors StrategyVault.allocate to the wei: what it accepts here the
+ * contract accepts, what it refuses the contract refuses, so the ticket never sends a
+ * transaction that is known to revert. A read that failed leaves a figure null, never zero.
+ *
+ * Author: Anton Carlo Santoro
+ */
+
+export type StrategyStatus = 'draft' | 'funding' | 'live' | 'refunding' | 'unknown';
+
+/** Order of StrategyVault.Status. */
+const STATUS_BY_INDEX: readonly StrategyStatus[] = ['draft', 'funding', 'live', 'refunding'];
+
+export const STRATEGY_STATUS_LABEL: Record<StrategyStatus, string> = {
+  draft: 'Draft',
+  funding: 'In funding',
+  live: 'Live',
+  refunding: 'Refunding',
+  unknown: 'Not read',
+};
+
+export const BPS = 10_000n;
+export const MAX_HELD_VAULTS = 10;
+export const MAX_MANAGEMENT_FEE_BPS = 200;
+export const MAX_PERFORMANCE_FEE_BPS = 2_000;
+const ZERO_HASH = '0x0000000000000000000000000000000000000000000000000000000000000000';
+
+export interface Mandate {
+  maxWeightBps: number;
+  bufferFloorBps: number;
+  maxVaults: number;
+  managementFeeBps: number;
+  performanceFeeBps: number;
+  /** seconds */
+  fundingPeriod: bigint;
+  softCap: bigint;
+  hardCap: bigint;
+  sheetHash: `0x${string}`;
+}
+
+export interface StrategyRow {
+  address: `0x${string}`;
+  name: string | null;
+  symbol: string | null;
+  syndicate: `0x${string}` | null;
+  status: StrategyStatus;
+  mandate: Mandate | null;
+  /** totalAssets, USDC 6 decimals */
+  nav: bigint | null;
+  /** cash in the price (booked cash plus released profit) */
+  idle: bigint | null;
+  /** nbST supply, 18 decimals */
+  supply: bigint | null;
+  heldVaults: readonly `0x${string}`[] | null;
+  fundingDeadline: bigint | null;
+  /** true once the simulation report is attested; null when not read */
+  simulationAttested: boolean | null;
+  /** a held vault is paused or has a claim undecided: no entry, no exit */
+  exitsHeld: boolean | null;
+}
+
+export function statusFromIndex(i: unknown): StrategyStatus {
+  return typeof i === 'number' && i >= 0 && i < STATUS_BY_INDEX.length ? STATUS_BY_INDEX[i] : 'unknown';
+}
+
+/** The mandate tuple as viem returns it (an object with named fields). */
+export function decodeMandate(raw: unknown): Mandate | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const m = raw as Record<string, unknown>;
+  const n = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'bigint' ? Number(v) : NaN);
+  const b = (v: unknown) => (typeof v === 'bigint' ? v : typeof v === 'number' ? BigInt(v) : null);
+  const out = {
+    maxWeightBps: n(m.maxWeightBps),
+    bufferFloorBps: n(m.bufferFloorBps),
+    maxVaults: n(m.maxVaults),
+    managementFeeBps: n(m.managementFeeBps),
+    performanceFeeBps: n(m.performanceFeeBps),
+    fundingPeriod: b(m.fundingPeriod),
+    softCap: b(m.softCap),
+    hardCap: b(m.hardCap),
+    sheetHash: m.sheetHash as `0x${string}`,
+  };
+  if (
+    [out.maxWeightBps, out.bufferFloorBps, out.maxVaults, out.managementFeeBps, out.performanceFeeBps].some(Number.isNaN) ||
+    out.fundingPeriod === null || out.softCap === null || out.hardCap === null || typeof out.sheetHash !== 'string'
+  ) {
+    return null;
+  }
+  return out as Mandate;
+}
+
+/** USDC per 1 nbST (1e18 units), 6 decimals; null when the strategy holds nothing to divide. */
+export function sharePrice(nav: bigint | null, supply: bigint | null): bigint | null {
+  if (nav === null || supply === null || supply === 0n) return null;
+  return (nav * 10n ** 18n) / supply;
+}
+
+/** Share of the soft cap raised, in bps, capped at 100%. */
+export function fundingProgressBps(nav: bigint | null, softCap: bigint | undefined): number | null {
+  if (nav === null || !softCap) return null;
+  const bps = (nav * BPS) / softCap;
+  return Number(bps > BPS ? BPS : bps);
+}
+
+/** USDC still accepted before the hard cap. */
+export function capacityLeft(nav: bigint | null, hardCap: bigint | undefined): bigint | null {
+  if (nav === null || hardCap === undefined) return null;
+  return nav >= hardCap ? 0n : hardCap - nav;
+}
+
+/** Cash as a share of NAV, in bps. */
+export function cashShareBps(idle: bigint | null, nav: bigint | null): number | null {
+  if (idle === null || nav === null || nav === 0n) return null;
+  return Number((idle * BPS) / nav);
+}
+
+/** Weight of a position in NAV, in bps. */
+export function weightBps(value: bigint | null, nav: bigint | null): number | null {
+  if (value === null || nav === null || nav === 0n) return null;
+  return Number((value * BPS) / nav);
+}
+
+const ceilDiv = (a: bigint, b: bigint) => (a === 0n ? 0n : (a - 1n) / b + 1n);
+
+export interface OrderInput {
+  status: StrategyStatus;
+  nav: bigint;
+  idle: bigint;
+  /** current value of the strategy's position in the target vault */
+  position: bigint;
+  /** whether the target vault is already held */
+  held: boolean;
+  heldCount: number;
+  amount: bigint;
+  mandate: Mandate;
+  /** the target vault is paused or has a claim undecided */
+  vaultHeld: boolean;
+  isVault: boolean;
+}
+
+export type OrderRefusal =
+  | 'not-live'
+  | 'zero'
+  | 'not-a-vault'
+  | 'vault-held'
+  | 'too-many-vaults'
+  | 'max-weight'
+  | 'buffer-floor';
+
+export interface OrderCheck {
+  fits: boolean;
+  refusals: OrderRefusal[];
+  weightLimit: bigint;
+  wouldHold: bigint;
+  floor: bigint;
+  idleAfter: bigint;
+  weightAfterBps: number;
+}
+
+/** StrategyVault.allocate, check by check. */
+export function checkIncrease(o: OrderInput): OrderCheck {
+  const refusals: OrderRefusal[] = [];
+  if (o.status !== 'live') refusals.push('not-live');
+  if (o.amount === 0n) refusals.push('zero');
+  if (!o.isVault) refusals.push('not-a-vault');
+  if (o.vaultHeld) refusals.push('vault-held');
+  if (!o.held && o.heldCount >= o.mandate.maxVaults) refusals.push('too-many-vaults');
+  const wouldHold = o.position + o.amount;
+  const weightLimit = (o.nav * BigInt(o.mandate.maxWeightBps)) / BPS;
+  if (wouldHold > weightLimit) refusals.push('max-weight');
+  const floor = ceilDiv(o.nav * BigInt(o.mandate.bufferFloorBps), BPS);
+  const idleAfter = o.idle > o.amount ? o.idle - o.amount : 0n;
+  if (o.amount > o.idle || idleAfter < floor) refusals.push('buffer-floor');
+  return {
+    fits: refusals.length === 0,
+    refusals,
+    weightLimit,
+    wouldHold,
+    floor,
+    idleAfter,
+    weightAfterBps: o.nav === 0n ? 0 : Number((wouldHold * BPS) / o.nav),
+  };
+}
+
+export const REFUSAL_TEXT: Record<OrderRefusal, string> = {
+  'not-live': 'The strategy is not live: orders open when the soft cap is reached.',
+  zero: 'Enter an amount.',
+  'not-a-vault': 'Not a NextBlock vault.',
+  'vault-held': 'The vault is paused or has a claim awaiting a decision.',
+  'too-many-vaults': 'The mandate allows no more vaults.',
+  'max-weight': 'Above the maximum weight per vault set by the mandate.',
+  'buffer-floor': 'The cash would fall below the buffer floor set by the mandate.',
+};
+
+/** Largest Increase the mandate allows in a vault now (0 when none). */
+export function maxIncrease(o: Omit<OrderInput, 'amount'>): bigint {
+  if (o.status !== 'live' || !o.isVault || o.vaultHeld) return 0n;
+  if (!o.held && o.heldCount >= o.mandate.maxVaults) return 0n;
+  const weightLimit = (o.nav * BigInt(o.mandate.maxWeightBps)) / BPS;
+  const byWeight = weightLimit > o.position ? weightLimit - o.position : 0n;
+  const floor = ceilDiv(o.nav * BigInt(o.mandate.bufferFloorBps), BPS);
+  const byCash = o.idle > floor ? o.idle - floor : 0n;
+  return byWeight < byCash ? byWeight : byCash;
+}
+
+export interface MandateDraft {
+  name: string;
+  symbol: string;
+  maxWeightBps: number;
+  bufferFloorBps: number;
+  maxVaults: number;
+  managementFeeBps: number;
+  performanceFeeBps: number;
+  fundingDays: number;
+  softCap: bigint;
+  hardCap: bigint;
+  feeRecipient: string;
+}
+
+/** The constructor's rules, in words, so the builder refuses what the chain would. */
+export function validateMandate(d: MandateDraft): string[] {
+  const e: string[] = [];
+  if (!d.name.trim()) e.push('Name the strategy.');
+  if (!d.symbol.trim()) e.push('Give the nbST a symbol.');
+  if (!/^0x[0-9a-fA-F]{40}$/.test(d.feeRecipient) || /^0x0{40}$/.test(d.feeRecipient)) e.push('Enter the fee recipient address.');
+  if (!(d.maxWeightBps > 0 && d.maxWeightBps <= 10_000)) e.push('Maximum weight per vault must be above 0% and at most 100%.');
+  if (!(d.bufferFloorBps >= 0 && d.bufferFloorBps <= 10_000)) e.push('Buffer floor must be between 0% and 100%.');
+  if (!(Number.isInteger(d.maxVaults) && d.maxVaults >= 1 && d.maxVaults <= MAX_HELD_VAULTS)) e.push(`Vaults held: from 1 to ${MAX_HELD_VAULTS}.`);
+  if (!(d.managementFeeBps >= 0 && d.managementFeeBps <= MAX_MANAGEMENT_FEE_BPS)) e.push('Management fee: at most 2% a year.');
+  if (!(d.performanceFeeBps >= 0 && d.performanceFeeBps <= MAX_PERFORMANCE_FEE_BPS)) e.push('Performance fee: at most 20%.');
+  if (!(Number.isInteger(d.fundingDays) && d.fundingDays >= 1)) e.push('Funding period: at least one day.');
+  if (d.softCap <= 0n) e.push('Set the soft cap.');
+  if (d.hardCap < d.softCap) e.push('The hard cap cannot be below the soft cap.');
+  if (d.maxWeightBps + d.bufferFloorBps > 10_000 * d.maxVaults) {
+    e.push('With a single vault, the maximum weight and the buffer floor together cannot exceed 100%.');
+  }
+  return e;
+}
+
+/** Smallest number of vaults a fully invested strategy needs under the mandate. */
+export function minimumVaults(maxWeightBps: number, bufferFloorBps: number): number {
+  if (maxWeightBps <= 0) return Infinity;
+  return Math.ceil((10_000 - bufferFloorBps) / maxWeightBps);
+}
+
+export interface Wiring {
+  whitelisted: boolean | null;
+  kycValid: boolean | null;
+  queueBound: boolean | null;
+}
+
+export interface ChecklistItem {
+  id: 'mandate' | 'kyc' | 'queue' | 'simulation';
+  label: string;
+  done: boolean | null;
+  owner: string;
+}
+
+/** What must be true before Publish: the mandate, the governance wiring, the simulation. */
+export function publicationChecklist(row: Pick<StrategyRow, 'mandate' | 'simulationAttested'>, w: Wiring): ChecklistItem[] {
+  return [
+    { id: 'mandate', label: 'Mandate recorded on-chain', done: row.mandate === null ? null : row.mandate.sheetHash !== ZERO_HASH, owner: 'Syndicate' },
+    {
+      id: 'kyc',
+      label: 'Strategy screened by the KYC operator',
+      done: w.whitelisted === null || w.kycValid === null ? null : w.whitelisted && w.kycValid,
+      owner: 'KYC operator',
+    },
+    { id: 'queue', label: 'Exit queue bound through the timelock', done: w.queueBound, owner: 'Safe, through the timelock' },
+    { id: 'simulation', label: 'Simulation attested', done: row.simulationAttested, owner: 'Wavenure' },
+  ];
+}
+
+export function canPublish(items: readonly ChecklistItem[], status: StrategyStatus): boolean {
+  return status === 'draft' && items.every((i) => i.done === true);
+}
+
+export interface CompareRow {
+  label: string;
+  values: string[];
+  /** the strategies differ on this row */
+  differs: boolean;
+  /** they differ in kind (tail risk, concentration, settlement), not just in degree */
+  kind: boolean;
+}
+
+const pct = (bps: number) => `${(bps / 100).toFixed(2)}%`;
+
+/** Side by side on what the mandates fix on-chain. */
+export function compareMandates(rows: readonly StrategyRow[]): CompareRow[] {
+  const ms = rows.map((r) => r.mandate);
+  const line = (label: string, f: (m: Mandate) => string, kind: boolean): CompareRow => {
+    const values = ms.map((m) => (m ? f(m) : 'Not read'));
+    const differs = new Set(values).size > 1;
+    return { label, values, differs, kind: kind && differs };
+  };
+  return [
+    line('Maximum weight per vault', (m) => pct(m.maxWeightBps), true),
+    line('Buffer floor', (m) => pct(m.bufferFloorBps), false),
+    line('Vaults held, at most', (m) => String(m.maxVaults), true),
+    line('Management fee', (m) => `${pct(m.managementFeeBps)} a year`, false),
+    line('Performance fee', (m) => pct(m.performanceFeeBps), false),
+  ];
+}
+
+export function groupStrategies(rows: readonly StrategyRow[]): { title: string; status: StrategyStatus; rows: StrategyRow[] }[] {
+  const order: StrategyStatus[] = ['live', 'funding', 'refunding', 'draft', 'unknown'];
+  const titles: Record<StrategyStatus, string> = {
+    live: 'Live, strategy published',
+    funding: 'In funding, soft cap not reached',
+    refunding: 'Closed, funding failed and refunding',
+    draft: 'Draft, not published',
+    unknown: 'Not read',
+  };
+  return order
+    .map((s) => ({ title: titles[s], status: s, rows: rows.filter((r) => r.status === s) }))
+    .filter((g) => g.rows.length > 0);
+}
