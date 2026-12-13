@@ -36,7 +36,7 @@ export const NEXTBLOCK_ADDRESSES = {
 
 /** Contracts deployed after the generation; a key is absent until its deploy. */
 export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<"strategyFactory", `0x${string}`>> = {
-  // None deployed yet.
+  strategyFactory: "0x2273e80b65b30f564b72A0cA44eA21A56f20e5bD",
 };
 
 export const NEXTBLOCK_ROLES = {

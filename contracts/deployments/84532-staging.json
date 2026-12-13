@@ -35,5 +35,6 @@
   "lendingFactory": "0x5F3aFB6214aF0C0abCdffD48cDbf5e1B305BFfF7",
   "lendingMarket": "0x28A844459Aa08f917E1595976b8F82A814c11cde",
   "protocolTimelock": "0xBb312b7c27828Bc0E89B9f34319680Bf99EA2c8e",
-  "safe": "0x0969B20f1d8a5628613f00fa6aDBE85e715fEf15"
+  "safe": "0x0969B20f1d8a5628613f00fa6aDBE85e715fEf15",
+  "strategyFactory": "0x2273e80b65b30f564b72A0cA44eA21A56f20e5bD"
 }

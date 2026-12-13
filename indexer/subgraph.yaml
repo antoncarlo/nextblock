@@ -430,6 +430,34 @@ dataSources:
           handler: handlePastPremiumPaid
       file: ./src/past-premium-pool.ts
 
+  - kind: ethereum
+    name: StrategyFactory
+    network: base-sepolia
+    source:
+      address: "0x2273e80b65b30f564b72A0cA44eA21A56f20e5bD"
+      abi: StrategyFactory
+      startBlock: 71390438
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Strategy
+        - ProtocolEvent
+      abis:
+        - name: StrategyFactory
+          file: ./abis/StrategyFactory.json
+        - name: StrategyVault
+          file: ./abis/StrategyVault.json
+      eventHandlers:
+        - event: StrategyCreated(indexed address,indexed address,indexed bytes32,string,string,(uint16,uint16,uint8,uint16,uint16,uint64,uint256,uint256,bytes32))
+          handler: handleStrategyCreated
+        - event: SimulationAttested(indexed address,indexed address,bytes32)
+          handler: handleSimulationAttested
+        - event: StrategyPublished(indexed address,bytes32)
+          handler: handleStrategyPublished
+      file: ./src/strategy-factory.ts
+
 templates:
   - kind: ethereum
     name: InsuranceVault
