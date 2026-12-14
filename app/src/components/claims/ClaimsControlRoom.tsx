@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, Fragment } from 'react';
+import { useReadContracts } from 'wagmi';
+import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import {
   useAllClaims,
   CLAIM_STATUS_LABEL,
@@ -35,6 +37,16 @@ export function ClaimsControlRoom() {
   // eslint-disable-next-line
   const nowSec = BigInt(Math.floor(Date.now() / 1000));
   const vaults = Array.from(new Set(claims.map((c) => c.vault)));
+  // The vault's own on-chain name; the short address stays when the read fails.
+  const names = useReadContracts({
+    allowFailure: true,
+    contracts: vaults.map((v) => ({ address: v as `0x${string}`, abi: INSURANCE_VAULT_ABI, functionName: 'name' as const })),
+    query: { enabled: vaults.length > 0, staleTime: 300_000 },
+  });
+  const vaultLabel = (v: string) => {
+    const r = names.data?.[vaults.indexOf(v as (typeof vaults)[number])];
+    return r?.status === 'success' && typeof r.result === 'string' && r.result.length > 0 ? r.result : shortAddr(v);
+  };
   const rows = filterClaims(claims, {
     status: statusFilter === 'all' ? undefined : statusFilter,
     vault: vaultFilter === 'all' ? undefined : (vaultFilter as `0x${string}`),
@@ -66,7 +78,7 @@ export function ClaimsControlRoom() {
             <option value="all">All vaults</option>
             {vaults.map((v) => (
               <option key={v} value={v}>
-                {shortAddr(v)}
+                {vaultLabel(v)}
               </option>
             ))}
           </select>
@@ -111,7 +123,7 @@ export function ClaimsControlRoom() {
                         className="cursor-pointer border-t border-gray-100 hover:bg-gray-50"
                       >
                         <td className="py-2 pr-3 font-medium text-gray-900">{id}</td>
-                        <td className="py-2 pr-3 text-gray-600">{shortAddr(c.vault)}</td>
+                        <td className="py-2 pr-3 text-gray-600" title={c.vault}>{vaultLabel(c.vault)}</td>
                         <td className="py-2 pr-3 text-gray-900">{formatUsdc(c.requestedAmount)} USDC</td>
                         <td className="py-2 pr-3">
                           <span
