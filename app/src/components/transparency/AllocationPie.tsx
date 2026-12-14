@@ -21,7 +21,7 @@ export function AllocationPie({
   const total = slices.reduce((acc, s) => acc + s.value, 0n);
 
   return (
-    <div className="p-5 glass">
+    <div className="min-w-0 p-5 glass">
       <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
       {subtitle && <p className="mt-0.5 text-xs text-gray-500">{subtitle}</p>}
 
@@ -30,7 +30,7 @@ export function AllocationPie({
       ) : (
         <div className="mt-4 flex flex-wrap items-center gap-6">
           <Donut slices={slices} />
-          <ul className="min-w-[190px] flex-1 space-y-2">
+          <ul className="min-w-0 basis-full space-y-2 sm:basis-[190px] sm:flex-1">
             {slices.map((s) => (
               <li key={s.label} className="flex items-center justify-between gap-3 text-xs">
                 <span className="flex min-w-0 items-center gap-2">

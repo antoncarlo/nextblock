@@ -71,12 +71,12 @@ export function VaultNavHistory({ vaults }: { vaults: VaultSnapshot[] }) {
             Published NAV attestations over time — the record of what the vault was worth.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 max-w-full items-center gap-2">
           {vaults.length > 1 && (
             <select
               value={vaultAddress}
               onChange={(e) => setSelected(e.target.value)}
-              className="rounded-lg border border-gray-200 px-2 py-1 text-xs"
+              className="min-w-0 max-w-[14rem] truncate rounded-lg border border-gray-200 px-2 py-1 text-xs"
             >
               {vaults.map((v) => (
                 <option key={v.address} value={v.address}>
