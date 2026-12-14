@@ -11,7 +11,7 @@
  * without KYC. Each refusal is HELD; anything that goes through is a FINDING.
  *
  *   node --experimental-strip-types src/bin/lending-run.ts --map <keys.map.json> --deployment <84532-sim.json> \
- *     (--fork <rpc> | --secret <.sim-keys.json>)
+ *     (--fork <rpc> | --secret <.sim-keys.json>) [--nav-only]
  */
 import { readFileSync } from 'node:fs';
 import { createPublicClient, createTestClient, createWalletClient, http, keccak256, maxUint256, parseAbi, toHex, type Abi, type Address } from 'viem';
@@ -116,7 +116,9 @@ async function main() {
   const oracle = await read<Address>(MARKET, A.market, 'oracle');
   const lltv = await read<bigint>(MARKET, A.market, 'lltvBps');
 
-  console.log('\nNAV');
+  // The oracle node publishes the NAV; the price per share is NAV over the supply at
+  // publication, so it is published once the vault has shares, and again after them.
+  const publishNav = async () => {
   const nav = await read<bigint>(VAULT, A.vault, 'totalAssets');
   const block = await pub.getBlockNumber();
   const publish = () => must(ORACLE_NODE, dep.navOracle, A.nav, 'publishNav', [VAULT, nav, 9_000, keccak256(toHex(`sim-nav:${VAULT}:${block}:totalAssets`))], `publish NAV ${fmt(nav)}`);
@@ -130,6 +132,14 @@ async function main() {
     else throw e;
     await publish();
   }
+  };
+
+  if (process.argv.includes('--nav-only')) {
+    // The keeper's frequent run: keep the collateral priced (the NAV goes stale after a day).
+    console.log('\nNAV');
+    await publishNav();
+    return;
+  }
 
   console.log('\nNormal use');
   for (const a of [LENDER, BORROWER, ATTACKER]) await kyc(a);
@@ -139,6 +149,8 @@ async function main() {
   await fund(BORROWER, 200_000n * D);
   await allow(BORROWER, dep.usdc, VAULT);
   await must(BORROWER, VAULT, A.vault, 'deposit', [200_000n * D, BORROWER], 'borrower buys 200,000 of vault shares');
+  console.log('\nNAV');
+  await publishNav();
   const shares = await read<bigint>(VAULT, A.vault, 'balanceOf', [BORROWER]);
   await allow(BORROWER, VAULT, MARKET);
   await must(BORROWER, MARKET, A.market, 'depositCollateral', [shares], 'borrower posts all shares as collateral');
@@ -146,7 +158,11 @@ async function main() {
   const maxBorrow = (value * lltv) / 10_000n;
   console.log(`  collateral valued ${fmt(value)}, can borrow up to ${fmt(maxBorrow)}`);
   await must(BORROWER, MARKET, A.market, 'borrow', [maxBorrow / 2n, BORROWER], `borrows ${fmt(maxBorrow / 2n)} (half the limit)`);
-  await mustRefuse(BORROWER, MARKET, A.market, 'borrow', [maxBorrow, BORROWER], 'borrow past the LTV limit');
+  // Past the limit on everything the borrower has posted, net of what it already owes.
+  const posted = await read<bigint>(MARKET, A.market, 'collateralOf', [BORROWER]);
+  const owed = await read<bigint>(MARKET, A.market, 'borrowAssetsOf', [BORROWER]);
+  const room = (((await read<bigint>(oracle, A.oracle, 'priceCollateralUSDC', [posted])) * lltv) / 10_000n) - owed;
+  await mustRefuse(BORROWER, MARKET, A.market, 'borrow', [room + 1_000n * D, BORROWER], `borrow 1,000 past the LTV limit (room ${fmt(room)})`);
   await mustRefuse(BORROWER, MARKET, A.market, 'withdrawCollateral', [(shares * 9n) / 10n, BORROWER], 'take 90% of the collateral out of an open loan');
   await allow(BORROWER, dep.usdc, MARKET);
   await must(BORROWER, MARKET, A.market, 'repay', [maxBorrow / 4n], `repays ${fmt(maxBorrow / 4n)}`);

@@ -162,7 +162,7 @@ async function main() {
     if (!s.pid) {
       const structure = b.kind === 'parametric' ? 3 : b.kind === 'excess of loss' ? 1 : 0;
       const { receipt } = await send(cedant, dep.portfolioRegistry, A.portfolios, 'submitPortfolio', [[
-        b.name, 'ipfs://portafogli-test/prezzi.json', keccak256(toHex(JSON.stringify(b))), LINE[b.id.slice(0, 3)] ?? 'Other', b.id.startsWith('V04') ? 'IT' : 'US',
+        b.name, 'sim:test-portfolios/prices.json', keccak256(toHex(JSON.stringify(b))), LINE[b.id.slice(0, 3)] ?? 'Other', b.id.startsWith('V04') ? 'IT' : 'US',
         structure, coverage, premium, now, now + YEAR,
       ]], `book ${b.id} submitted`);
       s.pid = parseEventLogs({ abi: A.portfolios, eventName: 'PortfolioSubmitted', logs: receipt.logs })[0]!.args.portfolioId.toString();

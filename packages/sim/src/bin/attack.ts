@@ -81,13 +81,28 @@ async function refused(from: Address, address: Address, abi: Abi, fn: string, ar
 }
 
 const shareTokens: Address[] = [...Object.values(seed.books).map((b) => b.vault), ...Object.values(seed.strategies)];
-async function wealth(a: Address): Promise<bigint> {
-  let w = (await pub.readContract({ address: dep.usdc, abi: A.usdc, functionName: 'balanceOf', args: [a] })) as bigint;
-  for (const t of shareTokens) {
-    const s = (await pub.readContract({ address: t, abi: A.vault, functionName: 'balanceOf', args: [a] })) as bigint;
-    if (s > 0n) w += (await pub.readContract({ address: t, abi: A.vault, functionName: 'convertToAssets', args: [s] })) as bigint;
+/** Cash and the share balance of every token, so a run measures only what it changed. */
+async function holdings(a: Address): Promise<{ usdc: bigint; shares: bigint[] }> {
+  const usdc = (await pub.readContract({ address: dep.usdc, abi: A.usdc, functionName: 'balanceOf', args: [a] })) as bigint;
+  const shares: bigint[] = [];
+  for (const t of shareTokens) shares.push((await pub.readContract({ address: t, abi: A.vault, functionName: 'balanceOf', args: [a] })) as bigint);
+  return { usdc, shares };
+}
+/**
+ * What the attack earned: the cash it gained plus the shares it gained, valued at the
+ * end. Shares it already held are left out, so the premium they earn while the attack
+ * runs (legitimate yield) is not counted as a gain.
+ */
+async function gainSince(a: Address, before: { usdc: bigint; shares: bigint[] }): Promise<bigint> {
+  const after = await holdings(a);
+  let g = after.usdc - before.usdc;
+  for (let i = 0; i < shareTokens.length; i++) {
+    const d = after.shares[i]! - before.shares[i]!;
+    if (d === 0n) continue;
+    const v = (await pub.readContract({ address: shareTokens[i]!, abi: A.vault, functionName: 'convertToAssets', args: [d > 0n ? d : -d] })) as bigint;
+    g += d > 0n ? v : -v;
   }
-  return w;
+  return g;
 }
 async function fund(a: Address, amount: bigint) {
   const b = (await pub.readContract({ address: dep.usdc, abi: A.usdc, functionName: 'balanceOf', args: [a] })) as bigint;
@@ -107,7 +122,7 @@ const fmt = (x: bigint) => (Number(x) / 1e6).toLocaleString('en-US', { maximumFr
 interface Outcome { attack: string; verdict: 'HELD' | 'FINDING'; detail: string }
 const results: Outcome[] = [];
 async function attack(name: string, run: () => Promise<string>, measured = true) {
-  const before = measured ? await wealth(ATTACKER) : 0n;
+  const before = measured ? await holdings(ATTACKER) : null;
   let detail: string;
   let verdict: Outcome['verdict'] = 'HELD';
   try {
@@ -116,10 +131,13 @@ async function attack(name: string, run: () => Promise<string>, measured = true)
   } catch (e) {
     detail = `stopped: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`;
   }
-  if (measured) {
-    const after = await wealth(ATTACKER);
-    const gain = after - before;
-    if (gain > 10_000n) verdict = 'FINDING'; // more than a cent
+  if (before) {
+    const gain = await gainSince(ATTACKER, before);
+    // A dollar, not a cent: a million held for the few blocks an attack takes earns its
+    // share of the premium already accruing (about 0.02 at 6% a year), which is yield,
+    // not an exploit. A sandwich that captured the premium it brackets would show
+    // thousands.
+    if (gain > 1_000_000n) verdict = 'FINDING';
     detail += ` · attacker ${gain >= 0n ? '+' : ''}${fmt(gain)} test dollars`;
   }
   results.push({ attack: name, verdict, detail });
