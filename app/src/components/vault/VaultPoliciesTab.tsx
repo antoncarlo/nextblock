@@ -85,7 +85,9 @@ export function VaultPoliciesTab({ vault }: { vault: `0x${string}` }) {
           <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
             {book.isLoading || book.isUnavailable
               ? 'Portfolios covered'
-              : `${inForce.length === 1 ? '1 portfolio' : `${inForce.length} portfolios`} in force · ${formatUSDCCompact(limit)} of lines`}
+              : inForce.length === 0
+                ? 'No portfolio in force'
+                : `${inForce.length === 1 ? '1 portfolio' : `${inForce.length} portfolios`} in force · ${formatUSDCCompact(limit)} of lines`}
           </h2>
         </div>
         <OriginChip origin="ON-CHAIN" />
