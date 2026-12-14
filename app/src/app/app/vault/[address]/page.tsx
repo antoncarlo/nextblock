@@ -4,6 +4,8 @@ import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs
 import { OriginChip } from "@/components/ui/OriginChip";
 import { PerformanceTab } from "@/components/vault/PerformanceTab";
 import { AllocationTab } from "@/components/vault/AllocationTab";
+import { VaultPoliciesTab } from "@/components/vault/VaultPoliciesTab";
+import { VaultActivityTab } from "@/components/vault/VaultActivityTab";
 import Link from "next/link";
 import { useAccount, useChainId } from "wagmi";
 import {
@@ -49,7 +51,9 @@ const VAULT_TABS: PageTab[] = [
   { id: "overview", label: "Overview" },
   { id: "performance", label: "Performance" },
   { id: "allocation", label: "Allocation" },
+  { id: "policies", label: "Policies" },
   { id: "risk", label: "Risk" },
+  { id: "activity", label: "Activity" },
   { id: "position", label: "Your position" },
 ];
 
@@ -247,6 +251,10 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
           <PerformanceTab vault={vaultAddress} />
         ) : tab === "allocation" ? (
           <AllocationTab vault={vaultAddress} name={name} />
+        ) : tab === "policies" ? (
+          <VaultPoliciesTab vault={vaultAddress} />
+        ) : tab === "activity" ? (
+          <VaultActivityTab vault={vaultAddress} />
         ) : tab === "position" ? (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">

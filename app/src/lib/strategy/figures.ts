@@ -307,6 +307,70 @@ export function compareMandates(rows: readonly StrategyRow[]): CompareRow[] {
   ];
 }
 
+/** Which strategies a state filter keeps; 'all' keeps every one. */
+export type StrategyFilter = StrategyStatus | 'all';
+
+/** Rows kept by a state filter. */
+export function filterStrategies(rows: readonly StrategyRow[], filter: StrategyFilter): StrategyRow[] {
+  return filter === 'all' ? [...rows] : rows.filter((r) => r.status === filter);
+}
+
+/** How many strategies are in each state, for the filter chips. */
+export function countByStatus(rows: readonly StrategyRow[]): Record<StrategyFilter, number> {
+  const out: Record<StrategyFilter, number> = { all: rows.length, draft: 0, funding: 0, live: 0, refunding: 0, unknown: 0 };
+  for (const r of rows) out[r.status] += 1;
+  return out;
+}
+
+/** S-2 chip: what the mandate and the vault say about adding this vault now. */
+export type PipelineFit = 'fits' | 'review' | 'blocked';
+
+export interface PipelineFitInput {
+  status: StrategyStatus;
+  nav: bigint;
+  idle: bigint;
+  mandate: Mandate;
+  /** value of the strategy's position in the vault, 0 when none */
+  position: bigint;
+  /** the strategy already holds the vault */
+  held: boolean;
+  heldCount: number;
+  /** the vault is paused or has a claim undecided */
+  vaultHeld: boolean;
+  /** what the vault still accepts from the strategy (maxDeposit) */
+  open: bigint;
+}
+
+export interface PipelineFitResult {
+  fit: PipelineFit;
+  reason: string;
+  /** largest Increase the contract accepts now, also bounded by what the vault takes */
+  max: bigint;
+}
+
+/**
+ * The chip of a pipeline row, from the same checks StrategyVault.allocate runs and from what
+ * the vault accepts. Blocked: nothing the syndicate does now opens it (the vault is paused or
+ * has a claim undecided, takes no deposit from the strategy, or the mandate holds its maximum
+ * number of vaults). Review: the vault is acceptable, but no Increase goes through now (the
+ * strategy is not live, the position is at the weight cap, or the cash is at the floor).
+ * Fits: an Increase goes through now, up to max. No model figure enters the chip.
+ */
+export function pipelineFit(i: PipelineFitInput): PipelineFitResult {
+  if (i.vaultHeld) return { fit: 'blocked', reason: 'The vault is paused or has a claim awaiting a decision.', max: 0n };
+  if (i.open === 0n) return { fit: 'blocked', reason: 'The vault takes no deposit from this strategy now.', max: 0n };
+  if (!i.held && i.heldCount >= i.mandate.maxVaults) {
+    return { fit: 'blocked', reason: 'The mandate already holds its maximum number of vaults.', max: 0n };
+  }
+  if (i.status !== 'live') return { fit: 'review', reason: 'Orders open when the strategy is live.', max: 0n };
+  const weightLimit = (i.nav * BigInt(i.mandate.maxWeightBps)) / BPS;
+  if (i.position >= weightLimit) return { fit: 'review', reason: 'The position is at the maximum weight per vault.', max: 0n };
+  const max = maxIncrease({ ...i, isVault: true });
+  if (max === 0n) return { fit: 'review', reason: 'The cash is at the buffer floor: new subscriptions or a Reduce free it.', max: 0n };
+  const bounded = max < i.open ? max : i.open;
+  return { fit: 'fits', reason: 'An Increase goes through now within the mandate.', max: bounded };
+}
+
 export function groupStrategies(rows: readonly StrategyRow[]): { title: string; status: StrategyStatus; rows: StrategyRow[] }[] {
   const order: StrategyStatus[] = ['live', 'funding', 'refunding', 'draft', 'unknown'];
   const titles: Record<StrategyStatus, string> = {
