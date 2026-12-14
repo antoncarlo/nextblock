@@ -1,0 +1,88 @@
+# The live simulation generation, kept running from here so it does not depend on any one
+# computer being on. Every six hours: the vault NAV is republished (the lending market stops
+# pricing collateral after a day) and every claim is advanced. In the first run of each UTC
+# day the lending desk and the bad actor go again.
+#
+# The keys are test keys of the simulation (chainAllowlist 84532 and 31337 in the key map):
+# they exist only in the secrets SIM_KEYS_MAP and SIM_KEYS_SECRET and in a temporary folder
+# during the run. Every private key is masked in the log before anything runs.
+name: sim-keeper
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  push:
+    branches: [feat/sim-keeper-actions]
+  workflow_dispatch:
+    inputs:
+      daily:
+        description: "Run the daily part too (lending desk and bad actor)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: sim-keeper
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  keeper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (lockfile)
+        run: npm ci
+
+      - name: Write the simulation keys to a temporary folder
+        env:
+          SIM_KEYS_MAP: ${{ secrets.SIM_KEYS_MAP }}
+          SIM_KEYS_SECRET: ${{ secrets.SIM_KEYS_SECRET }}
+        run: |
+          if [ -z "$SIM_KEYS_MAP" ] || [ -z "$SIM_KEYS_SECRET" ]; then
+            echo "The secrets SIM_KEYS_MAP and SIM_KEYS_SECRET are not set: nothing to run." >&2
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$RUNNER_TEMP/simkeys"
+          printf '%s' "$SIM_KEYS_MAP" > "$RUNNER_TEMP/simkeys/keys.map.json"
+          printf '%s' "$SIM_KEYS_SECRET" > "$RUNNER_TEMP/simkeys/.sim-keys.json"
+          # Mask every 32-byte hex value of the secret file, so no key can reach the public log.
+          node -e '
+            const t = require("fs").readFileSync(process.argv[1], "utf8");
+            for (const k of new Set(t.match(/(0x)?[0-9a-fA-F]{64}/g) ?? [])) {
+              console.log("::add-mask::" + k);
+              if (!k.startsWith("0x")) console.log("::add-mask::0x" + k);
+            }
+          ' "$RUNNER_TEMP/simkeys/.sim-keys.json"
+
+      - name: Run the keeper
+        env:
+          SIM_LOG_DIR: ${{ runner.temp }}/simlogs
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            export SIM_DAILY=${{ inputs.daily && '1' || '0' }}
+          elif [ "$(date -u +%H)" -lt 6 ]; then
+            export SIM_DAILY=1
+          else
+            export SIM_DAILY=0
+          fi
+          bash packages/sim/scripts/keeper.sh "$RUNNER_TEMP/simkeys"
+
+      - name: Show the log
+        if: always()
+        run: cat "$RUNNER_TEMP"/simlogs/keeper-*.log 2>/dev/null | grep -v "ExperimentalWarning\|trace-warnings" || echo "no log"
+
+      - name: Remove the keys
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/simkeys"

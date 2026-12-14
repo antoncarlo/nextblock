@@ -1,0 +1,14 @@
+{
+  "V07B-cancellations-2020": {
+    "claimId": "0"
+  },
+  "V06B-baltimore-2024": {
+    "claimId": "1"
+  },
+  "V03-surety-default-2016": {
+    "claimId": "2"
+  },
+  "V04C-italy-2023-not-triggered": {
+    "claimId": "3"
+  }
+}
