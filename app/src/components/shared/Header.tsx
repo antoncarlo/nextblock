@@ -74,6 +74,8 @@ export function Header() {
   const isGuideActive = (pathname?.startsWith('/app/start') || pathname?.startsWith('/app/contact')) ?? false;
   const isSyndicatesActive = pathname === '/app/syndicates';
   const isDashboardActive = pathname?.startsWith('/app/syndicates/dashboard') ?? false;
+  // The strategy desk (S-1..S-4): /app/syndicate, not the directory at /app/syndicates.
+  const isSyndicateDeskActive = (pathname === '/app/syndicate' || pathname?.startsWith('/app/syndicate/')) ?? false;
   const isMyCompanyActive = pathname?.startsWith('/app/my-company') ?? false;
   const isApplyActive = pathname?.startsWith('/app/apply') ?? false;
   const isAdminActive = pathname?.startsWith('/app/admin') ?? false;
@@ -307,6 +309,17 @@ export function Header() {
                 </>
               )}
             </div>
+          )}
+
+          {/* Syndicate strategy desk — for Syndicate and Admin */}
+          {showSyndicateDashboard && (
+            <Link
+              href="/app/syndicate"
+              style={navLinkStyle(isSyndicateDeskActive)}
+              className="hover:bg-black/5"
+            >
+              Syndicate
+            </Link>
           )}
 
           {/* My Dashboard — solo per Syndicate e Admin */}

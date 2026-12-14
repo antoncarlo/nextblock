@@ -9,6 +9,7 @@ import { useOfferingTerms } from "@/hooks/useOfferingTerms";
 import { MarketTable } from "@/components/market/MarketTable";
 import { MarketFilters, MarketSegmented, MARKET_VIEWS } from "@/components/market/MarketControls";
 import { MarketCards } from "@/components/market/MarketCards";
+import { useStrategies } from "@/hooks/useStrategies";
 import { StrategyCatalogue } from "@/components/strategy/StrategyCatalogue";
 import { OriginChip } from "@/components/ui/OriginChip";
 import { useSelectedTab } from "@/components/ui/PageTabs";
@@ -168,13 +169,16 @@ function InvestorView() {
   const { rows, isLoading: rowsLoading } = useMarketVaults(vaults);
   const { count: whitelisted } = useWhitelistedCount();
   const totals = marketTotals(rows);
+  const strategies = useStrategies();
+  const strategiesLive = strategies.rows.filter((r) => r.status === "live").length;
+  const strategiesFunding = strategies.rows.filter((r) => r.status === "funding").length;
 
   // Hero figures come from the vault reads; none is shown before they land.
   // A total over fewer vaults than exist says so: it is not the market's figure.
   const tvlNote = totals.read < totals.total ? ` (${totals.read} of ${totals.total} vaults read)` : "";
   const capNote = totals.capUnread > 0 ? ` (${totals.capUnread} not read)` : "";
   const heroStats = [
-    ...(totals.tvl !== null
+    ...(totals.tvl !== null && !rowsLoading
       ? [
           { label: "Vaults live", value: `${totals.live} of ${totals.total}` },
           { label: "Vault TVL" + tvlNote, value: formatUSDCCompact(totals.tvl) },
@@ -185,6 +189,9 @@ function InvestorView() {
               : totals.uncapped > 0 ? "No cap set" : "—",
           },
         ]
+      : []),
+    ...(strategies.deployed && !strategies.isLoading && strategies.rows.length > 0
+      ? [{ label: "Strategies live", value: strategiesFunding ? `${strategiesLive} + ${strategiesFunding} in funding` : String(strategiesLive) }]
       : []),
     ...(whitelisted !== null ? [{ label: "Whitelisted LPs", value: whitelistedLabel(whitelisted, WHITELISTED_CAP) }] : []),
   ];

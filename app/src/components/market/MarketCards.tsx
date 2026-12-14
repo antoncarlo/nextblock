@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
+import { useStrategies } from '@/hooks/useStrategies';
 
 const CARDS = [
   {
@@ -15,11 +16,11 @@ const CARDS = [
   },
   {
     title: 'Strategy',
-    tag: 'Being prepared',
-    sub: 'Curated by a syndicate · you will hold nbST',
+    tag: 'Syndicate',
+    sub: 'Curated by a syndicate · you hold nbST',
     what: 'A basket of vaults',
     paid: 'Its buffer, then its vaults',
-    body: 'A mandate over the vault universe, with weights and limits fixed when it is published. Exits draw on the strategy buffer first, then on its vaults in the declared order. No strategy is live yet.',
+    body: 'A mandate over the vault universe, with weights and limits fixed when it is published. Exits draw on the strategy buffer first, then on its vaults in the declared order.',
     cta: { label: 'About strategies', href: '/app?view=strategies' },
   },
   {
@@ -28,13 +29,18 @@ const CARDS = [
     sub: 'Strategies invest in vaults',
     what: 'One exposure, two routes',
     paid: 'Each by its own buffer',
-    body: 'A vault you hold directly and through a strategy is one exposure: your Portfolio will read both in look-through. Fees stack, the vault fee and the strategy fee. The figures appear here once the first strategy holds a vault.',
+    body: 'A vault you hold directly and through a strategy is one exposure: your Portfolio reads both. Fees stack, the vault fee and the strategy fee. Each strategy page lists the vaults it holds and their weights.',
     cta: { label: 'Your portfolio', href: '/app/portfolio' },
   },
 ] as const;
 
 /** "How to read this market": what each product is and who pays its exits. */
 export function MarketCards() {
+  const { rows } = useStrategies();
+  const live = rows.filter((r) => r.status === 'live').length;
+  const funding = rows.filter((r) => r.status === 'funding').length;
+  // The strategy card says how many are open, read from the chain; nothing before the read.
+  const strategyNote = rows.length === 0 ? null : `${live} live${funding ? `, ${funding} in funding` : ''}`;
   return (
     <section data-track-section="market_explainer">
       <p className="section-label" style={{ marginBottom: 4 }}>How to read this market</p>
@@ -52,7 +58,10 @@ export function MarketCards() {
                 {c.tag}
               </span>
             </div>
-            <p className="text-xs text-gray-500">{c.sub}</p>
+            <p className="text-xs text-gray-500">
+              {c.sub}
+              {c.title === 'Strategy' && strategyNote ? ` · ${strategyNote}` : ''}
+            </p>
             <dl className="mt-4 grid grid-cols-2 gap-3">
               <div>
                 <dt className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">What it is</dt>
