@@ -13,6 +13,7 @@ import {
   freeBufferShare,
   filterOptions,
   filterMarket,
+  heldByCount,
   groupByStatus,
   whitelistedLabel,
   decodeMarketRow,
@@ -199,6 +200,21 @@ assert.equal(whitelistedLabel(1000, 1000), '1000+');
   const noAcc = decodeMarketRow({ ...base, accounting: null });
   assert.equal(noAcc.cap, null);
   assert.equal(noAcc.freeBuffer, null);
+}
+
+// Search, sort and "held by".
+{
+  const mk = (name: string, address: string, tvl: bigint | null, freeBuffer: bigint | null) =>
+    ({ address, name, status: 'live', tvl, entry: null, cap: null, freeBuffer, bufferBps: null, lines: [], jurisdictions: [], portfolios: 0, manager: null, dedicatedCedant: null }) as MarketRow;
+  const rs = [mk('Beta', '0xb', 5n, 9n), mk('Alpha', '0xa', null, 1n), mk('Gamma', '0xc', 7n, null)];
+  assert.deepEqual(filterMarket(rs, {}).map((r) => r.name), ['Gamma', 'Beta', 'Alpha'], 'TVL first, unread last');
+  assert.deepEqual(filterMarket(rs, { sort: 'name' }).map((r) => r.name), ['Alpha', 'Beta', 'Gamma']);
+  assert.deepEqual(filterMarket(rs, { sort: 'buffer' }).map((r) => r.name), ['Beta', 'Alpha', 'Gamma']);
+  assert.deepEqual(filterMarket(rs, { q: 'alp' }).map((r) => r.name), ['Alpha']);
+  assert.deepEqual(filterMarket(rs, { q: '0XC' }).map((r) => r.name), ['Gamma'], 'address search ignores case');
+  const hb = heldByCount([{ heldVaults: ['0xA', '0xb'] }, { heldVaults: ['0xa'] }, { heldVaults: null }]);
+  assert.equal(hb.get('0xa'), 2);
+  assert.equal(hb.get('0xb'), 1);
 }
 
 console.log('market-figures smoke: ok');

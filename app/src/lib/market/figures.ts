@@ -178,19 +178,48 @@ export function filterOptions(rows: readonly MarketRow[]): { lines: string[]; ju
   };
 }
 
+export type MarketSort = 'tvl' | 'buffer' | 'name';
+
 export interface MarketFilter {
   line?: string;
   jurisdiction?: string;
   status?: MarketStatus;
+  /** Free text over the vault name, its address and its syndicate's address. */
+  q?: string;
+  sort?: MarketSort;
 }
 
 export function filterMarket(rows: readonly MarketRow[], f: MarketFilter): MarketRow[] {
-  return rows.filter(
+  const q = f.q?.trim().toLowerCase() ?? '';
+  const kept = rows.filter(
     (r) =>
       (!f.line || (r.lines ?? []).includes(f.line)) &&
       (!f.jurisdiction || (r.jurisdictions ?? []).includes(f.jurisdiction)) &&
-      (!f.status || r.status === f.status),
+      (!f.status || r.status === f.status) &&
+      (!q || r.name.toLowerCase().includes(q) || r.address.toLowerCase().includes(q) || (r.manager ?? '').toLowerCase().includes(q)),
   );
+  return sortMarket(kept, f.sort ?? 'tvl');
+}
+
+/** Largest first for amounts, alphabetical for names; an unread figure goes last. */
+export function sortMarket(rows: readonly MarketRow[], sort: MarketSort): MarketRow[] {
+  const key = (r: MarketRow): bigint | null => (sort === 'tvl' ? r.tvl : r.freeBuffer);
+  return [...rows].sort((a, b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    const x = key(a);
+    const y = key(b);
+    if (x === null && y === null) return 0;
+    if (x === null) return 1;
+    if (y === null) return -1;
+    return x === y ? 0 : x > y ? -1 : 1;
+  });
+}
+
+/** How many strategies hold each vault, keyed by lowercase vault address. */
+export function heldByCount(strategies: readonly { heldVaults: readonly string[] | null }[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const s of strategies) for (const v of s.heldVaults ?? []) m.set(v.toLowerCase(), (m.get(v.toLowerCase()) ?? 0) + 1);
+  return m;
 }
 
 export function groupByStatus(rows: readonly MarketRow[]): { status: MarketStatus; rows: MarketRow[] }[] {
