@@ -25,12 +25,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-export const DEPLOYMENT_JSON = join(
-  REPO_ROOT,
-  "contracts",
-  "deployments",
-  "84532-staging.json",
-);
+// Which generation the app reads: the record named in contracts/deployments/ACTIVE
+// (one line, e.g. "84532-sim.json"), or the staging generation when the file is
+// absent. Switching the site between generations is a one-line change.
+const DEPLOYMENTS_DIR = join(REPO_ROOT, "contracts", "deployments");
+const ACTIVE_FILE = join(DEPLOYMENTS_DIR, "ACTIVE");
+export const ACTIVE_RECORD = existsSync(ACTIVE_FILE)
+  ? readFileSync(ACTIVE_FILE, "utf8").trim()
+  : "84532-staging.json";
+export const DEPLOYMENT_JSON = join(DEPLOYMENTS_DIR, ACTIVE_RECORD);
 
 export const OUTPUT_FILE = join(
   REPO_ROOT,
@@ -93,7 +96,7 @@ const ROLE_KEYS = [
 
 // Contracts deployed after the generation, written into the record by their own
 // deploy script. OPTIONAL: exported when present, format-validated when present.
-export const OPTIONAL_CONTRACT_KEYS = ["strategyFactory"];
+export const OPTIONAL_CONTRACT_KEYS = ["lendingMarket", "redemptionQueue", "strategyFactory"];
 
 const METADATA_KEYS = ["chainId", "schemaVersion", "timestamp", "lensVersion"];
 
@@ -138,6 +141,9 @@ export function loadDeployment() {
 
   const problems = [];
   for (const key of CONTRACT_KEYS) {
+    // A generation without governance migration (the simulation one) has no
+    // timelock and no Safe: those two are then exported as the zero address.
+    if (HAND_RECORDED_KEYS.includes(key) && !(key in data)) continue;
     const value = data[key];
     if (typeof value !== "string" || !ADDRESS_RE.test(value)) {
       problems.push(`missing or malformed contract address: ${key}`);
@@ -188,7 +194,7 @@ export function renderAddressBook(data) {
 
   const addressEntries = CONTRACT_KEYS.slice()
     .sort()
-    .map((key) => `  ${key}: "${data[key]}",`)
+    .map((key) => `  ${key}: "${data[key] ?? ZERO_ADDRESS}",`)
     .join("\n");
 
   const presentOptional = OPTIONAL_CONTRACT_KEYS.filter((key) => key in data).sort();
@@ -204,7 +210,7 @@ export function renderAddressBook(data) {
       : "  // No role addresses present in the deployment record.";
 
   return `// Generated file. Do not edit manually.
-// Source of truth: contracts/deployments/84532-staging.json
+// Source of truth: contracts/deployments/${ACTIVE_RECORD}
 // Regenerate with: npm run codegen:addressbook (repository root)
 // Drift is rejected in CI by: npm run check:addressbook
 // Addresses are emitted verbatim from the deployment record, preserving the
@@ -215,6 +221,9 @@ export const NEXTBLOCK_CHAIN_ID = ${data.chainId} as const;
 export const NEXTBLOCK_NETWORK_NAME = "${networkName}" as const;
 
 export const NEXTBLOCK_SCHEMA_VERSION = ${data.schemaVersion} as const;
+
+/** The deployment record the app reads, e.g. "84532-sim" or "84532-staging". */
+export const NEXTBLOCK_DEPLOYMENT: string = "${ACTIVE_RECORD.replace(/\.json$/, "")}";
 
 export const NEXTBLOCK_DEPLOYMENT_TIMESTAMP = ${data.timestamp} as const;
 

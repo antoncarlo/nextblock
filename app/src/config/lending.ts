@@ -6,12 +6,20 @@
 // until a market address is provided through `NEXT_PUBLIC_LENDING_MARKET_ADDRESS`
 // the UI renders an explicit "not yet deployed" state.
 
+import { NEXTBLOCK_DEPLOYMENT, NEXTBLOCK_OPTIONAL_ADDRESSES } from './generated/addressBook';
+
 export const LENDING_CHAIN_ID = 84_532 as const;
 
 const ZERO = '0x0000000000000000000000000000000000000000';
 
-/** Optional market address from env; `undefined` when not yet deployed/configured. */
+/**
+ * The market of the generation the app reads: from the deployment record when it names
+ * one, otherwise (staging only) from env. A market of another generation takes another
+ * vault's shares as collateral and is never shown here.
+ */
 export function getLendingMarketAddress(): `0x${string}` | undefined {
+  if (NEXTBLOCK_OPTIONAL_ADDRESSES.lendingMarket) return NEXTBLOCK_OPTIONAL_ADDRESSES.lendingMarket;
+  if (NEXTBLOCK_DEPLOYMENT !== '84532-staging') return undefined;
   const raw = process.env.NEXT_PUBLIC_LENDING_MARKET_ADDRESS;
   if (!raw || !/^0x[0-9a-fA-F]{40}$/.test(raw) || raw.toLowerCase() === ZERO) {
     return undefined;

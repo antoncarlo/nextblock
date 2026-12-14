@@ -6,12 +6,20 @@
 // `NEXT_PUBLIC_REDEMPTION_QUEUE_ADDRESS` the UI renders a "not yet deployed"
 // state. The bound vault is read FROM the queue (`vault()`), never assumed.
 
+import { NEXTBLOCK_DEPLOYMENT, NEXTBLOCK_OPTIONAL_ADDRESSES } from './generated/addressBook';
+
 export const REDEMPTION_CHAIN_ID = 84_532 as const;
 
 const ZERO = '0x0000000000000000000000000000000000000000';
 
-/** Optional queue address from env; `undefined` when not yet deployed/configured. */
+/**
+ * The queue of the generation the app reads: from the deployment record when it names
+ * one, otherwise (staging only) from env. A queue address set in env for another
+ * generation is never applied to this one.
+ */
 export function getRedemptionQueueAddress(): `0x${string}` | undefined {
+  if (NEXTBLOCK_OPTIONAL_ADDRESSES.redemptionQueue) return NEXTBLOCK_OPTIONAL_ADDRESSES.redemptionQueue;
+  if (NEXTBLOCK_DEPLOYMENT !== '84532-staging') return undefined;
   const raw = process.env.NEXT_PUBLIC_REDEMPTION_QUEUE_ADDRESS;
   if (!raw || !/^0x[0-9a-fA-F]{40}$/.test(raw) || raw.toLowerCase() === ZERO) {
     return undefined;

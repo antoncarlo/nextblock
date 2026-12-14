@@ -75,14 +75,18 @@ function signer(address: Address) {
   return createWalletClient({ account: privateKeyToAccount(k), chain: baseSepolia, transport: http(rpc) });
 }
 
-/** One write, simulated first (so a refusal says why), with a 30% gas margin, and its receipt checked. */
+/**
+ * One write, simulated first (so a refusal says why), with a 100% gas margin, and its
+ * receipt checked. 30% was not enough for a premium paid after inception (finding
+ * SIM-02: 620,995 used against a 624,087 limit, the estimate taken one block earlier).
+ */
 async function send(from: Address, address: Address, abi: Abi, functionName: string, args: readonly unknown[], label: string) {
   let gas: bigint;
   let result: unknown;
   try {
     const sim = await pub.simulateContract({ account: from, address, abi, functionName, args } as never);
     result = (sim as { result: unknown }).result;
-    gas = ((await pub.estimateContractGas({ account: from, address, abi, functionName, args } as never)) * 13n) / 10n;
+    gas = (await pub.estimateContractGas({ account: from, address, abi, functionName, args } as never)) * 2n;
   } catch (e) {
     throw new Error(`${label}: refused before sending: ${decodeRevert(e)}`);
   }

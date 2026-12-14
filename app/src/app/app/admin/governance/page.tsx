@@ -155,6 +155,18 @@ function GovernanceConsole() {
     );
   };
 
+  // The simulation generation has no timelock and no Safe: its owner acts directly.
+  if (/^0x0{40}$/i.test(NEXTBLOCK_ADDRESSES.protocolTimelock)) {
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8', padding: '40px 32px' }}>
+        <div className="mx-auto glass-note glass-note-info p-5 text-sm" style={{ maxWidth: 720 }}>
+          This generation of the protocol has no timelock and no Safe: governance actions are signed directly by its owner.
+          The Safe and timelock console applies to the generation that migrated its governance.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8', padding: '40px 32px' }}>
       <div className="mx-auto" style={{ maxWidth: 720 }}>
