@@ -13,7 +13,7 @@ import { useStrategies } from "@/hooks/useStrategies";
 import { StrategyCatalogue } from "@/components/strategy/StrategyCatalogue";
 import { OriginChip } from "@/components/ui/OriginChip";
 import { useSelectedTab } from "@/components/ui/PageTabs";
-import { filterMarket, filterOptions, marketTotals, whitelistedLabel, type MarketFilter } from "@/lib/market/figures";
+import { filterMarket, filterOptions, heldByCount, marketTotals, whitelistedLabel, type MarketFilter } from "@/lib/market/figures";
 import { formatUSDCCompact } from "@/lib/formatting";
 import { useWalletRole, useActiveRole } from "@/components/shared/WalletRoleIndicator";
 import Link from "next/link";
@@ -273,7 +273,10 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
   const options = useMemo(() => filterOptions(rows), [rows]);
   const shown = useMemo(() => filterMarket(rows, filter), [rows, filter]);
   const totals = marketTotals(rows);
-  const filtered = Boolean(filter.line || filter.jurisdiction || filter.status);
+  const filtered = Boolean(filter.line || filter.jurisdiction || filter.status || filter.q);
+  const { rows: strategyRows } = useStrategies();
+  // Only strategies that took money count as holders: a draft holds nothing.
+  const heldBy = useMemo(() => heldByCount(strategyRows.filter((s) => s.status === "live" || s.status === "funding")), [strategyRows]);
 
   return (
     <>
@@ -305,6 +308,7 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
                 rows={shown}
                 loading={loading}
                 terms={terms}
+                heldBy={heldBy}
                 empty={
                   filtered ? (
                     <span>

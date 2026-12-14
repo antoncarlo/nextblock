@@ -57,11 +57,14 @@ export function MarketTable({
   loading,
   terms,
   empty,
+  heldBy,
 }: {
   rows: readonly MarketRow[];
   loading?: boolean;
   terms: Map<string, OfferingTerms>;
   empty: ReactNode;
+  /** Strategies holding each vault (lowercase address); the column shows once any is held. */
+  heldBy?: Map<string, number>;
 }) {
   const showApy = rows.some((r) => terms.has(r.address.toLowerCase()));
 
@@ -161,6 +164,19 @@ export function MarketTable({
         );
       },
     },
+    ...(heldBy && heldBy.size > 0
+      ? [
+          {
+            key: 'heldBy',
+            header: 'Held by',
+            align: 'right' as const,
+            render: (r: MarketRow) => {
+              const n = heldBy.get(r.address.toLowerCase()) ?? 0;
+              return <span className="text-xs text-gray-700">{n === 0 ? '—' : n === 1 ? '1 strategy' : `${n} strategies`}</span>;
+            },
+          },
+        ]
+      : []),
     {
       key: 'status',
       header: 'Status',

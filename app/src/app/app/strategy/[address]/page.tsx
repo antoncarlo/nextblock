@@ -16,10 +16,12 @@ import { NEXTBLOCK_ADDRESSES } from "@/config/generated/addressBook";
 import { capacityLeft, cashShareBps, fundingProgressBps, sharePrice, weightBps } from "@/lib/strategy/figures";
 import { formatUSDC, formatUSDCCompact, parseUSDC, shortenAddress } from "@/lib/formatting";
 import { useNowSeconds } from "@/hooks/useNowSeconds";
+import { useStrategyActivity, type StrategyEvent } from "@/hooks/useStrategyActivity";
 
 const TABS: readonly PageTab[] = [
   { id: "overview", label: "Overview" },
   { id: "allocation", label: "Allocation" },
+  { id: "activity", label: "Activity" },
   { id: "position", label: "Your position" },
 ];
 
@@ -75,6 +77,7 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
       <div className="mx-auto flex flex-col gap-6" style={{ maxWidth: 1200, padding: "32px" }}>
         {tab === "overview" && <Overview d={d} />}
         {tab === "allocation" && <Allocation positions={d.positions} nav={r?.nav ?? null} maxWeight={m?.maxWeightBps ?? null} />}
+        {tab === "activity" && <Activity strategy={strategy} />}
         {tab === "position" && <YourPosition d={d} strategy={strategy} />}
       </div>
     </div>
@@ -304,5 +307,48 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
         </div>
       </Panel>
     </div>
+  );
+}
+
+const EVENT_LABEL: Record<StrategyEvent["kind"], string> = {
+  DEPOSIT: "LP subscribed",
+  WITHDRAW: "LP redeemed",
+  INCREASE: "Syndicate bought a vault",
+  OVERRIDE: "Bought against the compatibility check",
+  REDUCE_REQUEST: "Syndicate asked a vault to redeem",
+  REDUCE_CLAIM: "Redemption from a vault received",
+};
+
+/** Every subscription, redemption and order of the strategy, newest first, from the indexer. */
+function Activity({ strategy }: { strategy: `0x${string}` }) {
+  const a = useStrategyActivity(strategy);
+  const columns: Column<StrategyEvent>[] = [
+    { key: "when", header: "When", render: (e) => <span className="text-xs text-gray-600">{new Date(e.timestamp * 1000).toLocaleString()}</span> },
+    { key: "what", header: "What", render: (e) => <span className="text-sm text-gray-900">{EVENT_LABEL[e.kind]}</span> },
+    {
+      key: "who",
+      header: "Vault or wallet",
+      render: (e) => <span className="font-mono text-xs text-gray-600">{e.vaultName ?? (e.party ? shortenAddress(e.party) : "—")}</span>,
+    },
+    { key: "amount", header: "USDC", align: "right", render: (e) => <span className="font-mono">{e.assets === null ? "—" : formatUSDC(e.assets)}</span> },
+    {
+      key: "tx",
+      header: "",
+      align: "right",
+      render: (e) => (
+        <a href={`https://sepolia.basescan.org/tx/${e.txHash}`} target="_blank" rel="noreferrer" className="text-xs underline" style={{ color: "#1B3A6B" }}>
+          Transaction
+        </a>
+      ),
+    },
+  ];
+  return (
+    <Panel label="Activity" title="What happened in this strategy" aside={<OriginChip origin="ON-CHAIN" title="Read from the indexer of the strategy's events" />}>
+      {a.failed ? (
+        <p className="text-sm text-gray-600">The indexer did not answer; the activity shows when it does.</p>
+      ) : (
+        <DataTable columns={columns} groups={[{ title: "", rows: a.events }]} rowKey={(e) => e.id} loading={a.loading} empty="Nothing has happened in this strategy yet." />
+      )}
+    </Panel>
   );
 }
