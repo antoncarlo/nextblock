@@ -63,6 +63,6 @@ subgraph manifest at the record (`indexer/scripts/point-manifest.mjs`).
 
 | What | State today | What it takes |
 |---|---|---|
-| EU and UK sanctions lists | OFAC and UN only | Parsers for the two official XML lists and a daily snapshot of the names |
+| EU and UK sanctions lists | Built on `feat/eu-uk-sanctions`: the EU consolidated (FSF XML) and UK Sanctions List (FCDO XML) join OFAC and UN; checked live, 92,416 names in about 8 s on a cold load | Merge the branch; move this row to section 1 |
 | Risk-pool adapters | `AdapterRegistry` is deployed and empty | A named external protocol on Base to allocate to. An adapter with no real counterpart would be a stub, which the project does not ship |
 | Base mainnet (8453) | Every guard, the address book, the subgraph and the keepers accept Base Sepolia only | Deferred by the owner (2026-12-10) until the legal side exists |
