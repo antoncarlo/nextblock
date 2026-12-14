@@ -3,65 +3,66 @@
 One register of everything in the project that is a test fixture, a stand-in, or simply not
 connected, with what it would take to close each. It is kept honest by being short and by being
 checked against the chain, the database and the code on the date below. Last full check:
-**2026-10-05**. If you make something real, move it out of this file in the same change.
+**2026-12-15** (main `5817bfe`, Base Sepolia, the production site and its database). If you make
+something real, move it out of this file in the same change.
 
-"Testnet" is not on this list. The protocol runs on Base Sepolia with Circle's testnet USDC; that
-is what it is, and the interface says so in those words and no others.
+"Testnet" is not on this list. The protocol runs on Base Sepolia; that is what it is, and the
+interface says so in those words and no others.
+
+## 0. Which generation the site shows
+
+Two generations are deployed on Base Sepolia, and `contracts/deployments/ACTIVE` names the one
+the site, the address book and the subgraph read.
+
+| | Simulation generation (`84532-sim.json`) | Generation 3 (`84532-staging.json`) |
+|---|---|---|
+| Read by the site | **Yes**, since PR #183 (2026-12-14), by the owner's choice | No |
+| Dollar | A mintable test token whose on-chain name is "Mock USDC" (`0xa140…b4D2`); the deposit panel mints 100,000 to any wallet | Circle's testnet USDC (`0x036C…CF7e`) |
+| Bordereau oracle | The stand-in (liveness and dispute, no bond) | UMA Optimistic Oracle V3 with a USDC bond |
+| Governance | One key owns the stack (`0xf238…97cD`); no Safe, no timelock | Safe 2-of-3 (`0x0969…EF15`) behind a 24-hour timelock (`0xBb31…2c8e`) |
+| Activity | The agents of the simulation and the test portfolios | None yet (no deposit) |
+
+The figures on the site (vaults, TVL, claims) are therefore in a test dollar anyone can mint.
+Switching back is one line in `ACTIVE`, then `npm run codegen:addressbook` and pointing the
+subgraph manifest at the record (`indexer/scripts/point-manifest.mjs`).
 
 ## 1. Closed
 
 | What was not real | How it was closed |
 |---|---|
-| The screening provider defaulted to a fixture that answers "clear" to everyone | Refused on production. Entities are screened against the official OFAC SDN, OFAC consolidated and UN lists; wallets against Chainalysis's public sanctions oracle on Base |
-| All 49 screening runs in the audit log (42 entities, 7 wallets, July to October 2026) came from that fixture | Migration `0018_screening_evidential` (applied 2026-10-05): the rows are kept, marked `evidential = false`, and a trigger keeps any fixture run that way. The two cedant APIs that report screening status read only evidential runs, so a fixture run can no longer show as "screened" |
-| E-mail "sent" by a console logger | Production reports "not sent" until a real provider is configured |
-| The AI assessor drafted assessments from a fixture | Refused on production; idle until Braino is connected |
-| The admin page opened for two addresses written into the bundle; two wallets greeted by name | Removed. The gate is the on-chain roles or an authorised admin e-mail |
-| Wallet configuration accepted Ethereum Sepolia and Arc Testnet with the addresses of old demo deployments | Base only |
-| A "Get Test USDC" button calling `mint` on Circle's USDC, which cannot work | Links to Circle's faucet |
-| Landing figures with no source, a correlation table with no source | Replaced by Gallagher Re's full-year 2025 numbers with the link; the table by what drives each return |
-| Invented company names as form hints; "Demo Viewer"; "demonstration purposes"; "Pilot" | Neutral hints; the words are gone, it says testnet |
-| "simulated or illustrative" in the terms of use | Now says the application runs on the testnet and amounts have no monetary value (counsel to review the wording) |
-| The nightly invariant campaign had not run for at least ten days (agent-simulation failed at its smoke step every night since 2026-09-26) | Path resolution fixed in `packages/sim`; Foundry pinned like the pull-request workflow |
+| Screening defaulted to a fixture that answered "clear" to everyone | Refused on production. Entities are screened against the official OFAC SDN, OFAC consolidated and UN lists; wallets against Chainalysis's public sanctions oracle on Base. 27 evidential screening runs are recorded |
+| E-mail "sent" by a console logger; the AI assessor drafting from a fixture | Both refused on production: e-mail reports "not sent" without a provider, the assessor is idle until Braino is connected |
+| Wallet configuration accepted other chains; a "Get Test USDC" button that could not work; unsourced landing figures; invented names and "demo" wording | Base only; the faucet link; sourced figures; the words are gone |
+| `MockOracle` deployed and referenced by the vault | Removed from the contracts in generation 3 |
+| A bordereau oracle with no bond | `UmaBordereauOracle` deployed in generation 3 against UMA OOv3 on Base Sepolia (the simulation generation still uses the stand-in, see section 0) |
+| Governance by one key, a one-hour delay | Generation 3: Safe 2-of-3 and a 24-hour timelock, read on-chain on 2026-12-15 |
+| KYC by a licensed provider | Didit is connected in live mode (`/api/kyb/applications/status` reports identity available, test mode off) and the owner has run it end to end |
+| The site showed an e-mail user as signed out after a successful sign-in | The server verified sessions with a key only the browser had (`/api/app/me` answered 503 to every token). Fixed on `fix/email-session-server` |
 
 ## 2. Open, and only the owner can close it
 
 | What | Evidence | How to close |
 |---|---|---|
-| The seven operational roles are held by simulation identities (curator, sentinel, committee, KYC operator, allocator, oracle, cedant) | read from ProtocolRoles on 2026-10-05 | Fill `contracts/roles.rotation.template.json` with the real operators' addresses, run `node scripts/prepare-role-rotation.mjs --plan <file>`: it simulates every call as the Safe and writes two batches (grant, then revoke) for the Safe to sign. `--check` confirms afterwards |
-| `MockOracle` (a fixture with a BTC price of 85 000 and a flight flag) is deployed, referenced by `InsuranceVault.oracle`, and read by nothing; the deployer EOA still owns it and could change its price | `oracle()` of the vault; no contract calls it; `owner()` is the deployer | Disarm it now: from the deployer key, in PowerShell with the key loaded into `$env:PRIVATE_KEY` as for the other deployer commands, `cast send 0x6D65110bc8de553d5B59e6C2B0a5fDC1D91F5677 "renounceOwnership()" --rpc-url $env:BASE_SEPOLIA_RPC_URL --private-key $env:PRIVATE_KEY` (simulated: it succeeds). It then has no owner and its price is frozen. Removing it altogether needs the next generation, see section 4 |
-| Eight KYB applications, all approved: one labelled fictitious, the others the owner's own test entries; one offering-terms row for the previous generation's vault `0x47b1…` | database | Tell me which to keep. To remove the fictitious application and the stale terms: `delete from public.kyb_review_events where application_id = 'ee6262f8-8a5d-4eff-b371-d0067de03407'; delete from public.kyb_applications where id = 'ee6262f8-8a5d-4eff-b371-d0067de03407'; delete from public.vault_offering_terms where vault_address = '0x47b1f34b1aa2683ebd0bc3a5d0f8507af064bca3';` (check for dependants first) |
-| The approved applications have no screening run that proves anything | database | Run the workflow *scheduled-jobs* by hand: its re-screening job screens every approved application with the real providers and writes evidential runs; the one-word names `CARL` and `Carl` will be held for Sentinel review, because they equal an OFAC entry |
-| The Safe's third owner `0x312e…3b35` has never signed | transaction service | Sign any harmless transaction with it, or replace it |
-| The Alchemy key for the site's RPC was returned by a public endpoint and printed in public logs | health responses and Actions logs before 2026-10-05 | Regenerate it, update `BASE_SEPOLIA_RPC_URL` on Vercel and GitHub, redeploy, delete the old key; give NextBlock its own provider account |
-| Product claims on the documentation site and in the blog that the owner must stand behind: a target net yield of 6 to 10% a year described as "illustrative", a minimum cession of about $5m, an issuance cost under $75k | `app/public/docs/index.html`, `app/content/blog` | Keep them only if they are the real targets, worded as targets; otherwise remove them. About 50 other figures in the blog are attributed to named sources (Artemis, Gallagher Re, NAIC, Aon, public filings) and were not re-verified here |
+| The seven operational roles (Underwriting Curator, Sentinel, Claims Committee, KYC Operator, Allocator, Oracle node, Cedant) are held by the simulation's identities on both generations | deployment records; the same addresses appear in `84532-sim.json` and `84532-staging.json` | Name the real holder of each role, fill `contracts/roles.rotation.template.json`, run `node scripts/prepare-role-rotation.mjs --plan <file>`, sign the two batches from the Safe |
+| The site's RPC key answers "Monthly capacity limit exceeded" although the account used about 233k compute units this month and none in the last seven days | `/api/observability/health`; Alchemy usage, 2026-12-15 | Raise or remove the capacity limit in Alchemy's billing settings, or give NextBlock its own account. The site works meanwhile on the public endpoint |
+| Every e-mail sign-in shows as signed out on production | `/api/app/me` answers 503 | Merge `fix/email-session-server`; setting `NEXT_PUBLIC_SUPABASE_ANON_KEY` on Vercel would also have fixed it |
+| A stale offering-terms row for the old vault `0x47b1…` | `/api/app/offering-terms` | Delete it, or tell us to |
+| Product claims on the documentation site and in the blog (a 6 to 10% target yield described as illustrative, a minimum cession of about $5m, an issuance cost under $75k) | `app/public/docs/index.html`, `app/content/blog` | Keep them only if they are the real targets, worded as targets |
 
 ## 3. Open, and needs someone else
 
 | What | What it is | What it needs |
 |---|---|---|
-| NAV, risk score, claim assessment | Advisory figures from Braino.ai / WAVENURE. Built and idle: nothing is produced by an AI today | Sandbox URL, signing secret and fixtures from the vendor; `docs/AI_INTEGRATION.md` |
-| KYC with a licence | Identity checks on the people behind each applicant, done by a regulated provider that stands behind the result | **The Didit connection for company verification is built and off** until its keys are set ([IDENTITY_VERIFICATION.md](IDENTITY_VERIFICATION.md)); until then KYB is a manual review. Still open: the Didit account settings, the live keys, a first real round trip, a lawyer's review of the notice, including a natural person as data controller ([PRIVACY.md](PRIVACY.md)), and whether any contract makes the provider answer for the result. The on-chain whitelist stays a separate act of the KYC operator |
-| PEP and adverse media | Politically exposed persons and negative news about an applicant. Datasets are commercial: OpenSanctions' data is free only for non-commercial use, and a business pays a licence or per query | A licence or an account with such a provider, wired in as a screening provider (the adapter slot exists) |
-| E-mail | A sending account | A Resend account and a verified domain |
+| NAV, risk score, claim assessment, AI fit, strategy simulation | Advisory figures from Braino.ai / WAVENURE. Built and idle. The NAV published today is the protocol's book value from `totalAssets`, labelled as such. No strategy can be published: nobody holds `SIMULATION_ATTESTER_ROLE` | Sandbox URL, signing secret and fixtures from the vendor (`docs/AI_INTEGRATION.md`), then the role granted to their attester |
+| E-mail | Sign-in links are sent by Supabase Auth and work. The site's own notifications and the welcome message have never been sent in production (no notification row) | A Resend account with a verified domain, its key on Vercel, one real send |
+| Document storage | The pipeline keeps the file in a private bucket and pins only a manifest on IPFS. Nothing has been uploaded in production: 0 portfolio documents, 0 bordereaux, 0 claim evidence files, no storage object | A Pinata key on Vercel, then one real upload by a cedant |
+| PEP and adverse media | Commercial datasets | A licence with a provider, wired into the existing adapter slot |
 | The legal wrapper and the risk underneath | The vehicle that holds the treaty, and a treaty to hold | Counsel and a cedant; no code makes this real |
 
-## 3b. Open, and buildable without anyone's permission
+## 4. Open, and buildable without anyone's permission
 
 | What | State today | What it takes |
 |---|---|---|
-| UMA with bonds | `BordereauOracle` is a stand-in: it has a liveness window and a dispute path but holds no funds and posts no bond. UMA's Optimistic Oracle V3 **is deployed on Base Sepolia** at `0x0F7fC5E6482f096380db6158f978167b57388deE`, and **Circle's USDC is on its bond whitelist** (checked on-chain 2026-10-05); on Base mainnet it is at `0x2aBf1Bd76655de80eDB3086114315Eec75AF500c` | **The contract is written and tested, and it is not deployed.** `UmaBordereauOracle` calls `assertTruth` with a USDC bond and receives the callbacks; its tests run against the real oracle and Circle's USDC on a Base Sepolia fork, and `DeployStack` deploys it on Base Sepolia whenever a real USDC is configured ([UMA_BORDEREAU_ORACLE.md](UMA_BORDEREAU_ORACLE.md)). The app (it asks for the bond approval before a proposal) and the subgraph (it records the bond and how UMA settled) already handle both oracles. What stays open is the next stack deployment and pointing the subgraph at the new address. Until then the deployed oracle is still the stand-in |
-| EU and UK sanctions lists | The official EU consolidated list (about 26 MB XML) and the UK Sanctions List (about 22 MB XML) are public and free, like the OFAC and UN lists already in use | Not built yet. Parsers for the two formats, and a daily snapshot of the names so that a cold start does not download and index about 60 MB on every serverless instance |
-
-## 4. Deferred to the next deployment, because it changes a deployed contract
-
-**Generation 3 (branch `feat/gen3-prep`): the source changes below are done and tested; the redeployment is not.** The deployed stack still carries `MockOracle` until the owner authorises the redeploy.
-
-- Remove `MockOracle` from `InsuranceVault` (the `oracle` field and the `p.oracle` initialiser
-  parameter), `VaultDeployer`, `VaultFactory` and `DeployStack`, with the tests that construct it;
-  regenerate the ABIs and the subgraph.
-- Rename `DataSource.MOCK_ORACLE` in `NextBlockLens` to a name that says what it is (an oracle-fed
-  figure), and drop the word "mock" from the NatSpec of `AIAssessor`, `NavOracle`, `ComplianceRegistry`,
-  `PortfolioRegistry`, `BordereauOracle`, `ClaimManager`, `InsuranceVault`, `VaultFactory` and `NavShareOracle`.
-- Editing those comments in place would change the metadata hash of contracts already deployed and
-  verified, so it waits for the generation that redeploys them anyway.
+| EU and UK sanctions lists | Built on `feat/eu-uk-sanctions`: the EU consolidated (FSF XML) and UK Sanctions List (FCDO XML) join OFAC and UN; checked live, 92,416 names in about 8 s on a cold load | Merge the branch; move this row to section 1 |
+| Risk-pool adapters | `AdapterRegistry` is deployed and empty | A named external protocol on Base to allocate to. An adapter with no real counterpart would be a stub, which the project does not ship |
+| Base mainnet (8453) | Every guard, the address book, the subgraph and the keepers accept Base Sepolia only | Deferred by the owner (2026-12-10) until the legal side exists |
