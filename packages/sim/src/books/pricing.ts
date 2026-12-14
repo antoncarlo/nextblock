@@ -62,9 +62,9 @@ export function priceTranche(v: Raw, t: Raw): PricedBook {
   const rateOnLine = Math.min(MULTIPLE * p, 0.9);
   return {
     id: `${v.id}${layer}`,
-    name: `${v.nome}, tranche ${layer}`,
+    name: `${english(v)}, tranche ${layer}`,
     kind: 'parametric',
-    line: String(v.nome),
+    line: english(v),
     p,
     basis,
     rateOnLine,
@@ -87,7 +87,7 @@ export function priceSurety(v: Raw): PricedBook {
   const basso = scen.basso![capKey]!;
   return {
     id: String(v.id),
-    name: String(v.nome),
+    name: english(v),
     kind: qs ? 'quota share' : 'excess of loss',
     line: 'Surety',
     p: null,
@@ -120,6 +120,26 @@ export interface Strategy {
   /** probability that at least one parametric tranche is hit in a year */
   pAnyHit: number;
   maxWeightBps: number;
+}
+
+/**
+ * The book's name as the site and the contracts show it. The test files are written in
+ * Italian; everything published is in English (owner, 14 December).
+ */
+const ENGLISH: Record<string, string> = {
+  V01: 'Surety 2016, quota share 25%',
+  V02: 'Surety 2017, quota share 25%',
+  V03: 'Surety 2016, excess of loss 8M xs 2M',
+  V04: 'Italy catastrophe 2023',
+  V05: 'US catastrophe 2022, Hurricane Ian',
+  V06: 'Marine, Baltimore bridge 2024',
+  V07: 'Flight cancellations 2018 to 2022',
+  V08: 'Flight delays 2018 to 2022',
+};
+function english(v: Raw): string {
+  const n = ENGLISH[String(v.id)];
+  if (!n) throw new Error(`no English name for book ${String(v.id)}`);
+  return n;
 }
 
 export const STRATEGIES: { id: string; name: string; weights: Record<string, number> }[] = [
