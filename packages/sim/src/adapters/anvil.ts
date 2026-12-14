@@ -197,6 +197,7 @@ export function makeChainClient(
       const approved: bigint[] = [];
       const active: bigint[] = [];
       const portfolioCedant = new Map<bigint, Address>();
+      const portfolioExpiry = new Map<bigint, bigint>();
 
       for (let id = 0n; id < total; id++) {
         const pf = (await publicClient.readContract({
@@ -207,6 +208,7 @@ export function makeChainClient(
         })) as readonly unknown[];
         // Field 1 is the cedant, field 13 the status.
         portfolioCedant.set(id, pf[1] as Address);
+        portfolioExpiry.set(id, BigInt(pf[12] as bigint));
         const status = Number(pf[13]);
         if (status === 0) submitted.push(id);
         else if (status === 1) underReview.push(id);
@@ -300,6 +302,7 @@ export function makeChainClient(
         feed: new Map([[dep.vault, { paused: feedPaused, anomaly: feedAnomaly }]]),
         underwritten,
         routed,
+        portfolioExpiry,
       };
     },
 

@@ -63,6 +63,21 @@ export interface RunConfig {
    * drift on the first action. Absent means not compared, and the run says so.
    */
   shadow?: ShadowState;
+  /** Called after every attempted action, for the run's action log. */
+  onAction?: (entry: ActionLog) => void;
+}
+
+/** One attempted action, as the run report records it. */
+export interface ActionLog {
+  index: number;
+  agent: string;
+  intent: string;
+  functionName: string;
+  expected: string;
+  outcome: 'success' | 'reverted';
+  txHash?: `0x${string}`;
+  error?: string;
+  at: string;
 }
 
 export interface RunResult {
@@ -110,6 +125,17 @@ export async function runScenario(client: ChainClient, config: RunConfig): Promi
 
     actionsAttempted += 1;
     const outcome = await client.send(agent.address, action);
+    config.onAction?.({
+      index,
+      agent: agent.id,
+      intent: action.intent,
+      functionName: action.functionName,
+      expected: action.expect.kind === 'success' ? 'success' : `revert ${action.expect.error}`,
+      outcome: outcome.status,
+      txHash: outcome.txHash,
+      error: outcome.status === 'reverted' ? redact(outcome.error).slice(0, 300) : undefined,
+      at: new Date().toISOString(),
+    });
 
     findings.push(...gradeOutcome(agent.id, action, outcome, { seed: config.seed, index, scenario: config.scenario.id }));
 

@@ -79,6 +79,8 @@ export interface ProtocolState {
   strategies: readonly { address: `0x${string}`; status: number; syndicate: `0x${string}` }[];
   /** The NAV feed of each vault: paused by the sentinel, or flagged for a deviation. */
   feed?: ReadonlyMap<`0x${string}`, { paused: boolean; anomaly: boolean }>;
+  /** Expiry of each live portfolio, unix seconds, so a keeper retires a book when it ends. */
+  portfolioExpiry?: ReadonlyMap<bigint, bigint>;
   /** Portfolios the tracked vault has written a line on (underwrites()). */
   underwritten?: readonly bigint[];
   /** Portfolios the PremiumDistributor routes to a vault (portfolioVault set). */

@@ -13,6 +13,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createPublicClient, createTestClient, createWalletClient, http, keccak256, maxUint256, parseAbi, toHex, type Address } from 'viem';
 import { baseSepolia } from 'viem/chains';
 
@@ -22,6 +23,8 @@ import { runScenario } from '../runner.ts';
 import { SCENARIOS } from '../scenarios/index.ts';
 import { toJUnit, type Finding } from '../report/finding.ts';
 import { fromInvocation } from '../util/invocation.ts';
+import { writeRunReport } from '../report/write.ts';
+import type { ActionLog } from '../runner.ts';
 import { rosterFromMap, EXTRA_ROLES, type KeyMap } from './roster-map.ts';
 
 function arg(name: string, fallback?: string): string {
@@ -148,7 +151,15 @@ async function main() {
   const client = makeChainClient(rpc, deployment, addr, lps[0]!, { keys: [], chain: baseSepolia, impersonate: specs.map((s) => s.address), holders: lps, gasMarginPct });
 
   console.log(`running ${maxActions} actions across ${specs.length} agents, seed ${seed}`);
-  const result = await runScenario(client, { scenario: SCENARIOS.S1, seed, chainId: 84_532, agents: buildRoster(specs, addr), trackedVault: dep.vault, maxActions });
+  const actionLog: ActionLog[] = [];
+  const started = new Date();
+  const result = await runScenario(client, {
+    onAction: (a) => {
+      actionLog.push(a);
+      console.log(`  ${String(a.index).padStart(4)} ${a.agent.padEnd(24)} ${a.outcome === 'success' ? 'ok ' : 'rev'} ${a.intent}`);
+    }, scenario: SCENARIOS.S1, seed, chainId: 84_532, agents: buildRoster(specs, addr), trackedVault: dep.vault, maxActions });
+  const reportDir = writeRunReport({ root: fileURLToPath(new URL('../../reports', import.meta.url)), seed: seed, network: 'fork-base-sepolia', deployment: arg('deployment'), started, actions: actionLog, findings: result.findings, explorer: 'https://sepolia.basescan.org' });
+  console.log(`report: ${reportDir}`);
   report(result.findings, result.actionsAttempted, result.haltedEarly);
 }
 

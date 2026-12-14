@@ -168,24 +168,30 @@ export function encodeAction(
       return call(addr.claims, CLAIMS, 'executeClaim', [n(0)]);
 
     // --- portfolios ---
-    case 'submitPortfolio':
-      // The ten-field struct the policy abbreviates to "a cedant offers a book".
-      // Coverage and premium are sized to leave room under the caps; the tenor
-      // is a year, the spread of shorter ones being the on-chain agents' job.
+    case 'submitPortfolio': {
+      // The ten-field struct the policy abbreviates to "a cedant offers a book":
+      // tenor in days, structure (0 quota share, 1 XOL, 3 parametric), line, and the
+      // largest LP ticket, which sizes cover and premium to the generation's dollar.
+      const days = BigInt((args[0] as number | undefined) ?? 365);
+      const structure = (args[1] as number | undefined) ?? 0;
+      const line = (args[2] as string | undefined) ?? 'Mixed';
+      const ticket = BigInt((args[3] as number | undefined) ?? 20_000);
+      const coverage = ticket * 40n * 1_000_000n;
       return call(addr.portfolios, PORTFOLIOS, 'submitPortfolio', [
         [
-          `Ceded Book ${ctx.salt}`,
+          `${line} ${days}d #${ctx.salt}`,
           'ipfs://QmCeded',
           unique(ctx, 'doc'),
-          'Mixed',
+          line,
           'EU',
-          0, // QUOTA_SHARE
-          1_000_000_000_000n, // 1,000,000 USDC coverage
-          50_000_000_000n, // 50,000 USDC premium
+          structure,
+          coverage,
+          (coverage * 4n) / 100n, // 4% rate on line
           ctx.timestamp,
-          ctx.timestamp + YEAR,
+          ctx.timestamp + days * 24n * 60n * 60n,
         ],
       ]);
+    }
     case 'startReview':
       return call(addr.portfolios, PORTFOLIOS, 'startReview', [n(0)]);
     case 'approvePortfolio':

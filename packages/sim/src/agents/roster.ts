@@ -183,7 +183,19 @@ const PLANNERS: Record<string, Planner> = {
     });
 
     return [
-      ok(addr.portfolios, 'submitPortfolio', [], 3, 'a cedant offers a new book'),
+      // Books of every length: a five-day parametric cover on flight delays, a month,
+      // a quarter, a year. Short ones open and close within a campaign, so the whole
+      // lifecycle (submission, review, cover, expiry, late premium) is exercised.
+      (() => {
+        const kinds = [
+          { days: 5, type: 3, line: 'Flight delay' },
+          { days: 30, type: 3, line: 'Event cancellation' },
+          { days: 90, type: 0, line: 'Marine cargo' },
+          { days: 365, type: 1, line: 'Property cat' },
+        ] as const;
+        const k = kinds[rng.int(0, kinds.length - 1)]!;
+        return ok(addr.portfolios, 'submitPortfolio', [k.days, k.type, k.line, addr.ticketMax ?? 20], 3, `a cedant offers a ${k.days}-day ${k.line.toLowerCase()} book`);
+      })(),
       ...(active !== undefined
         ? [
             ok(addr.claims, 'submitClaim', [addr.vault, active, 25_000n], 5, 'a cedant files a claim on its own book'),
@@ -325,6 +337,8 @@ const PLANNERS: Record<string, Planner> = {
     const other = pick(theirs, rng);
     const vault = pick(state.vaults, rng);
     return [
+      // The syndicate also stands up vaults for its strategies to buy.
+      ok(addr.factory, 'createVault', [rng.int(1_000, 5_000)], state.vaults.length < 6 ? 1 : 0, 'the syndicate stands up a vault'),
       ok(addr.strategyFactory, 'createStrategy', [rng.int(2_000, 6_000), rng.int(1_000, 3_000), rng.int(2, 8)], mine.length < 3 ? 3 : 1, 'the syndicate records a new strategy draft'),
       // An impossible mandate must be refused at creation, not discovered later.
       denied(addr.strategyFactory, 'createStrategyBadMandate', [], 'Strategy__InvalidParams', 1, 'the syndicate records a mandate above the fee ceiling'),
@@ -357,7 +371,9 @@ const PLANNERS: Record<string, Planner> = {
       // attempt now must be refused for not having matured. That the keeper can
       // call it at all, and that calling it early changes nothing, is the point.
       ...(active !== undefined
-        ? [denied(addr.portfolios, 'markExpired', [active], 'NotYetExpired', 3, 'a keeper retires a book before its cover has run out')]
+        ? (state.portfolioExpiry?.get(active) ?? 2n ** 63n) <= state.blockTimestamp
+          ? [ok(addr.portfolios, 'markExpired', [active], 5, 'a keeper retires a book whose cover has ended')]
+          : [denied(addr.portfolios, 'markExpired', [active], 'NotYetExpired', 3, 'a keeper retires a book before its cover has run out')]
         : []),
     ];
   },
