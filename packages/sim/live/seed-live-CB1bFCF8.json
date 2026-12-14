@@ -1,0 +1,49 @@
+{
+  "books": {
+    "V03": {
+      "vault": "0x747b1fb53eABe0ce9dF781b1ebf633021a3f9D25",
+      "pid": "0"
+    },
+    "V04A": {
+      "vault": "0x7C2C45FA53AA47aFE1f70869722D6A0cB210B763",
+      "pid": "1"
+    },
+    "V04B": {
+      "vault": "0x3f5CAEFCFee7C4156534c8EE29CcCc8a706E8bfE",
+      "pid": "2"
+    },
+    "V04C": {
+      "vault": "0xaF3f52ECC572C4DecF0cCF6BC06D66a30FAc717E",
+      "pid": "3"
+    },
+    "V05A": {
+      "vault": "0x405e2D3579d3600E7b06CAfE925735774268BceF",
+      "pid": "4"
+    },
+    "V05B": {
+      "vault": "0x35e6126A4De8BFc76916028A243e0D20EC61718b",
+      "pid": "5"
+    },
+    "V06A": {
+      "vault": "0x63C8da7B1b954eCb69e23F33F80F0c30F832024e",
+      "pid": "6"
+    },
+    "V06B": {
+      "vault": "0x35a7816EA8937F7718a70A0703a819729507Eb90",
+      "pid": "7"
+    },
+    "V07B": {
+      "vault": "0x30b5A0B42860E7577D41dF2C44d54A359854e8c7",
+      "pid": "8"
+    },
+    "V08C": {
+      "vault": "0xf20850B675bFdCC23000f5527C363da07F8a1F42",
+      "pid": "9"
+    }
+  },
+  "strategies": {
+    "yield": "0x1859a25cBF6270983cE61F6c8a1B3c0Baef3460C",
+    "high-yield": "0x1C5904e69b7173F2D3ed2ca934c20209fF1e9d9F",
+    "prudent": "0x4084134acB59811Ab36937E809bf801E708D9AcB"
+  }
+}
