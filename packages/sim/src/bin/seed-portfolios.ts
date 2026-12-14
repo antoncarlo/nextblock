@@ -57,7 +57,7 @@ const A = {
   roles: parseAbi(['function hasRole(bytes32,address) view returns (bool)']),
   usdc: parseAbi(['function balanceOf(address) view returns (uint256)', 'function allowance(address,address) view returns (uint256)', 'function approve(address,uint256) returns (bool)', 'function mint(address,uint256)']),
   factory: parseAbi(['function createVault(string,string,string,address,uint256,uint256) returns (address)', 'function createDedicatedVault(string,string,string,address,uint256,uint256) returns (address)', 'function isVault(address) view returns (bool)', 'event VaultCreated(address indexed vault, string name, string symbol, string vaultName, address indexed vaultManager, uint256 bufferRatioBps, uint256 managementFeeBps)']),
-  vault: parseAbi(['function vaultAllocator() view returns (address)', 'function setVaultAllocator(address)', 'function deposit(uint256,address) returns (uint256)', 'function totalAssets() view returns (uint256)', 'function portfolioAllocation(uint256) view returns (uint256)']),
+  vault: parseAbi(['function vaultAllocator() view returns (address)', 'function setVaultAllocator(address)', 'function vaultManager() view returns (address)', 'function assignSyndicate(address)', 'function deposit(uint256,address) returns (uint256)', 'function totalAssets() view returns (uint256)', 'function portfolioAllocation(uint256) view returns (uint256)']),
   portfolios: parseAbi(['function submitPortfolio((string,string,bytes32,string,string,uint8,uint256,uint256,uint64,uint64)) returns (uint256)', 'function startReview(uint256)', 'function approvePortfolio(uint256,uint16)', 'function activatePortfolio(uint256)', 'function getPortfolio(uint256) view returns ((uint256,address,string,string,bytes32,string,string,uint8,uint256,uint256,uint16,uint64,uint64,uint8,uint64,uint64))', 'event PortfolioSubmitted(uint256 indexed portfolioId, address indexed cedant, uint8 structureType, uint256 coverageLimit, uint256 cededPremium, uint64 inceptionTime, uint64 expiryTime)']),
   distributor: parseAbi(['function portfolioVault(uint256) view returns (address)', 'function setPortfolioVault(uint256,address)', 'function receivePremium(uint256,uint256)', 'function premiumOwed(uint256) view returns (uint256)']),
   allocator: parseAbi(['function proposeAllocation(address,uint256,uint256) returns (uint256)', 'function executeAllocation(uint256)']),
@@ -151,6 +151,9 @@ async function main() {
       save();
     }
     const vault = s.vault!;
+    // A dedicated vault is born with no syndicate: governance assigns the curator, once.
+    const manager = (await pub.readContract({ address: vault, abi: A.vault, functionName: 'vaultManager' })) as Address;
+    if (/^0x0{40}$/i.test(manager)) await send(ID.owner, vault, A.vault, 'assignSyndicate', [ID.curator], `syndicate of ${b.id}`);
     const current = (await pub.readContract({ address: vault, abi: A.vault, functionName: 'vaultAllocator' })) as Address;
     if (current.toLowerCase() !== String(dep.vaultAllocator).toLowerCase()) {
       await send(ID.owner, vault, A.vault, 'setVaultAllocator', [dep.vaultAllocator], `allocator of ${b.id}`);

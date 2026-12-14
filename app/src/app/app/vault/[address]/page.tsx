@@ -291,7 +291,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
                       Vault Syndicate
                     </p>
                     <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#0F1218" }}>
-                      {display.manager || managerEns || shortenAddress(manager)}
+                      {/^0x0{40}$/i.test(String(manager)) ? "No syndicate yet" : display.manager || managerEns || shortenAddress(manager)}
                     </p>
                     {(display.manager || managerEns) && (
                       <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#9A9A9A", marginTop: "2px" }}>
@@ -344,7 +344,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
             <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", fontWeight: 400, color: "#0F1218", marginBottom: "24px" }}>Risk Disclosures</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
               {[
-                { title: "Vault Syndicate", body: `${display.manager || managerEns || shortenAddress(manager)} (${shortenAddress(manager)})` },
+                { title: "Vault Syndicate", body: /^0x0{40}$/i.test(String(manager)) ? "No syndicate yet: governance assigns one" : `${display.manager || managerEns || shortenAddress(manager)} (${shortenAddress(manager)})` },
                 ...(display.targetApy ? [{ title: "Target APY", body: `The displayed ${display.targetApy} range is the target stated by the vault's curator — not measured performance, not a forecast, and not a promise of yield. Realized returns depend on premiums earned and claims incurred; losses, including total loss of capital, are possible.` }] : []),
                 { title: "Underwriting", body: "The vault commits capital to ceded reinsurance portfolios as lines. A line is the most the vault answers for on the claims of that portfolio. Premium is earned over the cover period; a loss on a portfolio reduces the value of the shares." },
                 { title: "Claims and exits", body: "A claim is filed by the cedant against a portfolio, assessed, and decided by the Claims Committee. While a claim is open on a portfolio of this vault, exits are held for up to 14 days, so that nobody leaves ahead of a loss. Requests in the redemption queue are served before direct withdrawals." },
