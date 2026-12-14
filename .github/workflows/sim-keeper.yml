@@ -11,8 +11,6 @@ name: sim-keeper
 on:
   schedule:
     - cron: "23 */6 * * *"
-  push:
-    branches: [feat/sim-keeper-actions]
   workflow_dispatch:
     inputs:
       daily:
