@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/integrations/supabase/public';
 
 /**
  * SERVER-ONLY Supabase client (service role).
@@ -17,11 +18,10 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * owner authorization); types will be regenerated at that point.
  */
 export function getSupabaseServerClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceRoleKey) return null;
+  if (!serviceRoleKey) return null;
 
-  return createClient(url, serviceRoleKey, {
+  return createClient(SUPABASE_URL, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
@@ -33,11 +33,9 @@ export function getSupabaseServerClient(): SupabaseClient | null {
  * by the browser client in this repository.
  */
 export function getSupabaseAnonServerClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) return null;
-
-  return createClient(url, anonKey, {
+  // The same public URL and key the browser signs in with: a session the browser holds
+  // must be verifiable here, whether or not the NEXT_PUBLIC_* variables are set.
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
