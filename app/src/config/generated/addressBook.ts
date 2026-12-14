@@ -39,6 +39,7 @@ export const NEXTBLOCK_ADDRESSES = {
 
 /** Contracts deployed after the generation; a key is absent until its deploy. */
 export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<"lendingMarket" | "redemptionQueue" | "strategyFactory", `0x${string}`>> = {
+  lendingMarket: "0x7719c9CE9CD3ABA9985F7ff93C4756D318426Cf8",
   redemptionQueue: "0x1a44EA98B3596DECd23D5925b231C74196bA31A0",
   strategyFactory: "0xB3dBD39eCE64B3046a9B3075D197906CAd2AA9Dc",
 };

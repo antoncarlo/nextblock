@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { verifiedFigures, type SheetFigures } from '@/lib/strategy/sheet';
 import { useReadContract, useReadContracts, useWriteContract } from 'wagmi';
 import { erc20Abi, keccak256, toBytes } from 'viem';
 import {
@@ -148,7 +150,7 @@ export function useStrategy(strategy: Addr | undefined, user: Addr | undefined):
       ...held.flatMap((v) => [
         { address: s, abi: STRATEGY_VAULT_ABI, functionName: 'positionValue' as const, args: [v] as const },
         { address: s, abi: STRATEGY_VAULT_ABI, functionName: 'positions' as const, args: [v] as const },
-        { address: v, abi: INSURANCE_VAULT_ABI, functionName: 'name' as const },
+        { address: v, abi: INSURANCE_VAULT_ABI, functionName: 'getVaultInfo' as const },
         { address: v, abi: INSURANCE_VAULT_ABI, functionName: 'balanceOf' as const, args: [s] as const },
         { address: registry, abi: COMPLIANCE_REGISTRY_ABI, functionName: 'vaultPaused' as const, args: [v] as const },
       ]),
@@ -163,7 +165,8 @@ export function useStrategy(strategy: Addr | undefined, user: Addr | undefined):
     return {
       vault: v,
       value: big(at(0)),
-      name: ok(at(2)) ? (at(2)!.result as string) : null,
+      // The vault's display name (the first field of getVaultInfo), not its token name.
+      name: ok(at(2)) ? String((at(2)!.result as readonly unknown[])[0]) : null,
       shares: big(at(3)),
       requestOpen: pos ? pos[3] : null,
       queue: pos ? pos[1] : null,
@@ -199,6 +202,24 @@ export function useStrategy(strategy: Addr | undefined, user: Addr | undefined):
     isLoading: first.isLoading,
     refetch,
   };
+}
+
+/**
+ * The modelled figures of a strategy, from its published sheet, only when the sheet's
+ * bytes hash to the mandate's sheetHash. Null when there is no sheet, or it does not match.
+ */
+export function useStrategySheet(strategy: Addr | undefined, sheetHash: string | undefined): SheetFigures | null {
+  const q = useQuery({
+    queryKey: ['strategy-sheet', strategy?.toLowerCase(), sheetHash],
+    enabled: Boolean(strategy && sheetHash),
+    staleTime: Infinity,
+    queryFn: async () => {
+      const r = await fetch(`/strategy-sheets/${strategy!.toLowerCase()}.json`);
+      if (!r.ok) return null;
+      return verifiedFigures(await r.text(), sheetHash!);
+    },
+  });
+  return q.data ?? null;
 }
 
 /** The role that creates strategies and vaults. */

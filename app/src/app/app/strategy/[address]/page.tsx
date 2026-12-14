@@ -9,7 +9,7 @@ import { OriginChip } from "@/components/ui/OriginChip";
 import { ModelPending } from "@/components/ui/ModelPending";
 import { AmountInput } from "@/components/deposit/AmountInput";
 import { Facts, Panel, StatusPill, StrategyHero, TxNote, pct } from "@/components/strategy/StrategyUi";
-import { STRATEGY_FACTORY, useStrategy, useStrategyWrite, type HeldPosition } from "@/hooks/useStrategies";
+import { STRATEGY_FACTORY, useStrategy, useStrategySheet, useStrategyWrite, type HeldPosition } from "@/hooks/useStrategies";
 import { STRATEGY_VAULT_ABI } from "@/config/contracts";
 import { REDEMPTION_QUEUE_ABI } from "@/config/redemption";
 import { NEXTBLOCK_ADDRESSES } from "@/config/generated/addressBook";
@@ -141,9 +141,30 @@ function Overview({ d }: { d: ReturnType<typeof useStrategy> }) {
         )}
       </Panel>
       <div className="lg:col-span-2">
-        <ModelPending what="Simulated NAV band, expected loss, tail events and the strategy's rating" />
+        <ModelFigures strategy={r?.address} sheetHash={m?.sheetHash} />
       </div>
     </div>
+  );
+}
+
+/** Expected return, chance of a claim and the bad year, from the verified strategy sheet. */
+function ModelFigures({ strategy, sheetHash }: { strategy?: `0x${string}`; sheetHash?: string }) {
+  const f = useStrategySheet(strategy, sheetHash);
+  if (!f) return <ModelPending what="Expected return, chance of a claim in the year and the bad year" />;
+  return (
+    <Panel label="Model" title="What the strategy sheet expects" aside={<OriginChip origin="MODELLED" title="From the strategy sheet, verified against the hash in the mandate" />}>
+      <Facts
+        rows={[
+          { label: "Expected return, a year", value: pct(Math.round(f.expectedReturn * 10_000)) },
+          { label: "Chance of at least one claim in the year", value: f.pAnyHit === null ? "—" : pct(Math.round(f.pAnyHit * 10_000)) },
+          { label: "Bad year (every tranche hit)", value: <span className="text-red-700">{pct(Math.round(f.badYear * 10_000))}</span> },
+        ]}
+      />
+      <p className="mt-3 text-xs text-gray-500">
+        Model figures from the sheet the syndicate published with the strategy, shown because its content matches the hash
+        written in the mandate. They are expectations, not results: the bad year is what the strategy can lose.
+      </p>
+    </Panel>
   );
 }
 
