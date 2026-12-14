@@ -29,6 +29,12 @@ export interface Addresses {
   distributor: `0x${string}`;
   /** StrategyFactory; absent before it is deployed, and then A13 plans nothing. */
   strategyFactory?: `0x${string}`;
+  /**
+   * Largest LP ticket in whole dollars. 20 on the generation settled in Circle USDC,
+   * which comes from a faucet; tens of thousands on the simulation generation, whose
+   * test dollar is minted.
+   */
+  ticketMax?: number;
 }
 
 export interface AgentSpec {
@@ -267,8 +273,8 @@ const PLANNERS: Record<string, Planner> = {
       // Small tickets: on Base Sepolia the USDC is Circle's, drawn from a faucet. An LP
       // whose whitelist or KYC the operator has withdrawn must be refused at the door.
       state.eligible?.get(self.address) === false
-        ? denied(addr.vault, 'deposit', [BigInt(rng.int(1, 20)) * 1_000_000n], 'ERC4626ExceededMaxDeposit', 6, 'an LP whose KYC was withdrawn subscribes')
-        : ok(addr.vault, 'deposit', [BigInt(rng.int(1, 20)) * 1_000_000n], 6, 'an LP subscribes'),
+        ? denied(addr.vault, 'deposit', [BigInt(rng.int(1, addr.ticketMax ?? 20)) * 1_000_000n], 'ERC4626ExceededMaxDeposit', 6, 'an LP whose KYC was withdrawn subscribes')
+        : ok(addr.vault, 'deposit', [BigInt(rng.int(1, addr.ticketMax ?? 20)) * 1_000_000n], 6, 'an LP subscribes'),
       ...(held >= toRedeem ? [ok(addr.vault, 'redeem', [toRedeem], 4, 'an LP redeems')] : []),
       // Capital committed to live cover is not redeemable on demand. If this
       // ever succeeds, the buffer is being met by pulling collateral out from

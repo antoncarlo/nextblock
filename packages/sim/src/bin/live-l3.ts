@@ -55,6 +55,9 @@ const mapFile = fromInvocation(arg('map'));
 const secretFile = fromInvocation(arg('secret'));
 const deploymentFile = fromInvocation(arg('deployment'));
 const maxActions = Number(arg('actions', '300'));
+// 20 dollars on the generation settled in Circle USDC; tens of thousands on the
+// simulation generation (deployments/84532-sim.json), whose test dollar is minted.
+const ticketMax = Number(arg('ticket-max', '20'));
 
 const keyMap = JSON.parse(readFileSync(mapFile, 'utf8'));
 const dep = JSON.parse(readFileSync(deploymentFile, 'utf8'));
@@ -73,9 +76,10 @@ const addr: Addresses = {
   portfolios: dep.portfolioRegistry,
   navOracle: dep.navOracle,
   factory: dep.vaultFactory,
-  timelock: dep.protocolTimelock ?? dep.vault,
+  timelock: dep.protocolTimelock ?? dep.owner ?? dep.vault,
   distributor: dep.premiumDistributor,
   strategyFactory: dep.strategyFactory,
+  ticketMax,
 };
 
 const COMPLIANCE_ABI = parseAbi([
