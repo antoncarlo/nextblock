@@ -9,6 +9,7 @@ import { PositionsTab } from '@/components/portfolio/PositionsTab';
 import { ActivityTab } from '@/components/portfolio/ActivityTab';
 import { RedemptionsTab } from '@/components/portfolio/RedemptionsTab';
 import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
+import { useStrategyHoldings } from '@/hooks/useStrategies';
 import { useComplianceStatus } from '@/hooks/useComplianceStatus';
 import { formatUSDC } from '@/lib/formatting';
 
@@ -76,6 +77,8 @@ function Portfolio() {
 
 function Summary() {
   const s = usePortfolioSummary();
+  const { address } = useAccount();
+  const st = useStrategyHoldings(address);
   const gain = s.gain;
   return (
     <HeroStats
@@ -99,6 +102,11 @@ function Summary() {
           note: s.annualised === null ? 'Shown after 30 days of history' : 'Modified Dietz, net of fees',
         },
         { label: 'Vaults held', value: String(s.vaultsHeld), origin: 'ON-CHAIN' },
+        // Strategies apart: the total, gain and return above are those of the vaults held
+        // directly, whose deposits the history records; a strategy is valued at its own NAV.
+        ...(st.holdings.length > 0
+          ? [{ label: `Strategies held (${st.holdings.length})`, value: formatUSDC(st.total), origin: 'ON-CHAIN' as const, note: 'Valued at each strategy NAV; not in the total above' }]
+          : []),
         { label: 'In redemption queue', value: formatUSDC(s.inQueueValue), origin: 'ON-CHAIN' },
       ]}
     />

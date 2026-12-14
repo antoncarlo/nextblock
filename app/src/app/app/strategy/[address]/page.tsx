@@ -120,7 +120,9 @@ function Overview({ d }: { d: ReturnType<typeof useStrategy> }) {
           rows={[
             { label: "Raised of soft cap", value: pct(fundingProgressBps(r?.nav ?? null, m?.softCap)), origin: "COMPUTED" },
             { label: "Funding deadline", value: r?.fundingDeadline ? new Date(Number(r.fundingDeadline) * 1000).toLocaleDateString() : "—" },
-            { label: "Simulation report", value: r?.simulationAttested ? "Attested" : "Not attested", origin: "ON-CHAIN" },
+            // The factory records only the hash of a simulation report. Until the report itself
+            // is published there is nothing an investor can read, so the label says exactly that.
+            { label: "Simulation report", value: r?.simulationAttested ? "Hash recorded, report not published" : "Not attested", origin: "ON-CHAIN" },
           ]}
         />
         {(canActivate || canExpire) && (

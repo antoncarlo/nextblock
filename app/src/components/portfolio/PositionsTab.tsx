@@ -16,6 +16,8 @@ import { getRedemptionQueueAddress } from '@/config/redemption';
 import { lookThrough, type LookThroughDimension } from '@/lib/portfolio/figures';
 import { formatUSDC, formatUSDCCompact } from '@/lib/formatting';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
+import { useAccount } from 'wagmi';
+import { useStrategyHoldings, type StrategyHolding } from '@/hooks/useStrategies';
 
 const DIMENSIONS: { id: LookThroughDimension; label: string }[] = [
   { id: 'lineOfBusiness', label: 'Lines of business' },
@@ -71,6 +73,7 @@ export function PositionsTab() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
+        <StrategyPositions />
         <section className="glass">
           <header className="flex items-start justify-between gap-3 px-5 pt-5">
             <div>
@@ -228,6 +231,63 @@ function BorrowCard() {
       <Link href="/app/borrow" className="glass-btn glass-btn-secondary mt-4 w-full justify-center">
         Open Borrow
       </Link>
+    </section>
+  );
+}
+
+/**
+ * Strategies subscribed (nbST). Each is valued at its own price, which already contains the
+ * vaults it holds: they are not added to the vault positions below, which are the vaults
+ * held directly.
+ */
+function StrategyPositions() {
+  const { address } = useAccount();
+  const { holdings, total, loading } = useStrategyHoldings(address);
+  if (!address || (!loading && holdings.length === 0)) return null;
+  const columns: Column<StrategyHolding>[] = [
+    {
+      key: 'strategy',
+      header: 'Strategy',
+      render: (h) => (
+        <div>
+          <p className="text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 16 }}>
+            {h.row.name ?? h.row.address}
+          </p>
+          <p className="text-xs text-gray-500">Strategy · {h.row.symbol ?? 'nbST'} · {h.row.heldVaults?.length ?? 0} vaults held</p>
+        </div>
+      ),
+    },
+    { key: 'shares', header: 'Shares', align: 'right', render: (h) => <span className="font-mono">{shares(h.shares, h.decimals)}</span> },
+    { key: 'value', header: 'Value', align: 'right', render: (h) => <span className="font-mono font-semibold">{h.value === null ? '—' : formatUSDC(h.value)}</span> },
+    {
+      key: 'manage',
+      header: '',
+      align: 'right',
+      render: (h) => (
+        <Link href={`/app/strategy/${h.row.address}`} className="text-sm font-semibold" style={{ color: '#1B3A6B' }}>
+          Manage
+        </Link>
+      ),
+    },
+  ];
+  return (
+    <section className="glass">
+      <header className="flex items-start justify-between gap-3 px-5 pt-5">
+        <div>
+          <p className="section-label">Strategies subscribed · nbST</p>
+          <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
+            {holdings.length === 1 ? '1 strategy' : `${holdings.length} strategies`} · {formatUSDC(total)}
+          </h2>
+        </div>
+        <OriginChip origin="ON-CHAIN" />
+      </header>
+      <div className="mt-4">
+        <DataTable columns={columns} groups={[{ title: '', rows: holdings }]} rowKey={(h) => h.row.address} loading={loading} empty="No strategy held." />
+      </div>
+      <p className="px-5 pb-5 pt-3 text-xs text-gray-500">
+        A strategy share is valued at the strategy&apos;s NAV: its cash plus the vaults it holds, each at its own price. Exits
+        go through the strategy&apos;s buffer, then its exit queue.
+      </p>
     </section>
   );
 }

@@ -23,6 +23,7 @@ type Read = { status: 'success' | 'failure'; result?: unknown } | undefined;
 const ok = (r: Read) => r?.status === 'success';
 const big = (r: Read): bigint | null => (ok(r) && typeof r!.result === 'bigint' ? (r!.result as bigint) : null);
 const ZERO_HASH = '0x0000000000000000000000000000000000000000000000000000000000000000';
+const ZERO_ADDR = '0x0000000000000000000000000000000000000000' as const;
 
 /** The StrategyFactory of this deployment; undefined until it is deployed. */
 export const STRATEGY_FACTORY: Addr | undefined = NEXTBLOCK_OPTIONAL_ADDRESSES.strategyFactory;
@@ -84,8 +85,11 @@ export function useStrategies(): { deployed: boolean; rows: StrategyRow[]; isLoa
     contracts: addrs.flatMap(reads),
     query: { enabled: addrs.length > 0, refetchInterval: 30_000 },
   });
+  // No row before its reads land: a list of unread strategies would show wrong counts
+  // ("8 strategies", "0 live") for the second it takes.
   const rows = useMemo(() => {
-    const r = (batch.data ?? []) as Read[];
+    if (!batch.data) return [];
+    const r = batch.data as Read[];
     return addrs.map((s, i) => decode(s, r, i));
   }, [addrs, batch.data]);
   return {
@@ -93,6 +97,47 @@ export function useStrategies(): { deployed: boolean; rows: StrategyRow[]; isLoa
     rows,
     isLoading: Boolean(STRATEGY_FACTORY) && (list.isLoading || (addrs.length > 0 && batch.isLoading)),
     failed: list.isError,
+  };
+}
+
+export interface StrategyHolding {
+  row: StrategyRow;
+  shares: bigint;
+  /** What the shares are worth at the strategy's price (convertToAssets). */
+  value: bigint | null;
+  decimals: number;
+}
+
+/** The strategies (nbST) a wallet holds, valued at each strategy's own price. */
+export function useStrategyHoldings(user: Addr | undefined): { holdings: StrategyHolding[]; total: bigint; loading: boolean } {
+  const { rows, isLoading } = useStrategies();
+  const bal = useReadContracts({
+    allowFailure: true,
+    contracts: rows.flatMap((r) => [
+      { address: r.address, abi: STRATEGY_VAULT_ABI, functionName: 'balanceOf' as const, args: [user ?? ZERO_ADDR] as const },
+      { address: r.address, abi: STRATEGY_VAULT_ABI, functionName: 'decimals' as const },
+    ]),
+    query: { enabled: Boolean(user) && rows.length > 0, refetchInterval: 30_000 },
+  });
+  const held = useMemo(() => {
+    const d = (bal.data ?? []) as Read[];
+    return rows
+      .map((row, i) => ({ row, shares: big(d[i * 2]) ?? 0n, decimals: ok(d[i * 2 + 1]) ? Number(d[i * 2 + 1]!.result) : 0 }))
+      .filter((h) => h.shares > 0n);
+  }, [rows, bal.data]);
+  const val = useReadContracts({
+    allowFailure: true,
+    contracts: held.map((h) => ({ address: h.row.address, abi: STRATEGY_VAULT_ABI, functionName: 'convertToAssets' as const, args: [h.shares] as const })),
+    query: { enabled: held.length > 0, refetchInterval: 30_000 },
+  });
+  const holdings = useMemo(
+    () => held.map((h, i) => ({ ...h, value: big((val.data ?? [])[i] as Read) })),
+    [held, val.data],
+  );
+  return {
+    holdings,
+    total: holdings.reduce((s, h) => s + (h.value ?? 0n), 0n),
+    loading: isLoading || (Boolean(user) && rows.length > 0 && bal.isLoading) || (held.length > 0 && val.isLoading),
   };
 }
 
