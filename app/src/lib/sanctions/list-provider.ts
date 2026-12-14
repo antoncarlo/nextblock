@@ -5,11 +5,13 @@
  *   - OFAC Specially Designated Nationals (SDN.CSV + ALT.CSV)
  *   - OFAC non-SDN Consolidated list (CONS_PRIM.CSV + CONS_ALT.CSV)
  *   - UN Security Council Consolidated list (consolidated.xml)
+ *   - EU consolidated financial sanctions list (Financial Sanctions Files, XML 1.1)
+ *   - UK Sanctions List (FCDO, XML)
  *
  * What a result means. `match`: at least one listed name resembles the subject and a
  * person must look (the KYB review blocks the approval and queues it for the Sentinel).
- * `clear`: no name on THOSE THREE LISTS resembles the subject — nothing more. It is not
- * a statement about the EU or UK lists, politically exposed persons or adverse media,
+ * `clear`: no name on THOSE LISTS resembles the subject — nothing more. It is not a
+ * statement about politically exposed persons or adverse media,
  * and names are all it compares. Every result records this coverage, the exact lists
  * consulted (size and SHA-256 of each file) and when they were loaded, so a "clear" can
  * be traced to the data behind it.
@@ -25,6 +27,8 @@ import {
   normalizeName,
   parseOfac,
   parseUnConsolidated,
+  parseEuConsolidated,
+  parseUkSanctionsList,
   type ListEntry,
   type NameMatch,
 } from './name-matching.ts';
@@ -38,6 +42,9 @@ import type {
 
 const OFAC = 'https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports';
 const UN_XML = 'https://scsanctions.un.org/resources/xml/en/consolidated.xml';
+// The public token is the one the European Commission publishes for the full list.
+const EU_XML = 'https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw';
+const UK_XML = 'https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml';
 
 export const LIST_SOURCES = [
   { key: 'ofac-sdn', url: `${OFAC}/SDN.CSV` },
@@ -45,11 +52,13 @@ export const LIST_SOURCES = [
   { key: 'ofac-cons', url: `${OFAC}/CONS_PRIM.CSV` },
   { key: 'ofac-cons-alt', url: `${OFAC}/CONS_ALT.CSV` },
   { key: 'un-consolidated', url: UN_XML },
+  { key: 'eu-consolidated', url: EU_XML },
+  { key: 'uk-sanctions-list', url: UK_XML },
 ] as const;
 
 export const COVERAGE =
-  'OFAC SDN, OFAC non-SDN consolidated and UN Security Council consolidated lists; names only. ' +
-  'Not covered: EU and UK lists, PEP status, adverse media, dates of birth, nationalities, addresses.';
+  'OFAC SDN, OFAC non-SDN consolidated, UN Security Council consolidated, EU consolidated financial sanctions and UK Sanctions List; names only. ' +
+  'Not covered: PEP status, adverse media, dates of birth, nationalities, addresses.';
 
 export const FRESH_MS = 6 * 3600_000;
 export const STALE_LIMIT_MS = 7 * 24 * 3600_000;
@@ -97,11 +106,13 @@ export async function loadLists(opts: LoadOptions = {}): Promise<{ lists: Loaded
   const f = opts.fetchImpl ?? fetch;
   try {
     const texts = await Promise.all(LIST_SOURCES.map((s) => download(s.url, f, opts.timeoutMs ?? 45_000)));
-    const [sdn, sdnAlt, cons, consAlt, un] = texts;
+    const [sdn, sdnAlt, cons, consAlt, un, eu, uk] = texts;
     const entries: ListEntry[] = [
       ...parseOfac(sdn, sdnAlt, 'OFAC-SDN'),
       ...parseOfac(cons, consAlt, 'OFAC-CONS'),
       ...parseUnConsolidated(un),
+      ...parseEuConsolidated(eu),
+      ...parseUkSanctionsList(uk),
     ];
     // A set that parsed to almost nothing is a changed format or a bad download, not a clean list.
     if (entries.length < 1000) throw new Error(`implausibly small list set (${entries.length} names)`);

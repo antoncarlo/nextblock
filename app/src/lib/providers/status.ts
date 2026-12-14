@@ -66,7 +66,7 @@ export function readProviderStatus(env: Env): SurfaceStatus[] {
         surface: 'sanctions',
         selected,
         state: 'live',
-        detail: 'official OFAC SDN, OFAC consolidated and UN lists; names only, no EU/UK lists, PEP or adverse media',
+        detail: 'official OFAC SDN, OFAC consolidated, UN, EU consolidated and UK Sanctions List; names only, no PEP or adverse media',
         requiredVars: [],
       });
     } else {
