@@ -13,6 +13,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createPublicClient, createTestClient, createWalletClient, http, keccak256, maxUint256, parseAbi, toHex, type Address } from 'viem';
 import { baseSepolia } from 'viem/chains';
 
@@ -22,6 +23,8 @@ import { runScenario } from '../runner.ts';
 import { SCENARIOS } from '../scenarios/index.ts';
 import { toJUnit, type Finding } from '../report/finding.ts';
 import { fromInvocation } from '../util/invocation.ts';
+import { writeRunReport } from '../report/write.ts';
+import type { ActionLog } from '../runner.ts';
 import { rosterFromMap, EXTRA_ROLES, type KeyMap } from './roster-map.ts';
 
 function arg(name: string, fallback?: string): string {
@@ -37,6 +40,7 @@ const dep = JSON.parse(readFileSync(fromInvocation(arg('deployment')), 'utf8'));
 const maxActions = Number(arg('actions', '200'));
 const seed = arg('seed', `fork-${Date.now()}`);
 const gasMarginPct = Number(arg('gas-margin', '130'));
+const ticketMax = Number(arg('ticket-max', '20'));
 
 const ROLES = parseAbi([
   'function hasRole(bytes32,address) view returns (bool)',
@@ -76,8 +80,9 @@ async function main() {
     await test.setBalance({ address: a, value: 10n ** 18n });
   }
 
-  // 2. Roles still missing, granted by the timelock as governance would.
-  const timelock = dep.protocolTimelock as Address;
+  // 2. Roles still missing, granted by the timelock as governance would (or by the
+  //    owner, on a generation that has no timelock).
+  const timelock = (dep.protocolTimelock ?? dep.owner) as Address;
   await test.impersonateAccount({ address: timelock });
   await test.setBalance({ address: timelock, value: 10n ** 18n });
   for (const [address, role] of roleOf) {
@@ -91,17 +96,21 @@ async function main() {
 
   // 3. USDC, minted on the fork through Circle's own minter path.
   const usdc = dep.usdc as Address;
-  const masterMinter = (await pub.readContract({ address: usdc, abi: USDC, functionName: 'masterMinter' })) as Address;
-  const minter = '0x000000000000000000000000000000000000beef' as Address;
-  for (const a of [masterMinter, minter]) {
-    await test.impersonateAccount({ address: a });
-    await test.setBalance({ address: a, value: 10n ** 18n });
-  }
-  await wait(await as(masterMinter).writeContract({ address: usdc, abi: USDC, functionName: 'configureMinter', args: [minter, 10n ** 15n] } as never));
   const lps = specs.filter((s) => s.id.startsWith('A11')).map((s) => s.address);
   const payers = specs.filter((s) => s.role === 'AUTHORIZED_CEDANT' || s.role === 'PREMIUM_DEPOSITOR').map((s) => s.address);
-  for (const a of [...lps, ...payers]) {
-    await wait(await as(minter).writeContract({ address: usdc, abi: USDC, functionName: 'mint', args: [a, 1_000_000_000n] } as never));
+  // Circle's USDC is minted through its master minter; the simulation generation's
+  // test dollar was minted at deploy, so there is nothing to add.
+  const masterMinter = (await pub.readContract({ address: usdc, abi: USDC, functionName: 'masterMinter' }).catch(() => null)) as Address | null;
+  if (masterMinter) {
+    const minter = '0x000000000000000000000000000000000000beef' as Address;
+    for (const a of [masterMinter, minter]) {
+      await test.impersonateAccount({ address: a });
+      await test.setBalance({ address: a, value: 10n ** 18n });
+    }
+    await wait(await as(masterMinter).writeContract({ address: usdc, abi: USDC, functionName: 'configureMinter', args: [minter, 10n ** 15n] } as never));
+    for (const a of [...lps, ...payers]) {
+      await wait(await as(minter).writeContract({ address: usdc, abi: USDC, functionName: 'mint', args: [a, 1_000_000_000n] } as never));
+    }
   }
 
   // 4. KYC for the LPs, by the KYC operator of the roster.
@@ -117,7 +126,7 @@ async function main() {
   // 5. Approvals: LPs to the vault, payers to the distributor.
   for (const lp of lps) await wait(await as(lp).writeContract({ address: usdc, abi: USDC, functionName: 'approve', args: [dep.vault, maxUint256] } as never));
   for (const p of payers) await wait(await as(p).writeContract({ address: usdc, abi: USDC, functionName: 'approve', args: [dep.premiumDistributor, maxUint256] } as never));
-  console.log(`fork prepared: ${everyone.length} identities, ${lps.length} LPs with 1,000 USDC, ${roleOf.size} role holders`);
+  console.log(`fork prepared: ${everyone.length} identities, ${lps.length} LPs funded, ${roleOf.size} role holders`);
 
   const addr: Addresses = {
     vault: dep.vault,
@@ -130,6 +139,7 @@ async function main() {
     timelock: dep.protocolTimelock ?? dep.vault,
     distributor: dep.premiumDistributor,
     strategyFactory: dep.strategyFactory,
+    ticketMax,
   };
   const deployment: Deployment = {
     strategyFactory: dep.strategyFactory,
@@ -141,7 +151,15 @@ async function main() {
   const client = makeChainClient(rpc, deployment, addr, lps[0]!, { keys: [], chain: baseSepolia, impersonate: specs.map((s) => s.address), holders: lps, gasMarginPct });
 
   console.log(`running ${maxActions} actions across ${specs.length} agents, seed ${seed}`);
-  const result = await runScenario(client, { scenario: SCENARIOS.S1, seed, chainId: 84_532, agents: buildRoster(specs, addr), trackedVault: dep.vault, maxActions });
+  const actionLog: ActionLog[] = [];
+  const started = new Date();
+  const result = await runScenario(client, {
+    onAction: (a) => {
+      actionLog.push(a);
+      console.log(`  ${String(a.index).padStart(4)} ${a.agent.padEnd(24)} ${a.outcome === 'success' ? 'ok ' : 'rev'} ${a.intent}`);
+    }, scenario: SCENARIOS.S1, seed, chainId: 84_532, agents: buildRoster(specs, addr), trackedVault: dep.vault, maxActions });
+  const reportDir = writeRunReport({ root: fileURLToPath(new URL('../../reports', import.meta.url)), seed: seed, network: 'fork-base-sepolia', deployment: arg('deployment'), started, actions: actionLog, findings: result.findings, explorer: 'https://sepolia.basescan.org' });
+  console.log(`report: ${reportDir}`);
   report(result.findings, result.actionsAttempted, result.haltedEarly);
 }
 

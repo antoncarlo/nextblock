@@ -2,7 +2,7 @@
 // NextBlock address book anti-drift check.
 //
 // Recomputes the expected generated module in memory from the canonical
-// deployment record (contracts/deployments/84532-staging.json) and compares it
+// deployment record (contracts/deployments/${ACTIVE_RECORD}) and compares it
 // byte-for-byte with app/src/config/generated/addressBook.ts.
 //
 // It also checks that DeployStack still writes every address the generator
@@ -19,6 +19,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  ACTIVE_RECORD,
   CONTRACT_KEYS,
   HAND_RECORDED_KEYS,
   OUTPUT_FILE,
@@ -54,11 +55,11 @@ const actual = readFileSync(OUTPUT_FILE, "utf8");
 
 if (actual !== expected) {
   console.error(
-    "addressbook check: FAIL - addressBook.ts has drifted from contracts/deployments/84532-staging.json. Run: npm run codegen:addressbook and review the diff.",
+    `addressbook check: FAIL - addressBook.ts has drifted from contracts/deployments/${ACTIVE_RECORD}. Run: npm run codegen:addressbook and review the diff.`,
   );
   process.exit(1);
 }
 
 console.log(
-  "addressbook check: OK - addressBook.ts is aligned with contracts/deployments/84532-staging.json",
+  `addressbook check: OK - addressBook.ts is aligned with contracts/deployments/${ACTIVE_RECORD}`,
 );

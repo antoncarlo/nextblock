@@ -6,11 +6,11 @@ import { AmountInput } from './AmountInput';
 import { ShareCalculation } from './ShareCalculation';
 import { ExitHoldNotice, useExitHold } from './ExitHoldNotice';
 import { useUSDCBalance, useMaxWithdraw } from '@/hooks/useVaultData';
+import { TestDollarFaucet, MINTABLE_TEST_DOLLAR } from './TestDollarFaucet';
 import { useDepositFlow, type DepositState } from '@/hooks/useDepositFlow';
 import { useWithdrawFlow, type WithdrawState } from '@/hooks/useWithdrawFlow';
 import { useLensLPStatus, LensDataStatus } from '@/hooks/useNextBlockLens';
 import { DataSourceBadge } from '@/components/shared/DataSourceBadge';
-import { USDC_FAUCET_URL } from '@/lib/pilot/status';
 import { parseUSDC, formatUSDC } from '@/lib/formatting';
 import { SHARE_SYMBOL, SHARE_DISCLAIMER } from '@/lib/disclosure';
 
@@ -121,15 +121,8 @@ export function DepositSidebar({
                     : 'Loading...'}
                 </p>
               </div>
-              {(usdcBalance === undefined || usdcBalance === 0n) && (
-                <a
-                  href={USDC_FAUCET_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs glass-btn glass-btn-primary glass-btn-sm"
-                >
-                  Get testnet USDC
-                </a>
+              {(MINTABLE_TEST_DOLLAR || usdcBalance === undefined || usdcBalance === 0n) && (
+                <TestDollarFaucet onMinted={() => refetchBalance()} />
               )}
             </div>
 

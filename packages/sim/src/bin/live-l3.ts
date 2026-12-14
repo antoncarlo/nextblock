@@ -24,6 +24,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createWalletClient, createPublicClient, http, parseAbi, type Address } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { baseSepolia } from 'viem/chains';
@@ -35,6 +36,8 @@ import { runScenario } from '../runner.ts';
 import { SCENARIOS } from '../scenarios/index.ts';
 import { toJUnit, type Finding } from '../report/finding.ts';
 import { fromInvocation } from '../util/invocation.ts';
+import { writeRunReport } from '../report/write.ts';
+import type { ActionLog } from '../runner.ts';
 import { rosterFromMap, type KeyMap } from './roster-map.ts';
 
 const BASE_SEPOLIA = 84_532;
@@ -55,6 +58,9 @@ const mapFile = fromInvocation(arg('map'));
 const secretFile = fromInvocation(arg('secret'));
 const deploymentFile = fromInvocation(arg('deployment'));
 const maxActions = Number(arg('actions', '300'));
+// 20 dollars on the generation settled in Circle USDC; tens of thousands on the
+// simulation generation (deployments/84532-sim.json), whose test dollar is minted.
+const ticketMax = Number(arg('ticket-max', '20'));
 
 const keyMap = JSON.parse(readFileSync(mapFile, 'utf8'));
 const dep = JSON.parse(readFileSync(deploymentFile, 'utf8'));
@@ -73,9 +79,10 @@ const addr: Addresses = {
   portfolios: dep.portfolioRegistry,
   navOracle: dep.navOracle,
   factory: dep.vaultFactory,
-  timelock: dep.protocolTimelock ?? dep.vault,
+  timelock: dep.protocolTimelock ?? dep.owner ?? dep.vault,
   distributor: dep.premiumDistributor,
   strategyFactory: dep.strategyFactory,
+  ticketMax,
 };
 
 const COMPLIANCE_ABI = parseAbi([
@@ -145,7 +152,13 @@ async function main() {
   const agents = buildRoster(specs, addr);
 
   console.log(`\nrunning ${maxActions} actions across ${agents.length} agents on Base Sepolia...\n`);
+  const actionLog: ActionLog[] = [];
+  const started = new Date();
   const result = await runScenario(client, {
+    onAction: (a) => {
+      actionLog.push(a);
+      console.log(`  ${String(a.index).padStart(4)} ${a.agent.padEnd(24)} ${a.outcome === 'success' ? 'ok ' : 'rev'} ${a.intent}`);
+    },
     scenario: SCENARIOS.S1,
     seed: `l3-${Date.now()}`,
     chainId: BASE_SEPOLIA,
@@ -153,6 +166,9 @@ async function main() {
     trackedVault: dep.vault,
     maxActions,
   });
+
+  const reportDir = writeRunReport({ root: fileURLToPath(new URL('../../reports', import.meta.url)), seed: `l3-${started.getTime()}`, network: 'base-sepolia', deployment: deploymentFile, started, actions: actionLog, findings: result.findings, explorer: 'https://sepolia.basescan.org' });
+  console.log(`report: ${reportDir}`);
 
   const harness = result.findings.filter((f: Finding) => (f.observed ?? '').startsWith('HARNESS'));
   const protocol = result.findings.filter((f: Finding) => !(f.observed ?? '').startsWith('HARNESS'));

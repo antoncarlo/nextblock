@@ -122,6 +122,16 @@ contract DeployStack is Script, ProtocolRoleConstants {
     // --- Role configuration (env-driven; defaults to deployer for staging) ---
     address public deployer;
     address public ownerAddr;
+
+    /// @dev When set, the stack is broadcast as this address with no key in the
+    ///      script: the operator signs with a Foundry keystore (--account). Zero
+    ///      keeps the key-based path every test and the staging CLI use.
+    address internal senderOverride;
+
+    /// @dev Name of the deployment record: deployments/<chainId>-<tag>.json. A
+    ///      second generation on the same chain gets its own record and never
+    ///      overwrites the one the app reads.
+    string internal deploymentTag = "staging";
     address public curatorAddr;
     address public sentinelAddr;
     address public committeeAddr;
@@ -182,14 +192,34 @@ contract DeployStack is Script, ProtocolRoleConstants {
     }
 
     /// @dev Fully parameterized entrypoint: roles are an argument, not env.
+    /// @notice Deploys the stack broadcast as `sender`, who signs with a keystore,
+    ///         and writes the record under `tag`.
+    /// @param sender The address the operator signs with (--account/--sender)
+    /// @param writeJson Whether to write the deployment record
+    /// @param usdcOverride Settlement asset, or zero to deploy the MockUSDC
+    /// @param roles The role holders
+    /// @param tag Record name: deployments/<chainId>-<tag>.json
+    function runAsSender(
+        address sender,
+        bool writeJson,
+        address usdcOverride,
+        RoleConfig memory roles,
+        string memory tag
+    ) public {
+        senderOverride = sender;
+        deploymentTag = tag;
+        runWithRoles(0, writeJson, usdcOverride, roles);
+    }
+
     function runWithRoles(uint256 pk, bool writeJson, address usdcOverride, RoleConfig memory roles) public {
         _guardChain();
 
-        deployer = vm.addr(pk);
+        deployer = senderOverride != address(0) ? senderOverride : vm.addr(pk);
         usdcOverrideAddr = usdcOverride;
         _applyRoles(roles);
 
-        vm.startBroadcast(pk);
+        if (senderOverride != address(0)) vm.startBroadcast(senderOverride);
+        else vm.startBroadcast(pk);
         _deployCore();
         _deployModules();
         _deployVault();
@@ -581,7 +611,7 @@ contract DeployStack is Script, ProtocolRoleConstants {
         vm.serializeAddress(obj, "kycOperator", kycOperatorAddr);
         string memory json = vm.serializeAddress(obj, "lens", address(lens));
 
-        string memory path = string.concat("deployments/", vm.toString(block.chainid), "-staging.json");
+        string memory path = string.concat("deployments/", vm.toString(block.chainid), "-", deploymentTag, ".json");
         vm.writeJson(json, path);
         console2.log("deployments JSON written:", path);
     }
