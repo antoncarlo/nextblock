@@ -3,7 +3,7 @@
  *
  *   node --experimental-strip-types app/scripts/sanctions-list-smoke.ts
  *
- * Parsing of the published formats (OFAC CSV, UN XML), the name-matching rules, and the
+ * Parsing of the published formats (OFAC CSV, UN XML, EU FSF XML, UK Sanctions List XML), the name-matching rules, and the
  * provider's loading, caching and fail-closed behaviour — against fixtures written in the
  * exact shape of the real files. The listed names used here are long-published public
  * entries. The production data are fetched by the provider, not stored in the repo.
@@ -16,6 +16,8 @@ import {
   parseCsv,
   parseOfac,
   parseUnConsolidated,
+  parseEuConsolidated,
+  parseUkSanctionsList,
 } from '../src/lib/sanctions/name-matching.ts';
 import {
   COVERAGE,
@@ -78,6 +80,69 @@ const UN_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     </ENTITY>
   </ENTITIES>
 </CONSOLIDATED_LIST>`;
+
+// EU Financial Sanctions Files, XML 1.1 (shape of the published file, two public entries).
+const EU_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<export xmlns="http://eu.europa.ec/fpi/fsd/export" generationDate="2026-12-10T15:54:36.135+01:00" globalFileId="240538">
+    <sanctionEntity designationDetails="" unitedNationId="" euReferenceNumber="EU.27.28" logicalId="13">
+        <regulation regulationType="regulation" organisationType="commission" publicationDate="2003-07-08" programme="IRQ" logicalId="348"/>
+        <subjectType code="person" classificationCode="P"/>
+        <nameAlias firstName="Saddam" middleName="" lastName="Hussein Al-Tikriti" wholeName="Saddam Hussein Al-Tikriti" strong="true" logicalId="17"/>
+        <nameAlias firstName="" middleName="" lastName="" wholeName="Abu Ali" strong="true" logicalId="19">
+            <regulationSummary regulationType="regulation" publicationDate="2003-07-08"/>
+        </nameAlias>
+    </sanctionEntity>
+    <sanctionEntity designationDetails="" unitedNationId="" euReferenceNumber="EU.9999.1" logicalId="99">
+        <regulation regulationType="regulation" programme="RUS" logicalId="400"/>
+        <subjectType code="enterprise" classificationCode="E"/>
+        <nameAlias wholeName="Wagner Group" strong="true" logicalId="401"/>
+        <nameAlias wholeName="Wagner &quot;PMC&quot;" strong="true" logicalId="402"/>
+    </sanctionEntity>
+</export>`;
+
+// UK Sanctions List, FCDO XML (shape of the published file, two public entries).
+const UK_XML = `<?xml version="1.0" encoding="utf-8"?>
+<Designations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <DateGenerated>14/12/2026</DateGenerated>
+  <Designation>
+    <UniqueID>AFG0001</UniqueID>
+    <Names>
+      <Name><Name6>HAJI KHAIRULLAH HAJI SATTAR MONEY EXCHANGE</Name6><NameType>Primary Name</NameType></Name>
+      <Name><Name6>Haji Alim Hawala</Name6><NameType>Alias</NameType></Name>
+    </Names>
+    <RegimeName>The Afghanistan (Sanctions) (EU Exit) Regulations 2020</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+  </Designation>
+  <Designation>
+    <UniqueID>RUS9999</UniqueID>
+    <Names>
+      <Name><Name1>Ivan</Name1><Name6>PETROVSKY</Name6><NameType>Primary name</NameType></Name>
+      <Name><Name1>Ivan</Name1><Name6>PETROVSKII</Name6><NameType>Primary name variation</NameType></Name>
+    </Names>
+    <RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Individual</IndividualEntityShip>
+  </Designation>
+  <Designation>
+    <UniqueID>RUS9998</UniqueID>
+    <Names><Name><Name6>OCEAN TESTER</Name6><NameType>Primary Name</NameType></Name></Names>
+    <RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Ship</IndividualEntityShip>
+  </Designation>
+</Designations>`;
+
+{
+  const eu = parseEuConsolidated(EU_XML);
+  check('EU: two listings, primary plus aliases', eu.length === 4 && new Set(eu.map((e) => e.id)).size === 2);
+  check('EU: first name is the listed name, others aliases', eu[0].name === 'Saddam Hussein Al-Tikriti' && eu[1].aliasOf === 'Saddam Hussein Al-Tikriti');
+  check('EU: person and enterprise kinds', eu[0].kind === 'individual' && eu[2].kind === 'entity');
+  check('EU: programme and list code', eu[0].program === 'EU IRQ' && eu.every((e) => e.list === 'EU-CFSP'));
+  check('EU: attribute entities decoded', eu[3].name === 'Wagner "PMC"');
+  const uk = parseUkSanctionsList(UK_XML);
+  check('UK: three listings', new Set(uk.map((e) => e.id)).size === 3);
+  check('UK: name parts joined, variation as alias', uk.some((e) => e.name === 'Ivan PETROVSKY' && !e.aliasOf) && uk.some((e) => e.name === 'Ivan PETROVSKII' && e.aliasOf === 'Ivan PETROVSKY'));
+  check('UK: ships listed as vessels', uk.find((e) => e.id === 'RUS9998')?.kind === 'vessel');
+  check('UK: regime is the programme, list code HMT-UK', uk[0].program.startsWith('The Afghanistan') && uk.every((e) => e.list === 'HMT-UK'));
+}
 
 // ── CSV and format parsers ───────────────────────────────────────────────────
 {
@@ -153,6 +218,8 @@ const bodies: Record<string, string> = {
   'ofac-cons': CONS,
   'ofac-cons-alt': CONS_ALT,
   'un-consolidated': UN_XML,
+  'eu-consolidated': EU_XML,
+  'uk-sanctions-list': UK_XML,
 };
 const urlToKey = new Map<string, string>(LIST_SOURCES.map((s) => [s.url, s.key]));
 let calls = 0;
@@ -171,12 +238,16 @@ const T0 = 1_790_000_000_000;
   check('provider: match shows how it matched', r.matches[0].evidence?.via === 'primary name' && typeof r.matches[0].matchScore === 'number');
   check('provider: coverage is stated on the result', r.rawResponse?.coverage === COVERAGE);
   const files = r.rawResponse?.files as Array<{ key: string; sha256: string; bytes: number }>;
-  check('provider: every list consulted is recorded with its hash', files.length === 5 && files.every((f) => /^[0-9a-f]{64}$/.test(f.sha256)));
-  check('provider: five downloads for the first call', calls === 5);
+  check('provider: every list consulted is recorded with its hash', files.length === 7 && files.every((f) => /^[0-9a-f]{64}$/.test(f.sha256)));
+  check('provider: seven downloads for the first call', calls === 7);
+  const w = await p.screen({ kind: 'entity', name: 'Wagner Group' });
+  check('provider: an EU-only listing is found', w.resultCode === 'match' && w.matches.some((m) => m.sanctionsList === 'EU-CFSP'));
+  const h = await p.screen({ kind: 'entity', name: 'Haji Khairullah Haji Sattar Money Exchange' });
+  check('provider: a UK listing is found', h.resultCode === 'match' && h.matches.some((m) => m.sanctionsList === 'HMT-UK'));
 
   const c = await p.screen({ kind: 'entity', name: 'Anthropic PBC' });
   check('provider: unrelated entity -> clear', c.resultCode === 'clear' && c.matches.length === 0);
-  check('provider: second call reuses the loaded lists', calls === 5);
+  check('provider: second call reuses the loaded lists', calls === 7);
 
   const e = await p.screen({ kind: 'entity', name: '中国银行' });
   check('provider: a name it cannot compare is an error, not clear', e.resultCode === 'error');

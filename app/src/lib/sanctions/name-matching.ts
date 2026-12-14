@@ -14,10 +14,10 @@
  * unscreenable.
  *
  * It matches names only. It does not use dates of birth, nationalities or addresses,
- * and it does not know the EU or UK lists, PEP status or adverse media.
+ * and it does not know PEP status or adverse media.
  */
 
-export type SanctionsListCode = 'OFAC-SDN' | 'OFAC-CONS' | 'UN-SC';
+export type SanctionsListCode = 'OFAC-SDN' | 'OFAC-CONS' | 'UN-SC' | 'EU-CFSP' | 'HMT-UK';
 export type ListedKind = 'entity' | 'individual' | 'vessel' | 'aircraft';
 
 export interface ListEntry {
@@ -148,6 +148,76 @@ export function parseUnConsolidated(xml: string): ListEntry[] {
     for (let a = aliasRe.exec(block); a; a = aliasRe.exec(block)) {
       const alias = xmlText(a[1]);
       if (alias) entries.push({ id, list: 'UN-SC', name: alias, aliasOf: name, kind, program });
+    }
+  }
+  return entries;
+}
+
+function attr(attrs: string, name: string): string {
+  const m = new RegExp(`\\b${name}="([^"]*)"`).exec(attrs);
+  return m ? xmlText(m[1]) : '';
+}
+
+/**
+ * The EU consolidated financial sanctions list (Financial Sanctions Files, XML 1.1). One
+ * `sanctionEntity` per listing; each `nameAlias` carries a `wholeName`. The first name is
+ * taken as the listed name and the others as its aliases.
+ */
+export function parseEuConsolidated(xml: string): ListEntry[] {
+  const entries: ListEntry[] = [];
+  const blockRe = /<sanctionEntity\b([^>]*)>([\s\S]*?)<\/sanctionEntity>/g;
+  for (let m = blockRe.exec(xml); m; m = blockRe.exec(xml)) {
+    const head = m[1];
+    const block = m[2];
+    const id = attr(head, 'euReferenceNumber') || attr(head, 'logicalId');
+    const typeMatch = /<subjectType\b[^>]*\bcode="([^"]*)"/.exec(block);
+    const kind: ListedKind = typeMatch?.[1] === 'person' ? 'individual' : 'entity';
+    const regMatch = /<regulation\b[^>]*\bprogramme="([^"]*)"/.exec(block);
+    const program = regMatch ? `EU ${xmlText(regMatch[1])}` : 'EU';
+    const names: string[] = [];
+    const aliasRe = /<nameAlias\b([^>]*?)\/?>/g;
+    for (let a = aliasRe.exec(block); a; a = aliasRe.exec(block)) {
+      const whole = attr(a[1], 'wholeName');
+      if (whole && !names.includes(whole)) names.push(whole);
+    }
+    if (!id || names.length === 0) continue;
+    const [name, ...aliases] = names;
+    entries.push({ id, list: 'EU-CFSP', name, kind, program });
+    for (const alias of aliases) entries.push({ id, list: 'EU-CFSP', name: alias, aliasOf: name, kind, program });
+  }
+  return entries;
+}
+
+/**
+ * The UK Sanctions List (FCDO, XML). One `Designation` per listing; a name is split over
+ * Name1..Name6 (Name6 is the family or entity name). The primary name is the listed name;
+ * variations and aliases are its aliases. Ships are listed as vessels.
+ */
+export function parseUkSanctionsList(xml: string): ListEntry[] {
+  const entries: ListEntry[] = [];
+  const blockRe = /<Designation>([\s\S]*?)<\/Designation>/g;
+  for (let m = blockRe.exec(xml); m; m = blockRe.exec(xml)) {
+    const block = m[1];
+    const id = tag(block, 'UniqueID');
+    const type = tag(block, 'IndividualEntityShip').toLowerCase();
+    const kind: ListedKind = type === 'individual' ? 'individual' : type === 'ship' ? 'vessel' : 'entity';
+    const program = tag(block, 'RegimeName') || 'UK Sanctions List';
+    let primary = '';
+    const others: string[] = [];
+    const nameRe = /<Name>([\s\S]*?)<\/Name>/g;
+    for (let n = nameRe.exec(block); n; n = nameRe.exec(block)) {
+      const parts = [1, 2, 3, 4, 5, 6].map((i) => tag(n![1], `Name${i}`)).filter(Boolean);
+      const whole = parts.join(' ');
+      if (!whole) continue;
+      const nameType = tag(n[1], 'NameType').toLowerCase();
+      if (!primary && nameType === 'primary name') primary = whole;
+      else if (whole !== primary && !others.includes(whole)) others.push(whole);
+    }
+    if (!primary && others.length > 0) primary = others.shift()!;
+    if (!id || !primary) continue;
+    entries.push({ id, list: 'HMT-UK', name: primary, kind, program });
+    for (const alias of others) {
+      if (alias !== primary) entries.push({ id, list: 'HMT-UK', name: alias, aliasOf: primary, kind, program });
     }
   }
   return entries;
