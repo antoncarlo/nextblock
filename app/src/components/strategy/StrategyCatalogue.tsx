@@ -144,13 +144,13 @@ export function StrategyCatalogue() {
         )}
         <p className="px-4 pb-4 pt-2 text-xs text-gray-500">
           Maximum weight, buffer floor and fees are fixed by the mandate when the strategy is created and never change. NAV, cash
-          and status are read from the contracts. Target loss ratio and illustrative APY come from the strategy sheet and the
+          and status are read from the contracts. Target loss ratio and expected return come from the strategy sheet and the
           risk model, and appear when the model is connected.
         </p>
       </section>
 
       {chosen.length >= 2 && <Comparison rows={chosen} />}
-      <ModelPending what="Target loss ratio, illustrative APY and modelled tail risk per strategy" />
+      <ModelPending what="Target loss ratio, expected return and modelled tail risk per strategy" />
     </div>
   );
 }
