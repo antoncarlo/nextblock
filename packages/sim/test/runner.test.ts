@@ -36,6 +36,7 @@ function emptyProtocolState(): ProtocolState {
     portfolioCedant: new Map(),
     accounting: new Map(),
     oracleFresh: new Map(),
+    strategies: [],
   };
 }
 

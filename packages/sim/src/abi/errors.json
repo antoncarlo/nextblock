@@ -1,0 +1,3209 @@
+[
+ {
+  "type": "error",
+  "name": "AccessControlBadConfirmation",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "AccessControlUnauthorizedAccount",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "neededRole",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AdapterRegistry__AdapterNotFound",
+  "inputs": [
+   {
+    "name": "adapterId",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AdapterRegistry__DuplicateAdapter",
+  "inputs": [
+   {
+    "name": "adapterId",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AdapterRegistry__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "AdapterRegistry__InvalidStatus",
+  "inputs": [
+   {
+    "name": "adapterId",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum AdapterRegistry.AdapterStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AdapterRegistry__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AddressEmptyCode",
+  "inputs": [
+   {
+    "name": "target",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AIAssessor__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "AIAssessor__NoAssessment",
+  "inputs": [
+   {
+    "name": "claimId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AIAssessor__ScoreOutOfBounds",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AIAssessor__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__AssertionNotFound",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__InvalidStatus",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum BordereauOracle.AssertionStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__LivenessActive",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "livenessDeadline",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__LivenessElapsed",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "livenessDeadline",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__NoFinalizedAssertion",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "assertionType",
+    "type": "uint8",
+    "internalType": "enum BordereauOracle.AssertionType"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__NotPortfolioCedant",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__UnauthorizedProposer",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BordereauOracle__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__AmountExceedsCoverage",
+  "inputs": [
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "coverageLimit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__ApprovedAmountInvalid",
+  "inputs": [
+   {
+    "name": "approvedAmount",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "requestedAmount",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__AssessmentMissing",
+  "inputs": [
+   {
+    "name": "claimId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__ClaimFrozenError",
+  "inputs": [
+   {
+    "name": "claimId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__ClaimNotFound",
+  "inputs": [
+   {
+    "name": "claimId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__CumulativeExceedsCoverage",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "approvedTotal",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "coverageLimit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__DisputeWindowActive",
+  "inputs": [
+   {
+    "name": "claimId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "challengeDeadline",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__ExceedsVaultLine",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "approvedAmount",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "line",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__FilingDeadlinePassed",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "filingDeadline",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__InvalidStatus",
+  "inputs": [
+   {
+    "name": "claimId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum ClaimManager.ClaimStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__LossOutsideCover",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "lossTime",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__NotPortfolioCedant",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__ParametricNotEnabled",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__PayeeBlocked",
+  "inputs": [
+   {
+    "name": "payee",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__PortfolioNotClaimable",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimManager__VaultDoesNotUnderwrite",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimReceipt__AlreadyExercised",
+  "inputs": [
+   {
+    "name": "receiptId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimReceipt__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ClaimReceipt__NonTransferable",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ClaimReceipt__OnlyIssuingVault",
+  "inputs": [
+   {
+    "name": "receiptId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimReceipt__ReceiptNotFound",
+  "inputs": [
+   {
+    "name": "receiptId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimReceipt__UnauthorizedMinter",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ClaimReceipt__UnauthorizedRegistrar",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ComplianceRegistry__AddressBlocked",
+  "inputs": [
+   {
+    "name": "user",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ComplianceRegistry__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ComplianceRegistry__InvestorLimitExceeded",
+  "inputs": [
+   {
+    "name": "user",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "wouldHold",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "limit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ComplianceRegistry__JurisdictionBlocked",
+  "inputs": [
+   {
+    "name": "user",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "code",
+    "type": "uint16",
+    "internalType": "uint16"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ComplianceRegistry__KycExpired",
+  "inputs": [
+   {
+    "name": "user",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "expiry",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ComplianceRegistry__ReceiverNotWhitelisted",
+  "inputs": [
+   {
+    "name": "user",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ComplianceRegistry__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC1155InsufficientBalance",
+  "inputs": [
+   {
+    "name": "sender",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "balance",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "tokenId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC1155InvalidApprover",
+  "inputs": [
+   {
+    "name": "approver",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC1155InvalidArrayLength",
+  "inputs": [
+   {
+    "name": "idsLength",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "valuesLength",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC1155InvalidOperator",
+  "inputs": [
+   {
+    "name": "operator",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC1155InvalidReceiver",
+  "inputs": [
+   {
+    "name": "receiver",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC1155InvalidSender",
+  "inputs": [
+   {
+    "name": "sender",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC1155MissingApprovalForAll",
+  "inputs": [
+   {
+    "name": "operator",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "owner",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC20InsufficientAllowance",
+  "inputs": [
+   {
+    "name": "spender",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "allowance",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC20InsufficientBalance",
+  "inputs": [
+   {
+    "name": "sender",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "balance",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC20InvalidApprover",
+  "inputs": [
+   {
+    "name": "approver",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC20InvalidReceiver",
+  "inputs": [
+   {
+    "name": "receiver",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC20InvalidSender",
+  "inputs": [
+   {
+    "name": "sender",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC20InvalidSpender",
+  "inputs": [
+   {
+    "name": "spender",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC4626ExceededMaxDeposit",
+  "inputs": [
+   {
+    "name": "receiver",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "assets",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "max",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC4626ExceededMaxMint",
+  "inputs": [
+   {
+    "name": "receiver",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "shares",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "max",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC4626ExceededMaxRedeem",
+  "inputs": [
+   {
+    "name": "owner",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "shares",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "max",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC4626ExceededMaxWithdraw",
+  "inputs": [
+   {
+    "name": "owner",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "assets",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "max",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721IncorrectOwner",
+  "inputs": [
+   {
+    "name": "sender",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tokenId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "owner",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721InsufficientApproval",
+  "inputs": [
+   {
+    "name": "operator",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "tokenId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721InvalidApprover",
+  "inputs": [
+   {
+    "name": "approver",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721InvalidOperator",
+  "inputs": [
+   {
+    "name": "operator",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721InvalidOwner",
+  "inputs": [
+   {
+    "name": "owner",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721InvalidReceiver",
+  "inputs": [
+   {
+    "name": "receiver",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721InvalidSender",
+  "inputs": [
+   {
+    "name": "sender",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ERC721NonexistentToken",
+  "inputs": [
+   {
+    "name": "tokenId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "FailedCall",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "FailedDeployment",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InsufficientBalance",
+  "inputs": [
+   {
+    "name": "balance",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__AllocationExceedsCapacity",
+  "inputs": [
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "capacity",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__AllocationExceedsCoverage",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "coverageLimit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__AlreadyCurated",
+  "inputs": [
+   {
+    "name": "syndicate",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__CedantIsCurator",
+  "inputs": [
+   {
+    "name": "cedant",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__ClaimReserveInsufficientFunds",
+  "inputs": [
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "freeFunds",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__ClaimReserveUnderflow",
+  "inputs": [
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "reserved",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__DeallocationExceedsAllocation",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "allocated",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__InsufficientBuffer",
+  "inputs": [
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "available",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__NoFeesToClaim",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__NoLineOnPortfolio",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__NotACurator",
+  "inputs": [
+   {
+    "name": "candidate",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__NotClaimManager",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__NotDedicatedCedant",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "cedant",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__NotVaultAllocator",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__Paused",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__PortfolioNotAllocatable",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__PremiumQueueFull",
+  "inputs": [
+   {
+    "name": "maxItems",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__UnauthorizedCaller",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__BorrowCapExceeded",
+  "inputs": [
+   {
+    "name": "cap",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__HealthFactorTooLow",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__InsufficientCollateral",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__InsufficientLiquidity",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__InsufficientShares",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__NoDebt",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__NotWhitelisted",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__Paused",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__PositionHealthy",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__SupplyCapExceeded",
+  "inputs": [
+   {
+    "name": "cap",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__ZeroAmount",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarketFactory__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarketFactory__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "MissingPrecompile",
+  "inputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "MockUSDC__FaucetCapExceeded",
+  "inputs": [
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "cap",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__ConfidenceTooLow",
+  "inputs": [
+   {
+    "name": "confidenceBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   },
+   {
+    "name": "minConfidenceBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__FeedPaused",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__NoAttestation",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__NoRiskAttestation",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__ScoreOutOfBounds",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__StaleNav",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "updatedAt",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "maxStaleness",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__StaleRisk",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "updatedAt",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "maxStaleness",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavOracle__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NavShareOracle__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "NavShareOracle__NoSupply",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "NextBlockLens__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "NextBlockLens__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "OwnableInvalidOwner",
+  "inputs": [
+   {
+    "name": "owner",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "OwnableUnauthorizedAccount",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__AlreadyPaid",
+  "inputs": [
+   {
+    "name": "id",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "holder",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__BatchTooLong",
+  "inputs": [
+   {
+    "name": "length",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "max",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__Blocked",
+  "inputs": [
+   {
+    "name": "holder",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__NotDistributor",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__NothingOwed",
+  "inputs": [
+   {
+    "name": "id",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "holder",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__UnknownId",
+  "inputs": [
+   {
+    "name": "id",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PastPremiumPool__Venue",
+  "inputs": [
+   {
+    "name": "holder",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PolicyRegistry__ClockLocked",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PolicyRegistry__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PolicyRegistry__InvalidStatus",
+  "inputs": [
+   {
+    "name": "policyId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "current",
+    "type": "uint8",
+    "internalType": "enum PolicyRegistry.PolicyStatus"
+   },
+   {
+    "name": "expected",
+    "type": "uint8",
+    "internalType": "enum PolicyRegistry.PolicyStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PolicyRegistry__PolicyNotFound",
+  "inputs": [
+   {
+    "name": "policyId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PolicyRegistry__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PortfolioRegistry__InvalidLossBps",
+  "inputs": [
+   {
+    "name": "expectedLossBps",
+    "type": "uint16",
+    "internalType": "uint16"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PortfolioRegistry__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PortfolioRegistry__InvalidStatus",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "current",
+    "type": "uint8",
+    "internalType": "enum PortfolioRegistry.PortfolioStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PortfolioRegistry__NotCedantOfPortfolio",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PortfolioRegistry__NotFound",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PortfolioRegistry__NotYetExpired",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "expiryTime",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PortfolioRegistry__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__AlreadyBound",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__FeeAboveMax",
+  "inputs": [
+   {
+    "name": "requestedBps",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "maxBps",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__NotClaimManager",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__NotDedicatedCedant",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "cedant",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__NotDedicatedPayer",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__NothingToClaim",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__NotVaultSyndicate",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__OffsetRefused",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "amount",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__PortfolioNotAllocatable",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__UnauthorizedPremiumSource",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__VaultChangeAfterFunding",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__VaultNotRegistered",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PremiumDistributor__VaultNotSet",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ProtocolRoles__ZeroAddress",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ProtocolTimelock__DelayTooShort",
+  "inputs": [
+   {
+    "name": "provided",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "minimum",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ProtocolTimelock__EmptyExecutors",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ProtocolTimelock__EmptyProposers",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ReentrancyGuardReentrantCall",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "RefusingTokenHarness__Refused",
+  "inputs": [
+   {
+    "name": "who",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__AlreadyClaimed",
+  "inputs": [
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__AlreadySettled",
+  "inputs": [
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__BadEpochDuration",
+  "inputs": [
+   {
+    "name": "provided",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__Blocked",
+  "inputs": [
+   {
+    "name": "lp",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__ClaimFirst",
+  "inputs": [
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__EpochNotMatured",
+  "inputs": [
+   {
+    "name": "nowTs",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "maturesAt",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__ExitsHeld",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "RQ__NotBound",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "RQ__NothingToClaim",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "RQ__NotSettled",
+  "inputs": [
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__QueuePaused",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "RQ__Unauthorized",
+  "inputs": [
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "RQ__ZeroShares",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "SafeCastOverflowedIntDowncast",
+  "inputs": [
+   {
+    "name": "bits",
+    "type": "uint8",
+    "internalType": "uint8"
+   },
+   {
+    "name": "value",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "SafeCastOverflowedIntToUint",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "int256",
+    "internalType": "int256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "SafeCastOverflowedUintDowncast",
+  "inputs": [
+   {
+    "name": "bits",
+    "type": "uint8",
+    "internalType": "uint8"
+   },
+   {
+    "name": "value",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "SafeCastOverflowedUintToInt",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "SafeERC20FailedDecreaseAllowance",
+  "inputs": [
+   {
+    "name": "spender",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "currentAllowance",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "requestedDecrease",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "SafeERC20FailedOperation",
+  "inputs": [
+   {
+    "name": "token",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ShareTimeLedger__ClaimFirst",
+  "inputs": [
+   {
+    "name": "holder",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ShareTimeLedger__EpochSettled",
+  "inputs": [
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ShareTimeLedger__InvalidHolder",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ShareTimeLedger__InvalidInterval",
+  "inputs": [
+   {
+    "name": "from",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "to",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ShareTimeLedger__NotTheExitQueue",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ShareTimeLedger__TimeInFuture",
+  "inputs": [
+   {
+    "name": "time",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "nowTime",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__BufferFloor",
+  "inputs": [
+   {
+    "name": "idleAfter",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "floor",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__ExitsHeld",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__FundingCondition",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "Strategy__InsufficientCash",
+  "inputs": [
+   {
+    "name": "asked",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "available",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "Strategy__MaxWeight",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "wouldHold",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "limit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__NoExitQueue",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__NoRequest",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__NotAVault",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__Paused",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "Strategy__RequestOpen",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__TooManyVaults",
+  "inputs": [
+   {
+    "name": "limit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__WrongStatus",
+  "inputs": [
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum StrategyVault.Status"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StrategyFactory__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "StrategyFactory__NotDraft",
+  "inputs": [
+   {
+    "name": "strategy",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StrategyFactory__NotSyndicate",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StrategyFactory__SimulationMissing",
+  "inputs": [
+   {
+    "name": "strategy",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StrategyFactory__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StrategyFactory__UnknownStrategy",
+  "inputs": [
+   {
+    "name": "strategy",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StringsInsufficientHexLength",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "length",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StringsInvalidAddressFormat",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "StringsInvalidChar",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TimelockInsufficientDelay",
+  "inputs": [
+   {
+    "name": "delay",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "minDelay",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TimelockInvalidOperationLength",
+  "inputs": [
+   {
+    "name": "targets",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "payloads",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "values",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TimelockUnauthorizedCaller",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TimelockUnexecutedPredecessor",
+  "inputs": [
+   {
+    "name": "predecessorId",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TimelockUnexpectedOperationState",
+  "inputs": [
+   {
+    "name": "operationId",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   },
+   {
+    "name": "expectedStates",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__AssertionNotFound",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__DataURITooLong",
+  "inputs": [
+   {
+    "name": "length",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__DisputeNotRecorded",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__InvalidStatus",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum BordereauOracle.AssertionStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__LivenessActive",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "livenessDeadline",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__LivenessElapsed",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "livenessDeadline",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__NoFinalizedAssertion",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "assertionType",
+    "type": "uint8",
+    "internalType": "enum BordereauOracle.AssertionType"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__NotFinalized",
+  "inputs": [
+   {
+    "name": "assertionId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum BordereauOracle.AssertionStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__NotOracle",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__NotPortfolioCedant",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__UnauthorizedProposer",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "UmaBordereauOracle__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__CedantConcentrationExceeded",
+  "inputs": [
+   {
+    "name": "cedant",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "wouldBe",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "limit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__CedantExposureCapExceeded",
+  "inputs": [
+   {
+    "name": "cedant",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "wouldBe",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "cap",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__OracleBlocked",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__PortfolioConcentrationExceeded",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "wouldBe",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "limit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__PortfolioExposureCapExceeded",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "wouldBe",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "cap",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__PortfolioNotAllocatable",
+  "inputs": [
+   {
+    "name": "portfolioId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__ProposalExpired",
+  "inputs": [
+   {
+    "name": "proposalId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "expiresAt",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__ProposalNotExpired",
+  "inputs": [
+   {
+    "name": "proposalId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "expiresAt",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__ProposalNotFound",
+  "inputs": [
+   {
+    "name": "proposalId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__ProposalNotPending",
+  "inputs": [
+   {
+    "name": "proposalId",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum VaultAllocator.ProposalStatus"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__UnauthorizedCanceller",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultAllocator__WeightsMismatch",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "VaultDeployer__AlreadyBound",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "VaultDeployer__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "VaultDeployer__NotAdmin",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultDeployer__NotFactory",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultFactory__CedantIsCurator",
+  "inputs": [
+   {
+    "name": "cedant",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultFactory__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "VaultFactory__ManagerNotCurator",
+  "inputs": [
+   {
+    "name": "manager",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultFactory__NotACedant",
+  "inputs": [
+   {
+    "name": "cedant",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "VaultFactory__UnauthorizedRole",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "role",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ]
+ }
+]

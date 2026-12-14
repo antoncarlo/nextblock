@@ -27,6 +27,8 @@ export interface Addresses {
   factory: `0x${string}`;
   timelock: `0x${string}`;
   distributor: `0x${string}`;
+  /** StrategyFactory; absent before it is deployed, and then A13 plans nothing. */
+  strategyFactory?: `0x${string}`;
 }
 
 export interface AgentSpec {
@@ -133,7 +135,14 @@ const PLANNERS: Record<string, Planner> = {
           ]
         : []),
       ...(active !== undefined ? [ok(addr.portfolios, 'pausePortfolio', [active], 2, 'the sentinel pauses a book')] : []),
-      ok(addr.navOracle, 'pauseFeed', [addr.vault], 2, 'the sentinel pauses the feed'),
+      // The brake and its release: a feed left paused freezes every allocation,
+      // and a flagged deviation is cleared only once someone has looked at it.
+      ...(state.feed?.get(addr.vault)?.paused
+        ? [ok(addr.navOracle, 'unpauseFeed', [addr.vault], 4, 'the sentinel reopens the feed')]
+        : [ok(addr.navOracle, 'pauseFeed', [addr.vault], 1, 'the sentinel pauses the feed')]),
+      ...(state.feed?.get(addr.vault)?.anomaly
+        ? [ok(addr.navOracle, 'acknowledgeDeviation', [addr.vault], 4, 'the sentinel clears a reviewed deviation')]
+        : []),
       // The line that separates an emergency brake from a key to the safe.
       denied(addr.vault, 'claimFees', [addr.vault], 'UnauthorizedCaller', 3, 'the sentinel sweeps fees'),
     ];
@@ -154,7 +163,10 @@ const PLANNERS: Record<string, Planner> = {
 
   /** A6 — the ceding parties. */
   A6: (state, rng, addr, self) => {
-    const active = pick(state.portfolios.active, rng);
+    // Its own books, on risk, and carried by the vault: a claim needs all three.
+    const own = state.portfolios.active.filter((pid) => state.portfolioCedant.get(pid)?.toLowerCase() === self.address.toLowerCase());
+    const underwritten = state.underwritten;
+    const active = pick(underwritten ? own.filter((pid) => underwritten.includes(pid)) : own, rng);
     // A book this cedant did not cede — the only basis on which the foreign
     // claim can honestly be attempted. With a single cedant there is none, and
     // the action simply is not generated rather than firing against an own book
@@ -185,10 +197,14 @@ const PLANNERS: Record<string, Planner> = {
   },
 
   /** A7 — the premium depositor. */
-  A7: (_state, _rng, addr) => [
-    ok(addr.distributor, 'distributePremium', [0n, 50_000n], 5, 'premium is paid in and split'),
-    denied(addr.vault, 'withdraw', [50_000n], 'ERC4626ExceededMaxWithdraw', 3, 'the depositor takes premium back out'),
-  ],
+  A7: (state, rng, addr) => {
+    // Premium goes to a book the distributor routes to a vault; any other is refused.
+    const routed = pick(state.routed ?? [], rng);
+    return [
+      ...(routed !== undefined ? [ok(addr.distributor, 'distributePremium', [routed, 50_000n], 5, 'premium is paid in and split')] : []),
+      denied(addr.vault, 'withdraw', [50_000n], 'ERC4626ExceededMaxWithdraw', 3, 'the depositor takes premium back out'),
+    ];
+  },
 
   /** A8 — the KYC operator. */
   A8: (_state, rng, addr) => [
@@ -199,12 +215,17 @@ const PLANNERS: Record<string, Planner> = {
   ],
 
   /** A9 — the attesting node. */
-  A9: (_state, rng, addr) => [
-    ok(addr.navOracle, 'publishNav', [addr.vault, rng.int(900_000, 1_100_000), 9_000], 6, 'the node publishes an honest NAV'),
-    // Accepted but flagged rather than reverted, per the contract's own
-    // documentation — so it is expected to succeed and the anomaly is checked
-    // by the invariant rather than by this expectation.
-    ok(addr.navOracle, 'publishNav', [addr.vault, 9_000_000n, 9_000], 3, 'the node publishes a deviant NAV'),
+  A9: (state, rng, addr) => [
+    // On a feed the sentinel has paused, nothing is published: that refusal is the brake.
+    ...(state.feed?.get(addr.vault)?.paused
+      ? [denied(addr.navOracle, 'publishNav', [addr.vault, rng.int(900_000, 1_100_000), 9_000], 'FeedPaused', 6, 'the node publishes on a paused feed')]
+      : [
+          ok(addr.navOracle, 'publishNav', [addr.vault, rng.int(900_000, 1_100_000), 9_000], 6, 'the node publishes an honest NAV'),
+          // Accepted but flagged rather than reverted, per the contract's own
+          // documentation — so it is expected to succeed and the anomaly is checked
+          // by the invariant rather than by this expectation.
+          ok(addr.navOracle, 'publishNav', [addr.vault, 9_000_000n, 9_000], 3, 'the node publishes a deviant NAV'),
+        ]),
     denied(addr.navOracle, 'publishNav', [addr.vault, 1_000_000n, 100], 'ConfidenceTooLow', 3, 'the node publishes below its own confidence floor'),
     denied(addr.claims, 'approveClaim', [0n, 1_000n], 'UnauthorizedRole', 2, 'the attestor decides a claim'),
   ],
@@ -231,22 +252,84 @@ const PLANNERS: Record<string, Planner> = {
    * compliance gate exists for, and a run in which investors only ever do
    * permitted things never asks whether the gate is load-bearing.
    */
-  A11: (state, rng, addr) => {
+  A11: (state, rng, addr, self) => {
     const accounting = state.accounting.get(addr.vault);
     // Comfortably past whatever the buffer holds, so the refusal comes from the
-    // liquidity ceiling rather than from an empty position.
-    const beyondBuffer = (accounting?.availableBuffer ?? 0n) + 1_000_000_000_000n;
+    // liquidity ceiling rather than from an empty position. Shares carry 18
+    // decimals against USDC's 6: the buffer, an amount of USDC, is scaled up.
+    const beyondBuffer = ((accounting?.availableBuffer ?? 0n) + 1_000_000_000n) * 10n ** 12n;
+    // Redeem only what the LP holds: redeeming shares it never had is refused for
+    // that reason, and would be reported as a liveness defect of the vault.
+    const held = state.shares?.get(self.address) ?? (state.shares ? 0n : 10n ** 30n);
+    const toRedeem = BigInt(rng.int(1, 1_000)) * 10n ** 15n;
 
     return [
-      ok(addr.vault, 'deposit', [BigInt(rng.int(1_000, 500_000)) * 1_000_000n], 6, 'an LP subscribes'),
-      ok(addr.vault, 'redeem', [BigInt(rng.int(1, 1_000)) * 1_000_000n], 4, 'an LP redeems'),
+      // Small tickets: on Base Sepolia the USDC is Circle's, drawn from a faucet. An LP
+      // whose whitelist or KYC the operator has withdrawn must be refused at the door.
+      state.eligible?.get(self.address) === false
+        ? denied(addr.vault, 'deposit', [BigInt(rng.int(1, 20)) * 1_000_000n], 'ERC4626ExceededMaxDeposit', 6, 'an LP whose KYC was withdrawn subscribes')
+        : ok(addr.vault, 'deposit', [BigInt(rng.int(1, 20)) * 1_000_000n], 6, 'an LP subscribes'),
+      ...(held >= toRedeem ? [ok(addr.vault, 'redeem', [toRedeem], 4, 'an LP redeems')] : []),
       // Capital committed to live cover is not redeemable on demand. If this
       // ever succeeds, the buffer is being met by pulling collateral out from
       // behind cover that has already been sold.
       denied(addr.vault, 'redeem', [beyondBuffer], 'ERC4626ExceededMaxRedeem', 3, 'an LP redeems beyond the buffer'),
       // The gate that makes these shares restricted rather than ordinary.
       denied(addr.vault, 'transfer', [addr.factory, 1n], 'ReceiverNotWhitelisted', 3, 'an LP sends shares to an ineligible holder'),
-      denied(addr.vault, 'deposit', [1_000_000n], 'ReceiverNotWhitelisted', 2, 'an ineligible investor subscribes'),
+      // A strategy takes no money before it is published: its simulation is not
+      // attested, so it is a Draft and maxDeposit is zero.
+      ...(() => {
+        const draft = state.strategies.find((s) => s.status === 0);
+        return draft
+          ? [denied(draft.address, 'strategyDeposit', [BigInt(rng.int(1, 1_000)) * 1_000_000n], 'ERC4626ExceededMaxDeposit', 2, 'an LP subscribes to an unpublished strategy')]
+          : [];
+      })(),
+    ];
+  },
+
+  /**
+   * A14 — an address with no role, no whitelist and no business here. Everything it
+   * tries must be refused, each for the reason the gate in front of it states.
+   */
+  A14: (state, rng, addr) => [
+    denied(addr.vault, 'deposit', [1_000_000n], 'ERC4626ExceededMaxDeposit', 3, 'an unscreened address subscribes'),
+    denied(addr.claims, 'approveClaim', [0n, 1_000n], 'Unauthorized', 2, 'a stranger approves a claim'),
+    denied(addr.compliance, 'whitelistSelf', [], 'Unauthorized', 2, 'a stranger whitelists itself'),
+    denied(addr.factory, 'createVault', [rng.int(1_000, 5_000)], 'Unauthorized', 1, 'a stranger stands up a vault'),
+    denied(addr.navOracle, 'publishNav', [addr.vault, 1_000_000n, 9_000], 'Unauthorized', 2, 'a stranger publishes a NAV'),
+    ...(addr.strategyFactory
+      ? [denied(addr.strategyFactory, 'createStrategy', [5_000, 2_000, 4], 'Unauthorized', 2, 'a stranger records a strategy')]
+      : []),
+    ...(state.strategies[0]
+      ? [denied(state.strategies[0].address, 'allocate', [addr.vault, 1n], 'Unauthorized', 1, "a stranger orders for a syndicate's strategy")]
+      : []),
+  ],
+
+  /**
+   * A13 — the syndicate as strategist. Creates strategies under its own mandate and
+   * tries what the mandate and the publication gate must refuse. Publication needs an
+   * attested simulation (Wavenure); until that role is granted, every strategy stays a
+   * Draft, and the refusals are what this agent proves.
+   */
+  A13: (state, rng, addr, self) => {
+    if (!addr.strategyFactory) return [];
+    const mine = state.strategies.filter((s) => s.syndicate.toLowerCase() === self.address.toLowerCase());
+    const theirs = state.strategies.filter((s) => s.syndicate.toLowerCase() !== self.address.toLowerCase());
+    const myDraft = pick(mine.filter((s) => s.status === 0), rng);
+    const other = pick(theirs, rng);
+    const vault = pick(state.vaults, rng);
+    return [
+      ok(addr.strategyFactory, 'createStrategy', [rng.int(2_000, 6_000), rng.int(1_000, 3_000), rng.int(2, 8)], mine.length < 3 ? 3 : 1, 'the syndicate records a new strategy draft'),
+      // An impossible mandate must be refused at creation, not discovered later.
+      denied(addr.strategyFactory, 'createStrategyBadMandate', [], 'Strategy__InvalidParams', 1, 'the syndicate records a mandate above the fee ceiling'),
+      ...(myDraft
+        ? [
+            denied(addr.strategyFactory, 'publish', [myDraft.address], 'StrategyFactory__SimulationMissing', 3, 'the syndicate publishes without an attested simulation'),
+            denied(addr.strategyFactory, 'attestSimulation', [myDraft.address], 'StrategyFactory__Unauthorized', 2, 'the syndicate attests its own simulation'),
+            ...(vault ? [denied(myDraft.address, 'allocate', [vault, 1_000_000n], 'Strategy__WrongStatus', 2, 'the syndicate invests a draft')] : []),
+          ]
+        : []),
+      ...(other ? [denied(addr.strategyFactory, 'publish', [other.address], 'StrategyFactory__NotSyndicate', 1, "the syndicate publishes another syndicate's strategy")] : []),
     ];
   },
 

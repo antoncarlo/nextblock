@@ -10,7 +10,7 @@ const a = (n: number) => `0x${n.toString(16).padStart(40, '0')}` as `0x${string}
 
 const ADDR: Addresses = {
   vault: a(1), allocator: a(2), claims: a(3), compliance: a(4), portfolios: a(5),
-  navOracle: a(6), factory: a(7), timelock: a(8), distributor: a(9),
+  navOracle: a(6), factory: a(7), timelock: a(8), distributor: a(9), strategyFactory: a(10),
 };
 
 const CTX: EncodeContext = { self: a(101), lpTarget: a(201), timestamp: 2_000_000_000n, salt: 42n };
@@ -28,17 +28,26 @@ const SPECS: AgentSpec[] = [
   { id: 'A10-factory-01', role: 'VAULT_FACTORY', address: a(110) },
   { id: 'A11-lp-01', role: null, address: a(111) },
   { id: 'A12-keeper-01', role: null, address: a(112) },
+  { id: 'A13-strategist-01', role: 'UNDERWRITING_CURATOR', address: a(113) },
+  { id: 'A14-unauthorized-01', role: null, address: a(114) },
 ];
 
 function busyState(): ProtocolState {
   return {
     blockTimestamp: 2_000_000_000n,
     vaults: [ADDR.vault],
-    portfolios: { submitted: [1n], underReview: [2n], approved: [3n], active: [4n] },
+    portfolios: { submitted: [1n], underReview: [2n], approved: [3n], active: [4n, 5n] },
     claims: { pending: [10n], approved: [11n] },
-    portfolioCedant: new Map(),
+    portfolioCedant: new Map([[4n, a(106)], [5n, a(999)]]),
+    feed: new Map([[ADDR.vault, { paused: true, anomaly: true }]]),
+    underwritten: [4n, 5n],
+    routed: [4n],
     accounting: new Map([[ADDR.vault, { totalAssets: 1_000_000_000_000n, totalShares: 1_000_000_000_000_000_000_000_000n, availableBuffer: 200_000_000_000n, deployed: 800_000_000_000n }]]),
     oracleFresh: new Map([[ADDR.vault, true]]),
+    strategies: [
+      { address: a(301), status: 0, syndicate: a(113) },
+      { address: a(302), status: 0, syndicate: a(102) },
+    ],
   };
 }
 
@@ -53,7 +62,8 @@ describe('encoding every action the roster produces', () => {
 
     for (const agent of buildRoster(SPECS, ADDR)) {
       const ctx = { ...CTX, self: agent.address };
-      for (const state of [busyState(), stale]) {
+      const calm = { ...busyState(), feed: new Map([[ADDR.vault, { paused: false, anomaly: false }]]) };
+      for (const state of [busyState(), stale, calm]) {
         for (const action of agent.plan(state, rng)) {
           assert.doesNotThrow(
             () => encodeAction(action, ADDR, ctx),
@@ -129,7 +139,8 @@ describe('encoding every action the roster produces', () => {
     const used = new Set<string>();
     for (const agent of buildRoster(SPECS, ADDR)) {
       const stale = { ...busyState(), oracleFresh: new Map([[ADDR.vault, false]]) };
-      for (const state of [busyState(), stale]) {
+      const calm = { ...busyState(), feed: new Map([[ADDR.vault, { paused: false, anomaly: false }]]) };
+      for (const state of [busyState(), stale, calm]) {
         for (const action of agent.plan(state, rng)) used.add(action.functionName);
       }
     }

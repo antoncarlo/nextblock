@@ -28,15 +28,14 @@ import { createWalletClient, createPublicClient, http, parseAbi, type Address } 
 import { privateKeyToAccount } from 'viem/accounts';
 import { baseSepolia } from 'viem/chains';
 
-import { makeStagingClient, loadSimKeys, assertSeedMatches } from '../adapters/staging.ts';
-import type { Deployment } from '../adapters/anvil.ts';
+import { loadSimKeys, assertSeedMatches } from '../adapters/staging.ts';
+import { makeChainClient, type Deployment } from '../adapters/anvil.ts';
 import { buildRoster, type Addresses, type AgentSpec } from '../agents/roster.ts';
-import type { RoleId } from '../agents/types.ts';
 import { runScenario } from '../runner.ts';
 import { SCENARIOS } from '../scenarios/index.ts';
-import { emptyState } from '../shadow/ledger.ts';
 import { toJUnit, type Finding } from '../report/finding.ts';
 import { fromInvocation } from '../util/invocation.ts';
+import { rosterFromMap, type KeyMap } from './roster-map.ts';
 
 const BASE_SEPOLIA = 84_532;
 
@@ -76,63 +75,21 @@ const addr: Addresses = {
   factory: dep.vaultFactory,
   timelock: dep.protocolTimelock ?? dep.vault,
   distributor: dep.premiumDistributor,
+  strategyFactory: dep.strategyFactory,
 };
-
-/** Role name in the key map to the RoleId the roster uses. */
-const ROLE_ID: Record<string, RoleId> = {
-  UNDERWRITING_CURATOR_ROLE: 'UNDERWRITING_CURATOR',
-  ALLOCATOR_ROLE: 'ALLOCATOR',
-  SENTINEL_ROLE: 'SENTINEL',
-  CLAIMS_COMMITTEE_ROLE: 'CLAIMS_COMMITTEE',
-  AUTHORIZED_CEDANT_ROLE: 'AUTHORIZED_CEDANT',
-  PREMIUM_DEPOSITOR_ROLE: 'PREMIUM_DEPOSITOR',
-  KYC_OPERATOR_ROLE: 'KYC_OPERATOR',
-  ORACLE_ROLE: 'ORACLE',
-};
-
-/** Role name to the agent family that drives it. */
-const FAMILY: Record<string, string> = {
-  UNDERWRITING_CURATOR_ROLE: 'A2',
-  ALLOCATOR_ROLE: 'A3',
-  SENTINEL_ROLE: 'A4',
-  CLAIMS_COMMITTEE_ROLE: 'A5',
-  AUTHORIZED_CEDANT_ROLE: 'A6',
-  PREMIUM_DEPOSITOR_ROLE: 'A7',
-  KYC_OPERATOR_ROLE: 'A8',
-  ORACLE_ROLE: 'A9',
-};
-
-/**
- * Builds the roster from the public key map.
- *
- * A1 (governance) and A10 (factory) are left out on staging for the same
- * reasons they were on Anvil: A1 needs the timelock's proposer path set up, and
- * A10 needs a second curator the roster does not carry. The eight role holders,
- * the LPs and the keepers are the machine that produces volume.
- */
-function rosterFromMap(): AgentSpec[] {
-  const specs: AgentSpec[] = [];
-  for (const a of keyMap.accounts) {
-    if (a.role && FAMILY[a.role]) {
-      specs.push({ id: `${FAMILY[a.role]}-${a.id}`, role: ROLE_ID[a.role]!, address: a.address });
-    } else if (a.group === 'lp' || a.group === 'lp-smart') {
-      specs.push({ id: `A11-${a.id}`, role: null, address: a.address });
-    } else if (a.group === 'keeper') {
-      specs.push({ id: `A12-${a.id}`, role: null, address: a.address });
-    }
-    // governance and adversary are deliberately not active agents.
-  }
-  return specs;
-}
 
 const COMPLIANCE_ABI = parseAbi([
   'function setWhitelist(address user, bool allowed)',
   'function setKycExpiry(address user, uint64 expiry)',
   'function canReceive(address) view returns (bool)',
 ]);
+const ERC20_ABI = parseAbi([
+  'function approve(address,uint256) returns (bool)',
+  'function allowance(address,address) view returns (uint256)',
+]);
 
 async function main() {
-  const specs = rosterFromMap();
+  const { specs } = rosterFromMap(keyMap as KeyMap);
   const lps = specs.filter((s) => s.id.startsWith('A11')).map((s) => s.address);
 
   // The keys, read once, kept nowhere else. loadSimKeys validates their shape
@@ -163,13 +120,28 @@ async function main() {
     await wait(await kyc.writeContract({ address: dep.complianceRegistry, abi: COMPLIANCE_ABI, functionName: 'setKycExpiry', args: [lp, expiry] } as never));
   }
 
+  // Approvals, signed by each LP and payer with its own key: without them every
+  // subscription and every premium would be refused for allowance, not for a rule.
+  const byAddress = new Map(keys.map((k) => [privateKeyToAccount(k).address.toLowerCase(), k] as const));
+  const payers = specs.filter((s) => s.role === 'AUTHORIZED_CEDANT' || s.role === 'PREMIUM_DEPOSITOR').map((s) => s.address);
+  for (const [owner, spender] of [...lps.map((a) => [a, dep.vault] as const), ...payers.map((a) => [a, dep.premiumDistributor] as const)]) {
+    const allowance = await publicClient.readContract({ address: usdcAddr, abi: ERC20_ABI, functionName: 'allowance', args: [owner, spender] });
+    if ((allowance as bigint) > 10n ** 30n) continue;
+    const key = byAddress.get(owner.toLowerCase());
+    if (!key) throw new Error(`no key for ${owner} in the secret file`);
+    const w = createWalletClient({ account: privateKeyToAccount(key), chain: baseSepolia, transport: http(rpcUrl) });
+    await wait(await w.writeContract({ address: usdcAddr, abi: ERC20_ABI, functionName: 'approve', args: [spender, 2n ** 255n] } as never));
+  }
+
   const deployment: Deployment = {
+    strategyFactory: dep.strategyFactory,
+    premiumDistributor: dep.premiumDistributor,
     vault: dep.vault, vaultAllocator: dep.vaultAllocator, claimManager: dep.claimManager,
     complianceRegistry: dep.complianceRegistry, portfolioRegistry: dep.portfolioRegistry,
     navOracle: dep.navOracle, vaultFactory: dep.vaultFactory, mockUSDC: usdcAddr,
   };
 
-  const client = makeStagingClient(rpcUrl, deployment, addr, lps[0]!, keys);
+  const client = makeChainClient(rpcUrl, deployment, addr, lps[0]!, { keys, chain: baseSepolia, holders: lps, gasMarginPct: 130 });
   const agents = buildRoster(specs, addr);
 
   console.log(`\nrunning ${maxActions} actions across ${agents.length} agents on Base Sepolia...\n`);
@@ -180,7 +152,6 @@ async function main() {
     agents,
     trackedVault: dep.vault,
     maxActions,
-    shadow: emptyState(),
   });
 
   const harness = result.findings.filter((f: Finding) => (f.observed ?? '').startsWith('HARNESS'));
