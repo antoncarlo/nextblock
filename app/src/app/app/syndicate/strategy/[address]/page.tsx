@@ -9,6 +9,7 @@ import { NEXTBLOCK_ADDRESSES } from "@/config/generated/addressBook";
 import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { OriginChip } from "@/components/ui/OriginChip";
+import { FilterChips } from "@/components/ui/FilterChips";
 import { ModelPending } from "@/components/ui/ModelPending";
 import { AmountInput } from "@/components/deposit/AmountInput";
 import { Facts, Panel, StatusPill, StrategyHero, TxNote, pct } from "@/components/strategy/StrategyUi";
@@ -18,7 +19,9 @@ import {
   canPublish,
   cashShareBps,
   checkIncrease,
-  maxIncrease,
+  pipelineFit,
+  type PipelineFit,
+  type PipelineFitResult,
   publicationChecklist,
   weightBps,
 } from "@/lib/strategy/figures";
@@ -159,6 +162,25 @@ function usePipeline(strategy: Addr): { rows: PipelineRow[]; isLoading: boolean 
 function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strategy: Addr; onPick: (v: Addr) => void; selected: Addr | null }) {
   const { rows, isLoading } = usePipeline(strategy);
   const r = d.row;
+  const [filter, setFilter] = useState<PipelineFit | "all">("all");
+  const fitOf = (p: PipelineRow): PipelineFitResult | null => {
+    if (!r?.mandate || r.nav === null || r.idle === null || p.held === null || p.open === null) return null;
+    const pos = d.positions.find((x) => x.vault === p.vault);
+    return pipelineFit({
+      status: r.status,
+      nav: r.nav,
+      idle: r.idle,
+      mandate: r.mandate,
+      position: pos?.value ?? 0n,
+      held: Boolean(pos),
+      heldCount: r.heldVaults?.length ?? 0,
+      vaultHeld: p.held,
+      open: p.open,
+    });
+  };
+  const fits = rows.map((p) => fitOf(p)?.fit ?? null);
+  const count = (k: PipelineFit) => fits.filter((f) => f === k).length;
+  const shown = filter === "all" ? rows : rows.filter((_, i) => fits[i] === filter);
   const columns: Column<PipelineRow>[] = [
     { key: "vault", header: "Vault", render: (p) => <span className="text-gray-900">{p.name ?? shortenAddress(p.vault)}</span> },
     { key: "tvl", header: "TVL", align: "right", render: (p) => <span className="font-mono text-[13px]">{p.tvl === null ? "Not read" : formatUSDCCompact(p.tvl)}</span> },
@@ -168,20 +190,18 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
       header: "Mandate allows",
       align: "right",
       render: (p) => {
-        if (!r?.mandate || r.nav === null || r.idle === null || p.held === null) return <span className="text-xs text-gray-400">Not read</span>;
-        const pos = d.positions.find((x) => x.vault === p.vault);
-        const max = maxIncrease({
-          status: r.status,
-          nav: r.nav,
-          idle: r.idle,
-          position: pos?.value ?? 0n,
-          held: Boolean(pos),
-          heldCount: r.heldVaults?.length ?? 0,
-          mandate: r.mandate,
-          vaultHeld: p.held,
-          isVault: true,
-        });
-        return p.held ? <span className="text-xs text-amber-700">Blocked: vault held</span> : <span className="font-mono text-[13px]">{formatUSDCCompact(max)}</span>;
+        const f = fitOf(p);
+        if (!f) return <span className="text-xs text-gray-400">Not read</span>;
+        return <span className="font-mono text-[13px]">{f.fit === "fits" ? formatUSDCCompact(f.max) : "—"}</span>;
+      },
+    },
+    {
+      key: "chip",
+      header: "Check",
+      align: "right",
+      render: (p) => {
+        const f = fitOf(p);
+        return f ? <FitChip fit={f.fit} reason={f.reason} /> : <span className="text-xs text-gray-400">Not read</span>;
       },
     },
     { key: "ai", header: "AI fit", align: "right", render: () => <span className="text-xs text-gray-400">model pending</span> },
@@ -189,14 +209,54 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
   return (
     <>
       <Panel label="Vault pipeline" title="Vaults you can allocate to" aside={<OriginChip origin="ON-CHAIN" />}>
-        <DataTable columns={columns} groups={[{ rows }]} rowKey={(p) => p.vault} selectedKey={selected ?? undefined} onSelect={(p) => onPick(p.vault)} loading={isLoading} empty="No vault is deployed yet." />
+        <div className="mb-3">
+          <FilterChips
+            label="Filter vaults by check"
+            chips={[
+              { id: "all", label: "All", count: rows.length },
+              { id: "fits", label: "Fits", count: count("fits") },
+              { id: "review", label: "Review", count: count("review") },
+              { id: "blocked", label: "Blocked", count: count("blocked") },
+            ]}
+            value={filter}
+            onChange={setFilter}
+          />
+        </div>
+        <DataTable
+          columns={columns}
+          groups={[{ rows: shown }]}
+          rowKey={(p) => p.vault}
+          selectedKey={selected ?? undefined}
+          onSelect={(p) => onPick(p.vault)}
+          loading={isLoading}
+          empty={rows.length === 0 ? "No vault is deployed yet." : "No vault with this check."}
+        />
         <p className="mt-2 text-xs text-gray-500">
-          &quot;Mandate allows&quot; is the largest Increase the contract accepts now, from the weight cap and the buffer floor. Select a row
+          &quot;Mandate allows&quot; is the largest Increase the contract accepts now, from the weight cap, the buffer floor and what the
+          vault takes. Fits: an Increase goes through now. Review: the vault is acceptable, but nothing goes through now (strategy not live,
+          weight at the cap, cash at the floor). Blocked: the vault is paused or has a claim undecided, takes nothing from this strategy,
+          or the mandate holds its maximum number of vaults. The checks are those of the contract; no model score enters them. Select a row
           to open the order ticket.
         </p>
       </Panel>
       <ModelPending what="AI fit score, expected loss, PML 1/250 and peril concentration at the simulated weight" />
     </>
+  );
+}
+
+const FIT_TONE: Record<PipelineFit, { label: string; color: string }> = {
+  fits: { label: "Fits", color: "#047857" },
+  review: { label: "Review", color: "#B45309" },
+  blocked: { label: "Blocked", color: "#B91C1C" },
+};
+
+function FitChip({ fit, reason }: { fit: PipelineFit; reason: string }) {
+  const t = FIT_TONE[fit];
+  return (
+    <span className="glass-pill" title={reason} style={{ color: t.color, fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999 }}>
+      {t.label}
+      <span className="sr-only">: {reason}</span>
+    </span>
   );
 }
 

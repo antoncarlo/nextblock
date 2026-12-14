@@ -20,6 +20,9 @@ import {
   canPublish,
   compareMandates,
   groupStrategies,
+  filterStrategies,
+  countByStatus,
+  pipelineFit,
   type Mandate,
   type StrategyRow,
 } from '../src/lib/strategy/figures.ts';
@@ -107,5 +110,47 @@ assert.equal(compareMandates([r(null), r(mandate)])[0].values[0], 'Not read');
 // grouping: live first, empty groups dropped
 const g = groupStrategies([{ ...r(mandate), status: 'funding' }, r(mandate)]);
 assert.deepEqual(g.map((x) => x.status), ['live', 'funding']);
+
+// --- S-1 filters ---
+{
+  const mk = (status: StrategyRow['status'], i: number) => ({ address: ('0x' + String(i).padStart(40, '0')) as `0x${string}`, status }) as StrategyRow;
+  const rs = [mk('live', 1), mk('live', 2), mk('draft', 3), mk('funding', 4)];
+  assert.equal(filterStrategies(rs, 'all').length, 4);
+  assert.equal(filterStrategies(rs, 'live').length, 2);
+  assert.equal(filterStrategies(rs, 'refunding').length, 0);
+  const c = countByStatus(rs);
+  assert.deepEqual([c.all, c.live, c.draft, c.funding, c.refunding], [4, 2, 1, 1, 0]);
+}
+
+// --- S-2 chips ---
+{
+  const fitBase = {
+    status: 'live' as const,
+    nav: U(1_000_000),
+    idle: U(500_000),
+    mandate,
+    position: 0n,
+    held: false,
+    heldCount: 1,
+    vaultHeld: false,
+    open: 10n ** 40n,
+  };
+  let f = pipelineFit(fitBase);
+  assert.equal(f.fit, 'fits');
+  // weight cap 50% = 500k, cash 500k - floor 200k = 300k
+  assert.equal(f.max, U(300_000));
+  // bounded by what the vault takes
+  assert.equal(pipelineFit({ ...fitBase, open: U(1_000) }).max, U(1_000));
+  assert.equal(pipelineFit({ ...fitBase, vaultHeld: true }).fit, 'blocked');
+  assert.equal(pipelineFit({ ...fitBase, open: 0n }).fit, 'blocked');
+  assert.equal(pipelineFit({ ...fitBase, heldCount: 4 }).fit, 'blocked', 'mandate full of vaults');
+  assert.equal(pipelineFit({ ...fitBase, heldCount: 4, held: true }).fit, 'fits', 'a held vault can still be increased');
+  f = pipelineFit({ ...fitBase, status: 'funding' });
+  assert.deepEqual([f.fit, f.max], ['review', 0n]);
+  assert.equal(pipelineFit({ ...fitBase, position: U(500_000), held: true }).fit, 'review', 'at the weight cap');
+  assert.equal(pipelineFit({ ...fitBase, idle: U(200_000) }).fit, 'review', 'cash at the floor');
+  // a blocked vault stays blocked even when the strategy is not live
+  assert.equal(pipelineFit({ ...fitBase, status: 'draft', vaultHeld: true }).fit, 'blocked');
+}
 
 console.log('strategy-figures smoke: ok');

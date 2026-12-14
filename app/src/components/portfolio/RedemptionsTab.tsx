@@ -6,6 +6,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable';
 import { HeroStats } from '@/components/ui/HeroStats';
 import { OriginChip } from '@/components/ui/OriginChip';
 import { RedemptionFlow } from '@/components/portfolio/RedemptionFlow';
+import { AllExitQueuesPanel, StrategyExitsPanel } from '@/components/portfolio/ExitQueuesPanels';
 import { ExitHoldNotice, useExitHold } from '@/components/deposit/ExitHoldNotice';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
 import { useWalletActivity } from '@/hooks/useWalletActivity';
@@ -72,6 +73,7 @@ export function RedemptionsTab() {
       ...epochIds.map((id) => ({ address: queueAddress ?? ZERO, abi: REDEMPTION_QUEUE_ABI, functionName: 'epochs' as const, args: [id] as const })),
       { address: vault, abi: INSURANCE_VAULT_ABI, functionName: 'maxWithdraw' as const, args: [queueAddress ?? ZERO] as const },
       { address: vault, abi: INSURANCE_VAULT_ABI, functionName: 'totalAssets' as const },
+      { address: vault, abi: INSURANCE_VAULT_ABI, functionName: 'name' as const },
     ],
     query: { enabled: q.available && vault !== ZERO, refetchInterval: 30_000 },
   });
@@ -79,6 +81,7 @@ export function RedemptionsTab() {
   const tail = data?.slice(epochIds.length) as Read[] | undefined;
   const free = tail?.[0]?.status === 'success' ? (tail[0].result as bigint) : 0n;
   const totalAssets = tail?.[1]?.status === 'success' ? (tail[1].result as bigint) : 0n;
+  const vaultName = tail?.[2]?.status === 'success' ? String(tail[2].result) : null;
 
   const price = summary.queueVaultPrice;
   const unit = summary.queueVaultShareUnit;
@@ -151,7 +154,13 @@ export function RedemptionsTab() {
       : recent.reduce((s, e) => s + Number(e.settledShares) / Number(e.totalSharesRequested), 0) / recent.length;
 
   if (!q.available) {
-    return <div className="glass p-6 text-sm text-gray-500">The redemption queue is not configured on this deployment.</div>;
+    return (
+      <div className="space-y-6">
+        <AllExitQueuesPanel />
+        <div className="glass p-6 text-sm text-gray-500">The main vault&apos;s redemption queue is not configured on this deployment.</div>
+        <StrategyExitsPanel />
+      </div>
+    );
   }
 
   return (
@@ -173,10 +182,11 @@ export function RedemptionsTab() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          <AllExitQueuesPanel mainQueue={queueAddress} />
           <section className="glass">
             <header className="flex items-start justify-between gap-3 px-5 pt-5">
               <div>
-                <p className="section-label">Your redemption requests</p>
+                <p className="section-label">Your redemption requests · {vaultName ?? 'main vault'}</p>
                 <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
                   {rows.length === 1 ? '1 request' : `${rows.length} requests`} · pro-rata queue
                 </h2>
@@ -231,6 +241,7 @@ export function RedemptionsTab() {
               <ExitHoldNotice hold={hold} />
             </div>
           </section>
+          <StrategyExitsPanel />
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">

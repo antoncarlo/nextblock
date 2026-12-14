@@ -44,6 +44,26 @@ test('vault detail shows labeled metadata and the deposit sidebar gate', async (
   await expect(page.getByText(/connect your wallet/i).first()).toBeVisible();
 });
 
+test('vault Policies and Activity tabs read the registry and the index, not a placeholder', async ({ page }) => {
+  await page.goto('/app');
+  const firstVault = page.locator('tbody a[href^="/app/vault/0x"]').first();
+  await expect(firstVault).toBeVisible({ timeout: 45_000 });
+  const href = await firstVault.getAttribute('href');
+
+  await page.goto(`${href}?tab=policies`);
+  await expect(page.getByText('Policies', { exact: true }).first()).toBeVisible({ timeout: 45_000 });
+  // Either the covered portfolios or the honest empty state; never the failure card with rows.
+  await expect(
+    page.getByText(/This vault covers no portfolio yet\.|Cover limit/).first(),
+  ).toBeVisible({ timeout: 45_000 });
+
+  await page.goto(`${href}?tab=activity`);
+  await expect(page.getByText('What happened to this vault')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('group', { name: 'Filter activity by kind' })).toBeVisible();
+  // What a company still owes in premium never reaches the investor's page.
+  await expect(page.getByText(/offset against premium|premium still owed/i)).toHaveCount(0);
+});
+
 test('nav shows the five institutional entries in order', async ({ page }) => {
   await page.goto('/app');
   const nav = page.locator('header nav');

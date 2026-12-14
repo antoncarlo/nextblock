@@ -1,11 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useAccount } from "wagmi";
+import { FilterChips } from "@/components/ui/FilterChips";
 import { OriginChip } from "@/components/ui/OriginChip";
 import { StatusPill, StrategyHero, pct } from "@/components/strategy/StrategyUi";
 import { useIsCurator, useStrategies } from "@/hooks/useStrategies";
-import { cashShareBps, fundingProgressBps, groupStrategies, sharePrice, type StrategyRow } from "@/lib/strategy/figures";
+import {
+  cashShareBps,
+  countByStatus,
+  filterStrategies,
+  fundingProgressBps,
+  groupStrategies,
+  sharePrice,
+  type StrategyFilter,
+  type StrategyRow,
+} from "@/lib/strategy/figures";
+
+const FILTERS: { id: StrategyFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "live", label: "Live" },
+  { id: "funding", label: "In funding" },
+  { id: "draft", label: "Draft" },
+  { id: "refunding", label: "Refunding" },
+];
 import { formatUSDC, formatUSDCCompact } from "@/lib/formatting";
 
 /** S-1: the syndicate's strategies, by status, and the way into the Builder. */
@@ -15,6 +34,9 @@ export default function SyndicateHome() {
   const { deployed, rows, isLoading } = useStrategies();
   const mine = rows.filter((r) => user && r.syndicate?.toLowerCase() === user.toLowerCase());
   const aum = mine.reduce((s, r) => s + (r.nav ?? 0n), 0n);
+  const [filter, setFilter] = useState<StrategyFilter>("all");
+  const counts = countByStatus(mine);
+  const shown = filterStrategies(mine, filter);
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
@@ -57,7 +79,18 @@ export default function SyndicateHome() {
         {deployed && user && !isLoading && mine.length === 0 && isCurator && (
           <p className="text-sm text-gray-600">No strategy yet. Start one with New strategy.</p>
         )}
-        {groupStrategies(mine).map((g) => (
+        {mine.length > 0 && (
+          <FilterChips
+            label="Filter strategies by state"
+            chips={FILTERS.map((f) => ({ ...f, count: counts[f.id] }))}
+            value={filter}
+            onChange={setFilter}
+          />
+        )}
+        {mine.length > 0 && shown.length === 0 && (
+          <p className="text-sm text-gray-600">No strategy in this state.</p>
+        )}
+        {groupStrategies(shown).map((g) => (
           <section key={g.status}>
             <p className="section-label" style={{ marginBottom: 12 }}>{g.title}</p>
             <div className="grid gap-4 md:grid-cols-3">
