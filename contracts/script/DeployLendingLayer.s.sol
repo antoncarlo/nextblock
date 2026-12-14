@@ -134,8 +134,10 @@ contract DeployLendingLayer is Script, ProtocolRoleConstants {
         console2.log("fee recipient:", feeRecipient);
     }
 
+    /// @dev The generation's record; DEPLOYMENT_RECORD points the script at another
+    ///      generation on the same chain (the simulation one, 84532-sim.json).
     function _recordPath() internal view returns (string memory) {
-        return string.concat("deployments/", vm.toString(block.chainid), "-staging.json");
+        return vm.envOr("DEPLOYMENT_RECORD", string.concat("deployments/", vm.toString(block.chainid), "-staging.json"));
     }
 
     /// @dev Adds the two addresses to the chain's deployment record. A missing
