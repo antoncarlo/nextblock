@@ -231,7 +231,7 @@ function InvestorView() {
       <Hero
         label="Market · Products"
         title="Syndicate-Managed Reinsurance Vaults"
-        subtitle="Whitelisted LPs deposit USDC into vaults that back ceded reinsurance portfolios, and hold nbRV shares. Returns come from earned premium net of claims, driven by insured events rather than market direction. Strategies, baskets of vaults curated by a syndicate, come next."
+        subtitle="Whitelisted LPs deposit USDC into vaults that back ceded reinsurance portfolios, and hold nbRV shares. Returns come from earned premium net of claims, driven by insured events rather than market direction. Strategies hold several vaults under one syndicate's mandate."
         stats={heroStats}
         ctas={[]}
         badge={

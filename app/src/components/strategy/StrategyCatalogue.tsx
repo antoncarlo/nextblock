@@ -4,9 +4,8 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { OriginChip } from '@/components/ui/OriginChip';
-import { ModelPending } from '@/components/ui/ModelPending';
 import { StrategiesEmpty } from '@/components/market/StrategiesEmpty';
-import { useStrategies } from '@/hooks/useStrategies';
+import { useStrategies, useStrategySheet } from '@/hooks/useStrategies';
 import {
   capacityLeft,
   cashShareBps,
@@ -97,6 +96,12 @@ export function StrategyCatalogue() {
       ),
     },
     {
+      key: 'model',
+      header: 'Expected / bad year',
+      align: 'right',
+      render: (r) => <ModelCell row={r} />,
+    },
+    {
       key: 'fees',
       header: 'Fees',
       align: 'right',
@@ -144,14 +149,26 @@ export function StrategyCatalogue() {
         )}
         <p className="px-4 pb-4 pt-2 text-xs text-gray-500">
           Maximum weight, buffer floor and fees are fixed by the mandate when the strategy is created and never change. NAV, cash
-          and status are read from the contracts. Target loss ratio and expected return come from the strategy sheet and the
-          risk model, and appear when the model is connected.
+          and status are read from the contracts. Expected return and bad year come from the strategy sheet the syndicate
+          published, shown only when it matches the hash written in the mandate: they are model figures, not results.
         </p>
       </section>
 
       {chosen.length >= 2 && <Comparison rows={chosen} />}
-      <ModelPending what="Target loss ratio, expected return and modelled tail risk per strategy" />
     </div>
+  );
+}
+
+/** Expected return and bad year from the strategy's verified sheet, or a dash. */
+function ModelCell({ row }: { row: StrategyRow }) {
+  const f = useStrategySheet(row.address, row.mandate?.sheetHash);
+  if (!f) return <span className="text-xs text-gray-400">—</span>;
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="font-mono text-[13px] text-gray-900">{pct(Math.round(f.expectedReturn * 10_000))}</span>
+      <span className="font-mono text-[12px] text-red-700">{pct(Math.round(f.badYear * 10_000))}</span>
+      <OriginChip origin="MODELLED" title="From the strategy sheet, verified against the hash in the mandate" />
+    </span>
   );
 }
 
