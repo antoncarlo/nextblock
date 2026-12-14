@@ -117,7 +117,10 @@ const NAV_ABI = parseAbi([
   'function vaultAnomalyFlagged(address) view returns (bool)',
 ]);
 const UNDERWRITES_ABI = parseAbi(['function underwrites(uint256) view returns (bool)']);
-const DISTRIBUTOR_ABI = parseAbi(['function portfolioVault(uint256) view returns (address)']);
+const DISTRIBUTOR_ABI = parseAbi([
+  'function portfolioVault(uint256) view returns (address)',
+  'function premiumOwed(uint256) view returns (uint256)',
+]);
 
 /**
  * Builds a client against a local node.
@@ -251,6 +254,7 @@ export function makeChainClient(
       const live = [...approved, ...active];
       const underwritten: bigint[] = [];
       const routed: bigint[] = [];
+      const premiumOwed = new Map<bigint, bigint>();
       for (const pid of live) {
         const [u, v] = await Promise.all([
           publicClient.readContract({ address: dep.vault, abi: UNDERWRITES_ABI, functionName: 'underwrites', args: [pid] }),
@@ -259,7 +263,10 @@ export function makeChainClient(
             : Promise.resolve('0x0000000000000000000000000000000000000000'),
         ]);
         if (u) underwritten.push(pid);
-        if (!/^0x0{40}$/i.test(v as string)) routed.push(pid);
+        if (!/^0x0{40}$/i.test(v as string)) {
+          routed.push(pid);
+          premiumOwed.set(pid, (await publicClient.readContract({ address: dep.premiumDistributor!, abi: DISTRIBUTOR_ABI, functionName: 'premiumOwed', args: [pid] })) as bigint);
+        }
       }
 
       const strategies: { address: Address; status: number; syndicate: Address }[] = [];
@@ -303,6 +310,7 @@ export function makeChainClient(
         underwritten,
         routed,
         portfolioExpiry,
+        premiumOwed,
       };
     },
 

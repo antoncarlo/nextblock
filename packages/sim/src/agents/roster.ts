@@ -217,9 +217,14 @@ const PLANNERS: Record<string, Planner> = {
   /** A7 — the premium depositor. */
   A7: (state, rng, addr) => {
     // Premium goes to a book the distributor routes to a vault; any other is refused.
-    const routed = pick(state.routed ?? [], rng);
+    // The premium the book still owes, in instalments of at most a quarter: the payer
+    // settles what the register says, not a token amount.
+    const owing = (state.routed ?? []).filter((pid) => (state.premiumOwed?.get(pid) ?? 0n) > 0n);
+    const routed = pick(owing, rng);
+    const owed = routed !== undefined ? state.premiumOwed!.get(routed)! : 0n;
+    const instalment = owed > 4n ? (owed + 3n) / 4n : owed;
     return [
-      ...(routed !== undefined ? [ok(addr.distributor, 'distributePremium', [routed, 50_000n], 5, 'premium is paid in and split')] : []),
+      ...(routed !== undefined ? [ok(addr.distributor, 'distributePremium', [routed, instalment], 5, 'premium is paid in and split')] : []),
       denied(addr.vault, 'withdraw', [50_000n], 'ERC4626ExceededMaxWithdraw', 3, 'the depositor takes premium back out'),
     ];
   },

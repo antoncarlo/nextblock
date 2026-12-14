@@ -92,6 +92,14 @@ const TIMELOCK = parseAbi([
   'function execute(address target, uint256 value, bytes payload, bytes32 predecessor, bytes32 salt) payable',
 ]);
 
+/** Annual rate on line, in basis points, for the books the cedants offer. */
+const ANNUAL_RATE_BPS: Record<string, bigint> = {
+  'Flight delay': 1_200n,
+  'Event cancellation': 1_000n,
+  'Marine cargo': 700n,
+  'Property cat': 800n,
+};
+
 /**
  * What the encoder needs beyond the action itself.
  *
@@ -186,7 +194,9 @@ export function encodeAction(
           'EU',
           structure,
           coverage,
-          (coverage * 4n) / 100n, // 4% rate on line
+          // Annual rate on line by line of business, pro rata for the tenor. Test
+          // assumptions, not market quotes: a five-day cover no longer costs a year's premium.
+          (coverage * (ANNUAL_RATE_BPS[line] ?? 800n) * days) / (10_000n * 365n),
           ctx.timestamp,
           ctx.timestamp + days * 24n * 60n * 60n,
         ],

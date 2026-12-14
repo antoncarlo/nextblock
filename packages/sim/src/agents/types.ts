@@ -83,6 +83,8 @@ export interface ProtocolState {
   portfolioExpiry?: ReadonlyMap<bigint, bigint>;
   /** Portfolios the tracked vault has written a line on (underwrites()). */
   underwritten?: readonly bigint[];
+  /** Premium still owed on each routed portfolio (PremiumDistributor.premiumOwed). */
+  premiumOwed?: ReadonlyMap<bigint, bigint>;
   /** Portfolios the PremiumDistributor routes to a vault (portfolioVault set). */
   routed?: readonly bigint[];
   /** Whether each tracked holder may receive shares now (ComplianceRegistry.canReceive). */
