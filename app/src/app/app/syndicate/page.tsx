@@ -138,9 +138,18 @@ function StrategyCard({ r }: { r: StrategyRow }) {
       </dl>
       <div className="flex items-center justify-between">
         <OriginChip origin="ON-CHAIN" />
-        <Link href={`/app/syndicate/strategy/${r.address}`} className="glass-btn glass-btn-secondary glass-btn-sm">
-          Open
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href={`/app/syndicate/strategy/new?from=${r.address}`}
+            className="glass-btn glass-btn-secondary glass-btn-sm"
+            title="A new strategy with this mandate as the starting point: change what differs, the original stays as it is"
+          >
+            Clone
+          </Link>
+          <Link href={`/app/syndicate/strategy/${r.address}`} className="glass-btn glass-btn-secondary glass-btn-sm">
+            Open
+          </Link>
+        </div>
       </div>
     </div>
   );
