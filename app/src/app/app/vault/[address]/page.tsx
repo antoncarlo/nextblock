@@ -230,6 +230,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
               { label: "Mgmt Fee", value: formatFeeBps(feeBps) },
               { label: "Buffer Ratio", value: formatBufferRatio(bufferBps) },
               { label: "Portfolios", value: book.isUnavailable || book.isLoading ? "—" : String(book.held.length) },
+              { label: "Syndicate", value: /^0x0{40}$/i.test(String(manager)) ? "Not assigned" : display.manager || managerEns || shortenAddress(manager) },
             ].map((stat) => (
               <div key={stat.label}>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "3px" }}>{stat.label}</p>
@@ -245,8 +246,9 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
         <PageTabs tabs={VAULT_TABS} />
       </div>
 
-      {/* Main content */}
-      <div className="mx-auto" style={{ maxWidth: "1200px", padding: "32px 32px 64px" }}>
+      {/* Main content: the tab, with the deposit and withdraw panel beside every tab */}
+      <div className="mx-auto grid gap-6 lg:grid-cols-3" style={{ maxWidth: "1200px", padding: "32px 32px 64px" }}>
+        <div className="min-w-0 lg:col-span-2">
         {tab === "performance" ? (
           <PerformanceTab vault={vaultAddress} />
         ) : tab === "allocation" ? (
@@ -256,8 +258,8 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
         ) : tab === "activity" ? (
           <VaultActivityTab vault={vaultAddress} />
         ) : tab === "position" ? (
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
+          <div>
+            <div className="space-y-6">
               {/* User position */}
               {!isConnected ? (
                 <div className="glass p-6 text-sm text-gray-500">Connect your wallet to see your position in this vault.</div>
@@ -283,14 +285,10 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
 
               <Link href="/app/portfolio" className="text-sm font-semibold" style={{ color: "#1B3A6B" }}>All your positions and redemptions</Link>
             </div>
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <DepositSidebar vaultAddress={vaultAddress} totalAssets={assets} totalSupply={shares} />
-            </div>
           </div>
         ) : tab === "overview" ? (
-          <div className="grid gap-6 lg:grid-cols-3">
-            {/* Left column (2/3) */}
-            <div className="space-y-6 lg:col-span-2">
+          <div>
+            <div className="space-y-6">
               {/* Syndicate info */}
               <div className="card-institutional" style={{ padding: "24px 28px" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
@@ -337,14 +335,6 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
               <VaultLinesPanel vaultAddress={vaultAddress} />
             </div>
 
-            {/* Right column: sidebar (1/3) */}
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <DepositSidebar
-                vaultAddress={vaultAddress}
-                totalAssets={assets}
-                totalSupply={shares}
-              />
-            </div>
           </div>
         ) : (
           /* Risk tab */
@@ -367,6 +357,10 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
             </div>
           </div>
         )}
+        </div>
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <DepositSidebar vaultAddress={vaultAddress} totalAssets={assets} totalSupply={shares} />
+        </aside>
       </div>
     </div>
   );
