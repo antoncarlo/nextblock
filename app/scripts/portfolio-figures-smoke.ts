@@ -8,6 +8,8 @@
  */
 import assert from 'node:assert/strict';
 import {
+  strategyExposureShares,
+  throughStrategy,
   annualisedReturn,
   estimatedFill,
   gainSinceFirstDeposit,
@@ -172,5 +174,27 @@ assert.match(requestsEmptyMessage('ready'), /No redemption request yet/);
 // #5 no health factor while inputs are unknown
 assert.deepEqual(healthFactor(undefined, U(10), 8000n), { kind: 'unknown' });
 assert.deepEqual(healthFactor(U(100), U(40), 0n), { kind: 'unknown' }, 'an unread liquidation LTV is not 0%');
+
+// --- look-through through strategies ---
+{
+  const lines = [{ line: U(1_000), lineOfBusiness: 'Marine', jurisdiction: 'US', cedant: '0xc' }];
+  const base = { vaultName: 'V1', balance: 600n, requestOpen: false, settled: false, requested: 0n, returned: 0n, vaultSupply: 1_000n, lines };
+  assert.equal(strategyExposureShares(base), 600n);
+  assert.equal(strategyExposureShares({ ...base, requestOpen: true, requested: 100n }), 700n, 'shares in an open epoch are still at risk');
+  assert.equal(strategyExposureShares({ ...base, requestOpen: true, settled: true, requested: 100n, returned: 30n }), 630n, 'a settled epoch: only the returned shares');
+  // investor holds 25% of the strategy; the strategy holds 60% of the vault -> 15% of the vault's line
+  const hs = throughStrategy(250n, 1_000n, 'Core', [base]);
+  assert.equal(hs.length, 1);
+  assert.equal(hs[0].vault, 'V1 (via Core)');
+  assert.equal(hs[0].shares, 150n);
+  const lt = lookThrough(hs, 'lineOfBusiness');
+  assert.deepEqual(lt, [{ label: 'Marine', value: U(150) }]);
+  assert.deepEqual(throughStrategy(0n, 1_000n, 'Core', [base]), [], 'no nbST, no exposure');
+  assert.deepEqual(throughStrategy(250n, 0n, 'Core', [base]), [], 'empty strategy');
+  assert.deepEqual(throughStrategy(250n, 1_000n, 'Core', [{ ...base, balance: 0n }]), [], 'a vault the strategy left');
+  // direct and indirect exposure to one vault add up
+  const direct = [{ vault: 'V1', shares: 100n, totalSupply: 1_000n, lines }];
+  assert.deepEqual(lookThrough([...direct, ...hs], 'lineOfBusiness'), [{ label: 'Marine', value: U(250) }]);
+}
 
 console.log('portfolio-figures smoke: all checks passed');

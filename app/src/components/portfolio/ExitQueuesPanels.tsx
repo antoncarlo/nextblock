@@ -33,6 +33,26 @@ export function AllExitQueuesPanel({ mainQueue }: { mainQueue?: Addr }) {
     { key: 'epoch', header: 'Epoch', render: (r) => <span className="font-mono">#{r.epochId?.toString() ?? '—'}</span> },
     { key: 'value', header: 'Est. value', align: 'right', render: (r) => <span className="font-mono">{r.value === null ? 'Not read' : formatUSDC(r.value)}</span> },
     {
+      key: 'epochShare',
+      header: 'Share of epoch',
+      align: 'right',
+      render: (r) => (
+        <span className="font-mono" title="Your request over everything asked in the same epoch: settlement is pro-rata, so every request gets the same fraction">
+          {r.standing?.epochShareBps == null ? '—' : `${(r.standing.epochShareBps / 100).toFixed(2)}%`}
+        </span>
+      ),
+    },
+    {
+      key: 'payable',
+      header: 'Payable now (est.)',
+      align: 'right',
+      render: (r) => (
+        <span className="font-mono" title="What the free buffer would pay this request if the epoch settled now; moves with deposits, premiums and other requests">
+          {r.standing?.payableNow == null ? '—' : formatUSDC(r.standing.payableNow)}
+        </span>
+      ),
+    },
+    {
       key: 'claim',
       header: 'To collect',
       align: 'right',
@@ -89,7 +109,7 @@ export function AllExitQueuesPanel({ mainQueue }: { mainQueue?: Addr }) {
       )}
       <p className="px-5 pb-5 pt-3 text-xs leading-relaxed text-gray-500">
         Every vault and every strategy has its own queue. Each row is read from its queue on-chain, so a request made a moment ago is
-        already here. Est. value is at today&apos;s share price; To collect is what the settled epoch pays.
+        already here. Est. value is at today&apos;s share price. Settlement is pro-rata, so a request has no place in line: Share of epoch is its part of everything asked, and Payable now is what the free buffer would pay it if the epoch settled now, an estimate. To collect is what a settled epoch pays.
       </p>
     </section>
   );

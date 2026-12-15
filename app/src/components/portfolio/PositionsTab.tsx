@@ -18,6 +18,7 @@ import { formatUSDC, formatUSDCCompact } from '@/lib/formatting';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
 import { useAccount } from 'wagmi';
 import { useStrategyHoldings, type StrategyHolding } from '@/hooks/useStrategies';
+import { useStrategyLookThrough } from '@/hooks/useStrategyLookThrough';
 
 const DIMENSIONS: { id: LookThroughDimension; label: string }[] = [
   { id: 'lineOfBusiness', label: 'Lines of business' },
@@ -36,6 +37,9 @@ export function PositionsTab() {
   const { loading, vaults, holdings } = useHoldings();
   const [dim, setDim] = useState<LookThroughDimension>('lineOfBusiness');
   const first = vaults[0];
+  const { address: wallet } = useAccount();
+  const viaStrategies = useStrategyLookThrough(wallet);
+  const exposure = [...holdings, ...viaStrategies.holdings];
 
   const columns: Column<HeldVault>[] = [
     {
@@ -114,7 +118,7 @@ export function PositionsTab() {
                 Look-through by {DIMENSIONS.find((d) => d.id === dim)?.label.toLowerCase()}
               </h2>
             </div>
-            <OriginChip origin="COMPUTED" title="Each vault line times your share of that vault's supply" />
+            <OriginChip origin="COMPUTED" title="Each vault line times your share of that vault's supply, directly and through the strategies you hold" />
           </div>
           <div className="my-4 flex flex-wrap gap-2">
             {DIMENSIONS.map((d) => (
@@ -129,10 +133,15 @@ export function PositionsTab() {
             ))}
           </div>
           <Donut
-            slices={lookThrough(holdings, dim)}
+            slices={lookThrough(exposure, dim)}
             format={formatUSDCCompact}
-            empty="The vaults you hold have no portfolio lines yet: your capital sits in their liquidity buffer."
+            empty="The vaults you hold, directly or through strategies, have no portfolio lines yet: your capital sits in their liquidity buffer."
           />
+          <p className="mt-3 text-xs leading-relaxed text-gray-500">
+            {viaStrategies.strategies > 0
+              ? `Includes what you hold through ${viaStrategies.strategies === 1 ? '1 strategy' : `${viaStrategies.strategies} strategies`}: your share of each strategy times the vault shares it holds, those waiting in a vault's queue included. A vault held both ways counts once, as one exposure.`
+              : 'Vaults held directly. Strategies you subscribe to are added here through the vaults they hold.'}
+          </p>
         </section>
       </div>
 

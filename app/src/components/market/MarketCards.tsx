@@ -20,7 +20,7 @@ const CARDS = [
     sub: 'Curated by a syndicate · you hold nbST',
     what: 'A basket of vaults',
     paid: 'Its buffer, then its vaults',
-    body: 'A mandate over the vault universe, with weights and limits fixed when it is published. Exits draw on the strategy buffer first, then on its vaults in the declared order.',
+    body: 'A mandate over the vault universe, with weights and limits fixed when it is published. Exits are paid at once from the strategy cash; beyond it they wait in the strategy queue while the syndicate reduces its vaults through their own queues.',
     cta: { label: 'About strategies', href: '/app?view=strategies' },
   },
   {
