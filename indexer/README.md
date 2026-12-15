@@ -32,8 +32,13 @@ npm run deploy:studio
 
 A Goldsky version name cannot be redeployed, and a new contract generation changes every
 address, so bump the version in `package.json` (`deploy:goldsky`) whenever the manifest is
-re-pointed. The endpoint it prints goes in the frontend variable
-`NEXT_PUBLIC_PROTOCOL_SUBGRAPH_URL`.
+re-pointed or the mappings change. The frontend variable `NEXT_PUBLIC_PROTOCOL_SUBGRAPH_URL` reads
+the `live` tag, so once the new version is synced and answers like the old one, move the tag:
+`goldsky subgraph tag create nextblock-protocol/<version> --tag live`. Moving it back undoes it.
+
+Strategy history: `StrategyNavPoint` (hourly) and `StrategyNavDay` (last point of each UTC day) come
+from a polling block handler, because a strategy's value moves with its vaults without any event.
+The interval is in blocks: measure the block time of the chain before changing network.
 
 Wire the resulting GraphQL endpoint into the frontend (e.g. `NEXT_PUBLIC_SUBGRAPH_URL`)
 to power historical charts; the contract reads remain the source of truth for current state.

@@ -409,6 +409,39 @@ type Strategy @entity {
   positions: [StrategyPosition!]! @derivedFrom(field: "strategy")
   orders: [StrategyOrder!]! @derivedFrom(field: "strategy")
   flows: [StrategyFlow!]! @derivedFrom(field: "strategy")
+  navPoints: [StrategyNavPoint!]! @derivedFrom(field: "strategy")
+  navDays: [StrategyNavDay!]! @derivedFrom(field: "strategy")
+}
+
+"Every strategy created, so that the hourly poll can read them. One row, id 'all'."
+type StrategyList @entity {
+  id: ID!
+  strategies: [Bytes!]!
+}
+
+"What a strategy was worth at a block, read from the contract every hour while nbST is outstanding."
+type StrategyNavPoint @entity(immutable: true) {
+  "strategy address - block number"
+  id: ID!
+  strategy: Strategy!
+  "USDC, 6 decimals"
+  totalAssets: BigInt!
+  "nbST, 18 decimals"
+  totalSupply: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+}
+
+"The last hourly point of each UTC day: the long history, one row a day."
+type StrategyNavDay @entity {
+  "strategy address - days since 1970-01-01"
+  id: ID!
+  strategy: Strategy!
+  day: Int!
+  totalAssets: BigInt!
+  totalSupply: BigInt!
+  "when the last point of the day was read"
+  timestamp: BigInt!
 }
 
 "A vault a strategy holds or has held."

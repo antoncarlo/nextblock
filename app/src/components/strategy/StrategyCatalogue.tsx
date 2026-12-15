@@ -8,8 +8,11 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { OriginChip } from '@/components/ui/OriginChip';
+import { Sparkline } from '@/components/ui/Sparkline';
 import { StrategiesEmpty } from '@/components/market/StrategiesEmpty';
 import { useStrategies, useStrategySheet } from '@/hooks/useStrategies';
+import { useStrategyHistory } from '@/hooks/useStrategyHistory';
+import { MIN_DAYS_FOR_APY, signedPct, trackRecord } from '@/lib/strategy/history';
 import {
   capacityLeft,
   cashShareBps,
@@ -23,7 +26,7 @@ import {
   type StrategyRow,
   type StrategySort,
 } from '@/lib/strategy/figures';
-import { formatUSDC, formatUSDCCompact, shortenAddress } from '@/lib/formatting';
+import { formatUSDCCompact, shortenAddress } from '@/lib/formatting';
 import { pct, StatusPill } from './StrategyUi';
 
 const MAX_COMPARE = 3;
@@ -42,6 +45,7 @@ export function StrategyCatalogue({ status = 'all', sortBy }: { status?: Strateg
     return sortBy ? sortStrategies(kept, sortBy) : kept;
   }, [all, status, sortBy]);
   const [picked, setPicked] = useState<string[]>([]);
+  const history = useStrategyHistory(all);
 
   if (!deployed || (!isLoading && all.length === 0)) return <StrategiesEmpty />;
 
@@ -84,7 +88,31 @@ export function StrategyCatalogue({ status = 'all', sortBy }: { status?: Strateg
       align: 'right',
       render: (r) => {
         const p = sharePrice(r.nav, r.supply);
-        return <span className="font-mono text-[13px]">{p === null ? '—' : formatUSDC(p)}</span>;
+        return <span className="font-mono text-[13px]">{p === null ? '—' : `$${(Number(p) / 1e6).toFixed(4)}`}</span>;
+      },
+    },
+    {
+      key: 'record',
+      header: 'Since start',
+      align: 'right',
+      render: (r) => {
+        const points = history.series.get(r.address.toLowerCase()) ?? [];
+        const tr = trackRecord(points);
+        if (!tr) {
+          return <span className="text-xs text-gray-400">{history.state === 'unavailable' ? 'Not read' : history.state === 'loading' ? '…' : 'No history yet'}</span>;
+        }
+        const days = Math.floor(tr.days);
+        return (
+          <span className="inline-flex items-center justify-end gap-2">
+            <Sparkline points={points} label={`Value per nbST of ${r.name ?? r.address} since its first subscription`} />
+            <span className="text-right">
+              <span className="block font-mono text-[13px] text-gray-900">{signedPct(tr.sinceStart)}</span>
+              <span className="block whitespace-nowrap text-[11px] text-gray-500">
+                {tr.apy === null ? (days < 1 ? 'less than a day' : `${days} ${days === 1 ? 'day' : 'days'}`) : `${signedPct(tr.apy)} APY`}
+              </span>
+            </span>
+          </span>
+        );
       },
     },
     {
@@ -161,7 +189,8 @@ export function StrategyCatalogue({ status = 'all', sortBy }: { status?: Strateg
         )}
         <p className="px-4 pb-4 pt-2 text-xs text-gray-500">
           Maximum weight, buffer floor and fees are fixed by the mandate when the strategy is created and never change. NAV, cash
-          and status are read from the contracts. Expected return and bad year appear once the risk model (Wavenure) has attested
+          and status are read from the contracts. Since start: value per nbST against the first subscription, from hourly reads
+          kept by the indexer; a realized yearly rate appears after {MIN_DAYS_FOR_APY} days of history. Expected return and bad year appear once the risk model (Wavenure) has attested
           the strategy&apos;s simulation on-chain, from the sheet whose content matches the hash in the mandate: model figures, not results.
         </p>
       </section>
