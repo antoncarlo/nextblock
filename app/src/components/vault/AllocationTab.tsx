@@ -108,8 +108,9 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-6 lg:col-span-2">
+    // One column: the deposit panel already stands beside every vault tab.
+    <div className="grid gap-6">
+      <div className="space-y-6">
         <section className="glass p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -212,7 +213,7 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
         </section>
       </div>
 
-      <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+      <aside className="grid gap-6 md:grid-cols-2">
         <section className="glass p-5">
           <div className="flex items-start justify-between gap-2">
             <p className="section-label">Concentration</p>
