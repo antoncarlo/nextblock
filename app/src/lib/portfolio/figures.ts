@@ -160,6 +160,55 @@ export function lookThrough(holdings: readonly Holding[], dim: LookThroughDimens
     .sort((a, b) => (b.value > a.value ? 1 : b.value < a.value ? -1 : 0));
 }
 
+/** What one strategy holds in one vault, as the strategy contract counts it. */
+export interface StrategyVaultPosition {
+  vaultName: string;
+  /** nbRV in the strategy's wallet */
+  balance: bigint;
+  /** a Reduce is lodged in the vault's queue */
+  requestOpen: boolean;
+  /** the epoch of that Reduce has settled */
+  settled: boolean;
+  /** nbRV lodged, while the epoch is open */
+  requested: bigint;
+  /** nbRV that come back unpaid, once the epoch has settled */
+  returned: bigint;
+  vaultSupply: bigint;
+  lines: Holding['lines'];
+}
+
+/**
+ * nbRV the strategy is still exposed through: its balance, plus shares lodged in an open
+ * epoch (at risk until settled), plus shares a settled epoch returns. The USDC a settled
+ * epoch pays is cash, not exposure. Same count as StrategyVault.positionValue.
+ */
+export function strategyExposureShares(p: Pick<StrategyVaultPosition, 'balance' | 'requestOpen' | 'settled' | 'requested' | 'returned'>): bigint {
+  if (!p.requestOpen) return p.balance;
+  return p.balance + (p.settled ? p.returned : p.requested);
+}
+
+/**
+ * The investor's exposure through one strategy, as holdings the look-through reads: for each
+ * vault the strategy holds, the investor's share of the strategy (nbST held over nbST supply)
+ * times the nbRV the strategy is exposed through.
+ */
+export function throughStrategy(
+  userShares: bigint,
+  strategySupply: bigint,
+  strategyName: string,
+  positions: readonly StrategyVaultPosition[],
+): Holding[] {
+  if (userShares === 0n || strategySupply === 0n) return [];
+  return positions
+    .map((p) => ({
+      vault: `${p.vaultName} (via ${strategyName})`,
+      shares: (userShares * strategyExposureShares(p)) / strategySupply,
+      totalSupply: p.vaultSupply,
+      lines: p.lines,
+    }))
+    .filter((h) => h.shares > 0n && h.totalSupply > 0n);
+}
+
 /** History from the indexer is used for gain and return only when it is there and current. */
 export function historyUsable(state: 'idle' | 'loading' | 'ready' | 'unavailable', stale: boolean): boolean {
   return state === 'ready' && !stale;

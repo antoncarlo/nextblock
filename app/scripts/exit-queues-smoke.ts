@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {
   exitPosition,
   lastEpochToRead,
+  queueStanding,
   parseOpenStrategyExits,
   parseStrategyExitEvents,
   strategyShareOfEpoch,
@@ -73,5 +74,18 @@ const ev = parseStrategyExitEvents([
 assert.deepEqual(ev.map((e) => e.id), ['b', 'a'], 'newest first, only Reduce, unreadable time dropped');
 assert.equal(ev[0].assets, 90n);
 assert.equal(ev[1].assets, null);
+
+// queue standing: pro-rata
+{
+  // 100 of 400 shares asked, worth 1,000; the epoch asks 4,000 in value, the buffer holds 2,000 -> 50% -> 500
+  let s = queueStanding(100n, 400n, 2_000n, 1_000n);
+  assert.deepEqual(s, { epochShareBps: 2500, payableNow: 500n });
+  s = queueStanding(100n, 400n, 10_000n, 1_000n);
+  assert.equal(s.payableNow, 1_000n, 'a buffer larger than the epoch pays in full');
+  s = queueStanding(100n, 400n, null, 1_000n);
+  assert.deepEqual(s, { epochShareBps: 2500, payableNow: null }, 'no buffer read, no estimate');
+  assert.deepEqual(queueStanding(0n, 400n, 2_000n, 1_000n), { epochShareBps: null, payableNow: null });
+  assert.deepEqual(queueStanding(100n, 0n, 2_000n, 1_000n), { epochShareBps: null, payableNow: null });
+}
 
 console.log('exit-queues-smoke: all assertions passed');

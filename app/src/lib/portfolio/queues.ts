@@ -63,6 +63,33 @@ export function exitPosition(r: QueueReads): ExitPosition {
   return { state: 'claimable', epochId: last, shares: r.requestedLast, claimableAssets: r.previewAssets, returnedShares: r.previewShares };
 }
 
+/** Where a queued request stands in its epoch, and what the free buffer would pay it now. */
+export interface QueueStanding {
+  /** the request's part of everything asked in its epoch, in bps */
+  epochShareBps: number | null;
+  /** USDC the request would receive if the epoch settled now; an estimate */
+  payableNow: bigint | null;
+}
+
+/**
+ * Settlement is pro-rata: every request of an epoch gets the same fraction, free buffer over
+ * value asked. So the request's place in the epoch is its share of the total, and what it
+ * would be paid now is its value times that fraction.
+ */
+export function queueStanding(
+  shares: bigint,
+  epochTotalShares: bigint,
+  freeAssets: bigint | null,
+  value: bigint | null,
+): QueueStanding {
+  const epochShareBps = epochTotalShares > 0n && shares > 0n ? Number((shares * 10_000n) / epochTotalShares) : null;
+  if (freeAssets === null || value === null || epochTotalShares === 0n || shares === 0n) return { epochShareBps, payableNow: null };
+  // value of everything asked in the epoch, at the same price as this request
+  const askedValue = (value * epochTotalShares) / shares;
+  if (askedValue === 0n || freeAssets >= askedValue) return { epochShareBps, payableNow: value };
+  return { epochShareBps, payableNow: (value * freeAssets) / askedValue };
+}
+
 /** One row of the strategies' exits: a Reduce still open in a vault's queue. */
 export interface StrategyExitRow {
   strategy: string;
