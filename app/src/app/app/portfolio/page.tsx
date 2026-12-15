@@ -8,6 +8,7 @@ import { PageTabs, useSelectedTab, type PageTab } from '@/components/ui/PageTabs
 import { PositionsTab } from '@/components/portfolio/PositionsTab';
 import { ActivityTab } from '@/components/portfolio/ActivityTab';
 import { RedemptionsTab } from '@/components/portfolio/RedemptionsTab';
+import { StatementsTab } from '@/components/portfolio/StatementsTab';
 import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
 import { useStrategyHoldings } from '@/hooks/useStrategies';
 import { useComplianceStatus } from '@/hooks/useComplianceStatus';
@@ -17,6 +18,7 @@ const TABS: PageTab[] = [
   { id: 'positions', label: 'Positions' },
   { id: 'activity', label: 'Activity' },
   { id: 'redemptions', label: 'Redemptions' },
+  { id: 'statements', label: 'Statements' },
 ];
 
 /**
@@ -67,6 +69,7 @@ function Portfolio() {
               {tab === 'positions' && <PositionsTab />}
               {tab === 'activity' && <ActivityTab />}
               {tab === 'redemptions' && <RedemptionsTab />}
+              {tab === 'statements' && <StatementsTab />}
             </div>
           </>
         )}
