@@ -23,6 +23,8 @@ import {
   filterStrategies,
   countByStatus,
   pipelineFit,
+  limitState,
+  exposureSummary,
   sortStrategies,
   strategyTotals,
   type Mandate,
@@ -169,6 +171,24 @@ assert.deepEqual(g.map((x) => x.status), ['live', 'funding']);
   assert.deepEqual(sortStrategies([a, b, c], 'name').map((r) => r.name), ['Alpha', 'Beta', 'Gamma']);
   const t = strategyTotals([a, b, c, d]);
   assert.deepEqual([t.live, t.funding, t.aum, t.capacity, t.vaults], [2, 1, U(1_400), U(600), 2], 'drafts left out; a vault held by two strategies counts once');
+}
+
+// --- S-3 limit states, S-2 exposure summary ---
+{
+  assert.equal(limitState(3100, 3000), 'over');
+  assert.equal(limitState(3000, 3000), 'near', 'at the maximum is near, not over');
+  assert.equal(limitState(2700, 3000), 'near', '90% of the maximum');
+  assert.equal(limitState(2699, 3000), 'within');
+  assert.equal(limitState(null, 3000), null);
+  assert.equal(limitState(1000, null), null);
+  const s = exposureSummary([
+    { line: U(100), cedant: '0xA', jurisdiction: 'Italy' },
+    { line: U(300), cedant: '0xa', jurisdiction: 'United States' },
+    { line: U(50), cedant: '0xb', jurisdiction: '' },
+    { line: 0n, cedant: '0xc', jurisdiction: 'France' },
+  ]);
+  assert.equal(s.cedants, 2, 'cedants counted once, case-insensitive, zero lines left out');
+  assert.deepEqual(s.jurisdictions, ['United States', 'Italy', 'Unspecified'], 'largest exposure first');
 }
 
 console.log('strategy-figures smoke: ok');

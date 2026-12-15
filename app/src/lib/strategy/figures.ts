@@ -376,6 +376,34 @@ export function strategyTotals(rows: readonly StrategyRow[]): { live: number; fu
   };
 }
 
+/** S-3: a position against the mandate's maximum weight per vault. */
+export type LimitState = 'over' | 'near' | 'within';
+
+/**
+ * Over: above the maximum weight (it can happen without an order, when other positions lose
+ * value or cash leaves; the contract then refuses any further Increase in that vault). Near:
+ * at 90% of the maximum or more. Unknown inputs: null.
+ */
+export function limitState(weight: number | null, maxWeightBps: number | null | undefined): LimitState | null {
+  if (weight === null || maxWeightBps === null || maxWeightBps === undefined || maxWeightBps <= 0) return null;
+  if (weight > maxWeightBps) return 'over';
+  if (weight * 10 >= maxWeightBps * 9) return 'near';
+  return 'within';
+}
+
+/** S-2: who and where a vault covers, from its lines, largest line first. */
+export function exposureSummary(lines: readonly { line: bigint; cedant: string; jurisdiction: string }[]): { cedants: number; jurisdictions: string[] } {
+  const live = lines.filter((l) => l.line > 0n);
+  const cedants = new Set(live.map((l) => l.cedant.toLowerCase()));
+  const byJurisdiction = new Map<string, bigint>();
+  for (const l of live) {
+    const j = l.jurisdiction || 'Unspecified';
+    byJurisdiction.set(j, (byJurisdiction.get(j) ?? 0n) + l.line);
+  }
+  const jurisdictions = [...byJurisdiction.entries()].sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0)).map(([j]) => j);
+  return { cedants: cedants.size, jurisdictions };
+}
+
 /** S-2 chip: what the mandate and the vault say about adding this vault now. */
 export type PipelineFit = 'fits' | 'review' | 'blocked';
 

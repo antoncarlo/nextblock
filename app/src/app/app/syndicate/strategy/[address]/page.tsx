@@ -13,13 +13,18 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { ModelPending } from "@/components/ui/ModelPending";
 import { AmountInput } from "@/components/deposit/AmountInput";
 import { Facts, Panel, StatusPill, StrategyHero, TxNote, pct } from "@/components/strategy/StrategyUi";
-import { STRATEGY_FACTORY, useFactoryVaults, useStrategy, useStrategyWrite, type StrategyDetail } from "@/hooks/useStrategies";
+import { STRATEGY_FACTORY, useFactoryVaults, useStrategy, useStrategySheet, useStrategyWrite, type StrategyDetail } from "@/hooks/useStrategies";
+import { useAllPortfolios } from "@/hooks/usePortfolioRegistry";
+import { StrategyActivityPanel } from "@/components/strategy/StrategyActivityPanel";
 import {
   REFUSAL_TEXT,
   canPublish,
   cashShareBps,
   checkIncrease,
+  exposureSummary,
+  limitState,
   pipelineFit,
+  type LimitState,
   type PipelineFit,
   type PipelineFitResult,
   publicationChecklist,
@@ -31,8 +36,11 @@ type Addr = `0x${string}`;
 type Read = { status: "success" | "failure"; result?: unknown } | undefined;
 
 const TABS: readonly PageTab[] = [
+  { id: "overview", label: "Overview" },
   { id: "pipeline", label: "Vault pipeline" },
   { id: "allocation", label: "Allocation" },
+  { id: "sheet", label: "Strategy sheet" },
+  { id: "activity", label: "Activity" },
   { id: "publish", label: "Publication" },
 ];
 
@@ -93,11 +101,14 @@ function Workspace({ params }: { params: Promise<{ address: string }> }) {
       </div>
       <div className="mx-auto grid gap-6 lg:grid-cols-[1fr_340px]" style={{ maxWidth: 1200, padding: 32 }}>
         <div className="flex flex-col gap-6">
+          {tab === "overview" && <Overview d={d} />}
           {tab === "pipeline" && <Pipeline d={d} strategy={strategy} onPick={setTarget} selected={target} />}
+          {tab === "sheet" && <Sheet strategy={strategy} sheetHash={m?.sheetHash} />}
+          {tab === "activity" && <StrategyActivityPanel strategy={strategy} />}
           {tab === "allocation" && <Positions d={d} onPick={setTarget} selected={target} />}
           {tab === "publish" && <Publication d={d} strategy={strategy} isSyndicate={isSyndicate} />}
         </div>
-        <aside>{tab !== "publish" && <OrderTicket d={d} strategy={strategy} target={target} isSyndicate={isSyndicate} />}</aside>
+        <aside>{(tab === "pipeline" || tab === "allocation") && <OrderTicket d={d} strategy={strategy} target={target} isSyndicate={isSyndicate} />}</aside>
       </div>
     </div>
   );
@@ -109,6 +120,8 @@ interface PipelineRow {
   tvl: bigint | null;
   open: bigint | null;
   held: boolean | null;
+  /** who and where the vault covers, from its lines; null while unread */
+  exposure: { cedants: number; jurisdictions: string[] } | null;
 }
 
 /** Every factory vault, its size, what it still takes from this strategy, and whether it is held now. */
@@ -142,6 +155,16 @@ function usePipeline(strategy: Addr): { rows: PipelineRow[]; isLoading: boolean 
     query: { enabled: first.isSuccess && managers.some(Boolean) },
   });
   const r2 = (second.data ?? []) as Read[];
+  // The lines of each vault on every portfolio: who and where it covers.
+  const { portfolios } = useAllPortfolios();
+  const third = useReadContracts({
+    allowFailure: true,
+    contracts: vaults.flatMap((v) =>
+      portfolios.map((pf) => ({ address: v, abi: INSURANCE_VAULT_ABI, functionName: "portfolioAllocation" as const, args: [pf.portfolioId] as const })),
+    ),
+    query: { enabled: vaults.length > 0 && portfolios.length > 0, refetchInterval: 60_000 },
+  });
+  const r3 = (third.data ?? []) as Read[];
   const rows = vaults.map((v, i) => {
     const at = (k: number) => r1[i * 5 + k];
     const ok = (x: Read) => x?.status === "success";
@@ -154,6 +177,14 @@ function usePipeline(strategy: Addr): { rows: PipelineRow[]; isLoading: boolean 
       tvl: ok(at(1)) ? (at(1)!.result as bigint) : null,
       open: ok(at(2)) ? (at(2)!.result as bigint) : null,
       held: paused === null || claimHeld === null ? null : paused || claimHeld,
+      exposure: third.isSuccess
+        ? exposureSummary(
+            portfolios.map((pf, j) => {
+              const x = r3[i * portfolios.length + j];
+              return { line: x?.status === "success" ? (x.result as bigint) : 0n, cedant: pf.cedant, jurisdiction: pf.jurisdiction };
+            }),
+          )
+        : null,
     };
   });
   return { rows, isLoading: isLoading || first.isLoading };
@@ -184,6 +215,21 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
   const columns: Column<PipelineRow>[] = [
     { key: "vault", header: "Vault", render: (p) => <span className="text-gray-900">{p.name ?? shortenAddress(p.vault)}</span> },
     { key: "tvl", header: "TVL", align: "right", render: (p) => <span className="font-mono text-[13px]">{p.tvl === null ? "Not read" : formatUSDCCompact(p.tvl)}</span> },
+    {
+      key: "covers",
+      header: "Covers",
+      render: (p) =>
+        p.exposure === null ? (
+          <span className="text-xs text-gray-400">Not read</span>
+        ) : p.exposure.cedants === 0 ? (
+          <span className="text-xs text-gray-500">No line yet</span>
+        ) : (
+          <span className="text-xs text-gray-700" title={p.exposure.jurisdictions.join(", ")}>
+            {p.exposure.cedants === 1 ? "1 cedant" : `${p.exposure.cedants} cedants`} · {p.exposure.jurisdictions.slice(0, 2).join(", ")}
+            {p.exposure.jurisdictions.length > 2 ? ` +${p.exposure.jurisdictions.length - 2}` : ""}
+          </span>
+        ),
+    },
     { key: "open", header: "Takes from you", align: "right", render: (p) => <span className="font-mono text-[13px]">{p.open === null ? "Not read" : p.open > 10n ** 30n ? "No cap" : formatUSDCCompact(p.open)}</span> },
     {
       key: "fit",
@@ -260,11 +306,112 @@ function FitChip({ fit, reason }: { fit: PipelineFit; reason: string }) {
   );
 }
 
+/** S-2 Overview: the mandate as fixed on-chain, the strategy's state, and its wiring. */
+function Overview({ d }: { d: StrategyDetail }) {
+  const r = d.row;
+  const m = r?.mandate;
+  const yes = (v: boolean | null) => (v === null ? "Not read" : v ? "Yes" : "No");
+  return (
+    <>
+      <Panel label="Mandate" title="Fixed on-chain when the strategy was created" aside={<OriginChip origin="ON-CHAIN" />}>
+        <Facts
+          rows={[
+            { label: "Maximum weight per vault", value: pct(m?.maxWeightBps) },
+            { label: "Cash floor", value: pct(m?.bufferFloorBps) },
+            { label: "Maximum number of vaults", value: m ? String(m.maxVaults) : "—" },
+            { label: "Management / performance fee", value: `${pct(m?.managementFeeBps)} / ${pct(m?.performanceFeeBps)}` },
+            { label: "Soft cap / hard cap", value: m ? `${formatUSDCCompact(m.softCap)} / ${formatUSDCCompact(m.hardCap)}` : "—" },
+            { label: "Funding period", value: m ? `${Number(m.fundingPeriod / 86400n)} days` : "—" },
+          ]}
+        />
+      </Panel>
+      <Panel label="State" title="Where the strategy stands" aside={r ? <StatusPill status={r.status} /> : undefined}>
+        <Facts
+          rows={[
+            { label: "NAV", value: r?.nav == null ? "—" : formatUSDC(r.nav) },
+            { label: "Cash", value: r?.idle == null ? "—" : `${formatUSDC(r.idle)} (${pct(cashShareBps(r.idle, r.nav))})` },
+            { label: "Vaults held", value: `${r?.heldVaults?.length ?? "—"} of ${m?.maxVaults ?? "—"}` },
+            { label: "Entries and exits held", value: yes(r?.exitsHeld ?? null) },
+            { label: "Simulation attested", value: yes(r?.simulationAttested ?? null) },
+            { label: "Whitelisted as a vault holder", value: yes(d.wiring.whitelisted) },
+            { label: "Exit queue bound", value: yes(d.wiring.queueBound) },
+          ]}
+        />
+      </Panel>
+    </>
+  );
+}
+
+/** S-2 Strategy sheet: the document the mandate commits to by its hash. Model figures stay with the risk model. */
+function Sheet({ strategy, sheetHash }: { strategy: Addr; sheetHash?: string }) {
+  const f = useStrategySheet(strategy, sheetHash);
+  const weights = f ? Object.entries(f.weights).sort((a, b) => b[1] - a[1]) : [];
+  return (
+    <>
+      <Panel label="Strategy sheet" title={f ? "Hosted, and it matches the hash in the mandate" : "No matching sheet found"} aside={<OriginChip origin="ON-CHAIN" title="The hash is read from the mandate; the file is checked against it" />}>
+        <Facts
+          rows={[
+            { label: "Hash in the mandate", value: <span className="break-all font-mono text-xs">{sheetHash ?? "—"}</span> },
+            {
+              label: "File",
+              value: (
+                <a href={`/strategy-sheets/${strategy.toLowerCase()}.json`} target="_blank" rel="noreferrer" className="text-xs underline" style={{ color: "#1B3A6B" }}>
+                  {strategy.toLowerCase()}.json
+                </a>
+              ),
+            },
+          ]}
+        />
+        {weights.length > 0 && (
+          <div className="mt-4">
+            <p className="section-label">Weights the sheet states</p>
+            <ul className="mt-2 grid gap-x-10 gap-y-1 text-sm sm:grid-cols-2">
+              {weights.map(([book, wgt]) => (
+                <li key={book} className="flex justify-between gap-3">
+                  <span className="text-gray-700">{book}</span>
+                  <span className="font-mono">{(wgt * 100).toFixed(1)}%</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="mt-3 text-xs text-gray-500">
+          A sheet that does not match the hash is not the document the syndicate committed to, and nothing is read from it. The
+          sheet&apos;s expected return and bad year are not shown until the risk model attests the simulation.
+        </p>
+      </Panel>
+    </>
+  );
+}
+
+const LIMIT_LABEL: Record<LimitState, { label: string; color: string }> = {
+  over: { label: "Over limit", color: "#B91C1C" },
+  near: { label: "Near limit", color: "#B45309" },
+  within: { label: "Within", color: "#047857" },
+};
+
 function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Addr) => void; selected: Addr | null }) {
   const nav = d.row?.nav ?? null;
   const maxW = d.row?.mandate?.maxWeightBps ?? null;
+  const [filter, setFilter] = useState<LimitState | "all">("all");
+  const stateOf = (p: StrategyDetail["positions"][number]) => limitState(weightBps(p.value, nav), maxW);
+  const shown = filter === "all" ? d.positions : d.positions.filter((p) => stateOf(p) === filter);
+  const count = (k: LimitState) => d.positions.filter((p) => stateOf(p) === k).length;
   return (
     <Panel label="Allocation" title="Positions" aside={<OriginChip origin="ON-CHAIN" />}>
+      <div className="mb-3">
+        <FilterChips
+          label="Filter positions by limit"
+          chips={[
+            { id: "all", label: "All", count: d.positions.length },
+            { id: "over", label: "Over limit", count: count("over") },
+            { id: "near", label: "Near limit", count: count("near") },
+            { id: "within", label: "Within", count: count("within") },
+          ]}
+          value={filter}
+          onChange={setFilter}
+        />
+      </div>
       <DataTable
         columns={[
           { key: "v", header: "Vault", render: (p) => <span className="text-gray-900">{p.name ?? shortenAddress(p.vault)}</span> },
@@ -279,14 +426,34 @@ function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Add
               return <span className={`font-mono text-[13px] ${near ? "text-amber-700" : ""}`}>{pct(w)} / {pct(maxW)}</span>;
             },
           },
+          {
+            key: "limit",
+            header: "Limit",
+            align: "right",
+            render: (p) => {
+              const s = stateOf(p);
+              return s ? (
+                <span className="glass-pill" style={{ color: LIMIT_LABEL[s].color, fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999 }}>
+                  {LIMIT_LABEL[s].label}
+                </span>
+              ) : (
+                <span className="text-xs text-gray-400">Not read</span>
+              );
+            },
+          },
           { key: "q", header: "Queue", align: "right", render: (p) => <span className="text-xs text-gray-600">{p.requestOpen ? `Epoch ${p.epochId?.toString()}` : "—"}</span> },
         ]}
-        groups={[{ rows: d.positions }]}
+        groups={[{ rows: shown }]}
         rowKey={(p) => p.vault}
         selectedKey={selected ?? undefined}
         onSelect={(p) => onPick(p.vault)}
-        empty="No position yet: allocate from the pipeline."
+        empty={d.positions.length === 0 ? "No position yet: allocate from the pipeline." : "No position in this state."}
       />
+      <p className="mt-2 text-xs text-gray-500">
+        Near limit: at 90% of the maximum weight per vault or more. Over limit: above it, which can happen without an order when
+        other positions lose value or cash leaves; the contract then refuses any further Increase in that vault. A target weight per
+        vault is not on-chain: the mandate fixes only the maximum.
+      </p>
     </Panel>
   );
 }
