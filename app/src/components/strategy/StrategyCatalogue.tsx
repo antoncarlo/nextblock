@@ -1,5 +1,9 @@
 'use client';
 
+import { publicFigures } from '@/lib/strategy/sheet';
+import { RISK_MODEL_ATTESTERS } from '@/config/riskModel';
+import { useStrategyAttester } from '@/hooks/useStrategyAttester';
+
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { DataTable, type Column } from '@/components/ui/DataTable';
@@ -149,8 +153,8 @@ export function StrategyCatalogue() {
         )}
         <p className="px-4 pb-4 pt-2 text-xs text-gray-500">
           Maximum weight, buffer floor and fees are fixed by the mandate when the strategy is created and never change. NAV, cash
-          and status are read from the contracts. Expected return and bad year come from the strategy sheet the syndicate
-          published, shown only when it matches the hash written in the mandate: they are model figures, not results.
+          and status are read from the contracts. Expected return and bad year appear once the risk model (Wavenure) has attested
+          the strategy&apos;s simulation on-chain, from the sheet whose content matches the hash in the mandate: model figures, not results.
         </p>
       </section>
 
@@ -161,8 +165,9 @@ export function StrategyCatalogue() {
 
 /** Expected return and bad year from the strategy's verified sheet, or a dash. */
 function ModelCell({ row }: { row: StrategyRow }) {
-  const f = useStrategySheet(row.address, row.mandate?.sheetHash);
-  if (!f) return <span className="text-xs text-gray-400">—</span>;
+  const sheet = useStrategySheet(row.address, row.mandate?.sheetHash);
+  const f = publicFigures(sheet, useStrategyAttester(row.address), RISK_MODEL_ATTESTERS);
+  if (!f) return <span className="text-xs text-gray-400" title="Shown once the risk model (Wavenure) has attested the strategy's simulation">model pending</span>;
   return (
     <span className="inline-flex items-center gap-2">
       <span className="font-mono text-[13px] text-gray-900">{pct(Math.round(f.expectedReturn * 10_000))}</span>
