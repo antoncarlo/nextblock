@@ -97,6 +97,7 @@ jobs:
           node --experimental-strip-types app/scripts/strategy-sheet-smoke.ts
           node --experimental-strip-types app/scripts/exit-queues-smoke.ts
           node --experimental-strip-types app/scripts/vault-activity-smoke.ts
+          node --experimental-strip-types app/scripts/statement-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build
