@@ -13,6 +13,7 @@ import { useVaultAddresses } from "@/hooks/useVaultData";
 import { useMarketVaults } from "@/hooks/useMarketVaults";
 import { minimumVaults, validateMandate, type MandateDraft } from "@/lib/strategy/figures";
 import { formatUSDCCompact, parseUSDC } from "@/lib/formatting";
+import { draftFile, parseDraft } from "@/lib/strategy/draft";
 
 const STEPS = ["Global", "Risk appetite", "Vault universe", "Diversification", "Simulation"] as const;
 const VERIFICATION = ["On-chain", "Oracle", "Off-chain"] as const;
@@ -135,6 +136,30 @@ function Builder() {
       ],
     });
 
+  const [draftNote, setDraftNote] = useState<string | null>(null);
+  const saveDraft = () => {
+    const blob = new Blob([draftFile({ g, risk, sheet }, new Date())], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${g.symbol || "strategy"}-draft.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setDraftNote("Draft saved as a file. Nothing was written on-chain.");
+  };
+  const loadDraft = async (file: File | undefined) => {
+    if (!file) return;
+    const d = parseDraft(await file.text());
+    if (!d) {
+      setDraftNote("That file is not a NextBlock strategy draft.");
+      return;
+    }
+    setG(d.g);
+    setRisk(d.risk);
+    setSheet(d.sheet);
+    setCloned(true);
+    setDraftNote(`Draft loaded from ${file.name}.`);
+  };
+
   const download = () => {
     const blob = new Blob([sheetDoc], { type: "application/json" });
     const a = document.createElement("a");
@@ -172,6 +197,17 @@ function Builder() {
             ))}
           </ol>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="glass-btn glass-btn-secondary glass-btn-sm" onClick={saveDraft}>
+              Save draft
+            </button>
+            <label className="glass-btn glass-btn-secondary glass-btn-sm cursor-pointer">
+              Load draft
+              <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void loadDraft(e.target.files?.[0])} />
+            </label>
+            {draftNote && <span className="text-xs text-gray-600">{draftNote}</span>}
+          </div>
+
           {step === 0 && (
             <Panel label="Step 1 of 5" title="Global terms" aside={<OriginChip origin="ON-CHAIN" title="Written into the mandate, never changed" />}>
               <Grid>
@@ -188,6 +224,16 @@ function Builder() {
               <p className="mt-3 text-xs text-gray-500">
                 Fees are minted as nbST to the recipient, which must be a whitelisted address for them to accrue.
               </p>
+              <div className="mt-4">
+                <Facts
+                  rows={[
+                    { label: "Currency", value: "USDC on Base, the only settlement asset" },
+                    { label: "Subscriptions", value: "Open in funding until the soft cap, then while live up to the hard cap" },
+                    { label: "Redemptions", value: "At once up to the cash above the floor; beyond it, through the strategy's own queue, settled pro-rata at each epoch" },
+                    { label: "Queue epoch", value: "7 days unless set otherwise when the queue is deployed (WireStrategy, REDEMPTION_EPOCH_SECONDS)" },
+                  ]}
+                />
+              </div>
             </Panel>
           )}
 
