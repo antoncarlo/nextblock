@@ -1,5 +1,9 @@
 "use client";
 
+import { publicFigures } from "@/lib/strategy/sheet";
+import { RISK_MODEL_ATTESTERS } from "@/config/riskModel";
+import { useStrategyAttester } from "@/hooks/useStrategyAttester";
+
 import { Suspense, use, useState } from "react";
 import { useAccount } from "wagmi";
 import { erc20Abi, formatUnits, isAddress, parseUnits } from "viem";
@@ -154,7 +158,9 @@ function Overview({ d }: { d: ReturnType<typeof useStrategy> }) {
 
 /** Expected return, chance of a claim and the bad year, from the verified strategy sheet. */
 function ModelFigures({ strategy, sheetHash }: { strategy?: `0x${string}`; sheetHash?: string }) {
-  const f = useStrategySheet(strategy, sheetHash);
+  // Public only once a recognised risk-model attester (Wavenure) has attested the simulation.
+  const sheet = useStrategySheet(strategy, sheetHash);
+  const f = publicFigures(sheet, useStrategyAttester(strategy), RISK_MODEL_ATTESTERS);
   if (!f) return <ModelPending what="Expected return, chance of a claim in the year and the bad year" />;
   return (
     <Panel label="Model" title="What the strategy sheet expects" aside={<OriginChip origin="MODELLED" title="From the strategy sheet, verified against the hash in the mandate" />}>
@@ -166,8 +172,8 @@ function ModelFigures({ strategy, sheetHash }: { strategy?: `0x${string}`; sheet
         ]}
       />
       <p className="mt-3 text-xs text-gray-500">
-        Model figures from the sheet the syndicate published with the strategy, shown because its content matches the hash
-        written in the mandate. They are expectations, not results: the bad year is what the strategy can lose.
+        Model figures from the sheet the syndicate published with the strategy, shown because the risk model (Wavenure) has attested
+        the simulation on-chain and the sheet matches the hash written in the mandate. They are expectations, not results: the bad year is what the strategy can lose.
       </p>
     </Panel>
   );

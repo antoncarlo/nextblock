@@ -42,6 +42,22 @@ export function sheetFigures(text: string): SheetFigures | null {
   return { expectedReturn: er, pAnyHit: p, badYear: bad, weights };
 }
 
+/**
+ * Whether a sheet's model figures may be shown to the public: only when the strategy's
+ * simulation was attested on-chain by a recognised risk-model attester (Wavenure). Being
+ * attested is not enough: the attestation must come from an address in the list. Unknown
+ * attester, unknown answer: not shown.
+ */
+export function publicFigures(
+  f: SheetFigures | null,
+  attester: string | null | undefined,
+  recognised: readonly string[],
+): SheetFigures | null {
+  if (!f || !attester) return null;
+  const a = attester.toLowerCase();
+  return recognised.some((r) => r.toLowerCase() === a) ? f : null;
+}
+
 /** Both checks at once: figures only from a sheet that matches its hash. */
 export function verifiedFigures(text: string, sheetHash: string): SheetFigures | null {
   return sheetMatches(text, sheetHash) ? sheetFigures(text) : null;
