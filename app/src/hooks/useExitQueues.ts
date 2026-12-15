@@ -11,6 +11,8 @@ import { getProtocolSubgraphUrl, queryProtocolSubgraph } from '@/lib/protocol-su
 import {
   exitPosition,
   lastEpochToRead,
+  queueStanding,
+  type QueueStanding,
   parseOpenStrategyExits,
   parseStrategyExitEvents,
   STRATEGY_EXITS_QUERY,
@@ -36,6 +38,8 @@ export interface ExitQueueRow extends ExitPosition {
   maturesAt: number;
   /** USDC value of the shares asked, at the product's price now */
   value: bigint | null;
+  /** for a queued request: its share of the epoch and what the buffer would pay it now */
+  standing: QueueStanding | null;
 }
 
 /**
@@ -118,6 +122,9 @@ export function useExitQueues(user: Addr | undefined): {
         { address: p.queue, abi: REDEMPTION_QUEUE_ABI, functionName: 'claimed' as const, args: [last, who] as const },
         { address: p.queue, abi: REDEMPTION_QUEUE_ABI, functionName: 'previewClaim' as const, args: [last, who] as const },
         { address: p.address, abi: INSURANCE_VAULT_ABI, functionName: 'convertToAssets' as const, args: [p.unit ?? 1n] as const },
+        { address: p.queue, abi: REDEMPTION_QUEUE_ABI, functionName: 'epochs' as const, args: [cur] as const },
+        // What the product would pay the queue now: its free buffer, as the single-queue view reads it.
+        { address: p.address, abi: INSURANCE_VAULT_ABI, functionName: 'maxWithdraw' as const, args: [p.queue] as const },
       ];
     }),
     query: { enabled: Boolean(user) && second.isSuccess && withQueue.length > 0, refetchInterval: 30_000 },
@@ -126,7 +133,7 @@ export function useExitQueues(user: Addr | undefined): {
 
   const rows: ExitQueueRow[] = [];
   withQueue.forEach((p, i) => {
-    const at = (k: number) => r3[i * 6 + k];
+    const at = (k: number) => r3[i * 8 + k];
     const cur = epochs[i].current;
     if (cur === null || !ok(at(0))) return;
     const last = epochs[i].last;
@@ -144,6 +151,10 @@ export function useExitQueues(user: Addr | undefined): {
     });
     if (pos.state === 'none') return;
     const price = big(at(5));
+    const value = price === null || p.unit === null ? null : (pos.shares * price) / p.unit;
+    const curTuple = ok(at(6)) ? (at(6)!.result as readonly unknown[]) : null;
+    const epochTotal = pos.epochId === cur ? (curTuple ? (curTuple[0] as bigint) : null) : epochTuple ? (epochTuple[0] as bigint) : null;
+    const standing = pos.state === 'queued' && epochTotal !== null ? queueStanding(pos.shares, epochTotal, big(at(7)), value) : null;
     rows.push({
       ...pos,
       product: p.address,
@@ -152,7 +163,8 @@ export function useExitQueues(user: Addr | undefined): {
       queue: p.queue,
       paused: ok(r2[i * 4 + 2]) ? r2[i * 4 + 2]!.result === true : null,
       maturesAt: Number(big(r2[i * 4 + 1]) ?? 0n),
-      value: price === null || p.unit === null ? null : (pos.shares * price) / p.unit,
+      value,
+      standing,
     });
   });
 
