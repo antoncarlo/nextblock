@@ -21,7 +21,7 @@ const CARDS = [
     what: 'A basket of vaults',
     paid: 'Its buffer, then its vaults',
     body: 'A mandate over the vault universe, with weights and limits fixed when it is published. Exits draw on the strategy buffer first, then on its vaults in the declared order.',
-    cta: { label: 'About strategies', href: '/app?view=strategies' },
+    cta: { label: 'All strategies', href: '/app/strategies' },
   },
   {
     title: 'How they relate',

@@ -54,7 +54,7 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
       <StrategyHero
-        crumbs={[{ label: "Strategies", href: "/app?view=strategies" }, { label: r?.name ?? "Strategy" }]}
+        crumbs={[{ label: "Strategies", href: "/app/strategies" }, { label: r?.name ?? "Strategy" }]}
         title={r?.name ?? "Strategy"}
         subtitle={r?.syndicate ? `Managed by ${shortenAddress(r.syndicate)} · ${r.symbol ?? "nbST"}` : undefined}
         badge={r ? <StatusPill status={r.status} /> : undefined}

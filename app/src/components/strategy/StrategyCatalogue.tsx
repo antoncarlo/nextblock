@@ -14,10 +14,14 @@ import {
   capacityLeft,
   cashShareBps,
   compareMandates,
+  filterStrategies,
   fundingProgressBps,
   groupStrategies,
   sharePrice,
+  sortStrategies,
+  type StrategyFilter,
   type StrategyRow,
+  type StrategySort,
 } from '@/lib/strategy/figures';
 import { formatUSDC, formatUSDCCompact, shortenAddress } from '@/lib/formatting';
 import { pct, StatusPill } from './StrategyUi';
@@ -30,12 +34,16 @@ const MAX_COMPARE = 3;
  * investors. Target loss ratio and illustrative APY belong to the strategy sheet and the
  * risk model: they are not invented here.
  */
-export function StrategyCatalogue() {
+export function StrategyCatalogue({ status = 'all', sortBy }: { status?: StrategyFilter; sortBy?: StrategySort } = {}) {
   const { deployed, rows, isLoading, failed } = useStrategies();
-  const published = useMemo(() => rows.filter((r) => r.status !== 'draft'), [rows]);
+  const all = useMemo(() => rows.filter((r) => r.status !== 'draft'), [rows]);
+  const published = useMemo(() => {
+    const kept = filterStrategies(all, status);
+    return sortBy ? sortStrategies(kept, sortBy) : kept;
+  }, [all, status, sortBy]);
   const [picked, setPicked] = useState<string[]>([]);
 
-  if (!deployed || (!isLoading && published.length === 0)) return <StrategiesEmpty />;
+  if (!deployed || (!isLoading && all.length === 0)) return <StrategiesEmpty />;
 
   const toggle = (a: string) =>
     setPicked((p) => (p.includes(a) ? p.filter((x) => x !== a) : p.length >= MAX_COMPARE ? p : [...p, a]));
