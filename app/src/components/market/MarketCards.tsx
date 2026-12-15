@@ -19,9 +19,9 @@ const CARDS = [
     tag: 'Syndicate',
     sub: 'Curated by a syndicate · you hold nbST',
     what: 'A basket of vaults',
-    paid: 'Its buffer, then its vaults',
+    paid: 'Its cash, then its queue',
     body: 'A mandate over the vault universe, with weights and limits fixed when it is published. Exits are paid at once from the strategy cash; beyond it they wait in the strategy queue while the syndicate reduces its vaults through their own queues.',
-    cta: { label: 'About strategies', href: '/app?view=strategies' },
+    cta: { label: 'All strategies', href: '/app/strategies' },
   },
   {
     title: 'How they relate',

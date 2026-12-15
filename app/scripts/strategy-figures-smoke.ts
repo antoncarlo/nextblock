@@ -23,6 +23,8 @@ import {
   filterStrategies,
   countByStatus,
   pipelineFit,
+  sortStrategies,
+  strategyTotals,
   type Mandate,
   type StrategyRow,
 } from '../src/lib/strategy/figures.ts';
@@ -151,6 +153,22 @@ assert.deepEqual(g.map((x) => x.status), ['live', 'funding']);
   assert.equal(pipelineFit({ ...fitBase, idle: U(200_000) }).fit, 'review', 'cash at the floor');
   // a blocked vault stays blocked even when the strategy is not live
   assert.equal(pipelineFit({ ...fitBase, status: 'draft', vaultHeld: true }).fit, 'blocked');
+}
+
+// --- strategies page: order and totals ---
+{
+  const mk = (i: number, status: StrategyRow['status'], nav: bigint | null, idle: bigint | null, vaults: string[] | null, name: string) =>
+    ({ address: ('0x' + String(i).padStart(40, '0')) as `0x${string}`, status, nav, idle, heldVaults: vaults, name, mandate: { ...mandate, hardCap: U(1_000) } }) as unknown as StrategyRow;
+  const a = mk(1, 'live', U(500), U(100), ['0xAA', '0xbb'], 'Beta');
+  const b = mk(2, 'live', U(900), U(90), ['0xaa'], 'Alpha');
+  const c = mk(3, 'funding', null, null, null, 'Gamma');
+  const d = mk(4, 'draft', U(50), U(50), ['0xcc'], 'Draft');
+  assert.deepEqual(sortStrategies([a, b, c], 'aum').map((r) => r.name), ['Alpha', 'Beta', 'Gamma'], 'largest AUM first, unread last');
+  assert.deepEqual(sortStrategies([a, b, c], 'capacity').map((r) => r.name), ['Beta', 'Alpha', 'Gamma']);
+  assert.deepEqual(sortStrategies([a, b, c], 'cash').map((r) => r.name), ['Beta', 'Alpha', 'Gamma'], '20% cash before 10%');
+  assert.deepEqual(sortStrategies([a, b, c], 'name').map((r) => r.name), ['Alpha', 'Beta', 'Gamma']);
+  const t = strategyTotals([a, b, c, d]);
+  assert.deepEqual([t.live, t.funding, t.aum, t.capacity, t.vaults], [2, 1, U(1_400), U(600), 2], 'drafts left out; a vault held by two strategies counts once');
 }
 
 console.log('strategy-figures smoke: ok');

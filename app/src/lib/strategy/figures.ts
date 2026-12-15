@@ -322,6 +322,60 @@ export function countByStatus(rows: readonly StrategyRow[]): Record<StrategyFilt
   return out;
 }
 
+/** How the strategies page orders the list. */
+export type StrategySort = 'aum' | 'capacity' | 'cash' | 'vaults' | 'name';
+
+/** Rows in the chosen order, largest first for figures; a figure not read goes last. */
+export function sortStrategies(rows: readonly StrategyRow[], by: StrategySort): StrategyRow[] {
+  const key = (r: StrategyRow): bigint | null => {
+    switch (by) {
+      case 'aum':
+        return r.nav;
+      case 'capacity':
+        return capacityLeft(r.nav, r.mandate?.hardCap);
+      case 'cash': {
+        const s = cashShareBps(r.idle, r.nav);
+        return s === null ? null : BigInt(s);
+      }
+      case 'vaults':
+        return r.heldVaults ? BigInt(r.heldVaults.length) : null;
+      default:
+        return null;
+    }
+  };
+  const out = [...rows];
+  if (by === 'name') {
+    return out.sort((a, b) => {
+      if (a.name === null && b.name === null) return 0;
+      if (a.name === null) return 1;
+      if (b.name === null) return -1;
+      return a.name.localeCompare(b.name);
+    });
+  }
+  return out.sort((a, b) => {
+    const x = key(a);
+    const y = key(b);
+    if (x === null && y === null) return 0;
+    if (x === null) return 1;
+    if (y === null) return -1;
+    return x > y ? -1 : x < y ? 1 : 0;
+  });
+}
+
+/** Figures across the published strategies, for the strategies page header. */
+export function strategyTotals(rows: readonly StrategyRow[]): { live: number; funding: number; aum: bigint; capacity: bigint; vaults: number } {
+  const published = rows.filter((r) => r.status !== 'draft');
+  const vaults = new Set<string>();
+  for (const r of published) for (const v of r.heldVaults ?? []) vaults.add(v.toLowerCase());
+  return {
+    live: published.filter((r) => r.status === 'live').length,
+    funding: published.filter((r) => r.status === 'funding').length,
+    aum: published.reduce((s, r) => s + (r.nav ?? 0n), 0n),
+    capacity: published.reduce((s, r) => s + (capacityLeft(r.nav, r.mandate?.hardCap) ?? 0n), 0n),
+    vaults: vaults.size,
+  };
+}
+
 /** S-2 chip: what the mandate and the vault say about adding this vault now. */
 export type PipelineFit = 'fits' | 'review' | 'blocked';
 
