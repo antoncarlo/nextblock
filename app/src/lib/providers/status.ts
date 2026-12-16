@@ -101,10 +101,19 @@ export function readProviderStatus(env: Env): SurfaceStatus[] {
   {
     const explicit = present(env.EMAIL_PROVIDER);
     const selected = (env.EMAIL_PROVIDER ?? (production ? 'none' : 'mock')).toLowerCase();
-    const early = mockOrUnknown('email', selected, explicit, production, ['none', 'resend']);
+    const early = mockOrUnknown('email', selected, explicit, production, ['none', 'gmail', 'resend']);
     if (early) out.push(early);
     else if (selected === 'none') {
       out.push({ surface: 'email', selected, state: 'idle', detail: 'no e-mail is sent; in-app notifications are unaffected', requiredVars: [] });
+    } else if (selected === 'gmail') {
+      const ok = present(env.GMAIL_USER) && present(env.GMAIL_APP_PASSWORD);
+      out.push({
+        surface: 'email',
+        selected,
+        state: ok ? 'live' : 'misconfigured',
+        detail: ok ? 'Gmail (Google Workspace, SMTP)' : 'GMAIL_USER and GMAIL_APP_PASSWORD are both required',
+        requiredVars: vars(env, ['GMAIL_USER', 'GMAIL_APP_PASSWORD']),
+      });
     } else {
       const ok = present(env.RESEND_API_KEY) && present(env.EMAIL_FROM);
       out.push({

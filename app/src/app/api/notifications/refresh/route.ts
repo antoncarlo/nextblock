@@ -231,12 +231,15 @@ export async function POST(request: NextRequest) {
             appUrl: process.env.NEXT_PUBLIC_APP_URL ?? 'https://nextblock.finance',
           });
           const provider = getEmailProvider();
-          await provider.send({
+          const sent = await provider.send({
             to: prefs.email,
             subject: email.subject,
             text: email.text,
             html: email.html,
           });
+          if (!sent.ok && sent.provider !== 'none') {
+            logApiError('notifications/refresh', 'email_not_sent', { code: sent.reason ?? 'unknown' });
+          }
         } catch (err) {
           logApiError('notifications/refresh', 'email_send_failed', {
             code: err instanceof Error ? err.name : 'unknown',

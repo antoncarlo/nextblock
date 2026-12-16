@@ -60,6 +60,8 @@ check('email: production default sends nothing and says so', outcome(() => getEm
 check('email: production refuses an explicit mock', outcome(() => getEmailProvider({ ...PROD, EMAIL_PROVIDER: 'mock' })) === 'FORBIDDEN');
 check('email: resend without its settings throws', outcome(() => getEmailProvider({ EMAIL_PROVIDER: 'resend' })) === 'THROWS');
 check('email: resend with its settings', outcome(() => getEmailProvider({ EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.test' })) === 'resend');
+check('email: gmail without its settings throws', outcome(() => getEmailProvider({ EMAIL_PROVIDER: 'gmail', GMAIL_USER: 'a@b.test' })) === 'THROWS');
+check('email: gmail with its settings', outcome(() => getEmailProvider({ ...PROD, EMAIL_PROVIDER: 'gmail', GMAIL_USER: 'a@b.test', GMAIL_APP_PASSWORD: 'p' })) === 'gmail');
 {
   const r = await getEmailProvider(PROD).send({ to: 'x@y.test', subject: 's', text: 't' });
   check('email: the disabled provider reports not sent, never ok', r.ok === false && r.provider === 'none');
@@ -98,6 +100,10 @@ const status = (env: Record<string, string>) => {
   check('status: an explicit mock on production is flagged misconfigured on every surface', (['sanctions', 'wallet', 'email', 'ai'] as const).every((k) => u(k).state === 'misconfigured'));
   const v = status({ ...PROD, EMAIL_PROVIDER: 'resend' });
   check('status: resend without settings is misconfigured', v('email').state === 'misconfigured');
+  const g = status({ ...PROD, EMAIL_PROVIDER: 'gmail', GMAIL_USER: 'a@b.test' });
+  check('status: gmail without its app password is misconfigured', g('email').state === 'misconfigured');
+  const h = status({ ...PROD, EMAIL_PROVIDER: 'gmail', GMAIL_USER: 'a@b.test', GMAIL_APP_PASSWORD: 'secret-value' })('email');
+  check('status: gmail with its settings is live, and shows no value', h.state === 'live' && !JSON.stringify(h).includes('secret-value'));
   const w = status({ ...PROD, EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.test' });
   check('status: resend with settings is live', w('email').state === 'live');
 }
