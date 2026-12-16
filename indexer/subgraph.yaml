@@ -9,14 +9,16 @@
 #   cd indexer
 #   npm install
 #   npm run codegen && npm run build
-#   goldsky subgraph deploy nextblock-protocol/v1 --path .
+#   npm run deploy:goldsky, then, once synced, move the tag the site reads:
+#   goldsky subgraph tag create nextblock-protocol/<version> --tag live
 #     (or: graph deploy --studio nextblock-protocol)
 #
-# Base Sepolia (chain id 84532), generation 3 deployed on 2026-12-10: every source starts at
-# block 69977444, the block of ProtocolRoles, the first contract of that deployment.
+# Base Sepolia (chain id 84532), simulation generation (contracts/deployments/ACTIVE): every
+# source starts at block 71680754.
 # NOTE: LendingMarket deploys per-venue and has no live address yet — add its
 # dataSource (ABI already in abis/) when the first venue is deployed.
-specVersion: 0.0.5
+# specVersion 0.0.8 is the first with polling block handlers (StrategyFactory, hourly NAV points).
+specVersion: 0.0.8
 schema:
   file: ./schema.graphql
 dataSources:
@@ -443,6 +445,9 @@ dataSources:
       language: wasm/assemblyscript
       entities:
         - Strategy
+        - StrategyList
+        - StrategyNavPoint
+        - StrategyNavDay
         - ProtocolEvent
       abis:
         - name: StrategyFactory
@@ -456,6 +461,13 @@ dataSources:
           handler: handleSimulationAttested
         - event: StrategyPublished(indexed address,bytes32)
           handler: handleStrategyPublished
+      blockHandlers:
+        # One NAV point an hour for every strategy with nbST outstanding. Base Sepolia makes a
+        # block every 0.2 s (measured on 2026-12-15): 18000 blocks are one hour.
+        - handler: handleNavPoll
+          filter:
+            kind: polling
+            every: 18000
       file: ./src/strategy-factory.ts
 
 templates:

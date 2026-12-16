@@ -20,6 +20,7 @@ import { NEXTBLOCK_ADDRESSES } from "@/config/generated/addressBook";
 import { capacityLeft, cashShareBps, fundingProgressBps, sharePrice, weightBps } from "@/lib/strategy/figures";
 import { formatUSDC, formatUSDCCompact, parseUSDC, shortenAddress } from "@/lib/formatting";
 import { useNowSeconds } from "@/hooks/useNowSeconds";
+import { TrackRecordPanel } from "@/components/strategy/TrackRecordPanel";
 import { StrategyActivityPanel } from "@/components/strategy/StrategyActivityPanel";
 
 const TABS: readonly PageTab[] = [
@@ -60,7 +61,7 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
         badge={r ? <StatusPill status={r.status} /> : undefined}
         stats={[
           { label: "NAV", value: r?.nav == null ? "—" : formatUSDCCompact(r.nav), origin: "ON-CHAIN" },
-          { label: "USDC per nbST", value: price === null ? "—" : formatUSDC(price), origin: "ON-CHAIN" },
+          { label: "USDC per nbST", value: price === null ? "—" : `$${(Number(price) / 1e6).toFixed(4)}`, origin: "ON-CHAIN" },
           { label: "Vaults held", value: r?.heldVaults ? `${r.heldVaults.length} of ${m?.maxVaults ?? "—"}` : "—", origin: "ON-CHAIN" },
           { label: "Cash / floor", value: `${pct(cashShareBps(r?.idle ?? null, r?.nav ?? null))} / ${pct(m?.bufferFloorBps)}`, origin: "COMPUTED" },
           { label: "Capacity open", value: (() => { const c = capacityLeft(r?.nav ?? null, m?.hardCap); return c === null ? "—" : formatUSDCCompact(c); })(), origin: "COMPUTED" },
@@ -105,6 +106,11 @@ function Overview({ d }: { d: ReturnType<typeof useStrategy> }) {
   const canExpire = r?.status === "funding" && now > 0n && r.fundingDeadline !== null && now > r.fundingDeadline && r.nav !== null && m && r.nav < m.softCap;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {r && (
+        <div className="min-w-0 lg:col-span-2">
+          <TrackRecordPanel row={r} />
+        </div>
+      )}
       <Panel label="Mandate" title="Fixed at creation, never changed" aside={<OriginChip origin="ON-CHAIN" />}>
         <Facts
           rows={[
