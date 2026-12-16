@@ -25,6 +25,7 @@ to trust, and what to build next.
 | 11 | `BordereauOracle` | **Partial — advisory** | Deployed: UMA-style liveness (2d) + committee verify, **no economic bonds**. `UmaBordereauOracle` (real UMA OOv3 bonds, no committee override) is built and fork-tested, awaiting the next deployment |
 | 12 | `NextBlockLens` / frontend / indexer | **Present** | Lens read-model, 24+ app routes, **full-protocol subgraph** (12 datasources + vault factory template, #76) + typed SDK with staleness (#77) — subgraph deploy owner-gated; Supabase backend; DataSource badges label anything mock-fed |
 | + | `RedemptionQueue` | **Present, live** | Periodic-window pro-rata LP exit + keeper workflow + subgraph |
+| + | `external/` (PoolListing + ExternalPoolVault) | **Built, not deployed** | Another protocol's pool as a vault that strategies can buy ([PARTNER_POOLS.md](PARTNER_POOLS.md)). No partner yet |
 | + | `lending/` (LendingMarket + NavShareOracle) | **Present** | nbUSDC-collateral borrow market (guarded NAV attestation) |
 
 ## 2. Real vs mock — the honest table
@@ -46,7 +47,7 @@ The full register of what is not real, what closed it and what is left is [NOT_R
 | E-mail | ⚠️ **Not configured**: nothing is sent and nothing says it was. Needs `EMAIL_PROVIDER=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD` on Vercel (or Resend) |
 | Providers that fabricate answers (sanctions, wallet, e-mail, AI fixtures) | ✅ **Cannot run on production**: the factories refuse them, the admin status page reports each surface as live / idle / misconfigured, and `app/scripts/providers-smoke.ts` pins it |
 | Bordereau attestation economics | ⚠️ Liveness real, **no bonds** on what is deployed. The UMA-backed contract is built and tested against the real oracle; it goes live with the next deployment |
-| External risk-pool adapters | ⚠️ Interface only (vendor decision) |
+| External risk pools | ⚠️ Contracts built and tested, not deployed, no partner ([PARTNER_POOLS.md](PARTNER_POOLS.md)) |
 | KYB/KYC pipeline | ⚠️ Real workflow (queue, review, one-click on-chain whitelist, notifications). Company verification through Didit is built and off until configured ([IDENTITY_VERIFICATION.md](IDENTITY_VERIFICATION.md)); no live provider decides approvals yet (Bucket B) |
 | Governance | ⚠️ Timelock + Safe live; the deployer renounced (2026-10-02); the timelock delay is now **24 h** (2026-10-05); the Safe has **three owners and threshold 2**, but the third owner has never signed, so it is not yet proven; the operational roles are still held by **simulation identities**. Testnet-grade: [GOVERNANCE_HARDENING.md](GOVERNANCE_HARDENING.md) |
 | Legacy contracts | ⚠️ The deployed stack (generation 2) still references `MockOracle` from `InsuranceVault.oracle`; nothing in the vault reads it. Generation 3 (branch `feat/gen3-prep`) removes it from the vault, the factory and the scripts and renames the lens label to `ORACLE_ATTESTED` (same ordinal, same ABI); it takes effect at the next deployment. The deployed lens still emits the historical name `MOCK_ORACLE`; the site shows it as "Oracle-attested" once something is published |
