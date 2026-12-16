@@ -5,6 +5,7 @@ import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
 
 import {IComplianceRegistry} from "../ComplianceRegistry.sol";
 import {ProtocolRoles, ProtocolRoleConstants} from "../ProtocolRoles.sol";
+import {ExternalPoolDeployer} from "./ExternalPoolDeployer.sol";
 import {ExternalPoolVault} from "./ExternalPoolVault.sol";
 
 /// @notice The list of vaults the protocol created, as the strategies read it.
@@ -60,6 +61,10 @@ contract PoolListing is ProtocolRoleConstants {
     address public immutable shareLedger;
     /// @notice The factory of the protocol's own vaults.
     IVaultList public immutable vaultFactory;
+    /// @notice The PremiumDistributor, whose protocol fee the listed vaults charge too.
+    address public immutable premiumDistributor;
+    /// @notice Creates the vaults.
+    ExternalPoolDeployer public immutable deployer;
 
     // --- State ---
 
@@ -102,22 +107,29 @@ contract PoolListing is ProtocolRoleConstants {
     /// @param complianceRegistry_ Registry screening proposers and holders
     /// @param shareLedger_ Protocol ShareTimeLedger
     /// @param vaultFactory_ Factory of the protocol's own vaults
+    /// @param premiumDistributor_ Where the protocol fee is set
+    /// @param deployer_ Creates the vaults
     constructor(
         address protocolRoles_,
         address asset_,
         address complianceRegistry_,
         address shareLedger_,
-        address vaultFactory_
+        address vaultFactory_,
+        address premiumDistributor_,
+        address deployer_
     ) {
         if (
             protocolRoles_ == address(0) || asset_ == address(0) || complianceRegistry_ == address(0)
-                || shareLedger_ == address(0) || vaultFactory_ == address(0)
+                || shareLedger_ == address(0) || vaultFactory_ == address(0) || premiumDistributor_ == address(0)
+                || deployer_ == address(0)
         ) revert PoolListing__InvalidParams();
         protocolRoles = ProtocolRoles(protocolRoles_);
         asset = asset_;
         complianceRegistry = IComplianceRegistry(complianceRegistry_);
         shareLedger = shareLedger_;
         vaultFactory = IVaultList(vaultFactory_);
+        premiumDistributor = premiumDistributor_;
+        deployer = ExternalPoolDeployer(deployer_);
     }
 
     // --- The three steps ---
@@ -173,29 +185,35 @@ contract PoolListing is ProtocolRoleConstants {
     /// @param id Proposal
     /// @param name Name of the vault's shares
     /// @param symbol Symbol of the vault's shares
+    /// @param managementFeeBps Yearly management fee, under the ceiling of our own vaults
     /// @param limits What the vault may do with the pool
     /// @return vault The vault created
-    function list(uint256 id, string calldata name, string calldata symbol, ExternalPoolVault.Limits calldata limits)
-        external
-        returns (address vault)
-    {
-        if (!protocolRoles.hasRole(OWNER_ROLE, msg.sender)) revert PoolListing__Unauthorized(msg.sender);
+    function list(
+        uint256 id,
+        string calldata name,
+        string calldata symbol,
+        uint256 managementFeeBps,
+        ExternalPoolVault.Limits calldata limits
+    ) external returns (address vault) {
+        if (!protocolRoles.hasRole(OWNER_ROLE, msg.sender)) {
+            revert PoolListing__Unauthorized(msg.sender);
+        }
         if (bytes(name).length == 0 || bytes(symbol).length == 0) revert PoolListing__InvalidParams();
         Listing storage l = _at(id, Status.Assessed);
         l.status = Status.Listed;
         l.updatedAt = uint64(block.timestamp);
-        vault = address(
-            new ExternalPoolVault(
-                ExternalPoolVault.InitParams({
-                    pool: IERC4626(l.pool),
-                    name: name,
-                    symbol: symbol,
-                    protocolRoles: address(protocolRoles),
-                    registry: address(complianceRegistry),
-                    shareLedger: shareLedger,
-                    limits: limits
-                })
-            )
+        vault = deployer.deploy(
+            ExternalPoolVault.InitParams({
+                pool: IERC4626(l.pool),
+                name: name,
+                symbol: symbol,
+                protocolRoles: address(protocolRoles),
+                registry: address(complianceRegistry),
+                shareLedger: shareLedger,
+                premiumDistributor: premiumDistributor,
+                managementFeeBps: managementFeeBps,
+                limits: limits
+            })
         );
         // The pool is asked for its asset twice, at proposal and here.
         if (ExternalPoolVault(vault).asset() != asset) revert PoolListing__NotAPool(l.pool);

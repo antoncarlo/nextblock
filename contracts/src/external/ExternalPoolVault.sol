@@ -19,6 +19,12 @@ interface IExternalVaultLedger {
     function onShareUpdate(address from, address to, uint256 value) external;
 }
 
+/// @notice Where the protocol's fee on premiums is set, for every vault alike.
+interface IProtocolFee {
+    /// @notice The protocol fee, in basis points.
+    function protocolFeeBps() external view returns (uint256);
+}
+
 /// @title ExternalPoolVault
 /// @author Anton Carlo Santoro
 /// @notice A NextBlock vault whose capital goes to ONE pool run by another
@@ -35,6 +41,14 @@ interface IExternalVaultLedger {
 ///
 ///      Neither the cash nor the pool shares are read from balances: what is sent
 ///      to this address from outside moves no price and is not recoverable.
+///
+///      FEES: NextBlock earns here what it earns on a vault of its own, at the same
+///      percentages. The protocol fee, which our vaults bear on each premium, is
+///      taken on what the pool earns, because its premiums are not seen from here:
+///      only on a rate higher than any charged before, so a recovered loss is not
+///      charged twice. The management fee is set when the vault is created, under
+///      the same ceiling. Both go to the treasury. There is no underwriting fee:
+///      the partner underwrites, and is paid inside its own pool.
 ///
 ///      NOT GUARANTEED: that the pool's own rate is true. The vault bounds how
 ///      fast it may move; whether it is right is for the assessment and the caps.
@@ -63,6 +77,8 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     uint256 public constant CHECKPOINT_INTERVAL = 1 days;
     /// @notice Ceiling of the tolerance (2%).
     uint256 public constant MAX_TOLERANCE_BPS = 200;
+    /// @notice Ceiling of the management fee, as in InsuranceVault (10% a year).
+    uint256 public constant MAX_MANAGEMENT_FEE_BPS = 1_000;
 
     // --- Immutables ---
 
@@ -76,6 +92,10 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     IERC4626 public immutable pool;
     /// @notice Pool shares the rate is quoted for.
     uint256 public immutable rateUnit;
+    /// @notice The PremiumDistributor, where the protocol fee is set for everyone.
+    IProtocolFee public immutable premiumDistributor;
+    /// @notice Yearly management fee on what the holders own, in basis points.
+    uint256 public immutable managementFeeBps;
 
     // --- State ---
 
@@ -89,6 +109,12 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     uint256 public idleAssets;
     /// @notice Pool shares booked by orders.
     uint256 public poolShares;
+    /// @notice Fees owed to the protocol and not sent yet. Not the holders'.
+    uint256 public accumulatedFees;
+    /// @notice Last time the fees were booked.
+    uint64 public lastFeeTimestamp;
+    /// @notice Highest pool rate the protocol fee was already taken on.
+    uint256 public feeRate;
     /// @notice The pool takes no new capital through this vault; exits go on.
     bool public closed;
     /// @notice The position in the pool was declared lost and is valued at zero.
@@ -110,6 +136,11 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     event LimitsSet(Limits limits);
     /// @notice The vault stopped or resumed taking capital.
     event ClosedSet(bool closed, address indexed by);
+
+    /// @notice Fees were sent to the treasury.
+    event FeesCollected(address indexed recipient, uint256 amount);
+    /// @notice The treasury could not receive: the fees stay owed.
+    event FeeForwardFailed(address indexed treasury, uint256 amount);
 
     // --- Errors ---
 
@@ -140,24 +171,33 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         address protocolRoles;
         address registry;
         address shareLedger;
+        address premiumDistributor;
+        uint256 managementFeeBps;
         Limits limits;
     }
 
     /// @param p Init parameters
     constructor(InitParams memory p) ERC20(p.name, p.symbol) ERC4626(IERC20(p.pool.asset())) {
-        if (p.protocolRoles == address(0) || p.registry == address(0) || p.shareLedger == address(0)) {
+        if (
+            p.protocolRoles == address(0) || p.registry == address(0) || p.shareLedger == address(0)
+                || p.premiumDistributor == address(0) || p.managementFeeBps > MAX_MANAGEMENT_FEE_BPS
+        ) {
             revert ExternalPoolVault__InvalidParams();
         }
         protocolRoles = ProtocolRoles(p.protocolRoles);
         registry = IComplianceRegistry(p.registry);
         shareLedger = p.shareLedger;
         pool = p.pool;
+        premiumDistributor = IProtocolFee(p.premiumDistributor);
+        managementFeeBps = p.managementFeeBps;
+        lastFeeTimestamp = uint64(block.timestamp);
         // Six more digits than one share: a 6-decimal rate keeps 12.
         rateUnit = 10 ** (uint256(IERC20Metadata(address(p.pool)).decimals()) + 6);
         _setLimits(p.limits);
         uint256 rate = p.pool.convertToAssets(rateUnit);
         if (rate == 0) revert ExternalPoolVault__NoRate();
         lastRate = rate;
+        feeRate = rate;
         lastRateAt = uint64(block.timestamp);
     }
 
@@ -177,8 +217,10 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (closed || writtenOff) revert ExternalPoolVault__Closed();
         uint256 rate = _tradableRate();
 
+        _accrueFees();
         uint256 nav = idleAssets + _valueAt(rate);
-        uint256 kept = Math.max(Math.mulDiv(nav, _limits.bufferBps, BPS, Math.Rounding.Ceil), _queuedAssets());
+        uint256 kept =
+            Math.max(Math.mulDiv(nav, _limits.bufferBps, BPS, Math.Rounding.Ceil), _queuedAssets() + accumulatedFees);
         uint256 available = idleAssets > kept ? idleAssets - kept : 0;
         if (assets > available) revert ExternalPoolVault__Buffer(assets, available);
 
@@ -235,11 +277,14 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // --- The rate ---
 
     /// @notice Accept the live rate as the new yardstick, once a day at most and
-    ///         only within the allowed range. Anyone may call it.
+    ///         only within the allowed range, and send the fees due. Anyone may
+    ///         call it.
     /// @return rate The rate in force
     function checkpoint() external nonReentrant returns (uint256 rate) {
         if (writtenOff) revert ExternalPoolVault__Closed();
         rate = _tradableRate();
+        _accrueFees();
+        _forwardFees();
     }
 
     /// @notice Accept a live rate outside the allowed range after a review: a loss
@@ -258,6 +303,7 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         emit RateAccepted(lastRate, live);
         lastRate = live;
         lastRateAt = uint64(block.timestamp);
+        _accrueFees();
     }
 
     /// @notice Declare the position lost: it is worth zero from now on, the pool is
@@ -267,6 +313,7 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function writeOff() external nonReentrant {
         _requireRole(OWNER_ROLE);
         if (writtenOff) revert ExternalPoolVault__Closed();
+        _accrueFees();
         emit PositionWrittenOff(poolShares, _valueAt(lastRate));
         writtenOff = true;
         closed = true;
@@ -332,6 +379,12 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         return _limits;
     }
 
+    /// @notice Fees owed to the protocol now, booked or not.
+    function owedFees() public view returns (uint256) {
+        (uint256 fees,) = _newFees();
+        return accumulatedFees + fees;
+    }
+
     /// @notice The range the live rate may be in now without a review.
     /// @return low Lowest rate
     /// @return high Highest rate
@@ -355,9 +408,11 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
     // --- ERC-4626 ---
 
-    /// @notice Booked cash plus the position in the pool.
+    /// @notice Booked cash plus the position in the pool, less the fees owed.
     function totalAssets() public view override returns (uint256) {
-        return idleAssets + poolValue();
+        uint256 gross = idleAssets + poolValue();
+        uint256 fees = owedFees();
+        return gross > fees ? gross - fees : 0;
     }
 
     /// @notice Deposits: open vault, bound exit queue, not held, screened receiver,
@@ -441,8 +496,10 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @dev Money enters only from a screened payer.
     function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal override {
         if (caller != receiver) registry.requireCanReceive(caller);
+        _accrueFees();
         super._deposit(caller, receiver, assets, shares);
         idleAssets += assets;
+        _forwardFees();
     }
 
     /// @dev Proceeds go to the holder or to a screened address.
@@ -451,8 +508,71 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         override
     {
         if (receiver != owner_) registry.requireCanReceive(receiver);
+        _accrueFees();
         idleAssets -= assets;
         super._withdraw(caller, receiver, owner_, assets, shares);
+        // Last, out of what is left: a fee never takes the cash of an exit.
+        _forwardFees();
+    }
+
+    /// @dev Fees grown since the last booking. The management fee is charged on
+    ///      what the holders own, so a fee not sent yet bears none. The protocol
+    ///      fee is charged on the rate only while the rate is one that may be
+    ///      traded on: a jump nobody has looked at earns nobody a fee.
+    /// @return fees New fees
+    /// @return charged Rate up to which the protocol fee is then taken
+    function _newFees() internal view returns (uint256 fees, uint256 charged) {
+        charged = feeRate;
+        uint256 rate = lastRate;
+        bool tradable = false;
+        if (!writtenOff && !registry.vaultPaused(address(this))) {
+            (bool ok, uint256 live) = _readRate();
+            if (ok) rate = live;
+            tradable = ok && _inRange(live);
+        }
+        uint256 owned = idleAssets + (writtenOff ? 0 : _valueAt(rate));
+        owned = owned > accumulatedFees ? owned - accumulatedFees : 0;
+        fees = Math.mulDiv(owned, managementFeeBps * (block.timestamp - lastFeeTimestamp), BPS * YEAR);
+        if (tradable && rate > charged) {
+            uint256 gain = Math.mulDiv(poolShares, rate - charged, rateUnit);
+            fees += Math.mulDiv(gain, premiumDistributor.protocolFeeBps(), BPS, Math.Rounding.Ceil);
+            charged = rate;
+        }
+    }
+
+    /// @dev Books the fees. Moves no price: they were already out of totalAssets.
+    ///      Called before anything that changes the cash or the pool shares.
+    function _accrueFees() internal {
+        (uint256 fees, uint256 charged) = _newFees();
+        if (fees != 0) accumulatedFees += fees;
+        if (charged != feeRate) feeRate = charged;
+        lastFeeTimestamp = uint64(block.timestamp);
+    }
+
+    /// @dev Sends the fees owed to the treasury, out of the cash the redemption
+    ///      queue does not need. What cannot be sent stays owed. A treasury that
+    ///      cannot receive must not stop a holder from leaving, so the transfer
+    ///      reports a failure instead of reverting.
+    function _forwardFees() internal {
+        address treasury = protocolRoles.treasury();
+        uint256 owed = accumulatedFees;
+        if (owed == 0 || treasury == address(0) || registry.vaultPaused(address(this))) return;
+        uint256 queued = _queuedAssets();
+        uint256 amount = Math.min(owed, idleAssets > queued ? idleAssets - queued : 0);
+        if (amount == 0) return;
+        accumulatedFees = owed - amount;
+        idleAssets -= amount;
+        // slither-disable-next-line low-level-calls
+        (bool ok, bytes memory ret) = asset().call(abi.encodeCall(IERC20.transfer, (treasury, amount)));
+        if (ok && (ret.length == 0 || (ret.length == 32 && abi.decode(ret, (bool))))) {
+            emit FeesCollected(treasury, amount);
+        } else {
+            // Known only once the transfer has answered; puts back what was taken off.
+            // slither-disable-next-line reentrancy-no-eth
+            accumulatedFees += amount;
+            idleAssets += amount;
+            emit FeeForwardFailed(treasury, amount);
+        }
     }
 
     /// @dev Redeems booked pool shares and books what really moved, so after the
@@ -461,6 +581,7 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // slither-disable-start reentrancy-no-eth
     function _divest(uint256 shares) internal returns (uint256 received) {
         if (shares == 0 || shares > poolShares) revert ExternalPoolVault__InvalidParams();
+        _accrueFees();
         IERC20 cash = IERC20(asset());
         uint256 cashBefore = cash.balanceOf(address(this));
         uint256 sharesBefore = pool.balanceOf(address(this));

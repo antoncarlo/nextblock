@@ -26,6 +26,7 @@ to trust, and what to build next.
 | 12 | `NextBlockLens` / frontend / indexer | **Present** | Lens read-model, 24+ app routes, **full-protocol subgraph** (12 datasources + vault factory template, #76) + typed SDK with staleness (#77) — subgraph deploy owner-gated; Supabase backend; DataSource badges label anything mock-fed |
 | + | `RedemptionQueue` | **Present, live** | Periodic-window pro-rata LP exit + keeper workflow + subgraph |
 | + | `external/` (PoolListing + ExternalPoolVault) | **Built, not deployed** | Another protocol's pool as a vault that strategies can buy ([PARTNER_POOLS.md](PARTNER_POOLS.md)). No partner yet |
+| + | `tranche/` (TrancheFactory + TranchePool + TrancheVault) | **Built, not deployed** | Senior and junior shares of a vault ([SENIOR_JUNIOR.md](SENIOR_JUNIOR.md)) |
 | + | `lending/` (LendingMarket + NavShareOracle) | **Present** | nbUSDC-collateral borrow market (guarded NAV attestation) |
 
 ## 2. Real vs mock — the honest table

@@ -154,6 +154,8 @@ contract ExternalPoolHandler is Test {
 /// @title ExternalPoolInvariantTest
 /// @author Anton Carlo Santoro
 /// @notice What must hold whatever the investors, the allocator and the pool do.
+/// forge-config: default.invariant.runs = 128
+/// forge-config: default.invariant.depth = 150
 contract ExternalPoolInvariantTest is ExternalPoolBase {
     ExternalPoolHandler internal handler;
 
