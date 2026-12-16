@@ -329,6 +329,9 @@ contract TranchePool is ReentrancyGuard, ProtocolRoleConstants {
     // and what they return is booked after the call by construction.
     // slither-disable-start reentrancy-no-eth
 
+    // What was paid, read before the call, is compared on purpose with what was received.
+    // slither-disable-start reentrancy-balance
+
     /// @notice Put to work in the vault the cash no queue is waiting for.
     /// @return assets USDC invested
     function invest() external nonReentrant returns (uint256 assets) {
@@ -345,6 +348,8 @@ contract TranchePool is ReentrancyGuard, ProtocolRoleConstants {
         if (value + assets / BPS + 2 < assets) revert TranchePool__EntryLoss(value, assets);
         emit Invested(assets, shares);
     }
+
+    // slither-disable-end reentrancy-balance
 
     /// @notice Lodge in the vault's queue the shares needed to pay those who wait in
     ///         the queues of the two classes.

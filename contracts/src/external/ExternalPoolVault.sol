@@ -497,8 +497,9 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal override {
         if (caller != receiver) registry.requireCanReceive(caller);
         _accrueFees();
-        super._deposit(caller, receiver, assets, shares);
+        // Booked first: if the transfer fails, all of it is undone.
         idleAssets += assets;
+        super._deposit(caller, receiver, assets, shares);
         _forwardFees();
     }
 
