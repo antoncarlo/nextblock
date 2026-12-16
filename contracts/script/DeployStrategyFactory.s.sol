@@ -5,6 +5,7 @@ import {Script} from "forge-std/Script.sol";
 import {console2} from "forge-std/console2.sol";
 
 import {VaultFactory} from "../src/VaultFactory.sol";
+import {PoolListing} from "../src/external/PoolListing.sol";
 import {StrategyFactory} from "../src/strategy/StrategyFactory.sol";
 
 /// @title DeployStrategyFactory
@@ -31,6 +32,7 @@ contract DeployStrategyFactory is Script {
         address shareTimeLedger;
         address vaultFactory;
         address vault;
+        address poolListing; // zero when the record has none
     }
 
     /// @notice The chain is not Base Sepolia.
@@ -55,11 +57,19 @@ contract DeployStrategyFactory is Script {
         Inputs memory i = readInputs(path);
         check(i);
         vm.startBroadcast();
-        factory = new StrategyFactory(i.protocolRoles, i.usdc, i.complianceRegistry, i.shareTimeLedger, i.vaultFactory);
+        factory = new StrategyFactory(i.protocolRoles, i.usdc, i.complianceRegistry, i.shareTimeLedger, vaultList(i));
         vm.stopBroadcast();
         if (writeBack) vm.writeJson(vm.toString(address(factory)), path, ".strategyFactory");
         console2.log("StrategyFactory:", address(factory));
         console2.log("Publication needs SIMULATION_ATTESTER_ROLE:", vm.toString(factory.SIMULATION_ATTESTER_ROLE()));
+    }
+
+    /// @notice Where the strategies read which vaults they may buy: the listing of
+    ///         partner pools when there is one, which also names our own vaults.
+    /// @param i The inputs
+    /// @return list The PoolListing, or the VaultFactory
+    function vaultList(Inputs memory i) public pure returns (address list) {
+        return i.poolListing == address(0) ? i.vaultFactory : i.poolListing;
     }
 
     /// @notice Read the addresses the factory is built on.
@@ -73,6 +83,7 @@ contract DeployStrategyFactory is Script {
         i.shareTimeLedger = vm.parseJsonAddress(book, ".shareTimeLedger");
         i.vaultFactory = vm.parseJsonAddress(book, ".vaultFactory");
         i.vault = vm.parseJsonAddress(book, ".vault");
+        if (vm.keyExistsJson(book, ".poolListing")) i.poolListing = vm.parseJsonAddress(book, ".poolListing");
     }
 
     /// @notice Every recorded address must have code, and the record must agree with itself.
@@ -84,6 +95,12 @@ contract DeployStrategyFactory is Script {
         _code("shareTimeLedger", i.shareTimeLedger);
         _code("vaultFactory", i.vaultFactory);
         if (!VaultFactory(i.vaultFactory).isVault(i.vault)) revert DeployStrategyFactory__RecordInconsistent();
+        if (i.poolListing != address(0)) {
+            _code("poolListing", i.poolListing);
+            if (address(PoolListing(i.poolListing).vaultFactory()) != i.vaultFactory) {
+                revert DeployStrategyFactory__RecordInconsistent();
+            }
+        }
         if (VaultFactory(i.vaultFactory).shareLedger() != i.shareTimeLedger) {
             revert DeployStrategyFactory__RecordInconsistent();
         }

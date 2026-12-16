@@ -2,6 +2,7 @@
 
 Checked on 2026-12-16 from public source code, official documents, DefiLlama and reads on Base.
 Nothing here is integrated. Entering any of these protocols needs a legal entity and their approval.
+The contracts that let a partner bring its pool are described in [PARTNER_POOLS.md](../PARTNER_POOLS.md).
 
 ## Where they stand
 
@@ -9,7 +10,7 @@ Nothing here is integrated. Entering any of these protocols needs a legal entity
 |---|---|---|---|---|
 | Re (reUSD) | Ethereum mainly; contracts and a daily NAV feed live on Base | about 269m USD, of which 57k on Base | KYC or KYB to mint and redeem; not for U.S. persons | First candidate |
 | Nexus Mutual | Ethereum | about 65m USD | Members only | Outside Base |
-| OnRe (ONyc) | Solana | about 292m USD | KYC/KYB | Outside Base |
+| OnRe (ONyc) | Solana and Ethereum | about 292m USD | KYC/KYB | Outside Base |
 | Ensuro | Ethereum; Polygon is empty | about 2.4m USD | Whitelist per pool | Outside Base |
 | Nayms | Ethereum and Base | about 11 USD | By entity | None: no capital, and its site is marked as down |
 
@@ -38,7 +39,8 @@ A strategy buys only vaults created by our factory, with their redemption queue 
 external asset goes inside a vault, and the strategies need no change:
 
 1. A vault in USDC that holds one external asset, with a cap, whitelisted investors, our redemption queue
-   and the Sentinel's pause. It is listed in `AdapterRegistry`.
+   and the Sentinel's pause. Built for pools in ERC-4626 form (`ExternalPoolVault`), listed in
+   `PoolListing`. `AdapterRegistry` stays empty: nothing calls it. reUSD still needs its wrapper.
 2. Its price comes from the protocol's own NAV feed, refused when old or when it jumps. For reUSD on Base
    the feed is `0x5f187d33D67Ad3d3D7b3dC8E1498d8ed144249D5`. It is Re's own figure, not an independent one.
 3. Exits follow the limits of the protocol: instant reUSD redemptions are capped each day, then queued.
