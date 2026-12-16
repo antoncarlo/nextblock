@@ -121,7 +121,7 @@ function Overview({ d }: { d: ReturnType<typeof useStrategy> }) {
     <div className="grid gap-6 lg:grid-cols-2">
       {r && (
         <div className="min-w-0 lg:col-span-2">
-          <TrackRecordPanel row={r} />
+          <TrackRecordPanel row={r} positions={d.positions} />
         </div>
       )}
       <Panel label="Mandate" title="Fixed at creation, never changed" aside={<OriginChip origin="ON-CHAIN" />}>

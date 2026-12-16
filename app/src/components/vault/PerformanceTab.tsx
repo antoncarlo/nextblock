@@ -2,11 +2,13 @@
 
 import { LineChart } from '@/components/ui/LineChart';
 import { OriginChip, type Origin } from '@/components/ui/OriginChip';
+import { ReturnBreakdown } from '@/components/ui/ReturnBreakdown';
 import { ModelPending } from '@/components/ui/ModelPending';
 import { useVaultFigures } from '@/hooks/useVaultFigures';
 import { useVaultPriceSeries } from '@/hooks/useVaultPriceSeries';
 import { useVaultLines } from '@/hooks/useVaultLines';
 import { lossRatio, returnSince, returnsByQuarter, weightedExpectedLossBps } from '@/lib/vault/metrics';
+import { openingValue, vaultReturn } from '@/lib/returns';
 import { formatUSDC } from '@/lib/formatting';
 
 const pct = (v: number | null, digits = 2) => (v === null ? '—' : `${(v * 100).toFixed(digits)}%`);
@@ -26,6 +28,20 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
   const used = a ? a.portfolioAllocated : null;
   const capacityUsed = a && a.portfolioAllocated + a.capacity > 0n ? Number((a.portfolioAllocated * 10_000n) / (a.portfolioAllocated + a.capacity)) / 10_000 : null;
   const el = weightedExpectedLossBps(book.held.map((l) => ({ line: l.line, expectedLossBps: l.portfolio.expectedLossBps })));
+
+  const parts =
+    a && f.indexed && f.totalAssets !== null && f.totalSupply !== null && f.decimals > 0
+      ? vaultReturn(
+          {
+            totalAssets: f.totalAssets,
+            premiumsRecorded: f.indexed.premiumsRecorded,
+            unearnedPremiums: a.unearnedPremiums,
+            claimsPaid: f.indexed.claimsPaid,
+            pendingClaims: a.pendingClaims,
+          },
+          openingValue(f.totalSupply, f.decimals),
+        )
+      : null;
 
   const groups: { title: string; rows: { label: string; value: string; origin: Origin; note?: string }[] }[] = [
     {
@@ -91,6 +107,12 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
           A benchmark (ILS index) is added once the data licence is in place.
         </p>
       </section>
+
+      {parts && (
+        <section className="glass p-5">
+          <ReturnBreakdown parts={parts} />
+        </section>
+      )}
 
       <section className="glass p-5">
         <div className="flex items-start justify-between gap-2">
