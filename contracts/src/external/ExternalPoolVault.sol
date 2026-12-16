@@ -455,7 +455,10 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         super._withdraw(caller, receiver, owner_, assets, shares);
     }
 
-    /// @dev Redeems booked pool shares and books what really moved.
+    /// @dev Redeems booked pool shares and books what really moved, so after the
+    ///      call: until then the price still counts the shares, and stays whole.
+    ///      Every caller is nonReentrant.
+    // slither-disable-start reentrancy-no-eth
     function _divest(uint256 shares) internal returns (uint256 received) {
         if (shares == 0 || shares > poolShares) revert ExternalPoolVault__InvalidParams();
         IERC20 cash = IERC20(asset());
@@ -470,6 +473,8 @@ contract ExternalPoolVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         idleAssets += received;
         emit Divested(gone, received);
     }
+
+    // slither-disable-end reentrancy-no-eth
 
     /// @dev The live rate, refused when the vault is held. Becomes the yardstick
     ///      when the last one is at least a day old.

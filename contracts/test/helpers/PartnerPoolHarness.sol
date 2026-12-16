@@ -37,7 +37,7 @@ contract PartnerPoolHarness is ERC4626 {
         liquidity = shares;
     }
 
-    function callDuringDeposit(address target, bytes calldata data) external {
+    function callDuringOrders(address target, bytes calldata data) external {
         callTarget = target;
         callData = data;
     }
@@ -58,6 +58,14 @@ contract PartnerPoolHarness is ERC4626 {
 
     function _deposit(address caller, address receiver, uint256 assets, uint256 shares) internal override {
         super._deposit(caller, receiver, assets, shares);
+        if (callTarget != address(0)) (callSucceeded,) = callTarget.call(callData);
+    }
+
+    function _withdraw(address caller, address receiver, address owner, uint256 assets, uint256 shares)
+        internal
+        override
+    {
+        super._withdraw(caller, receiver, owner, assets, shares);
         if (callTarget != address(0)) (callSucceeded,) = callTarget.call(callData);
     }
 }

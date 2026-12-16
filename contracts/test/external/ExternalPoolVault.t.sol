@@ -283,15 +283,27 @@ contract ExternalPoolVaultTest is ExternalPoolBase {
     function test_invest_priceIsWholeWhileThePoolIsCalled() public {
         _enter(lp1, 100_000e6);
         PriceProbe probe = new PriceProbe(vault);
-        pool.callDuringDeposit(address(probe), abi.encodeCall(PriceProbe.read, ()));
+        pool.callDuringOrders(address(probe), abi.encodeCall(PriceProbe.read, ()));
         _invest(50_000e6);
         assertTrue(pool.callSucceeded());
         assertEq(probe.seen(), 100_000e6);
     }
 
+    /// @dev The same on the way back: the books change once the cash has arrived.
+    function test_divest_priceIsWholeWhileThePoolIsCalled() public {
+        _enter(lp1, 100_000e6);
+        uint256 got = _invest(50_000e6);
+        PriceProbe probe = new PriceProbe(vault);
+        pool.callDuringOrders(address(probe), abi.encodeCall(PriceProbe.read, ()));
+        vm.prank(keeper);
+        vault.divest(got, 0);
+        assertTrue(pool.callSucceeded());
+        assertApproxEqAbs(probe.seen(), 100_000e6, 1);
+    }
+
     function test_invest_poolCannotReenter() public {
         _enter(lp1, 100_000e6);
-        pool.callDuringDeposit(address(vault), abi.encodeCall(ExternalPoolVault.fundQueue, ()));
+        pool.callDuringOrders(address(vault), abi.encodeCall(ExternalPoolVault.fundQueue, ()));
         _invest(50_000e6);
         assertFalse(pool.callSucceeded());
     }
