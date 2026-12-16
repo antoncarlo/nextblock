@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DataTable, type Column } from '@/components/ui/DataTable';
+import { WatchButton } from '@/components/ui/Watch';
 import { formatUSDCCompact, shortenAddress } from '@/lib/formatting';
 import { formatApyRangeBps, type OfferingTerms } from '@/lib/offering/terms';
 import {
@@ -77,6 +78,8 @@ export function MarketTable({
         const syndicate =
           r.manager === null ? 'Syndicate not read' : r.manager === ZERO ? 'No syndicate yet' : t?.managerName ?? shortenAddress(r.manager);
         return (
+          <span className="flex items-center gap-1">
+          <WatchButton address={r.address} name={r.name || r.address} />
           <Link href={`/app/vault/${r.address}`} className="block" style={{ textDecoration: 'none' }}>
             <span className="block text-[15px] text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
               {r.name || shortenAddress(r.address)}
@@ -86,6 +89,7 @@ export function MarketTable({
               {r.dedicatedCedant !== null && r.dedicatedCedant !== ZERO && <> · dedicated to {shortenAddress(r.dedicatedCedant)}</>}
             </span>
           </Link>
+          </span>
         );
       },
     },

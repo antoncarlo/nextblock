@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { FilterChips } from "@/components/ui/FilterChips";
+import { WatchlistToggle } from "@/components/ui/Watch";
+import { useWatchlist } from "@/hooks/useWatchlist";
+import { watchedRows } from "@/lib/watchlist";
 import { StrategyHero } from "@/components/strategy/StrategyUi";
 import { StrategyCatalogue } from "@/components/strategy/StrategyCatalogue";
 import { useStrategies } from "@/hooks/useStrategies";
@@ -28,6 +31,8 @@ export default function StrategiesPage() {
   const { deployed, rows } = useStrategies();
   const [status, setStatus] = useState<StrategyFilter>("all");
   const [sortBy, setSortBy] = useState<StrategySort>("aum");
+  const [watchedOnly, setWatchedOnly] = useState(false);
+  const { list } = useWatchlist();
   const published = rows.filter((r) => r.status !== "draft");
   const t = strategyTotals(rows);
   const counts = countByStatus(published);
@@ -53,12 +58,15 @@ export default function StrategiesPage() {
       <div className="mx-auto flex flex-col gap-5" style={{ maxWidth: 1200, padding: "32px 32px 64px" }}>
         {published.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <FilterChips
-              label="Filter strategies by state"
-              chips={FILTERS.map((f) => ({ ...f, count: counts[f.id] }))}
-              value={status}
-              onChange={setStatus}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <FilterChips
+                label="Filter strategies by state"
+                chips={FILTERS.map((f) => ({ ...f, count: counts[f.id] }))}
+                value={status}
+                onChange={setStatus}
+              />
+              <WatchlistToggle count={watchedRows(published, list).length} on={watchedOnly} onChange={setWatchedOnly} />
+            </div>
             <label className="glass-pill inline-flex items-center gap-2 text-xs text-gray-600" style={{ padding: "4px 10px", borderRadius: 999 }}>
               Sort by
               <select
@@ -76,7 +84,7 @@ export default function StrategiesPage() {
             </label>
           </div>
         )}
-        <StrategyCatalogue status={status} sortBy={sortBy} />
+        <StrategyCatalogue status={status} sortBy={sortBy} watchedOnly={watchedOnly} />
       </div>
     </div>
   );

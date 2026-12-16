@@ -21,6 +21,8 @@ interface RawValue {
 
 export interface RawStrategyHistory {
   id: string;
+  /** when the strategy opened to subscriptions; null for a draft */
+  publishedAt: string | null;
   navDays: RawValue[];
   navPoints: RawValue[];
   /** the first subscription ever, the price the strategy opened at */
@@ -31,6 +33,7 @@ export interface RawStrategyHistory {
 export const STRATEGY_HISTORY_QUERY = `query StrategyHistory($ids: [ID!]!) {
   strategies(first: 100, where: { id_in: $ids }) {
     id
+    publishedAt
     navDays(first: 1000, orderBy: timestamp, orderDirection: desc) { timestamp totalAssets totalSupply }
     navPoints(first: 168, orderBy: timestamp, orderDirection: desc) { timestamp totalAssets totalSupply }
     flows(first: 1, orderBy: timestamp, orderDirection: asc, where: { kind: "DEPOSIT" }) { timestamp assets shares }
@@ -101,4 +104,43 @@ export function signedPct(r: number): string {
   const p = r * 100;
   if (p !== 0 && Math.abs(p) < 0.005) return p > 0 ? '<+0.01%' : '>-0.01%';
   return `${p > 0 ? '+' : ''}${p.toFixed(2)}%`;
+}
+
+export const NEW_DAYS = 14;
+export const REPRICED_DAYS = 7;
+/** A change this large between two hourly reads is a jump, not accrual. */
+export const REPRICED_MIN = 0.05;
+/** Two reads further apart than this are not "an hour": the indexer missed some. */
+const MAX_GAP_SECONDS = 2 * 3_600;
+
+/** Published less than NEW_DAYS ago. */
+export function isNew(raw: RawStrategyHistory | undefined, now: number): boolean {
+  if (!raw?.publishedAt || now <= 0) return false;
+  return now - Number(raw.publishedAt) < NEW_DAYS * 86_400;
+}
+
+export interface Repricing {
+  /** when the new value was read */
+  t: number;
+  /** relative change between the two reads */
+  change: number;
+}
+
+/**
+ * The latest jump of at least REPRICED_MIN, up or down, between two consecutive hourly reads
+ * in the last REPRICED_DAYS. The opening price is not an hourly read and is not compared.
+ */
+export function lastRepricing(raw: RawStrategyHistory | undefined, now: number): Repricing | null {
+  if (!raw || now <= 0) return null;
+  const since = now - REPRICED_DAYS * 86_400;
+  const points = navSeries({ ...raw, flows: [], navDays: [] }, null);
+  for (let i = points.length - 1; i > 0; i--) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (b.t < since) return null;
+    if (b.t - a.t > MAX_GAP_SECONDS || !(a.v > 0)) continue;
+    const change = b.v / a.v - 1;
+    if (Math.abs(change) >= REPRICED_MIN) return { t: b.t, change };
+  }
+  return null;
 }
