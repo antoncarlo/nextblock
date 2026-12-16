@@ -151,7 +151,12 @@ contract ClaimOffsetTest is Test, ProtocolRoleConstants {
         assertEq(protocolFee + underwritingFee + past + future, 30_000e6, "every unit is somewhere");
         assertEq(usdc.balanceOf(address(distributor)), 0);
         assertEq(usdc.balanceOf(address(claims)), 0, "the ClaimManager holds nothing");
-        assertEq(vault.totalAssets(), b.assets, "paying the claim moved no value");
+        assertApproxEqAbs(
+            vault.totalAssets() - b.assets,
+            _earnedByTheClaim(b.unearned, 30_000e6, 60_000e6),
+            2,
+            "paying the claim earned the premium of the cover it used, and moved nothing else"
+        );
         assertEq(uint8(claims.getClaim(claimId).status), uint8(ClaimManager.ClaimStatus.PAID));
     }
 
@@ -342,7 +347,7 @@ contract ClaimOffsetTest is Test, ProtocolRoleConstants {
         );
         assertEq(usdc.balanceOf(address(distributor)), 0);
         assertEq(usdc.balanceOf(address(claims)), 0);
-        assertEq(a.assets, b.assets);
+        assertApproxEqAbs(a.assets - b.assets, _earnedByTheClaim(b.unearned, claim, 60_000e6), 2);
     }
 
     // --- Helpers ----------------------------------------------------------------------------
@@ -356,6 +361,7 @@ contract ClaimOffsetTest is Test, ProtocolRoleConstants {
         uint256 vaultPremium;
         uint256 reserve;
         uint256 assets;
+        uint256 unearned;
     }
 
     function _books(uint256 id) internal view returns (Books memory b) {
@@ -366,6 +372,13 @@ contract ClaimOffsetTest is Test, ProtocolRoleConstants {
         b.vaultPremium = vault.portfolioPremium(id);
         b.reserve = vault.totalPendingClaims();
         b.assets = vault.totalAssets();
+        (, b.unearned,,,,,,) = vault.getVaultAccounting();
+    }
+
+    /// @dev The premium of the part of the line a claim uses, never above the claim.
+    function _earnedByTheClaim(uint256 unearned, uint256 claim, uint256 line) internal pure returns (uint256 earned) {
+        earned = unearned * claim / line;
+        if (earned > claim) earned = claim;
     }
 
     /// @dev Anna and Bruno in with equal capital, a portfolio of the company on
