@@ -2407,6 +2407,31 @@ export const INSURANCE_VAULT_ABI = [
   },
   {
     "type": "event",
+    "name": "PremiumEarnedOnClaim",
+    "inputs": [
+      {
+        "name": "claimId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "portfolioId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "SyndicateAssigned",
     "inputs": [
       {

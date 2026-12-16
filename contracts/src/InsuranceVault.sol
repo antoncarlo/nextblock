@@ -145,6 +145,16 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     uint256[] private _premiumPortfolioIds;
     mapping(uint256 => bool) private _premiumPortfolioTracked;
 
+    /// @dev What a reserved claim consumes of the line, until the claim is paid:
+    ///      the part of the line (1e18 = all that was left of it) and the amount
+    ///      of the claim, which caps the premium its payment may earn.
+    struct LineUse {
+        uint128 part;
+        uint128 claim;
+    }
+
+    mapping(uint256 => LineUse) private _lineUse;
+
     /// @notice Monotonic accumulator of all premium ever received. Incremental
     ///         O(1) ceiling: UPR can never exceed it.
     uint256 public totalPremiumReceived;
@@ -206,6 +216,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     event PortfolioClaimReserveReleased(uint256 indexed claimId, uint256 indexed portfolioId, uint256 amount);
     /// @notice Emitted when a reserved claim is paid out.
     event PortfolioClaimPaid(uint256 indexed claimId, uint256 indexed portfolioId, address indexed to, uint256 amount);
+    /// @notice Emitted when the payment of a claim earns the premium of the part of the line it consumed.
+    event PremiumEarnedOnClaim(uint256 indexed claimId, uint256 indexed portfolioId, uint256 amount);
 
     // --- Errors ---
     /// @notice Withdrawal exceeds the available liquidity buffer.
@@ -734,6 +746,11 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         uint256 allocationReleased = portfolioAllocation[portfolioId];
         if (allocationReleased > amount) allocationReleased = amount;
         if (allocationReleased > 0) {
+            // Kept until the claim is paid or released. Both fit: the part is at
+            // most 1e18, the claim at most the USDC held by the vault.
+            _lineUse[claimId] = LineUse({
+                part: uint128(allocationReleased * 1e18 / portfolioAllocation[portfolioId]), claim: uint128(amount)
+            });
             portfolioAllocation[portfolioId] -= allocationReleased;
             totalPortfolioAllocated -= allocationReleased;
         }
@@ -756,6 +773,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             revert InsuranceVault__ClaimReserveUnderflow(amount, totalPendingClaims);
         }
         totalPendingClaims -= amount;
+        delete _lineUse[claimId];
         emit PortfolioClaimReserveReleased(claimId, portfolioId, amount);
     }
 
@@ -777,6 +795,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
         // SECURITY: state changes BEFORE the external transfer (CEI).
         totalPendingClaims -= amount;
+        _earnOnClaim(claimId, portfolioId);
 
         IERC20(asset()).safeTransfer(to, amount);
 
@@ -920,6 +939,26 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (from < clock.inception) from = clock.inception;
         if (nowTs <= from) return amt;
         return Math.mulDiv(amt, clock.expiry - nowTs, clock.expiry - from, Math.Rounding.Ceil);
+    }
+
+    /// @dev Earns the premium of the part of the line a paid claim has consumed.
+    ///      That cover is used up: there is no risk left to earn its premium
+    ///      against. Never more than the claim, so paying one cannot raise the
+    ///      price above what it was before the loss. Once per claim, however many
+    ///      transfers its payment takes.
+    function _earnOnClaim(uint256 claimId, uint256 portfolioId) internal {
+        LineUse memory use = _lineUse[claimId];
+        if (use.part == 0) return;
+        delete _lineUse[claimId];
+
+        uint256 unearned = _portfolioUnearned(portfolioId);
+        uint256 earned = Math.min(Math.mulDiv(unearned, use.part, 1e18), use.claim);
+        if (earned == 0) return;
+
+        // What is left goes on being earned from now to the end of the cover.
+        _premiumUnearned[portfolioId] = unearned - earned;
+        _premiumClock[portfolioId].unearnedFrom = uint64(block.timestamp);
+        emit PremiumEarnedOnClaim(claimId, portfolioId, earned);
     }
 
     /// @dev Reverts while the Sentinel holds this vault paused (review N-06). The
