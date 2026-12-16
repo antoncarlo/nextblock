@@ -8,11 +8,15 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { OriginChip } from '@/components/ui/OriginChip';
+import { StrategyBadges } from './StrategyBadges';
+import { WATCHLIST_EMPTY, WatchButton } from '@/components/ui/Watch';
+import { useWatchlist } from '@/hooks/useWatchlist';
+import { watchedRows } from '@/lib/watchlist';
 import { Sparkline } from '@/components/ui/Sparkline';
 import { StrategiesEmpty } from '@/components/market/StrategiesEmpty';
 import { useStrategies, useStrategySheet } from '@/hooks/useStrategies';
 import { useStrategyHistory } from '@/hooks/useStrategyHistory';
-import { MIN_DAYS_FOR_APY, signedPct, trackRecord } from '@/lib/strategy/history';
+import { MIN_DAYS_FOR_APY, NEW_DAYS, REPRICED_DAYS, REPRICED_MIN, signedPct, trackRecord } from '@/lib/strategy/history';
 import {
   capacityLeft,
   cashShareBps,
@@ -37,13 +41,14 @@ const MAX_COMPARE = 3;
  * investors. Target loss ratio and illustrative APY belong to the strategy sheet and the
  * risk model: they are not invented here.
  */
-export function StrategyCatalogue({ status = 'all', sortBy }: { status?: StrategyFilter; sortBy?: StrategySort } = {}) {
+export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false }: { status?: StrategyFilter; sortBy?: StrategySort; watchedOnly?: boolean } = {}) {
   const { deployed, rows, isLoading, failed } = useStrategies();
   const all = useMemo(() => rows.filter((r) => r.status !== 'draft'), [rows]);
+  const { list } = useWatchlist();
   const published = useMemo(() => {
-    const kept = filterStrategies(all, status);
+    const kept = filterStrategies(watchedOnly ? watchedRows(all, list) : all, status);
     return sortBy ? sortStrategies(kept, sortBy) : kept;
-  }, [all, status, sortBy]);
+  }, [all, status, sortBy, watchedOnly, list]);
   const [picked, setPicked] = useState<string[]>([]);
   const history = useStrategyHistory(all);
 
@@ -71,14 +76,18 @@ export function StrategyCatalogue({ status = 'all', sortBy }: { status?: Strateg
       key: 'strategy',
       header: 'Strategy',
       render: (r) => (
+        <span className="flex items-center gap-1">
+        <WatchButton address={r.address} name={r.name ?? r.address} />
         <Link href={`/app/strategy/${r.address}`} className="block" style={{ textDecoration: 'none' }}>
           <span className="block text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 15 }}>
             {r.name ?? 'Not read'}
           </span>
-          <span className="text-xs text-gray-500">
+          <StrategyBadges news={history.news.get(r.address.toLowerCase())} />
+          <span className="block text-xs text-gray-500">
             {r.syndicate ? shortenAddress(r.syndicate) : 'syndicate not read'} · {r.heldVaults ? `${r.heldVaults.length} vaults` : 'vaults not read'}
           </span>
         </Link>
+        </span>
       ),
     },
     { key: 'weight', header: 'Max weight', align: 'right', render: (r) => <span className="font-mono text-[13px]">{pct(r.mandate?.maxWeightBps)}</span> },
@@ -185,12 +194,13 @@ export function StrategyCatalogue({ status = 'all', sortBy }: { status?: Strateg
         {failed ? (
           <p className="p-6 text-sm text-red-700">The strategy factory could not be read. Try again in a moment.</p>
         ) : (
-          <DataTable columns={columns} groups={groups} rowKey={(r) => r.address} loading={isLoading} empty="No strategy has been published yet." />
+          <DataTable columns={columns} groups={groups} rowKey={(r) => r.address} loading={isLoading} empty={watchedOnly ? WATCHLIST_EMPTY : 'No strategy has been published yet.'} />
         )}
         <p className="px-4 pb-4 pt-2 text-xs text-gray-500">
           Maximum weight, buffer floor and fees are fixed by the mandate when the strategy is created and never change. NAV, cash
           and status are read from the contracts. Since start: value per nbST against the first subscription, from hourly reads
-          kept by the indexer; a realized yearly rate appears after {MIN_DAYS_FOR_APY} days of history. Expected return and bad year appear once the risk model (Wavenure) has attested
+          kept by the indexer. NEW: published less than {NEW_DAYS} days ago. RE-PRICED: the value moved by {REPRICED_MIN * 100}% or more
+          within an hour in the last {REPRICED_DAYS} days. A realized yearly rate appears after {MIN_DAYS_FOR_APY} days of history. Expected return and bad year appear once the risk model (Wavenure) has attested
           the strategy&apos;s simulation on-chain, from the sheet whose content matches the hash in the mandate: model figures, not results.
         </p>
       </section>

@@ -4,7 +4,7 @@ import { publicFigures } from "@/lib/strategy/sheet";
 import { RISK_MODEL_ATTESTERS } from "@/config/riskModel";
 import { useStrategyAttester } from "@/hooks/useStrategyAttester";
 
-import { Suspense, use, useState } from "react";
+import { Suspense, use, useMemo, useState } from "react";
 import { useAccount } from "wagmi";
 import { erc20Abi, formatUnits, isAddress, parseUnits } from "viem";
 import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs";
@@ -20,6 +20,9 @@ import { NEXTBLOCK_ADDRESSES } from "@/config/generated/addressBook";
 import { capacityLeft, cashShareBps, fundingProgressBps, sharePrice, weightBps } from "@/lib/strategy/figures";
 import { formatUSDC, formatUSDCCompact, parseUSDC, shortenAddress } from "@/lib/formatting";
 import { useNowSeconds } from "@/hooks/useNowSeconds";
+import { StrategyBadges } from "@/components/strategy/StrategyBadges";
+import { WatchButton } from "@/components/ui/Watch";
+import { useStrategyHistory } from "@/hooks/useStrategyHistory";
 import { TrackRecordPanel } from "@/components/strategy/TrackRecordPanel";
 import { StrategyActivityPanel } from "@/components/strategy/StrategyActivityPanel";
 
@@ -44,6 +47,8 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
   const { address: user } = useAccount();
   const d = useStrategy(strategy, user);
   const tab = useSelectedTab(TABS);
+  const own = d.row;
+  const { news } = useStrategyHistory(useMemo(() => (own ? [own] : []), [own]));
 
   if (!STRATEGY_FACTORY) return <Notice text="Strategies are not deployed on this network yet." />;
   if (!strategy) return <Notice text="This is not a strategy address." />;
@@ -58,7 +63,15 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
         crumbs={[{ label: "Strategies", href: "/app/strategies" }, { label: r?.name ?? "Strategy" }]}
         title={r?.name ?? "Strategy"}
         subtitle={r?.syndicate ? `Managed by ${shortenAddress(r.syndicate)} · ${r.symbol ?? "nbST"}` : undefined}
-        badge={r ? <StatusPill status={r.status} /> : undefined}
+        badge={
+          r ? (
+            <>
+              <StatusPill status={r.status} />
+              <StrategyBadges news={news.get(strategy.toLowerCase())} />
+              <WatchButton address={strategy} name={r.name ?? strategy} size={22} dark />
+            </>
+          ) : undefined
+        }
         stats={[
           { label: "NAV", value: r?.nav == null ? "—" : formatUSDCCompact(r.nav), origin: "ON-CHAIN" },
           { label: "USDC per nbST", value: price === null ? "—" : `$${(Number(price) / 1e6).toFixed(4)}`, origin: "ON-CHAIN" },

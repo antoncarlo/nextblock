@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, use } from "react";
 import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs";
+import { WatchButton } from "@/components/ui/Watch";
 import { OriginChip } from "@/components/ui/OriginChip";
 import { PerformanceTab } from "@/components/vault/PerformanceTab";
 import { AllocationTab } from "@/components/vault/AllocationTab";
@@ -181,6 +182,9 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
                     </svg>
                   </a>
                 )}
+                <span style={{ marginLeft: "4px", verticalAlign: "middle", display: "inline-block", lineHeight: 0 }}>
+                  <WatchButton address={vaultAddress} name={name} size={20} dark />
+                </span>
               </h1>
               {display.strategy && (
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.55)", fontStyle: "italic" }}>

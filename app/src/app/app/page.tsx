@@ -11,6 +11,9 @@ import { MarketFilters, MarketSegmented, MARKET_VIEWS } from "@/components/marke
 import { MarketCards } from "@/components/market/MarketCards";
 import { useStrategies } from "@/hooks/useStrategies";
 import { StrategyCatalogue } from "@/components/strategy/StrategyCatalogue";
+import { WATCHLIST_EMPTY, WatchlistToggle } from "@/components/ui/Watch";
+import { useWatchlist } from "@/hooks/useWatchlist";
+import { watchedRows } from "@/lib/watchlist";
 import { OriginChip } from "@/components/ui/OriginChip";
 import { useSelectedTab } from "@/components/ui/PageTabs";
 import { filterMarket, filterOptions, heldByCount, marketTotals, whitelistedLabel, type MarketFilter } from "@/lib/market/figures";
@@ -271,10 +274,16 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
   const [filter, setFilter] = useState<MarketFilter>({});
   const { terms } = useOfferingTerms();
   const options = useMemo(() => filterOptions(rows), [rows]);
-  const shown = useMemo(() => filterMarket(rows, filter), [rows, filter]);
+  const [watchedOnly, setWatchedOnly] = useState(false);
+  const { list } = useWatchlist();
+  const shown = useMemo(() => filterMarket(watchedOnly ? watchedRows(rows, list) : rows, filter), [rows, filter, watchedOnly, list]);
   const totals = marketTotals(rows);
   const filtered = Boolean(filter.line || filter.jurisdiction || filter.status || filter.q);
   const { rows: strategyRows } = useStrategies();
+  // Counts what this view lists: a starred draft strategy is not shown to investors.
+  const watched =
+    (view === "strategies" ? 0 : watchedRows(rows, list).length) +
+    (view === "vaults" ? 0 : watchedRows(strategyRows.filter((s) => s.status !== "draft"), list).length);
   // Only strategies that took money count as holders: a draft holds nothing.
   const heldBy = useMemo(() => heldByCount(strategyRows.filter((s) => s.status === "live" || s.status === "funding")), [strategyRows]);
 
@@ -282,7 +291,10 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
     <>
       <div style={{ backgroundColor: "#F2F1EE", borderBottom: "1px solid rgba(0,0,0,0.06)", padding: "16px 32px" }}>
         <div className="mx-auto flex flex-col gap-3" style={{ maxWidth: "1200px" }}>
-          <MarketSegmented />
+          <div className="flex flex-wrap items-center gap-3">
+            <MarketSegmented />
+            <WatchlistToggle count={watched} on={watchedOnly} onChange={setWatchedOnly} />
+          </div>
           {view !== "strategies" && (
             <MarketFilters filter={filter} onChange={setFilter} lines={options.lines} jurisdictions={options.jurisdictions} />
           )}
@@ -315,6 +327,8 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
                       No vault matches these filters.{" "}
                       <button type="button" className="underline" onClick={() => setFilter({})}>Clear all</button>
                     </span>
+                  ) : watchedOnly ? (
+                    WATCHLIST_EMPTY
                   ) : (
                     "No vault has been deployed yet."
                   )
@@ -323,7 +337,7 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
             )}
           </section>
         )}
-        {view !== "vaults" && <StrategyCatalogue />}
+        {view !== "vaults" && <StrategyCatalogue watchedOnly={watchedOnly} />}
       </div>
     </>
   );
