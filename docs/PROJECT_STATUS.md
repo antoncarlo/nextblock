@@ -43,7 +43,7 @@ The full register of what is not real, what closed it and what is left is [NOT_R
 | Sanctions audit log before 2026-10-05 | ❌ **All 49 recorded screening runs (42 entities, 7 wallets, July to October) were made by the fixture provider, which answers "clear" to everything.** They prove nothing. On 2026-10-05 the 8 approved applications and their 4 wallets were screened for real, read-only: no wallet is sanctioned and no name is listed, except that the one-word names `CARL` and `Carl` equal an OFAC entry of the same name and would be held for Sentinel review. The old rows are kept as history and must not be cited as screening; the monthly re-screening job writes real runs from now on |
 | Sanctions screening of entities | ✅ **Real, no account needed, limited coverage**: the official OFAC SDN, OFAC consolidated and UN Security Council lists, matched by name; every run records the exact lists consulted (size, SHA-256). It does **not** cover the EU or UK lists, PEP status or adverse media: those need a commercial provider (`SANCTIONS_PROVIDER=complyadvantage`) |
 | Sanctions screening of wallets | ✅ **Real, no account needed, yes/no only**: Chainalysis's public sanctions oracle on Base. No risk scoring, mixers or scam clusters |
-| E-mail | ⚠️ **Not configured**: nothing is sent and nothing says it was. Needs a Resend account and a verified domain |
+| E-mail | ⚠️ **Not configured**: nothing is sent and nothing says it was. Needs `EMAIL_PROVIDER=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD` on Vercel (or Resend) |
 | Providers that fabricate answers (sanctions, wallet, e-mail, AI fixtures) | ✅ **Cannot run on production**: the factories refuse them, the admin status page reports each surface as live / idle / misconfigured, and `app/scripts/providers-smoke.ts` pins it |
 | Bordereau attestation economics | ⚠️ Liveness real, **no bonds** on what is deployed. The UMA-backed contract is built and tested against the real oracle; it goes live with the next deployment |
 | External risk-pool adapters | ⚠️ Interface only (vendor decision) |
@@ -104,7 +104,7 @@ The full register of what is not real, what closed it and what is left is [NOT_R
 2. Braino/WAVENURE integration → `NavOracle`/`AIAssessor`/`VaultAllocator` — **formal v2 spec ready to send to the Braino team**: [braino-oracle-spec.md](../contracts/docs/integrations/braino-oracle-spec.md) (5 services incl. agentic allocator; see also [real-providers.md](../contracts/docs/integrations/real-providers.md))
 3. Real UMA OOv3 bordereau assertions with bonds. The contract is built (`UmaBordereauOracle`, [UMA_BORDEREAU_ORACLE.md](UMA_BORDEREAU_ORACLE.md)); the app and the subgraph already handle it, so what remains is deploying it and pointing the subgraph at the new address ([NOT_REAL_YET.md](NOT_REAL_YET.md) §3b)
 4. Licensed KYC/KYB provider → in front of `ComplianceRegistry`
-4b. E-mail: a Resend account and a verified sending domain (`EMAIL_PROVIDER=resend`)
+4b. E-mail: a Google app password for the company mailbox (`EMAIL_PROVIDER=gmail`); the waitlist welcome message still needs Resend
 4c. If EU/UK lists, PEP or adverse-media screening is required: a ComplyAdvantage account (the adapter exists)
 
 **Bucket C — legal (weeks, parallel):**

@@ -6,7 +6,7 @@
  * Scope: deterministic mock + pure template rendering. No network.
  */
 
-import { MockEmailProvider } from '../src/lib/email/provider.ts';
+import { GmailEmailProvider, MockEmailProvider } from '../src/lib/email/provider.ts';
 import { renderNotificationEmail } from '../src/lib/email/templates.ts';
 
 let failures = 0;
@@ -26,6 +26,36 @@ const mock = new MockEmailProvider();
   check('mock send ok', r.ok === true);
   check('mock provider mock', r.provider === 'mock');
   check('mock returns id', typeof r.providerMessageId === 'string');
+}
+
+// Gmail: what is handed to the mail server, and what a refusal says. The transport is the test's own.
+{
+  const seen: { user: string; pass: string; message?: Record<string, unknown> }[] = [];
+  const p = new GmailEmailProvider('info@company.test', 'abcd efgh ijkl mnop', undefined, async (user, pass) => ({
+    sendMail: async (message) => {
+      seen.push({ user, pass, message });
+      return { messageId: '<1@company.test>' };
+    },
+  }));
+  const r = await p.send({ to: 'a@b.test', subject: 's', text: 't', html: '<p>t</p>' });
+  check('gmail: sent, with the id of the message', r.ok && r.provider === 'gmail' && r.providerMessageId === '<1@company.test>');
+  check('gmail: the app password is used without its spaces', seen[0].user === 'info@company.test' && seen[0].pass === 'abcdefghijklmnop');
+  check('gmail: the sender is the mailbox', seen[0].message?.from === 'NextBlock <info@company.test>' && seen[0].message?.to === 'a@b.test');
+
+  const refused = new GmailEmailProvider('info@company.test', 'x', undefined, async () => ({
+    sendMail: async () => {
+      throw Object.assign(new Error('535 bad login info@company.test'), { code: 'EAUTH', responseCode: 535 });
+    },
+  }));
+  const f = await refused.send({ to: 'a@b.test', subject: 's', text: 't' });
+  check('gmail: a refusal is not ok and carries codes only', !f.ok && f.reason === 'smtp EAUTH 535');
+  let threw = false;
+  try {
+    new GmailEmailProvider('info@company.test', '   ');
+  } catch {
+    threw = true;
+  }
+  check('gmail: a blank app password is refused', threw);
 }
 
 // Template: status_change.

@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
   // Best-effort admin alert so the reviewer learns "who is asking for what"
   // without polling the queue. The inserted row above is the durable record;
   // this send NEVER blocks or fails the submission. No-op in mock mode
-  // (default); delivers real email once EMAIL_PROVIDER=resend + KYB_NOTIFY_EMAIL
+  // (default); delivers real email once EMAIL_PROVIDER + KYB_NOTIFY_EMAIL
   // are configured. Fired inline (not via cron) so it works on the free tier.
   const notifyTo = process.env.KYB_NOTIFY_EMAIL;
   if (notifyTo) {
@@ -111,12 +111,15 @@ export async function POST(request: NextRequest) {
         declaredPortfolio: p.declaredPortfolio || null,
         appUrl: process.env.NEXT_PUBLIC_APP_URL ?? 'https://nextblock.finance',
       });
-      await getEmailProvider().send({
+      const sent = await getEmailProvider().send({
         to: notifyTo,
         subject: email.subject,
         text: email.text,
         html: email.html,
       });
+      if (!sent.ok && sent.provider !== 'none') {
+        logApiError('kyb/applications', 'admin_notify_not_sent', { code: sent.reason ?? 'unknown' });
+      }
     } catch (err) {
       logApiError('kyb/applications', 'admin_notify_failed', {
         code: err instanceof Error ? err.name : 'unknown',

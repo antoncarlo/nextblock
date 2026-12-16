@@ -54,7 +54,7 @@ subgraph manifest at the record (`indexer/scripts/point-manifest.mjs`).
 | What | What it is | What it needs |
 |---|---|---|
 | NAV, risk score, claim assessment, AI fit, strategy simulation | Advisory figures from Braino.ai / WAVENURE. Built and idle. The NAV published today is the protocol's book value from `totalAssets`, labelled as such. No strategy can be published: nobody holds `SIMULATION_ATTESTER_ROLE` | Sandbox URL, signing secret and fixtures from the vendor (`docs/AI_INTEGRATION.md`), then the role granted to their attester |
-| E-mail | Sign-in links are sent by Supabase Auth and work. The site's own notifications and the welcome message have never been sent in production (no notification row) | A Resend account with a verified domain, its key on Vercel, one real send |
+| E-mail | Sign-in links are sent by Supabase Auth and work. The site's own notifications and the welcome message have never been sent in production (no notification row) | Notifications: a Google app password for the company mailbox on Vercel (`EMAIL_PROVIDER=gmail`), one real send. Welcome message: it runs on Supabase through Resend and needs its key there, or a move to Gmail with a once-only mark in the database |
 | Document storage | The pipeline keeps the file in a private bucket and pins only a manifest on IPFS. Nothing has been uploaded in production: 0 portfolio documents, 0 bordereaux, 0 claim evidence files, no storage object | A Pinata key on Vercel, then one real upload by a cedant |
 | PEP and adverse media | Commercial datasets | A licence with a provider, wired into the existing adapter slot |
 | The legal wrapper and the risk underneath | The vehicle that holds the treaty, and a treaty to hold | Counsel and a cedant; no code makes this real |

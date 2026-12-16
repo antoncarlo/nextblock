@@ -30,4 +30,4 @@ export const DATA_CONTROLLER: DataController | null = {
 export const PRIVACY_CONTACT_EMAIL = 'info@nextblock.finance';
 
 /** Change it whenever the notice changes: applicants sign the version they were shown. */
-export const PRIVACY_NOTICE_VERSION = '2026-11-29';
+export const PRIVACY_NOTICE_VERSION = '2026-12-16';
