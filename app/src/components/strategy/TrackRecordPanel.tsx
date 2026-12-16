@@ -3,7 +3,10 @@
 import { useMemo } from 'react';
 import { LineChart } from '@/components/ui/LineChart';
 import { OriginChip } from '@/components/ui/OriginChip';
+import { ReturnBreakdown } from '@/components/ui/ReturnBreakdown';
+import type { HeldPosition } from '@/hooks/useStrategies';
 import { useStrategyHistory } from '@/hooks/useStrategyHistory';
+import { useStrategyReturn } from '@/hooks/useStrategyReturn';
 import { MIN_DAYS_FOR_APY, signedPct, trackRecord } from '@/lib/strategy/history';
 import type { StrategyRow } from '@/lib/strategy/figures';
 import { Facts, Panel } from './StrategyUi';
@@ -11,11 +14,12 @@ import { Facts, Panel } from './StrategyUi';
 const day = (t: number) => new Date(t * 1000).toLocaleDateString();
 
 /** What one nbST has been worth since the first subscription, and what follows from it. */
-export function TrackRecordPanel({ row }: { row: StrategyRow }) {
+export function TrackRecordPanel({ row, positions }: { row: StrategyRow; positions: readonly HeldPosition[] }) {
   const rows = useMemo(() => [row], [row]);
   const { state, series } = useStrategyHistory(rows);
   const points = series.get(row.address.toLowerCase()) ?? [];
   const tr = trackRecord(points);
+  const parts = useStrategyReturn(row, positions);
   return (
     <Panel
       label="Track record"
@@ -41,6 +45,11 @@ export function TrackRecordPanel({ row }: { row: StrategyRow }) {
               { label: 'Largest fall from a peak', value: signedPct(tr.maxDrawdown) },
             ]}
           />
+        </div>
+      )}
+      {parts && (
+        <div className="mt-6">
+          <ReturnBreakdown parts={parts} />
         </div>
       )}
       <p className="mt-3 text-xs text-gray-500">
