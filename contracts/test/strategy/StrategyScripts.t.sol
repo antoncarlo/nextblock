@@ -119,7 +119,8 @@ contract StrategyScriptsTest is StrategyBase {
             shareTimeLedger: ledger,
             vaultFactory: address(vaultFactory),
             vault: address(usdc), // not a vault
-            poolListing: address(0)
+            poolListing: address(0),
+            trancheFactory: address(0)
         });
         vm.expectRevert(DeployStrategyFactory.DeployStrategyFactory__RecordInconsistent.selector);
         script.check(i);

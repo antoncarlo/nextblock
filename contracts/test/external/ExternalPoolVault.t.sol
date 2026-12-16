@@ -7,7 +7,9 @@ import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.so
 import {StrategyBase} from "../strategy/StrategyVault.t.sol";
 import {PartnerPoolHarness} from "../helpers/PartnerPoolHarness.sol";
 import {ComplianceRegistry} from "../../src/ComplianceRegistry.sol";
+import {PremiumDistributor} from "../../src/PremiumDistributor.sol";
 import {RedemptionQueue} from "../../src/RedemptionQueue.sol";
+import {ExternalPoolDeployer} from "../../src/external/ExternalPoolDeployer.sol";
 import {ExternalPoolVault} from "../../src/external/ExternalPoolVault.sol";
 import {PoolListing} from "../../src/external/PoolListing.sol";
 import {StrategyFactory} from "../../src/strategy/StrategyFactory.sol";
@@ -18,10 +20,12 @@ import {StrategyVault} from "../../src/strategy/StrategyVault.sol";
 /// @notice The strategy stack with a listing on top and one partner pool listed.
 abstract contract ExternalPoolBase is StrategyBase {
     PoolListing internal listing;
+    PremiumDistributor internal distributor;
     PartnerPoolHarness internal pool;
     ExternalPoolVault internal vault;
     RedemptionQueue internal queue;
 
+    address internal feeSafe = makeAddr("governanceSafe");
     address internal partner = makeAddr("partnerProtocol");
     address internal backer = makeAddr("otherBackerOfThePool");
 
@@ -29,7 +33,17 @@ abstract contract ExternalPoolBase is StrategyBase {
         super.setUp();
         vm.startPrank(admin);
         _kyc(partner);
-        listing = new PoolListing(address(roles), address(usdc), address(compliance), ledger, address(vaultFactory));
+        distributor = new PremiumDistributor(address(usdc), address(roles), vaultFactory.portfolioRegistry());
+        roles.setTreasury(feeSafe);
+        listing = new PoolListing(
+            address(roles),
+            address(usdc),
+            address(compliance),
+            ledger,
+            address(vaultFactory),
+            address(distributor),
+            address(new ExternalPoolDeployer())
+        );
         // Strategies made from here on may buy what the listing names.
         factory = new StrategyFactory(address(roles), address(usdc), address(compliance), ledger, address(listing));
         vm.stopPrank();
@@ -47,6 +61,10 @@ abstract contract ExternalPoolBase is StrategyBase {
         vm.stopPrank();
     }
 
+    function _managementFee() internal pure virtual returns (uint256) {
+        return 0; // as on every vault of ours today
+    }
+
     function _limits() internal pure returns (ExternalPoolVault.Limits memory) {
         return ExternalPoolVault.Limits({
             cap: 1_000_000e6, bufferBps: 1000, maxYearlyGrowthBps: 3000, maxDropBps: 100, toleranceBps: 20
@@ -59,7 +77,7 @@ abstract contract ExternalPoolBase is StrategyBase {
         vm.prank(syndicate);
         listing.assess(id, keccak256("assessment"));
         vm.prank(admin);
-        v = ExternalPoolVault(listing.list(id, "NextBlock Partner Pool", "nbXP-1", _limits()));
+        v = ExternalPoolVault(listing.list(id, "NextBlock Partner Pool", "nbXP-1", _managementFee(), _limits()));
     }
 
     function _enter(address who, uint256 assets) internal returns (uint256 shares) {
@@ -151,7 +169,7 @@ contract PoolListingTest is ExternalPoolBase {
         vm.expectRevert(
             abi.encodeWithSelector(PoolListing.PoolListing__WrongStatus.selector, id, PoolListing.Status.Proposed)
         );
-        listing.list(id, "X", "X", _limits());
+        listing.list(id, "X", "X", 0, _limits());
 
         vm.prank(partner);
         vm.expectRevert(abi.encodeWithSelector(PoolListing.PoolListing__Unauthorized.selector, partner));
@@ -162,7 +180,7 @@ contract PoolListingTest is ExternalPoolBase {
 
         vm.prank(syndicate);
         vm.expectRevert(abi.encodeWithSelector(PoolListing.PoolListing__Unauthorized.selector, syndicate));
-        listing.list(id, "X", "X", _limits());
+        listing.list(id, "X", "X", 0, _limits());
     }
 
     function test_assess_ownProposal_reverts() public {
@@ -316,7 +334,7 @@ contract ExternalPoolVaultTest is ExternalPoolBase {
         vm.warp(block.timestamp + 180 days);
         _gain(500);
         assertFalse(vault.exitsHeld());
-        assertApproxEqAbs(vault.totalAssets(), 104_500e6, 2);
+        assertApproxEqAbs(vault.totalAssets(), 104_432_500_000, 3, "4,500 less 1.5% to NextBlock");
     }
 
     function test_donation_movesNoPrice() public {
@@ -557,6 +575,122 @@ contract ExternalPoolVaultTest is ExternalPoolBase {
         assertEq(vault.limits().toleranceBps, 50);
     }
 
+    // --- what NextBlock earns ---
+
+    /// @dev The same percentage, read from the same place, as on a premium paid to
+    ///      a vault of ours.
+    function test_fee_isTheOneOfOurOwnVaults() public {
+        _enter(lp1, 100_000e6);
+        _invest(90_000e6);
+        vm.warp(block.timestamp + 180 days);
+        _gain(500);
+        (, uint256 onAPremium,) = distributor.previewSplit(4_500e6);
+        assertEq(onAPremium, 67.5e6);
+        assertApproxEqAbs(vault.owedFees(), onAPremium, 1);
+        uint256 price = vault.totalAssets();
+        vault.checkpoint();
+        assertApproxEqAbs(usdc.balanceOf(feeSafe), onAPremium, 1, "sent by itself to the treasury");
+        assertEq(vault.accumulatedFees(), 0);
+        assertEq(vault.totalAssets(), price, "the price already had it out");
+    }
+
+    function test_fee_followsGovernance_forEveryVaultAtOnce() public {
+        _enter(lp1, 100_000e6);
+        _invest(90_000e6);
+        vm.prank(admin);
+        distributor.setPremiumSplit(300, 1000);
+        vm.warp(block.timestamp + 180 days);
+        _gain(500);
+        assertApproxEqAbs(vault.owedFees(), 135e6, 1);
+    }
+
+    function test_fee_isNotTakenTwice_onARecoveredLoss() public {
+        _enter(lp1, 100_000e6);
+        _invest(90_000e6);
+        vm.warp(block.timestamp + 30 days);
+        _gain(100);
+        vault.checkpoint();
+        uint256 paid = usdc.balanceOf(feeSafe);
+        assertGt(paid, 0);
+        uint256 down = pool.totalAssets() * 90 / 10_000;
+        pool.lose(down);
+        vm.warp(block.timestamp + 1 days);
+        vault.checkpoint();
+        usdc.mint(address(pool), down);
+        vm.warp(block.timestamp + 30 days);
+        assertFalse(vault.exitsHeld());
+        vault.checkpoint();
+        assertApproxEqAbs(usdc.balanceOf(feeSafe), paid, 2, "back to where it was: nothing earned");
+    }
+
+    function test_fee_noneOnAJumpNobodyLookedAt() public {
+        _enter(lp1, 100_000e6);
+        _invest(90_000e6);
+        _gain(1000);
+        assertTrue(vault.exitsHeld());
+        assertEq(vault.owedFees(), 0);
+        uint256 live = pool.convertToAssets(vault.rateUnit());
+        vm.prank(admin);
+        vault.acceptRate(live);
+        assertApproxEqAbs(vault.owedFees(), 135e6, 1, "once accepted it is a gain like any other");
+    }
+
+    function test_fee_aTreasuryThatCannotReceive_stopsNoExit() public {
+        uint256 s1 = _enter(lp1, 100_000e6);
+        _invest(50_000e6);
+        vm.warp(block.timestamp + 180 days);
+        _gain(500);
+        vm.mockCallRevert(address(usdc), abi.encodeWithSelector(IERC20.transfer.selector, feeSafe), "refused");
+        vm.prank(lp1);
+        vault.redeem(s1 / 10, lp1, lp1);
+        assertGt(vault.accumulatedFees(), 0, "still owed");
+        vm.clearMockedCalls();
+        vault.checkpoint();
+        assertEq(vault.accumulatedFees(), 0);
+        assertApproxEqAbs(usdc.balanceOf(feeSafe), 37.5e6, 1);
+    }
+
+    function test_fee_neverTakesTheCashOfTheQueue() public {
+        uint256 s1 = _enter(lp1, 100_000e6);
+        _invest(90_000e6);
+        vm.warp(block.timestamp + 180 days);
+        _gain(500);
+        vm.startPrank(lp1);
+        vault.approve(address(queue), s1);
+        queue.requestRedemption(s1);
+        vm.stopPrank();
+        vault.checkpoint();
+        assertEq(usdc.balanceOf(feeSafe), 0);
+        assertApproxEqAbs(vault.accumulatedFees(), 67.5e6, 1);
+    }
+
+    function test_managementFee_hasTheCeilingOfOurVaults() public {
+        assertEq(vault.MAX_MANAGEMENT_FEE_BPS(), vaultA.MAX_MANAGEMENT_FEE_BPS());
+        PartnerPoolHarness other = new PartnerPoolHarness(usdc);
+        usdc.mint(address(this), 1e6);
+        usdc.approve(address(other), 1e6);
+        other.deposit(1e6, address(this));
+        vm.prank(partner);
+        uint256 id = listing.propose(address(other), keccak256("d"));
+        vm.prank(syndicate);
+        listing.assess(id, keccak256("a"));
+        vm.startPrank(admin);
+        vm.expectRevert(ExternalPoolVault.ExternalPoolVault__InvalidParams.selector);
+        listing.list(id, "X", "X", 1001, _limits());
+        ExternalPoolVault charged = ExternalPoolVault(listing.list(id, "X", "X", 100, _limits()));
+        RedemptionQueue q = _bindQueue(address(charged));
+        vm.stopPrank();
+        assertEq(address(q.vault()), address(charged));
+        usdc.mint(lp1, 100_000e6);
+        vm.startPrank(lp1);
+        usdc.approve(address(charged), 100_000e6);
+        charged.deposit(100_000e6, lp1);
+        vm.stopPrank();
+        vm.warp(block.timestamp + 365 days);
+        assertEq(charged.owedFees(), 1_000e6, "1% of 100,000 over a year");
+        assertEq(charged.totalAssets(), 99_000e6);
+    }
+
     // --- strategies ---
 
     function _strategyWithBoth() internal returns (StrategyVault s) {
@@ -574,7 +708,7 @@ contract ExternalPoolVaultTest is ExternalPoolBase {
         assertApproxEqAbs(s.totalAssets(), 400_000e6, 3);
         vm.warp(block.timestamp + 90 days);
         _gain(300);
-        assertApproxEqAbs(s.positionValue(address(vault)), 154_050e6, 5);
+        assertApproxEqAbs(s.positionValue(address(vault)), 153_989_250_000, 5);
 
         uint256 all = vault.balanceOf(address(s));
         vm.prank(syndicate);
@@ -584,7 +718,7 @@ contract ExternalPoolVaultTest is ExternalPoolBase {
         vm.prank(keeper);
         queue.settleEpoch();
         (uint256 paid,) = s.claimReduce(address(vault));
-        assertApproxEqAbs(paid, 154_050e6, 5);
+        assertApproxEqAbs(paid, 153_989_250_000, 5);
     }
 
     function test_strategy_isHeld_whileThePoolNeedsAReview_butNeverReverts() public {

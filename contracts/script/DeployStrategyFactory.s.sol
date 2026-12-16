@@ -7,6 +7,7 @@ import {console2} from "forge-std/console2.sol";
 import {VaultFactory} from "../src/VaultFactory.sol";
 import {PoolListing} from "../src/external/PoolListing.sol";
 import {StrategyFactory} from "../src/strategy/StrategyFactory.sol";
+import {TrancheFactory} from "../src/tranche/TrancheFactory.sol";
 
 /// @title DeployStrategyFactory
 /// @author Anton Carlo Santoro
@@ -33,6 +34,7 @@ contract DeployStrategyFactory is Script {
         address vaultFactory;
         address vault;
         address poolListing; // zero when the record has none
+        address trancheFactory; // zero when the record has none
     }
 
     /// @notice The chain is not Base Sepolia.
@@ -64,11 +66,13 @@ contract DeployStrategyFactory is Script {
         console2.log("Publication needs SIMULATION_ATTESTER_ROLE:", vm.toString(factory.SIMULATION_ATTESTER_ROLE()));
     }
 
-    /// @notice Where the strategies read which vaults they may buy: the listing of
-    ///         partner pools when there is one, which also names our own vaults.
+    /// @notice Where the strategies read which vaults they may buy. Each list names
+    ///         also what the one below it does: the TrancheFactory, else the
+    ///         PoolListing, else the VaultFactory.
     /// @param i The inputs
-    /// @return list The PoolListing, or the VaultFactory
+    /// @return list The widest list there is
     function vaultList(Inputs memory i) public pure returns (address list) {
+        if (i.trancheFactory != address(0)) return i.trancheFactory;
         return i.poolListing == address(0) ? i.vaultFactory : i.poolListing;
     }
 
@@ -84,6 +88,9 @@ contract DeployStrategyFactory is Script {
         i.vaultFactory = vm.parseJsonAddress(book, ".vaultFactory");
         i.vault = vm.parseJsonAddress(book, ".vault");
         if (vm.keyExistsJson(book, ".poolListing")) i.poolListing = vm.parseJsonAddress(book, ".poolListing");
+        if (vm.keyExistsJson(book, ".trancheFactory")) {
+            i.trancheFactory = vm.parseJsonAddress(book, ".trancheFactory");
+        }
     }
 
     /// @notice Every recorded address must have code, and the record must agree with itself.
@@ -98,6 +105,12 @@ contract DeployStrategyFactory is Script {
         if (i.poolListing != address(0)) {
             _code("poolListing", i.poolListing);
             if (address(PoolListing(i.poolListing).vaultFactory()) != i.vaultFactory) {
+                revert DeployStrategyFactory__RecordInconsistent();
+            }
+        }
+        if (i.trancheFactory != address(0)) {
+            _code("trancheFactory", i.trancheFactory);
+            if (address(TrancheFactory(i.trancheFactory).vaultList()) != i.poolListing) {
                 revert DeployStrategyFactory__RecordInconsistent();
             }
         }

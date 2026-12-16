@@ -23,6 +23,7 @@ needing the source walked through for you.
 | Doc | Content |
 |---|---|
 | [PARTNER_POOLS.md](PARTNER_POOLS.md) | How another reinsurance protocol brings its pool, and what protects the investors |
+| [SENIOR_JUNIOR.md](SENIOR_JUNIOR.md) | Senior and junior shares of a vault: who is paid first, who loses first |
 | [SECURITY_MODEL.md](SECURITY_MODEL.md) | Trust model, invariants, role separation, fail-closed posture |
 | [../SECURITY.md](../SECURITY.md) | Responsible disclosure policy |
 | [PRODUCTION_READINESS_AUDIT.md](PRODUCTION_READINESS_AUDIT.md) | Pre-mainnet readiness review |

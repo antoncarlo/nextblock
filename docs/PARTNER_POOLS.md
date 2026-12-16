@@ -66,8 +66,22 @@ in part and the shares come back. Until governance decides, a strategy holding a
 ## Limits to agree for each pool
 
 `cap`, `bufferBps` (cash kept), `maxYearlyGrowthBps`, `maxDropBps` (largest fall without a review) and
-`toleranceBps` (rounding and costs, at most 2%). There is **no fee for NextBlock** in these contracts: what
-a partner or an investor pays us is a business decision still open.
+`toleranceBps` (rounding and costs, at most 2%).
+
+## What NextBlock earns
+
+The same percentages as on a vault of its own, sent to the same treasury by themselves.
+
+| Fee | On our vaults | On a partner pool |
+|---|---|---|
+| Protocol fee (1.5% today) | On each premium received | On what the pool earns, at the percentage read from the same contract: when governance changes it, it changes for all |
+| Management fee (0% on every vault today) | On the assets, set at creation, at most 10% a year | The same |
+| Underwriting fee (10% today) | To the curator of the vault; none without a curator | None: the partner underwrites, and is paid inside its own pool |
+
+One difference cannot be removed: we do not see the partner's premiums, only its price. So the protocol fee
+is taken on the gain after the partner's own costs and losses, and not on a gain that only recovers a loss.
+So for the same business the amount can differ: lower after losses and costs, higher where the partner also
+earns on its collateral. The percentage is the same.
 
 ## What OnRe does elsewhere, and what it would be here
 
@@ -76,7 +90,7 @@ and other protocols build the products on it.
 
 | Product | Where today | How it works | At NextBlock |
 |---|---|---|---|
-| Senior and junior (srONyc, jrONyc) | Exponent | The junior takes the first loss and is paid a premium by the senior, which rises as junior capital gets scarce | Not built. The next piece: two classes of shares over one vault, ours or a partner's |
+| Senior and junior (srONyc, jrONyc) | Exponent | The junior takes the first loss and is paid a premium by the senior, which rises as junior capital gets scarce | **Built, not deployed**: two classes of shares over one vault, ours or a partner's. Our senior has a fixed rate instead. See [SENIOR_JUNIOR.md](SENIOR_JUNIOR.md) |
 | Fixed and variable yield (PT, YT) | Exponent, RateX | The principal is sold at a discount until a date; the yield is sold apart | Not built. Needs a date and a market of buyers |
 | Collateral and leverage | Kamino, Loopscale | Borrow dollars against the token, buy more | A lending market for our shares exists in `contracts/src/lending`. Not open to partner pools |
 | One token with about 3x leverage (xONyc) | Hylo | The protocol runs the leverage. Its parameters were not published in what we read | Not planned: it multiplies the loss of a claim as well |
@@ -84,8 +98,8 @@ and other protocols build the products on it.
 
 ## Deploying it
 
-`script/DeployPoolListing.s.sol`, then `script/DeployStrategyFactory.s.sol`, which reads the listing from
-the record. Strategies already created read the old factory for good and cannot buy partner pools.
+`script/DeployPoolListing.s.sol` (listing and tranche factory), then `script/DeployStrategyFactory.s.sol`,
+which reads them from the record. Strategies already created read the old factory for good and cannot buy partner pools.
 
 ## Tests
 

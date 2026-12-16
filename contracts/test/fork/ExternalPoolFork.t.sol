@@ -7,6 +7,7 @@ import {Test} from "forge-std/Test.sol";
 
 import {ComplianceRegistry} from "../../src/ComplianceRegistry.sol";
 import {ProtocolRoles} from "../../src/ProtocolRoles.sol";
+import {PremiumDistributor} from "../../src/PremiumDistributor.sol";
 import {RedemptionQueue} from "../../src/RedemptionQueue.sol";
 import {ShareTimeLedger} from "../../src/ShareTimeLedger.sol";
 import {ClaimReceipt} from "../../src/ClaimReceipt.sol";
@@ -15,6 +16,7 @@ import {ClaimManager} from "../../src/ClaimManager.sol";
 import {PortfolioRegistry} from "../../src/PortfolioRegistry.sol";
 import {VaultDeployer} from "../../src/VaultDeployer.sol";
 import {VaultFactory} from "../../src/VaultFactory.sol";
+import {ExternalPoolDeployer} from "../../src/external/ExternalPoolDeployer.sol";
 import {ExternalPoolVault} from "../../src/external/ExternalPoolVault.sol";
 import {PoolListing} from "../../src/external/PoolListing.sol";
 
@@ -77,7 +79,15 @@ contract ExternalPoolForkTest is Test {
         roles.grantRole(roles.ALLOCATOR_ROLE(), keeper);
         _kyc(partner);
         _kyc(lp);
-        listing = new PoolListing(address(roles), USDC, address(compliance), ledger, address(factory));
+        listing = new PoolListing(
+            address(roles),
+            USDC,
+            address(compliance),
+            ledger,
+            address(factory),
+            address(new PremiumDistributor(USDC, address(roles), portfolios)),
+            address(new ExternalPoolDeployer())
+        );
         vm.stopPrank();
 
         vm.prank(partner);
@@ -90,6 +100,7 @@ contract ExternalPoolForkTest is Test {
                 id,
                 "NextBlock External Pool",
                 "nbXP-F",
+                0,
                 ExternalPoolVault.Limits({
                     cap: 5_000_000e6, bufferBps: 1000, maxYearlyGrowthBps: 3000, maxDropBps: 100, toleranceBps: 10
                 })
