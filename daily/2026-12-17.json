@@ -1,0 +1,4614 @@
+{
+ "day": "2026-12-17",
+ "fromBlock": "72700658",
+ "toBlock": "73132658",
+ "platform": 179860031.02323794,
+ "target": 100000000,
+ "gas": {
+  "roster": 0.12278131748640135,
+  "swarm": 0.03011707001265581,
+  "richest": 0.005440445802357041
+ },
+ "lending": {
+  "supplied": 0,
+  "borrowed": 0,
+  "utilization": 0,
+  "aprBorrow": 0,
+  "collateralShares": "100000000000000000000000",
+  "collateralToken": "0x94ED8C20364a04de1812978729A9C15089e04610",
+  "lltvBps": 7000,
+  "liqLtvBps": 8000,
+  "positions": [],
+  "day": {
+   "CollateralDeposited": {
+    "count": 1,
+    "amount": 0
+   }
+  }
+ },
+ "economics": {
+  "platform": {
+   "premiumFees": 43347.798131,
+   "lendingFees": 0,
+   "vaultManagementFees": 0
+  },
+  "syndicates": {
+   "underwritingFees": 288985.320864,
+   "bySyndicate": {
+    "0xbdee4a8b7e23243de2113cfaa5ae6f5622fb5907": 288985.32086399995
+   },
+   "strategyFees": [
+    {
+     "strategy": "NextBlock Yield",
+     "recipient": "0x055BAa572A49941A5017C570Fc6712FEf708CDB0",
+     "value": 0
+    },
+    {
+     "strategy": "NextBlock High Yield",
+     "recipient": "0x055BAa572A49941A5017C570Fc6712FEf708CDB0",
+     "value": 0
+    },
+    {
+     "strategy": "NextBlock Prudent",
+     "recipient": "0x055BAa572A49941A5017C570Fc6712FEf708CDB0",
+     "value": 0
+    }
+   ]
+  }
+ },
+ "ledger": {
+  "toBlock": "73132658",
+  "coverage": {
+   "NavOracle.GuardsUpdated": 1,
+   "AIAssessor.AnomalyThresholdUpdated": 1,
+   "PremiumDistributor.PremiumSplitUpdated": 1,
+   "VaultAllocator.ProposalTtlUpdated": 1,
+   "VaultAllocator.ConcentrationLimitsUpdated": 1,
+   "VaultAllocator.NavOracleSet": 1,
+   "ClaimManager.DisputeWindowUpdated": 1,
+   "VaultFactory.OwnershipTransferred": 1,
+   "PremiumDistributor.VaultFactorySet": 1,
+   "PremiumDistributor.PastPremiumPoolSet": 1,
+   "PremiumDistributor.ClaimManagerSet": 1,
+   "ClaimManager.PremiumDistributorSet": 1,
+   "InsuranceVault.ClaimManagerUpdated": 31,
+   "VaultFactory.VaultCreated": 30,
+   "InsuranceVault.VaultAllocatorUpdated": 30,
+   "ClaimReceipt.MinterUpdated": 1,
+   "ComplianceRegistry.ApprovedVenueUpdated": 39,
+   "ComplianceRegistry.ExitQueueSet": 38,
+   "VaultFactory.DedicatedVaultCreated": 29,
+   "InsuranceVault.SyndicateAssigned": 29,
+   "PortfolioRegistry.PortfolioSubmitted": 58,
+   "PortfolioRegistry.PortfolioReviewStarted": 58,
+   "PortfolioRegistry.PortfolioApproved": 54,
+   "PortfolioRegistry.PortfolioActivated": 54,
+   "PremiumDistributor.PortfolioVaultSet": 54,
+   "ComplianceRegistry.WhitelistUpdated": 68,
+   "ComplianceRegistry.KycExpiryUpdated": 68,
+   "InsuranceVault.Transfer": 239,
+   "InsuranceVault.Deposit": 158,
+   "VaultAllocator.AllocationProposed": 71,
+   "InsuranceVault.PortfolioUnderwritten": 32,
+   "InsuranceVault.PortfolioAllocated": 45,
+   "VaultAllocator.AllocationExecuted": 45,
+   "PremiumDistributor.PremiumReceived": 32,
+   "PremiumDistributor.ProtocolFeeAccrued": 32,
+   "PremiumDistributor.UnderwritingFeeAccrued": 32,
+   "PremiumDistributor.ProtocolFeePaid": 32,
+   "PremiumDistributor.UnderwritingFeePaid": 32,
+   "PastPremiumPool.PremiumSetAside": 31,
+   "PremiumDistributor.PastPremiumSetAside": 31,
+   "InsuranceVault.PortfolioPremiumRecorded": 32,
+   "PremiumDistributor.PremiumAllocated": 32,
+   "TrancheFactory.TranchesCreated": 2,
+   "InsuranceVault.Approval": 29,
+   "RedemptionQueue.RedemptionRequested": 56,
+   "TrancheVault.Transfer": 47,
+   "TrancheVault.Deposit": 26,
+   "TranchePool.Invested": 7,
+   "ClaimManager.ClaimSubmitted": 44,
+   "ClaimManager.ClaimLossDated": 44,
+   "InsuranceVault.Withdraw": 35,
+   "PortfolioRegistry.PortfolioRejected": 4,
+   "AIAssessor.AssessmentPublished": 33,
+   "ClaimManager.ClaimAssessed": 33,
+   "ClaimManager.ClaimAnomalyFlagged": 10,
+   "ClaimManager.ClaimFrozen": 10,
+   "ClaimManager.ClaimDisputed": 10,
+   "ClaimManager.ClaimDisputeResolved": 10,
+   "StrategyFactory.StrategyCreated": 3,
+   "StrategyFactory.SimulationAttested": 3,
+   "StrategyFactory.StrategyPublished": 3,
+   "StrategyVault.Published": 3,
+   "StrategyVault.Transfer": 11,
+   "StrategyVault.Deposit": 10,
+   "StrategyVault.Activated": 3,
+   "StrategyVault.VaultHeld": 11,
+   "StrategyVault.Allocated": 11,
+   "NavOracle.NavPublished": 9,
+   "NavOracle.NavShareSupplyRecorded": 9,
+   "ClaimManager.ParametricEligibilitySet": 1,
+   "StrategyVault.ReductionRequested": 5,
+   "TrancheVault.Approval": 10,
+   "TranchePool.CashRequested": 3,
+   "StrategyVault.ProfitLocked": 1,
+   "StrategyVault.Withdraw": 1,
+   "RedemptionQueue.EpochSettled": 11,
+   "TrancheVault.Withdraw": 1,
+   "RedemptionQueue.RedemptionClaimed": 9,
+   "TranchePool.CashClaimed": 1,
+   "LendingMarket.CollateralDeposited": 1,
+   "StrategyVault.DepositRequested": 23,
+   "StrategyVault.ReductionClaimed": 1,
+   "TranchePool.ProfitLocked": 1
+  },
+  "investors": {
+   "0x619127ee379c68b20d5e99c96f2e97aa3d5ed48f": {
+    "in": 7117753,
+    "out": 0
+   },
+   "0xb8e54ebf893a666ae277ab1305a10b6134d78d5d": {
+    "in": 7317753,
+    "out": 0
+   },
+   "0x1c769d05968a97c101fb1a9972dac0aea371546b": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x6bc562a3ca970f98183f42f09fe46f49d2ce1266": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x924c31ecdc7391d7be6d808747940682e1ec3390": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x87bea92633085da2a206faa9bc1e86b82432562e": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x3e9f5c72ad51a18956d458e69810b7608648c1d6": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x271dd3ab2d6d3fd05e7e81291ce2f151bbbc6bdf": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x85b8f09d69df44bd4f4803eaf6d741990a38353e": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x9b5b5f63d2580ca723a395cf4ef251f30a4d356f": {
+    "in": 500000,
+    "out": 0
+   },
+   "0x9f32f4231b98dc66b6805cb1daa6b774fa341efd": {
+    "in": 534000,
+    "out": 0
+   },
+   "0x9c6482ace5a1cb5b4d3080d2c1ed805d9a3d98ac": {
+    "in": 534000,
+    "out": 0
+   },
+   "0xde92678f44bd512609153c534a0130066792c289": {
+    "in": 534000,
+    "out": 0
+   },
+   "0x2bb64678c7efb005ce74f64851edfc625abdfe32": {
+    "in": 6402428,
+    "out": 965121.52382
+   },
+   "0x58d06c181ce08529170a3632c3a8ef84b6d46db2": {
+    "in": 15812680.333333,
+    "out": 0
+   },
+   "0x961fdbf0dd933a28640e715a762b367e69ce516c": {
+    "in": 8118733,
+    "out": 0
+   },
+   "0xaf6b59ebac69c155439986d0e2dc799c21a74ac1": {
+    "in": 6822139,
+    "out": 188619.642624
+   },
+   "0xad20d54346ea9698c03d1f37884e3fe234fe8a58": {
+    "in": 10533684,
+    "out": 0
+   },
+   "0x546efc451f7218582dcaac8b479ee6a58ea31885": {
+    "in": 1919335,
+    "out": 419353.659448
+   },
+   "0xcf028dcc4e340a5a40e14f0a89bcfad82780ab8a": {
+    "in": 3817284,
+    "out": 407486.709987
+   },
+   "0x0483e9bcb4f3c2b543e3391baa12f8c22d187333": {
+    "in": 16370751,
+    "out": 2403839.99562
+   },
+   "0x279b23e563d6eece2313525710febc56e34be5aa": {
+    "in": 4343473.666666,
+    "out": 0
+   },
+   "0x98e1bb081e2c759731f26718a3845ef9cea5801e": {
+    "in": 1419691,
+    "out": 0
+   },
+   "0x4bc8852923ca5e07f932c284674c02dc554fe9bd": {
+    "in": 19989226,
+    "out": 0
+   },
+   "0xfeaab481a44b48b74b2dab755f5fac23e053f2e3": {
+    "in": 904625,
+    "out": 0
+   },
+   "0x489f1752b224557287b6a8e62fb41f0040c16837": {
+    "in": 2023866,
+    "out": 533256.468427
+   },
+   "0x38f1d52f97cc05af034320ea2448b090b3680d10": {
+    "in": 1339351,
+    "out": 36524.368053
+   },
+   "0x42b8c39a4d18d84c0f6042d48610afafbfcc1460": {
+    "in": 2870621.666666,
+    "out": 0
+   },
+   "0x1526a662639509263461846e2936e89da8c25be3": {
+    "in": 120005.657285,
+    "out": 120005.657285
+   },
+   "0xda8527adc27b18b7a4d93be19b250493fd4a8a91": {
+    "in": 5109342,
+    "out": 1000228.1495620001
+   },
+   "0x8c079d38b21b794974bdae770b9b9db69712d81b": {
+    "in": 4481953.202122999,
+    "out": 0
+   },
+   "0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3": {
+    "in": 6664531,
+    "out": 0
+   },
+   "0xab3b6e5bc3c2d29854c2c63ffb87cbee40b38d23": {
+    "in": 230007.425193,
+    "out": 100003.016653
+   },
+   "0x6f4de6780f5df76cc594efa8aa14d3897900862a": {
+    "in": 1661532,
+    "out": 0
+   },
+   "0x107f8083dfaa3228233c30b19e00cfbfdbdcf588": {
+    "in": 3471187.666666,
+    "out": 278596.252526
+   },
+   "0x11f8af1513f5027335f01fd55dda5e55e1b91faf": {
+    "in": 5444265.333333001,
+    "out": 13951.146209
+   },
+   "0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": {
+    "in": 4410728,
+    "out": 376624.049681
+   },
+   "0x895d30adb3197722be98eef42cf73553c6ecbd89": {
+    "in": 1930642,
+    "out": 966688.350121
+   },
+   "0x1a0a7b9af7f0fc3a40ec31be25f69b1a3c9ea585": {
+    "in": 2851482,
+    "out": 0
+   },
+   "0x22e5ae50281c1c84e0fabc72e0a7ebb87764831f": {
+    "in": 20231471,
+    "out": 0
+   },
+   "0x30f716657739e97c86d725e2543f93efa099ac13": {
+    "in": 1080300,
+    "out": 0
+   },
+   "0xdb79171c522ff8db232ea205c1cd24c8413fb03b": {
+    "in": 2135900,
+    "out": 1777503.445197
+   },
+   "0x2086c3c1329cb62e09b2a18f753eea059db75fba": {
+    "in": 5147592.333333001,
+    "out": 0
+   },
+   "0xef054c946ef540bb29e11707337325edb702992f": {
+    "in": 300000,
+    "out": 300000.016734
+   },
+   "0x810fa6726eeb6014c2f77bb4802a5734c28b0f3e": {
+    "in": 300000,
+    "out": 0
+   },
+   "0x683786c40fe0473f1768324c86d4fe766ca14afc": {
+    "in": 308088,
+    "out": 0
+   },
+   "0x34afd6a02418f67caef9f0056cabb1a1fbd513e0": {
+    "in": 991038,
+    "out": 0
+   },
+   "0x9335b4e69e811883201f6c0e8a98dfb32368e46a": {
+    "in": 3066343,
+    "out": 0
+   },
+   "0xadfdcfdb3d8c59c96616b1e3c877633419a37aec": {
+    "in": 2716645,
+    "out": 0
+   },
+   "0x5246bf5698a66ad10406ad89dc02df5399c3492b": {
+    "in": 134545,
+    "out": 0
+   },
+   "0x114903344b2e137a1c865c8d02b160f624d4aa9b": {
+    "in": 10574113,
+    "out": 0
+   },
+   "0x41c6a5ffa626f0280ba39c32df00ea3a631c1d5d": {
+    "in": 6083541,
+    "out": 1000414.3720490001
+   },
+   "0x0c289ac3ebd8a14ce55a9683ba989e8710130d0e": {
+    "in": 99561,
+    "out": 0
+   },
+   "0x6226e0efd0709a945a667340e041015d4572bd13": {
+    "in": 2265707,
+    "out": 712642.220259
+   },
+   "0x1754c9b10f71b9fb875799de7510f5f0368d2d6d": {
+    "in": 861308,
+    "out": 0
+   },
+   "0x334fdc80e3a301d41673f3fa7d83b998b2b9c42c": {
+    "in": 467361,
+    "out": 0
+   }
+  },
+  "lenders": {},
+  "cedants": {
+   "0xbf0b13e1319857f0f537bf024125b5e525ffce4d": {
+    "premium": 227426.4,
+    "claims": 0
+   },
+   "0x1087dc5a96fb1751f12f8b0ee354d96db2b17163": {
+    "premium": 1745590.90863,
+    "claims": 0
+   },
+   "0xbdadfda926b4a92f8289c031012b7524e758a3ed": {
+    "premium": 916835.9,
+    "claims": 0
+   }
+  },
+  "exitsOpen": {
+   "0x0dfca4bc004f20bec83bd3c33cc517a3dffbef09|0|0xde92678f44bd512609153c534a0130066792c289": 1797440279800,
+   "0xa560f8c2cbca61ba56803d7cf6059af6b119bfb9|0|0x9c6482ace5a1cb5b4d3080d2c1ed805d9a3d98ac": 1797440466400,
+   "0x13677e784c74b1abe13099f8e9eab815787c7f7b|0|0x9f32f4231b98dc66b6805cb1daa6b774fa341efd": 1797440567200,
+   "0xdd7d34f60c07cdf20caddb7e121c55a86ff4b9a2|0|0x2bb64678c7efb005ce74f64851edfc625abdfe32": 1797525715800,
+   "0x23d96e83623f4b315974ccf18f6a9e198a7d59ec|0|0x22e5ae50281c1c84e0fabc72e0a7ebb87764831f": 1797525446000,
+   "0x2baf11e900df4b897a0ee7a163c8f42476eec5bf|0|0x98e1bb081e2c759731f26718a3845ef9cea5801e": 1797525499800,
+   "0x7bc973521ee0ea07cba3817dcd0d37c6a43d41bd|0|0x2086c3c1329cb62e09b2a18f753eea059db75fba": 1797546191800,
+   "0x497a9e29fb64ab2b22a46c4c4448861d3c12311b|0|0x4bc8852923ca5e07f932c284674c02dc554fe9bd": 1797541639200,
+   "0x9683225461da71410371f9f12e91e24c65072183|0|0x3bc462e5fbd4cc84fba7fd4c96d0d50d6dbd384f": 1797525610400,
+   "0x2baf11e900df4b897a0ee7a163c8f42476eec5bf|0|0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9": 1797525720400,
+   "0xb9ab355673c9002dfd862542fa10a4def9b01aa7|0|0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3": 1797529805400,
+   "0xeabdecce52153818c280a570b97b359a52e36115|0|0xad20d54346ea9698c03d1f37884e3fe234fe8a58": 1797529820400,
+   "0x4c9c5e731c1e13bc81edfde47baaed61a001553d|0|0x279b23e563d6eece2313525710febc56e34be5aa": 1797529848200,
+   "0x2baf11e900df4b897a0ee7a163c8f42476eec5bf|0|0xfeaab481a44b48b74b2dab755f5fac23e053f2e3": 1797529931800,
+   "0x63539834661fecf3456520a05a4ab58a9a1dc9a6|0|0x279b23e563d6eece2313525710febc56e34be5aa": 1797529883800,
+   "0xeabdecce52153818c280a570b97b359a52e36115|1|0x546efc451f7218582dcaac8b479ee6a58ea31885": 1797529935600,
+   "0xb9ab355673c9002dfd862542fa10a4def9b01aa7|1|0x1a0a7b9af7f0fc3a40ec31be25f69b1a3c9ea585": 1797537226200,
+   "0x12f945b225f0a1c51e1e350d98ed8e38eb80a246|1|0x374894b671a5e7e57c76903201bb4367d4378af4": 1797529973600,
+   "0xcecaa4026511161ad11c77f349185492aaca646f|1|0xda8527adc27b18b7a4d93be19b250493fd4a8a91": 1797530037400,
+   "0x497a9e29fb64ab2b22a46c4c4448861d3c12311b|0|0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9": 1797532050400,
+   "0xaefcbb7892bcd65479e65c17efd0f223eb4bb391|1|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797532110200,
+   "0x8e3cd8c6306ba9bdaf283398f2d3ccbc82861f02|0|0x9335b4e69e811883201f6c0e8a98dfb32368e46a": 1797532288200,
+   "0xa560f8c2cbca61ba56803d7cf6059af6b119bfb9|1|0x895d30adb3197722be98eef42cf73553c6ecbd89": 1797534408400,
+   "0x9683225461da71410371f9f12e91e24c65072183|0|0xcf028dcc4e340a5a40e14f0a89bcfad82780ab8a": 1797534428600,
+   "0xaefcbb7892bcd65479e65c17efd0f223eb4bb391|1|0x489f1752b224557287b6a8e62fb41f0040c16837": 1797537209000,
+   "0xa560f8c2cbca61ba56803d7cf6059af6b119bfb9|1|0xad20d54346ea9698c03d1f37884e3fe234fe8a58": 1797537269400,
+   "0x0dfca4bc004f20bec83bd3c33cc517a3dffbef09|0|0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9": 1797539292000,
+   "0x0dfca4bc004f20bec83bd3c33cc517a3dffbef09|0|0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3": 1797539449000,
+   "0x0fee51f4bf2910b46a6cca3aef8377b0051bc839|1|0x0483e9bcb4f3c2b543e3391baa12f8c22d187333": 1797539558200,
+   "0x4c9c5e731c1e13bc81edfde47baaed61a001553d|0|0x42b8c39a4d18d84c0f6042d48610afafbfcc1460": 1797541633600,
+   "0xb9ab355673c9002dfd862542fa10a4def9b01aa7|1|0x34afd6a02418f67caef9f0056cabb1a1fbd513e0": 1797541665200,
+   "0xeabdecce52153818c280a570b97b359a52e36115|1|0xadfdcfdb3d8c59c96616b1e3c877633419a37aec": 1797543908800,
+   "0x9126f14777dfac3ebe8cc6aefeb7f1db797f1b3b|1|0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9": 1797544027800,
+   "0x8131a6a5d5fadab2af62ac83ec7d2cd334a781af|0|0x4bc8852923ca5e07f932c284674c02dc554fe9bd": 1797546446600
+  },
+  "exitWaits": [
+   4437400,
+   70200,
+   88800,
+   4389400,
+   4576200,
+   2258000,
+   6917000,
+   11497800,
+   7445800
+  ],
+  "depositsOpen": {
+   "0x07a1f01066361904e770b25adb1695a87396809c|0x1a0a7b9af7f0fc3a40ec31be25f69b1a3c9ea585": 1797532152000,
+   "0x1248b15d6342dff6d2a7cd9d301d4e7b9ee5d35a|0x114903344b2e137a1c865c8d02b160f624d4aa9b": 1797532220200,
+   "0x1248b15d6342dff6d2a7cd9d301d4e7b9ee5d35a|0x42b8c39a4d18d84c0f6042d48610afafbfcc1460": 1797532281400,
+   "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0x22e5ae50281c1c84e0fabc72e0a7ebb87764831f": 1797532385800,
+   "0x1248b15d6342dff6d2a7cd9d301d4e7b9ee5d35a|0x2086c3c1329cb62e09b2a18f753eea059db75fba": 1797534449600,
+   "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797534457600,
+   "0x07a1f01066361904e770b25adb1695a87396809c|0x11f8af1513f5027335f01fd55dda5e55e1b91faf": 1797534578200,
+   "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0x279b23e563d6eece2313525710febc56e34be5aa": 1797534721800,
+   "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0x2086c3c1329cb62e09b2a18f753eea059db75fba": 1797537075800,
+   "0x07a1f01066361904e770b25adb1695a87396809c|0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3": 1797537085800,
+   "0x07a1f01066361904e770b25adb1695a87396809c|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797537211800,
+   "0x1248b15d6342dff6d2a7cd9d301d4e7b9ee5d35a|0xda8527adc27b18b7a4d93be19b250493fd4a8a91": 1797539528600,
+   "0x07a1f01066361904e770b25adb1695a87396809c|0x489f1752b224557287b6a8e62fb41f0040c16837": 1797539553600,
+   "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0xadfdcfdb3d8c59c96616b1e3c877633419a37aec": 1797539585400,
+   "0x1248b15d6342dff6d2a7cd9d301d4e7b9ee5d35a|0x8c079d38b21b794974bdae770b9b9db69712d81b": 1797541621800,
+   "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0x58d06c181ce08529170a3632c3a8ef84b6d46db2": 1797541627800,
+   "0x1248b15d6342dff6d2a7cd9d301d4e7b9ee5d35a|0x279b23e563d6eece2313525710febc56e34be5aa": 1797541713200,
+   "0x07a1f01066361904e770b25adb1695a87396809c|0x8c079d38b21b794974bdae770b9b9db69712d81b": 1797544137000,
+   "0x07a1f01066361904e770b25adb1695a87396809c|0xaf6b59ebac69c155439986d0e2dc799c21a74ac1": 1797546145000,
+   "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0x107f8083dfaa3228233c30b19e00cfbfdbdcf588": 1797546376200
+  },
+  "depositWaits": []
+ },
+ "coverageToday": {
+  "PortfolioRegistry.PortfolioSubmitted": 30,
+  "PortfolioRegistry.PortfolioReviewStarted": 30,
+  "PortfolioRegistry.PortfolioApproved": 27,
+  "PortfolioRegistry.PortfolioActivated": 27,
+  "PremiumDistributor.PortfolioVaultSet": 27,
+  "VaultAllocator.AllocationProposed": 37,
+  "InsuranceVault.PortfolioUnderwritten": 17,
+  "InsuranceVault.PortfolioAllocated": 20,
+  "VaultAllocator.AllocationExecuted": 20,
+  "PremiumDistributor.PremiumReceived": 17,
+  "PremiumDistributor.ProtocolFeeAccrued": 17,
+  "PremiumDistributor.UnderwritingFeeAccrued": 17,
+  "PremiumDistributor.ProtocolFeePaid": 17,
+  "PremiumDistributor.UnderwritingFeePaid": 17,
+  "PastPremiumPool.PremiumSetAside": 16,
+  "PremiumDistributor.PastPremiumSetAside": 16,
+  "InsuranceVault.PortfolioPremiumRecorded": 17,
+  "PremiumDistributor.PremiumAllocated": 17,
+  "StrategyFactory.StrategyCreated": 3,
+  "ComplianceRegistry.WhitelistUpdated": 8,
+  "ComplianceRegistry.KycExpiryUpdated": 8,
+  "ComplianceRegistry.ApprovedVenueUpdated": 14,
+  "ComplianceRegistry.ExitQueueSet": 14,
+  "StrategyFactory.SimulationAttested": 3,
+  "StrategyFactory.StrategyPublished": 3,
+  "StrategyVault.Published": 3,
+  "StrategyVault.Transfer": 11,
+  "StrategyVault.Deposit": 10,
+  "StrategyVault.Activated": 3,
+  "StrategyVault.VaultHeld": 11,
+  "InsuranceVault.Transfer": 133,
+  "InsuranceVault.Deposit": 68,
+  "StrategyVault.Allocated": 11,
+  "NavOracle.NavPublished": 9,
+  "NavOracle.NavShareSupplyRecorded": 9,
+  "ClaimManager.ParametricEligibilitySet": 1,
+  "ClaimManager.ClaimSubmitted": 41,
+  "ClaimManager.ClaimLossDated": 41,
+  "AIAssessor.AssessmentPublished": 30,
+  "ClaimManager.ClaimAssessed": 30,
+  "ClaimManager.ClaimAnomalyFlagged": 9,
+  "ClaimManager.ClaimFrozen": 9,
+  "ClaimManager.ClaimDisputed": 9,
+  "ClaimManager.ClaimDisputeResolved": 9,
+  "InsuranceVault.ClaimManagerUpdated": 13,
+  "VaultFactory.VaultCreated": 13,
+  "VaultFactory.DedicatedVaultCreated": 13,
+  "InsuranceVault.SyndicateAssigned": 13,
+  "InsuranceVault.VaultAllocatorUpdated": 13,
+  "InsuranceVault.Withdraw": 22,
+  "InsuranceVault.Approval": 26,
+  "RedemptionQueue.RedemptionRequested": 53,
+  "TrancheVault.Transfer": 28,
+  "TrancheVault.Deposit": 7,
+  "StrategyVault.ReductionRequested": 5,
+  "TrancheVault.Approval": 10,
+  "TranchePool.Invested": 2,
+  "TranchePool.CashRequested": 3,
+  "StrategyVault.ProfitLocked": 1,
+  "StrategyVault.Withdraw": 1,
+  "RedemptionQueue.EpochSettled": 11,
+  "TrancheVault.Withdraw": 1,
+  "RedemptionQueue.RedemptionClaimed": 9,
+  "TranchePool.CashClaimed": 1,
+  "LendingMarket.CollateralDeposited": 1,
+  "StrategyVault.DepositRequested": 23,
+  "PortfolioRegistry.PortfolioRejected": 3,
+  "StrategyVault.ReductionClaimed": 1,
+  "TranchePool.ProfitLocked": 1
+ },
+ "investorPnl": [
+  {
+   "who": "0x619127ee379c68b20d5e99c96f2e97aa3d5ed48f",
+   "label": "lp-holder-1 0x6191…d48f",
+   "in": 7117753,
+   "out": 0,
+   "now": 7118043.909218,
+   "pnl": 290.9092180002481
+  },
+  {
+   "who": "0xb8e54ebf893a666ae277ab1305a10b6134d78d5d",
+   "label": "lp-holder-2 0xb8e5…8d5d",
+   "in": 7317753,
+   "out": 0,
+   "now": 7318048.526377,
+   "pnl": 295.52637699991465
+  },
+  {
+   "who": "0x1c769d05968a97c101fb1a9972dac0aea371546b",
+   "label": "lp-recurring-1 0x1c76…546b",
+   "in": 500000,
+   "out": 0,
+   "now": 500021.298984,
+   "pnl": 21.298983999993652
+  },
+  {
+   "who": "0x6bc562a3ca970f98183f42f09fe46f49d2ce1266",
+   "label": "lp-recurring-2 0x6bc5…1266",
+   "in": 500000,
+   "out": 0,
+   "now": 500345.780545,
+   "pnl": 345.7805449999869
+  },
+  {
+   "who": "0x924c31ecdc7391d7be6d808747940682e1ec3390",
+   "label": "lp-panic-1 0x924c…3390",
+   "in": 500000,
+   "out": 0,
+   "now": 500335.695572,
+   "pnl": 335.6955719999969
+  },
+  {
+   "who": "0x87bea92633085da2a206faa9bc1e86b82432562e",
+   "label": "lp-panic-2 0x87be…562e",
+   "in": 500000,
+   "out": 0,
+   "now": 500335.695572,
+   "pnl": 335.6955719999969
+  },
+  {
+   "who": "0x3e9f5c72ad51a18956d458e69810b7608648c1d6",
+   "label": "lp-whale 0x3e9f…c1d6",
+   "in": 500000,
+   "out": 0,
+   "now": 500044.772615,
+   "pnl": 44.77261500002351
+  },
+  {
+   "who": "0x271dd3ab2d6d3fd05e7e81291ce2f151bbbc6bdf",
+   "label": "lp-levered 0x271d…6bdf",
+   "in": 500000,
+   "out": 0,
+   "now": 500050.194711,
+   "pnl": 50.19471100001829
+  },
+  {
+   "who": "0x85b8f09d69df44bd4f4803eaf6d741990a38353e",
+   "label": "lp-smart-owner-1 0x85b8…353e",
+   "in": 500000,
+   "out": 0,
+   "now": 500067.76975700003,
+   "pnl": 67.76975700003095
+  },
+  {
+   "who": "0x9b5b5f63d2580ca723a395cf4ef251f30a4d356f",
+   "label": "lp-smart-owner-2 0x9b5b…356f",
+   "in": 500000,
+   "out": 0,
+   "now": 500067.76975700003,
+   "pnl": 67.76975700003095
+  },
+  {
+   "who": "0x9f32f4231b98dc66b6805cb1daa6b774fa341efd",
+   "label": "esterno 0x9f32…1efd",
+   "in": 534000,
+   "out": 0,
+   "now": 534065.435161,
+   "pnl": 65.43516100000124
+  },
+  {
+   "who": "0x9c6482ace5a1cb5b4d3080d2c1ed805d9a3d98ac",
+   "label": "esterno 0x9c64…98ac",
+   "in": 534000,
+   "out": 0,
+   "now": 534078.776615,
+   "pnl": 78.77661499998067
+  },
+  {
+   "who": "0xde92678f44bd512609153c534a0130066792c289",
+   "label": "esterno 0xde92…c289",
+   "in": 534000,
+   "out": 0,
+   "now": 534100.736284,
+   "pnl": 100.73628399998415
+  },
+  {
+   "who": "0x2bb64678c7efb005ce74f64851edfc625abdfe32",
+   "label": "investitore emotivo 0x2bb6…fe32",
+   "in": 6402428,
+   "out": 965121.52382,
+   "now": 6839880.0627379995,
+   "pnl": 1402573.5865579993
+  },
+  {
+   "who": "0x58d06c181ce08529170a3632c3a8ef84b6d46db2",
+   "label": "investitore investitore in strategie 0x58d0…6db2",
+   "in": 15812680.333333,
+   "out": 0,
+   "now": 15814094.746571,
+   "pnl": 1414.4132380001247
+  },
+  {
+   "who": "0x961fdbf0dd933a28640e715a762b367e69ce516c",
+   "label": "investitore compratore junior 0x961f…516c",
+   "in": 8118733,
+   "out": 0,
+   "now": 8119078.667381,
+   "pnl": 345.66738099977374
+  },
+  {
+   "who": "0xaf6b59ebac69c155439986d0e2dc799c21a74ac1",
+   "label": "investitore compratore senior 0xaf6b…4ac1",
+   "in": 6822139,
+   "out": 188619.642624,
+   "now": 6781593.004074,
+   "pnl": 148073.6466979999
+  },
+  {
+   "who": "0xad20d54346ea9698c03d1f37884e3fe234fe8a58",
+   "label": "investitore emotivo 0xad20…8a58",
+   "in": 10533684,
+   "out": 0,
+   "now": 11051752.038404,
+   "pnl": 518068.0384040009
+  },
+  {
+   "who": "0x546efc451f7218582dcaac8b479ee6a58ea31885",
+   "label": "investitore compratore senior 0x546e…1885",
+   "in": 1919335,
+   "out": 419353.659448,
+   "now": 2902428.234083,
+   "pnl": 1402446.8935310002
+  },
+  {
+   "who": "0xcf028dcc4e340a5a40e14f0a89bcfad82780ab8a",
+   "label": "investitore risparmiatore 0xcf02…ab8a",
+   "in": 3817284,
+   "out": 407486.709987,
+   "now": 3410031.371676,
+   "pnl": 234.08166299993172
+  },
+  {
+   "who": "0x0483e9bcb4f3c2b543e3391baa12f8c22d187333",
+   "label": "investitore balena 0x0483…7333",
+   "in": 16370751,
+   "out": 2403839.99562,
+   "now": 13967044.430219,
+   "pnl": 133.4258389994502
+  },
+  {
+   "who": "0x279b23e563d6eece2313525710febc56e34be5aa",
+   "label": "investitore compratore senior 0x279b…e5aa",
+   "in": 4343473.666666,
+   "out": 0,
+   "now": 4343682.527737,
+   "pnl": 208.86107099987566
+  },
+  {
+   "who": "0x98e1bb081e2c759731f26718a3845ef9cea5801e",
+   "label": "investitore trader 0x98e1…801e",
+   "in": 1419691,
+   "out": 0,
+   "now": 1419962.951427,
+   "pnl": 271.9514270001091
+  },
+  {
+   "who": "0x4bc8852923ca5e07f932c284674c02dc554fe9bd",
+   "label": "investitore balena 0x4bc8…e9bd",
+   "in": 19989226,
+   "out": 0,
+   "now": 19990345.337956004,
+   "pnl": 1119.3379560038447
+  },
+  {
+   "who": "0xfeaab481a44b48b74b2dab755f5fac23e053f2e3",
+   "label": "investitore trader 0xfeaa…f2e3",
+   "in": 904625,
+   "out": 0,
+   "now": 904706.8132140001,
+   "pnl": 81.81321400008164
+  },
+  {
+   "who": "0x489f1752b224557287b6a8e62fb41f0040c16837",
+   "label": "investitore trader 0x489f…6837",
+   "in": 2023866,
+   "out": 533256.468427,
+   "now": 1490758.274587,
+   "pnl": 148.74301399989054
+  },
+  {
+   "who": "0x38f1d52f97cc05af034320ea2448b090b3680d10",
+   "label": "investitore trader 0x38f1…0d10",
+   "in": 1339351,
+   "out": 36524.368053,
+   "now": 1303073.706212,
+   "pnl": 247.07426499994472
+  },
+  {
+   "who": "0x42b8c39a4d18d84c0f6042d48610afafbfcc1460",
+   "label": "investitore cacciatore di rendimento 0x42b8…1460",
+   "in": 2870621.666666,
+   "out": 0,
+   "now": 2870677.4588740002,
+   "pnl": 55.79220800008625
+  },
+  {
+   "who": "0x1526a662639509263461846e2936e89da8c25be3",
+   "label": "attaccante 0x1526…5be3",
+   "in": 120005.657285,
+   "out": 120005.657285,
+   "now": 0,
+   "pnl": 0
+  },
+  {
+   "who": "0xda8527adc27b18b7a4d93be19b250493fd4a8a91",
+   "label": "investitore cacciatore di rendimento 0xda85…8a91",
+   "in": 5109342,
+   "out": 1000228.1495620001,
+   "now": 5287443.994025,
+   "pnl": 1178330.1435870007
+  },
+  {
+   "who": "0x8c079d38b21b794974bdae770b9b9db69712d81b",
+   "label": "investitore cacciatore di rendimento 0x8c07…d81b",
+   "in": 4481953.202122999,
+   "out": 0,
+   "now": 4482052.676667,
+   "pnl": 99.47454400081187
+  },
+  {
+   "who": "0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3",
+   "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
+   "in": 6664531,
+   "out": 0,
+   "now": 8749734.500938,
+   "pnl": 2085203.5009380002
+  },
+  {
+   "who": "0xab3b6e5bc3c2d29854c2c63ffb87cbee40b38d23",
+   "label": "attaccante 0xab3b…8d23",
+   "in": 230007.425193,
+   "out": 100003.016653,
+   "now": 130007.21329300001,
+   "pnl": 2.804753000003984
+  },
+  {
+   "who": "0x6f4de6780f5df76cc594efa8aa14d3897900862a",
+   "label": "investitore trader 0x6f4d…862a",
+   "in": 1661532,
+   "out": 0,
+   "now": 1661818.019986,
+   "pnl": 286.019985999912
+  },
+  {
+   "who": "0x107f8083dfaa3228233c30b19e00cfbfdbdcf588",
+   "label": "investitore emotivo 0x107f…f588",
+   "in": 3471187.666666,
+   "out": 278596.252526,
+   "now": 2941555.386689,
+   "pnl": -251036.02745100018
+  },
+  {
+   "who": "0x11f8af1513f5027335f01fd55dda5e55e1b91faf",
+   "label": "investitore risparmiatore 0x11f8…1faf",
+   "in": 5444265.333333001,
+   "out": 13951.146209,
+   "now": 5430588.566136,
+   "pnl": 274.3790119988844
+  },
+  {
+   "who": "0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31",
+   "label": "investitore emotivo 0x1e9a…1e31",
+   "in": 4410728,
+   "out": 376624.049681,
+   "now": 4034361.419212,
+   "pnl": 257.4688929999247
+  },
+  {
+   "who": "0x895d30adb3197722be98eef42cf73553c6ecbd89",
+   "label": "investitore compratore junior 0x895d…bd89",
+   "in": 1930642,
+   "out": 966688.350121,
+   "now": 964019.959974,
+   "pnl": 66.31009500008076
+  },
+  {
+   "who": "0x1a0a7b9af7f0fc3a40ec31be25f69b1a3c9ea585",
+   "label": "investitore investitore in strategie 0x1a0a…a585",
+   "in": 2851482,
+   "out": 0,
+   "now": 2851620.1517999996,
+   "pnl": 138.15179999964312
+  },
+  {
+   "who": "0x22e5ae50281c1c84e0fabc72e0a7ebb87764831f",
+   "label": "investitore balena 0x22e5…831f",
+   "in": 20231471,
+   "out": 0,
+   "now": 20232659.870337002,
+   "pnl": 1188.8703370019794
+  },
+  {
+   "who": "0x30f716657739e97c86d725e2543f93efa099ac13",
+   "label": "investitore cacciatore di rendimento 0x30f7…ac13",
+   "in": 1080300,
+   "out": 0,
+   "now": 1080352.055747,
+   "pnl": 52.0557470000349
+  },
+  {
+   "who": "0xdb79171c522ff8db232ea205c1cd24c8413fb03b",
+   "label": "investitore investitore in strategie 0xdb79…b03b",
+   "in": 2135900,
+   "out": 1777503.445197,
+   "now": 257645.715937,
+   "pnl": -100750.83886600006
+  },
+  {
+   "who": "0x2086c3c1329cb62e09b2a18f753eea059db75fba",
+   "label": "investitore investitore in strategie 0x2086…5fba",
+   "in": 5147592.333333001,
+   "out": 0,
+   "now": 5147690.123288,
+   "pnl": 97.78995499946177
+  },
+  {
+   "who": "0xef054c946ef540bb29e11707337325edb702992f",
+   "label": "attaccante 0xef05…992f",
+   "in": 300000,
+   "out": 300000.016734,
+   "now": 0.000001,
+   "pnl": 0.01673500001197681
+  },
+  {
+   "who": "0x810fa6726eeb6014c2f77bb4802a5734c28b0f3e",
+   "label": "esterno 0x810f…0f3e",
+   "in": 300000,
+   "out": 0,
+   "now": 400010.938792,
+   "pnl": 100010.938792
+  },
+  {
+   "who": "0x683786c40fe0473f1768324c86d4fe766ca14afc",
+   "label": "investitore risparmiatore 0x6837…4afc",
+   "in": 308088,
+   "out": 0,
+   "now": 308096.418508,
+   "pnl": 8.418507999973372
+  },
+  {
+   "who": "0x34afd6a02418f67caef9f0056cabb1a1fbd513e0",
+   "label": "investitore risparmiatore 0x34af…13e0",
+   "in": 991038,
+   "out": 0,
+   "now": 991144.162052,
+   "pnl": 106.16205200005788
+  },
+  {
+   "who": "0x9335b4e69e811883201f6c0e8a98dfb32368e46a",
+   "label": "investitore risparmiatore 0x9335…e46a",
+   "in": 3066343,
+   "out": 0,
+   "now": 3066357.010265,
+   "pnl": 14.010265000164509
+  },
+  {
+   "who": "0xadfdcfdb3d8c59c96616b1e3c877633419a37aec",
+   "label": "investitore emotivo 0xadfd…7aec",
+   "in": 2716645,
+   "out": 0,
+   "now": 4929146.395758,
+   "pnl": 2212501.395758
+  },
+  {
+   "who": "0x5246bf5698a66ad10406ad89dc02df5399c3492b",
+   "label": "investitore compratore senior 0x5246…492b",
+   "in": 134545,
+   "out": 0,
+   "now": 134549.427748,
+   "pnl": 4.427747999987332
+  },
+  {
+   "who": "0x114903344b2e137a1c865c8d02b160f624d4aa9b",
+   "label": "investitore balena 0x1149…aa9b",
+   "in": 10574113,
+   "out": 0,
+   "now": 10574127.872097999,
+   "pnl": 14.872097998857498
+  },
+  {
+   "who": "0x41c6a5ffa626f0280ba39c32df00ea3a631c1d5d",
+   "label": "investitore balena 0x41c6…1d5d",
+   "in": 6083541,
+   "out": 1000414.3720490001,
+   "now": 5083183.978725,
+   "pnl": 57.350774000398815
+  },
+  {
+   "who": "0x0c289ac3ebd8a14ce55a9683ba989e8710130d0e",
+   "label": "investitore compratore junior 0x0c28…0d0e",
+   "in": 99561,
+   "out": 0,
+   "now": 579429.138961,
+   "pnl": 479868.138961
+  },
+  {
+   "who": "0x6226e0efd0709a945a667340e041015d4572bd13",
+   "label": "investitore compratore junior 0x6226…bd13",
+   "in": 2265707,
+   "out": 712642.220259,
+   "now": 2339098.951458,
+   "pnl": 786034.1717170002
+  },
+  {
+   "who": "0x1754c9b10f71b9fb875799de7510f5f0368d2d6d",
+   "label": "investitore investitore in strategie 0x1754…2d6d",
+   "in": 861308,
+   "out": 0,
+   "now": 861311.906102,
+   "pnl": 3.906102000037208
+  },
+  {
+   "who": "0x334fdc80e3a301d41673f3fa7d83b998b2b9c42c",
+   "label": "investitore compratore junior 0x334f…c42c",
+   "in": 467361,
+   "out": 0,
+   "now": 467361,
+   "pnl": 0
+  }
+ ],
+ "vaults": [
+  {
+   "address": "0x94ED8C20364a04de1812978729A9C15089e04610",
+   "name": "Balanced Core",
+   "assets": 34129672.284272,
+   "supply": "34126403409621360769079359",
+   "price": 1.000095
+  },
+  {
+   "address": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "name": "Surety 2016, excess of loss 8M xs 2M",
+   "assets": 11394283.284261,
+   "supply": "11392087770397169884018812",
+   "price": 1.000192
+  },
+  {
+   "address": "0xD9a784EDD0B4eE4F4f6dc706E607C5263510c79C",
+   "name": "Italy catastrophe 2023, tranche A",
+   "assets": 8392417.474071,
+   "supply": "8391716088420587411711374",
+   "price": 1.000083
+  },
+  {
+   "address": "0xef7708431EB49e86D0F4f44E04d632998d9aDf82",
+   "name": "Italy catastrophe 2023, tranche B",
+   "assets": 6874387.073398,
+   "supply": "6874257266210476766064249",
+   "price": 1.000018
+  },
+  {
+   "address": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "name": "Italy catastrophe 2023, tranche C",
+   "assets": 3424634.224845,
+   "supply": "3424575908227569510768916",
+   "price": 1.000017
+  },
+  {
+   "address": "0xB775F433104fbE522b3f974bDBd415e1f8B96114",
+   "name": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "assets": 6952230.39462,
+   "supply": "6951829610178248176015473",
+   "price": 1.000057
+  },
+  {
+   "address": "0x9079Fec923b7Ca726482054D63F1055475025253",
+   "name": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "assets": 6333553.213523,
+   "supply": "6329724531474054576061391",
+   "price": 1.000604
+  },
+  {
+   "address": "0xdF419605C403F0bb62Cb7Cc3a05fa7b855008936",
+   "name": "Marine, Baltimore bridge 2024, tranche A",
+   "assets": 18985936.589563,
+   "supply": "18985440625544902787215063",
+   "price": 1.000026
+  },
+  {
+   "address": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "name": "Marine, Baltimore bridge 2024, tranche B",
+   "assets": 15919466.083938,
+   "supply": "15919072870330208131932534",
+   "price": 1.000024
+  },
+  {
+   "address": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "name": "Flight cancellations 2018 to 2022, tranche B",
+   "assets": 6785928.349501,
+   "supply": "6784231479401696814145580",
+   "price": 1.00025
+  },
+  {
+   "address": "0x5491C45970Ba1634E8C76B84a05e70C503048610",
+   "name": "Flight delays 2018 to 2022, tranche C",
+   "assets": 780792.653691,
+   "supply": "780539262033136445537677",
+   "price": 1.000324
+  },
+  {
+   "address": "0x76aE82580c2021b2fdE54d5F28cBdB77024d2929",
+   "name": "Marine book 12",
+   "assets": 3151562.319342,
+   "supply": "3150248152123017614266346",
+   "price": 1.000417
+  },
+  {
+   "address": "0x5486E89CD9b47ffAeC86467De498CD9038b0E292",
+   "name": "Aviation book 13",
+   "assets": 854534.875011,
+   "supply": "854345950319000000000000",
+   "price": 1.000221
+  },
+  {
+   "address": "0x0ecb874773C2f4411636AA8BD1De9c5a45812CFD",
+   "name": "Casualty book 14",
+   "assets": 1334672,
+   "supply": "1334672000000000000000000",
+   "price": 1
+  },
+  {
+   "address": "0x634A0577BFB656271410e8E0cBf26e5DA8162A48",
+   "name": "Agriculture book 15",
+   "assets": 843325,
+   "supply": "843325000000000000000000",
+   "price": 1
+  },
+  {
+   "address": "0x7bEA00a52b12738eB0573159Cd7dE1784B972315",
+   "name": "Aviation book 16",
+   "assets": 6795017.395332,
+   "supply": "6794989660483291792360317",
+   "price": 1.000004
+  },
+  {
+   "address": "0x2FeAda57FDabef329f2FF9505B2ca050A3E33253",
+   "name": "Casualty book 17",
+   "assets": 757900.930152,
+   "supply": "757445938129311142870466",
+   "price": 1.0006
+  },
+  {
+   "address": "0x497B2a176a70f43a8e582343DBDa944a0B1ccDcC",
+   "name": "3-Day Term #1",
+   "assets": 3305636.025109,
+   "supply": "3305468805185481253589718",
+   "price": 1.00005
+  },
+  {
+   "address": "0xc890f15c54E0ADEC33ACE76B22b3FbE9d34dF0E1",
+   "name": "5-Day Term #1",
+   "assets": 3241053.677725,
+   "supply": "3240900000000000000000000",
+   "price": 1.000047
+  },
+  {
+   "address": "0xa335DF1DE8d297E6D9C5D099A304CCD693Fb0653",
+   "name": "10-Day Term #1",
+   "assets": 5400221.595888,
+   "supply": "5399783070953208513161157",
+   "price": 1.000081
+  },
+  {
+   "address": "0x5c5D4E172c34FBAE3fC1A9ec5Dd06001cec82beb",
+   "name": "15-Day Term #1",
+   "assets": 8276462.116785,
+   "supply": "8276147930302130003696554",
+   "price": 1.000037
+  },
+  {
+   "address": "0x217b927827E3aFe96261B9C0892E46ec0Ce24485",
+   "name": "Surety 2016, quota share 25%",
+   "assets": 8672887.242096,
+   "supply": "8672647000000000000000000",
+   "price": 1.000027
+  },
+  {
+   "address": "0xc807C07356C35659cD5E39C520037C2371649d96",
+   "name": "Surety 2017, quota share 25%",
+   "assets": 7731430.526628,
+   "supply": "7731282116659117814956811",
+   "price": 1.000019
+  },
+  {
+   "address": "0xDCa15E71859848783416eF4d35dA4bD0a4710e6A",
+   "name": "Cyber book 24",
+   "assets": 0,
+   "supply": "0",
+   "price": 1
+  },
+  {
+   "address": "0x16c2f89dF09ECF78952Fc5458e36BF687E0B1708",
+   "name": "Surety book 25",
+   "assets": 1169755,
+   "supply": "1169755000000000000000000",
+   "price": 1
+  },
+  {
+   "address": "0xFeA1f7899e9896B470b5C744F109Bf95fFDc3922",
+   "name": "Casualty book 26",
+   "assets": 738944.215229,
+   "supply": "738944215228362388930560",
+   "price": 1
+  },
+  {
+   "address": "0x1E21CD8b5dC7b4E975c8Dd67D3A5F1401E6A24E7",
+   "name": "Aviation book 27",
+   "assets": 4285415,
+   "supply": "4285415000000000000000000",
+   "price": 1
+  },
+  {
+   "address": "0xD58f7D335e9695c49aBBb1b32f0BF2A368204217",
+   "name": "Marine book 28",
+   "assets": 1228610.783774,
+   "supply": "1228540000000000000000000",
+   "price": 1.000057
+  },
+  {
+   "address": "0x15d869bc4727e089AaAc8939aFF1CFa70C167f37",
+   "name": "Surety book 29",
+   "assets": 1113321,
+   "supply": "1113321000000000000000000",
+   "price": 1
+  },
+  {
+   "address": "0xe96AD358165DD1Cd8b43d6cBAb0Cf24889B8c696",
+   "name": "Cyber book 30",
+   "assets": 0,
+   "supply": "0",
+   "price": 1
+  },
+  {
+   "address": "0x7c85E0Ca431b4B5E5c5B0097ea7f40d98fCd3c74",
+   "name": "Marine book 31",
+   "assets": 0,
+   "supply": "0",
+   "price": 1
+  },
+  {
+   "address": "0x144eDcE84a2b90b88F967e85CdEB8d967F97a7d7",
+   "name": "Casualty book 32",
+   "assets": 0,
+   "supply": "0",
+   "price": 1
+  },
+  {
+   "address": "0x378a988eDdEA4a530D24e751F474f68D0E3662E4",
+   "name": "Surety book 33",
+   "assets": 0,
+   "supply": "0",
+   "price": 1
+  },
+  {
+   "address": "0x6B671A3948399f965a847cEDC4fBb794ffaC3ea9",
+   "name": "Surety book 34",
+   "assets": 429243,
+   "supply": "429243000000000000000000",
+   "price": 1
+  }
+ ],
+ "strategies": [
+  {
+   "address": "0x1248B15D6342dfF6D2a7CD9D301D4e7B9EE5d35A",
+   "name": "NextBlock Yield",
+   "assets": 600013.485194,
+   "idle": 199500,
+   "price": 1.000022,
+   "status": 2,
+   "exitsHeld": true,
+   "held": [
+    {
+     "vault": "0xB775F433104fbE522b3f974bDBd415e1f8B96114",
+     "value": 133503.021408
+    },
+    {
+     "vault": "0xdF419605C403F0bb62Cb7Cc3a05fa7b855008936",
+     "value": 133500.796947
+    },
+    {
+     "vault": "0x5491C45970Ba1634E8C76B84a05e70C503048610",
+     "value": 133509.666839
+    }
+   ]
+  },
+  {
+   "address": "0x07a1F01066361904e770B25aDB1695a87396809c",
+   "name": "NextBlock High Yield",
+   "assets": 600967.459483,
+   "idle": 280556.679694,
+   "price": 1.001612,
+   "status": 2,
+   "exitsHeld": true,
+   "held": [
+    {
+     "vault": "0xB775F433104fbE522b3f974bDBd415e1f8B96114",
+     "value": 106802.416196
+    },
+    {
+     "vault": "0xdF419605C403F0bb62Cb7Cc3a05fa7b855008936",
+     "value": 106800.637071
+    },
+    {
+     "vault": "0x5491C45970Ba1634E8C76B84a05e70C503048610",
+     "value": 106807.726522
+    }
+   ]
+  },
+  {
+   "address": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "name": "NextBlock Prudent",
+   "assets": 600029.857333,
+   "idle": 76680.01479,
+   "price": 1.000049,
+   "status": 2,
+   "exitsHeld": true,
+   "held": [
+    {
+     "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+     "value": 144187.232463
+    },
+    {
+     "vault": "0xef7708431EB49e86D0F4f44E04d632998d9aDf82",
+     "value": 86508.367312
+    },
+    {
+     "vault": "0x9079Fec923b7Ca726482054D63F1055475025253",
+     "value": 96137.841456
+    },
+    {
+     "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+     "value": 72091.135079
+    },
+    {
+     "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+     "value": 72090.281978
+    }
+   ]
+  }
+ ],
+ "ladder": [
+  {
+   "term": 3,
+   "vaults": 1,
+   "current": {
+    "address": "0x497B2a176a70f43a8e582343DBDa944a0B1ccDcC",
+    "name": "3-Day Term #1",
+    "assets": 3305636.025109,
+    "supply": "3305468805185481253589718",
+    "price": 1.00005
+   },
+   "book": {
+    "pid": 31,
+    "name": "3-Day Term #1 Casualty",
+    "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+    "status": 3,
+    "coverage": 1832000,
+    "premium": 1463,
+    "owed": 0,
+    "line": 1714751.999998,
+    "start": 1797525273,
+    "end": 1797784473,
+    "vault": "0x497B2a176a70f43a8e582343DBDa944a0B1ccDcC"
+   }
+  },
+  {
+   "term": 5,
+   "vaults": 1,
+   "current": {
+    "address": "0xc890f15c54E0ADEC33ACE76B22b3FbE9d34dF0E1",
+    "name": "5-Day Term #1",
+    "assets": 3241053.677725,
+    "supply": "3240900000000000000000000",
+    "price": 1.000047
+   },
+   "book": {
+    "pid": 32,
+    "name": "5-Day Term #1 Marine",
+    "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+    "status": 3,
+    "coverage": 2493000,
+    "premium": 3156,
+    "owed": 0,
+    "line": 2333448,
+    "start": 1797525273,
+    "end": 1797957273,
+    "vault": "0xc890f15c54E0ADEC33ACE76B22b3FbE9d34dF0E1"
+   }
+  },
+  {
+   "term": 10,
+   "vaults": 1,
+   "current": {
+    "address": "0xa335DF1DE8d297E6D9C5D099A304CCD693Fb0653",
+    "name": "10-Day Term #1",
+    "assets": 5400221.595888,
+    "supply": "5399783070953208513161157",
+    "price": 1.000081
+   },
+   "book": {
+    "pid": 33,
+    "name": "10-Day Term #1 Cyber",
+    "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+    "status": 3,
+    "coverage": 4929000,
+    "premium": 17754,
+    "owed": 0,
+    "line": 4613544,
+    "start": 1797525273,
+    "end": 1798389273,
+    "vault": "0xa335DF1DE8d297E6D9C5D099A304CCD693Fb0653"
+   }
+  },
+  {
+   "term": 15,
+   "vaults": 1,
+   "current": {
+    "address": "0x5c5D4E172c34FBAE3fC1A9ec5Dd06001cec82beb",
+    "name": "15-Day Term #1",
+    "assets": 8276462.116785,
+    "supply": "8276147930302130003696554",
+    "price": 1.000037
+   },
+   "book": {
+    "pid": 34,
+    "name": "15-Day Term #1 Agriculture",
+    "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+    "status": 3,
+    "coverage": 5296000,
+    "premium": 15930,
+    "owed": 0,
+    "line": 5296000,
+    "start": 1797525273,
+    "end": 1798758000,
+    "vault": "0x5c5D4E172c34FBAE3fC1A9ec5Dd06001cec82beb"
+   }
+  }
+ ],
+ "books": [
+  {
+   "pid": 0,
+   "name": "Surety 2016, excess of loss 8M xs 2M",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 13169.4,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 1,
+   "name": "Italy catastrophe 2023, tranche A",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 75000,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0xD9a784EDD0B4eE4F4f6dc706E607C5263510c79C"
+  },
+  {
+   "pid": 2,
+   "name": "Italy catastrophe 2023, tranche B",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 30000,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0xef7708431EB49e86D0F4f44E04d632998d9aDf82"
+  },
+  {
+   "pid": 3,
+   "name": "Italy catastrophe 2023, tranche C",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 7500,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75"
+  },
+  {
+   "pid": 4,
+   "name": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 75000,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0xB775F433104fbE522b3f974bDBd415e1f8B96114"
+  },
+  {
+   "pid": 5,
+   "name": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 30000,
+   "owed": 0,
+   "line": 270000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0x9079Fec923b7Ca726482054D63F1055475025253"
+  },
+  {
+   "pid": 6,
+   "name": "Marine, Baltimore bridge 2024, tranche A",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 75000,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0xdF419605C403F0bb62Cb7Cc3a05fa7b855008936"
+  },
+  {
+   "pid": 7,
+   "name": "Marine, Baltimore bridge 2024, tranche B",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 30000,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a"
+  },
+  {
+   "pid": 8,
+   "name": "Flight cancellations 2018 to 2022, tranche B",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 187500,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545"
+  },
+  {
+   "pid": 9,
+   "name": "Flight delays 2018 to 2022, tranche C",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 62499.9,
+   "owed": 0,
+   "line": 300000,
+   "start": 1797438911,
+   "end": 1828974911,
+   "vault": "0x5491C45970Ba1634E8C76B84a05e70C503048610"
+  },
+  {
+   "pid": 10,
+   "name": "Aviation 114 days 1797440267",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 7315251,
+   "premium": 147958,
+   "owed": 147958,
+   "line": 0,
+   "start": 1797440267,
+   "end": 1807289867,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 11,
+   "name": "Property cat 117 days 1797440306",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 9499986,
+   "premium": 353150,
+   "owed": 353150,
+   "line": 0,
+   "start": 1797440306,
+   "end": 1807549106,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545"
+  },
+  {
+   "pid": 12,
+   "name": "Surety 54 days 1797440601",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 9466315,
+   "premium": 125346,
+   "owed": 0,
+   "line": 2119765.121975,
+   "start": 1797440601,
+   "end": 1802106201,
+   "vault": "0x9079Fec923b7Ca726482054D63F1055475025253"
+  },
+  {
+   "pid": 13,
+   "name": "Marine 23 days 1797440696",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 9483658,
+   "premium": 48148,
+   "owed": 48148,
+   "line": 0,
+   "start": 1797440696,
+   "end": 1799427896,
+   "vault": "0x76aE82580c2021b2fdE54d5F28cBdB77024d2929"
+  },
+  {
+   "pid": 14,
+   "name": "Surety 6 days 1797440721",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 549392,
+   "premium": 500,
+   "owed": 0,
+   "line": 549392,
+   "start": 1797440721,
+   "end": 1797959121,
+   "vault": "0xD9a784EDD0B4eE4F4f6dc706E607C5263510c79C"
+  },
+  {
+   "pid": 15,
+   "name": "Marine 43 days 1797440759",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 4564064,
+   "premium": 45794,
+   "owed": 0,
+   "line": 4564064,
+   "start": 1797440759,
+   "end": 1801155959,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 16,
+   "name": "Surety 30 days 1797440865",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 5344073,
+   "premium": 13805,
+   "owed": 13805,
+   "line": 0,
+   "start": 1797440865,
+   "end": 1800032865,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 17,
+   "name": "Surety 53 days 1797440905",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 9970617,
+   "premium": 119814,
+   "owed": 119814,
+   "line": 0,
+   "start": 1797440905,
+   "end": 1802020105,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 18,
+   "name": "Marine 60 days 1797440995",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 4751058,
+   "premium": 88906,
+   "owed": 0,
+   "line": 1012058.64,
+   "start": 1797440995,
+   "end": 1802624995,
+   "vault": "0x76aE82580c2021b2fdE54d5F28cBdB77024d2929"
+  },
+  {
+   "pid": 19,
+   "name": "Aviation 18 days 1797441105",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 3106707,
+   "premium": 3667,
+   "owed": 3667,
+   "line": 0,
+   "start": 1797441105,
+   "end": 1798996305,
+   "vault": "0x5486E89CD9b47ffAeC86467De498CD9038b0E292"
+  },
+  {
+   "pid": 20,
+   "name": "Cyber 62 days 1797441164",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 6980793,
+   "premium": 83436,
+   "owed": 83436,
+   "line": 0,
+   "start": 1797441164,
+   "end": 1802797964,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 21,
+   "name": "Casualty 14 days 1797441183",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 5996891,
+   "premium": 4700,
+   "owed": 4700,
+   "line": 0,
+   "start": 1797441183,
+   "end": 1798650783,
+   "vault": "0x0ecb874773C2f4411636AA8BD1De9c5a45812CFD"
+  },
+  {
+   "pid": 22,
+   "name": "Cyber 109 days 1797441223",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 3494948,
+   "premium": 41164,
+   "owed": 0,
+   "line": 3494948,
+   "start": 1797441223,
+   "end": 1806858823,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545"
+  },
+  {
+   "pid": 23,
+   "name": "Agriculture 23 days 1797441235",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 6,
+   "coverage": 11180883,
+   "premium": 43143,
+   "owed": 43143,
+   "line": 0,
+   "start": 1797441235,
+   "end": 1799428435,
+   "vault": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "pid": 24,
+   "name": "Agriculture 61 days 1797441286",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 2387847,
+   "premium": 22785,
+   "owed": 22785,
+   "line": 0,
+   "start": 1797441286,
+   "end": 1802711686,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 25,
+   "name": "Aviation 31 days 1797441355",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 1333123,
+   "premium": 3970,
+   "owed": 0,
+   "line": 1333123,
+   "start": 1797441355,
+   "end": 1800119755,
+   "vault": "0x7bEA00a52b12738eB0573159Cd7dE1784B972315"
+  },
+  {
+   "pid": 26,
+   "name": "Casualty 110 days 1797441454",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 3735945,
+   "premium": 132541,
+   "owed": 0,
+   "line": 71683.92,
+   "start": 1797441454,
+   "end": 1806945454,
+   "vault": "0x2FeAda57FDabef329f2FF9505B2ca050A3E33253"
+  },
+  {
+   "pid": 27,
+   "name": "Property cat 80 days 1797441522",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 10561000,
+   "premium": 100384,
+   "owed": 0,
+   "line": 615129.084229,
+   "start": 1797441522,
+   "end": 1804353522,
+   "vault": "0x5486E89CD9b47ffAeC86467De498CD9038b0E292"
+  },
+  {
+   "pid": 28,
+   "name": "Cyber 43 days, Balanced Core",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 10900000,
+   "premium": 159580,
+   "owed": 0,
+   "line": 5450000,
+   "start": 1797516039,
+   "end": 1801231239,
+   "vault": "0x94ED8C20364a04de1812978729A9C15089e04610"
+  },
+  {
+   "pid": 29,
+   "name": "Aviation 76 days, Balanced Core",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 10900000,
+   "premium": 255078,
+   "owed": 0,
+   "line": 8175000,
+   "start": 1797516039,
+   "end": 1804082439,
+   "vault": "0x94ED8C20364a04de1812978729A9C15089e04610"
+  },
+  {
+   "pid": 30,
+   "name": "Agriculture 48 days, Balanced Core",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 10400000,
+   "premium": 113432,
+   "owed": 0,
+   "line": 10400000,
+   "start": 1797516039,
+   "end": 1801663239,
+   "vault": "0x94ED8C20364a04de1812978729A9C15089e04610"
+  },
+  {
+   "pid": 31,
+   "name": "3-Day Term #1 Casualty",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 1832000,
+   "premium": 1463,
+   "owed": 0,
+   "line": 1714751.999998,
+   "start": 1797525273,
+   "end": 1797784473,
+   "vault": "0x497B2a176a70f43a8e582343DBDa944a0B1ccDcC"
+  },
+  {
+   "pid": 32,
+   "name": "5-Day Term #1 Marine",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 2493000,
+   "premium": 3156,
+   "owed": 0,
+   "line": 2333448,
+   "start": 1797525273,
+   "end": 1797957273,
+   "vault": "0xc890f15c54E0ADEC33ACE76B22b3FbE9d34dF0E1"
+  },
+  {
+   "pid": 33,
+   "name": "10-Day Term #1 Cyber",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 4929000,
+   "premium": 17754,
+   "owed": 0,
+   "line": 4613544,
+   "start": 1797525273,
+   "end": 1798389273,
+   "vault": "0xa335DF1DE8d297E6D9C5D099A304CCD693Fb0653"
+  },
+  {
+   "pid": 34,
+   "name": "15-Day Term #1 Agriculture",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 5296000,
+   "premium": 15930,
+   "owed": 0,
+   "line": 5296000,
+   "start": 1797525273,
+   "end": 1798758000,
+   "vault": "0x5c5D4E172c34FBAE3fC1A9ec5Dd06001cec82beb"
+  },
+  {
+   "pid": 35,
+   "name": "Surety 2016, quota share 25%",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 108280018.521751,
+   "premium": 430015.856201,
+   "owed": 0,
+   "line": 7805382.3,
+   "start": 1797529162,
+   "end": 1829065162,
+   "vault": "0x217b927827E3aFe96261B9C0892E46ec0Ce24485"
+  },
+  {
+   "pid": 36,
+   "name": "Surety 2017, quota share 25%",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 41466533.128548,
+   "premium": 239363.652429,
+   "owed": 0,
+   "line": 4466573.1,
+   "start": 1797529194,
+   "end": 1829065194,
+   "vault": "0xc807C07356C35659cD5E39C520037C2371649d96"
+  },
+  {
+   "pid": 37,
+   "name": "Aviation Run-off 7 days 1797532121",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 6153574,
+   "premium": 9003,
+   "owed": 0,
+   "line": 6153574,
+   "start": 1797532121,
+   "end": 1798136921,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a"
+  },
+  {
+   "pid": 38,
+   "name": "Marine Run-off 91 days 1797532155",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 6,
+   "coverage": 1302973,
+   "premium": 24663,
+   "owed": 24663,
+   "line": 0,
+   "start": 1797532155,
+   "end": 1805394555,
+   "vault": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "pid": 39,
+   "name": "Casualty Open treaty 39 days 1797534435",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 8899918,
+   "premium": 83185,
+   "owed": 83185,
+   "line": 0,
+   "start": 1797534435,
+   "end": 1800904035,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 40,
+   "name": "Cyber Run-off 33 days 1797534516",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 9570164,
+   "premium": 110845,
+   "owed": 110845,
+   "line": 0,
+   "start": 1797534516,
+   "end": 1800385716,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545"
+  },
+  {
+   "pid": 41,
+   "name": "Cyber Run-off 42 days 1797534563",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 10589130,
+   "premium": 85558,
+   "owed": 85558,
+   "line": 0,
+   "start": 1797534563,
+   "end": 1801163363,
+   "vault": "0xDCa15E71859848783416eF4d35dA4bD0a4710e6A"
+  },
+  {
+   "pid": 42,
+   "name": "Surety Open treaty 71 days 1797536844",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 2568106,
+   "premium": 42120,
+   "owed": 42120,
+   "line": 0,
+   "start": 1797536844,
+   "end": 1803671244,
+   "vault": "0x16c2f89dF09ECF78952Fc5458e36BF687E0B1708"
+  },
+  {
+   "pid": 43,
+   "name": "Casualty Run-off 45 days 1797537065",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 6,
+   "coverage": 1446062,
+   "premium": 18192,
+   "owed": 18192,
+   "line": 0,
+   "start": 1797537065,
+   "end": 1801425065,
+   "vault": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "pid": 44,
+   "name": "Aviation Open treaty 71 days 1797539379",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 3064591,
+   "premium": 47087,
+   "owed": 37669.6,
+   "line": 3064591,
+   "start": 1797539379,
+   "end": 1803673779,
+   "vault": "0xdF419605C403F0bb62Cb7Cc3a05fa7b855008936"
+  },
+  {
+   "pid": 45,
+   "name": "Aviation Run-off 103 days 1797539402",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 8782510,
+   "premium": 206167,
+   "owed": 206167,
+   "line": 0,
+   "start": 1797539402,
+   "end": 1806438602,
+   "vault": "0x1E21CD8b5dC7b4E975c8Dd67D3A5F1401E6A24E7"
+  },
+  {
+   "pid": 46,
+   "name": "Marine Run-off 86 days 1797539566",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 4588654,
+   "premium": 149845,
+   "owed": 149845,
+   "line": 0,
+   "start": 1797539566,
+   "end": 1804969966,
+   "vault": "0xD58f7D335e9695c49aBBb1b32f0BF2A368204217"
+  },
+  {
+   "pid": 47,
+   "name": "Cyber Run-off 71 days 1797539602",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 4574993,
+   "premium": 116373,
+   "owed": 116373,
+   "line": 0,
+   "start": 1797539602,
+   "end": 1803674002,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269"
+  },
+  {
+   "pid": 48,
+   "name": "Property cat Run-off 26 days 1797541713",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 9558511,
+   "premium": 70150,
+   "owed": 0,
+   "line": 5033605.436798,
+   "start": 1797541713,
+   "end": 1799788113,
+   "vault": "0xD9a784EDD0B4eE4F4f6dc706E607C5263510c79C"
+  },
+  {
+   "pid": 49,
+   "name": "Surety Run-off 18 days 1797541719",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 3202537,
+   "premium": 16697,
+   "owed": 16697,
+   "line": 0,
+   "start": 1797541719,
+   "end": 1799096919,
+   "vault": "0x15d869bc4727e089AaAc8939aFF1CFa70C167f37"
+  },
+  {
+   "pid": 50,
+   "name": "Cyber Run-off 14 days 1797543929",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 6037628,
+   "premium": 27026,
+   "owed": 27026,
+   "line": 0,
+   "start": 1797543929,
+   "end": 1798753529,
+   "vault": "0xe96AD358165DD1Cd8b43d6cBAb0Cf24889B8c696"
+  },
+  {
+   "pid": 51,
+   "name": "Agriculture Run-off 99 days 1797544106",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 2620037,
+   "premium": 65113,
+   "owed": 65113,
+   "line": 0,
+   "start": 1797544106,
+   "end": 1806097706,
+   "vault": "0xFeA1f7899e9896B470b5C744F109Bf95fFDc3922"
+  },
+  {
+   "pid": 52,
+   "name": "Marine Run-off 109 days 1797544109",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 7847870,
+   "premium": 151070,
+   "owed": 0,
+   "line": 884548.8,
+   "start": 1797544109,
+   "end": 1806961709,
+   "vault": "0xD58f7D335e9695c49aBBb1b32f0BF2A368204217"
+  },
+  {
+   "pid": 53,
+   "name": "Cyber Run-off 89 days 1797544114",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 4529609,
+   "premium": 154246,
+   "owed": 154246,
+   "line": 0,
+   "start": 1797544114,
+   "end": 1805233714,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545"
+  },
+  {
+   "pid": 54,
+   "name": "Surety Run-off 81 days 1797544122",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 10217932,
+   "premium": 240192,
+   "owed": 240192,
+   "line": 0,
+   "start": 1797544122,
+   "end": 1804542522,
+   "vault": "0x7bEA00a52b12738eB0573159Cd7dE1784B972315"
+  },
+  {
+   "pid": 55,
+   "name": "Cyber Open treaty 78 days 1797546134",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 10489759,
+   "premium": 143464,
+   "owed": 143464,
+   "line": 0,
+   "start": 1797546134,
+   "end": 1804285334,
+   "vault": "0xFeA1f7899e9896B470b5C744F109Bf95fFDc3922"
+  },
+  {
+   "pid": 56,
+   "name": "Agriculture Run-off 78 days 1797546139",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 6,
+   "coverage": 9965752,
+   "premium": 208962,
+   "owed": 208962,
+   "line": 0,
+   "start": 1797546139,
+   "end": 1804285339,
+   "vault": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "pid": 57,
+   "name": "Aviation Run-off 101 days 1797546454",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 11652744,
+   "premium": 290166,
+   "owed": 0,
+   "line": 5005545.965587,
+   "start": 1797546454,
+   "end": 1806272854,
+   "vault": "0xB775F433104fbE522b3f974bDBd415e1f8B96114"
+  },
+  {
+   "pid": 58,
+   "name": "Marine Run-off 52 days 1797548519",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 6,
+   "coverage": 5400628,
+   "premium": 103882,
+   "owed": 103882,
+   "line": 0,
+   "start": 1797548519,
+   "end": 1802041319,
+   "vault": "0x0000000000000000000000000000000000000000"
+  },
+  {
+   "pid": 59,
+   "name": "Casualty Run-off 117 days 1797548632",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 8708413,
+   "premium": 324295,
+   "owed": 324295,
+   "line": 0,
+   "start": 1797548632,
+   "end": 1807657432,
+   "vault": "0x144eDcE84a2b90b88F967e85CdEB8d967F97a7d7"
+  },
+  {
+   "pid": 60,
+   "name": "Surety Open treaty 113 days 1797548788",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 4054467,
+   "premium": 136344,
+   "owed": 136344,
+   "line": 0,
+   "start": 1797548788,
+   "end": 1807311988,
+   "vault": "0xD9a784EDD0B4eE4F4f6dc706E607C5263510c79C"
+  },
+  {
+   "pid": 61,
+   "name": "Surety Run-off 110 days 1797548844",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 11638021,
+   "premium": 379238,
+   "owed": 379238,
+   "line": 0,
+   "start": 1797548844,
+   "end": 1807052844,
+   "vault": "0x378a988eDdEA4a530D24e751F474f68D0E3662E4"
+  },
+  {
+   "pid": 62,
+   "name": "Cyber Open treaty 120 days 1797548886",
+   "cedant": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "status": 3,
+   "coverage": 2855678,
+   "premium": 92032,
+   "owed": 92032,
+   "line": 0,
+   "start": 1797548886,
+   "end": 1807916886,
+   "vault": "0x5486E89CD9b47ffAeC86467De498CD9038b0E292"
+  },
+  {
+   "pid": 63,
+   "name": "Surety Open treaty 8 days 1797548895",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 8778538,
+   "premium": 13719,
+   "owed": 13719,
+   "line": 0,
+   "start": 1797548895,
+   "end": 1798240095,
+   "vault": "0x6B671A3948399f965a847cEDC4fBb794ffaC3ea9"
+  }
+ ],
+ "claims": [
+  {
+   "id": 0,
+   "book": 6,
+   "vault": "0xdF419605C403F0bb62Cb7Cc3a05fa7b855008936",
+   "requested": 8100.000001,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797441044,
+   "deadline": 1797700244,
+   "frozen": true
+  },
+  {
+   "id": 1,
+   "book": 1,
+   "vault": "0xD9a784EDD0B4eE4F4f6dc706E607C5263510c79C",
+   "requested": 12210.000002,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797441412,
+   "deadline": 1797700612,
+   "frozen": false
+  },
+  {
+   "id": 2,
+   "book": 22,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 77183.369003,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797441851,
+   "deadline": 1797701051,
+   "frozen": false
+  },
+  {
+   "id": 3,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797525260,
+   "deadline": 1797611660,
+   "frozen": false
+  },
+  {
+   "id": 4,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797525262,
+   "deadline": 1797784462,
+   "frozen": false
+  },
+  {
+   "id": 5,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797525265,
+   "deadline": 1797784465,
+   "frozen": false
+  },
+  {
+   "id": 6,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 270000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797525268,
+   "deadline": 1797784468,
+   "frozen": true
+  },
+  {
+   "id": 7,
+   "book": 12,
+   "vault": "0x9079Fec923b7Ca726482054D63F1055475025253",
+   "requested": 214096.277003,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797525581,
+   "deadline": 1797784781,
+   "frozen": false
+  },
+  {
+   "id": 8,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797529768,
+   "deadline": 1797616168,
+   "frozen": false
+  },
+  {
+   "id": 9,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797529769,
+   "deadline": 1797788969,
+   "frozen": false
+  },
+  {
+   "id": 10,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797529771,
+   "deadline": 1797788971,
+   "frozen": false
+  },
+  {
+   "id": 11,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 270000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797529774,
+   "deadline": 1797788974,
+   "frozen": true
+  },
+  {
+   "id": 12,
+   "book": 4,
+   "vault": "0xB775F433104fbE522b3f974bDBd415e1f8B96114",
+   "requested": 57420.000002,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797529992,
+   "deadline": 1797789192,
+   "frozen": false
+  },
+  {
+   "id": 13,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797532007,
+   "deadline": 1797618407,
+   "frozen": false
+  },
+  {
+   "id": 14,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797532008,
+   "deadline": 1797791208,
+   "frozen": false
+  },
+  {
+   "id": 15,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797532011,
+   "deadline": 1797791211,
+   "frozen": false
+  },
+  {
+   "id": 16,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 270000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797532014,
+   "deadline": 1797791214,
+   "frozen": true
+  },
+  {
+   "id": 17,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797534356,
+   "deadline": 1797620756,
+   "frozen": false
+  },
+  {
+   "id": 18,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797534358,
+   "deadline": 1797793558,
+   "frozen": false
+  },
+  {
+   "id": 19,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797534362,
+   "deadline": 1797793562,
+   "frozen": false
+  },
+  {
+   "id": 20,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 270000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797534366,
+   "deadline": 1797793566,
+   "frozen": true
+  },
+  {
+   "id": 21,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797536777,
+   "deadline": 1797623177,
+   "frozen": false
+  },
+  {
+   "id": 22,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797536778,
+   "deadline": 1797795978,
+   "frozen": false
+  },
+  {
+   "id": 23,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797536780,
+   "deadline": 1797795980,
+   "frozen": false
+  },
+  {
+   "id": 24,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 270000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797536783,
+   "deadline": 1797795983,
+   "frozen": true
+  },
+  {
+   "id": 25,
+   "book": 25,
+   "vault": "0x7bEA00a52b12738eB0573159Cd7dE1784B972315",
+   "requested": 57457.601001,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797536816,
+   "deadline": 1797796016,
+   "frozen": true
+  },
+  {
+   "id": 26,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797539224,
+   "deadline": 1797625624,
+   "frozen": false
+  },
+  {
+   "id": 27,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797539226,
+   "deadline": 1797798426,
+   "frozen": false
+  },
+  {
+   "id": 28,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797539229,
+   "deadline": 1797798429,
+   "frozen": false
+  },
+  {
+   "id": 29,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 270000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797539232,
+   "deadline": 1797798432,
+   "frozen": true
+  },
+  {
+   "id": 30,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797541585,
+   "deadline": 1797627985,
+   "frozen": false
+  },
+  {
+   "id": 31,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797541585,
+   "deadline": 1797800785,
+   "frozen": false
+  },
+  {
+   "id": 32,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797541587,
+   "deadline": 1797800787,
+   "frozen": false
+  },
+  {
+   "id": 33,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 270000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797541589,
+   "deadline": 1797800789,
+   "frozen": true
+  },
+  {
+   "id": 34,
+   "book": 35,
+   "vault": "0x217b927827E3aFe96261B9C0892E46ec0Ce24485",
+   "requested": 333289.824002,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797541641,
+   "deadline": 1797800841,
+   "frozen": false
+  },
+  {
+   "id": 35,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797543817,
+   "deadline": 1797630217,
+   "frozen": false
+  },
+  {
+   "id": 36,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797543818,
+   "deadline": 1797803018,
+   "frozen": false
+  },
+  {
+   "id": 37,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797543820,
+   "deadline": 1797803020,
+   "frozen": false
+  },
+  {
+   "id": 38,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797543821,
+   "deadline": 1797803021,
+   "frozen": false
+  },
+  {
+   "id": 39,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797546089,
+   "deadline": 1797632489,
+   "frozen": false
+  },
+  {
+   "id": 40,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797546090,
+   "deadline": 1797805290,
+   "frozen": false
+  },
+  {
+   "id": 41,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797546091,
+   "deadline": 1797805291,
+   "frozen": false
+  },
+  {
+   "id": 42,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 300000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797546093,
+   "deadline": 1797805293,
+   "frozen": true
+  },
+  {
+   "id": 43,
+   "book": 15,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 130075.824002,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797546241,
+   "deadline": 1797805441,
+   "frozen": false
+  },
+  {
+   "id": 44,
+   "book": 8,
+   "vault": "0x8bF68DB8a899285f1c7e22f4919Fc818fA942545",
+   "requested": 300000,
+   "approved": 0,
+   "status": 0,
+   "submitted": 1797548454,
+   "deadline": 1797634854,
+   "frozen": false
+  },
+  {
+   "id": 45,
+   "book": 7,
+   "vault": "0xCD645286Ab1fD713AF98cC220AC72Cbe0d8aA40a",
+   "requested": 300000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797548455,
+   "deadline": 1797807655,
+   "frozen": false
+  },
+  {
+   "id": 46,
+   "book": 0,
+   "vault": "0x340dFd667A74b797050e006e4aEaaDfDF3df5269",
+   "requested": 30000,
+   "approved": 0,
+   "status": 1,
+   "submitted": 1797548458,
+   "deadline": 1797807658,
+   "frozen": false
+  },
+  {
+   "id": 47,
+   "book": 3,
+   "vault": "0x67D635a93Fb390AEbC3e40d580462e679902CB75",
+   "requested": 300000,
+   "approved": 0,
+   "status": 5,
+   "submitted": 1797548461,
+   "deadline": 1797807661,
+   "frozen": true
+  }
+ ],
+ "premiums": [
+  {
+   "at": 1797516071400,
+   "book": 28,
+   "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "amount": 159580,
+   "tx": "0x104cb4eaaea9a2f86296dc3a737c86b8cf13592b9708364ff6584e855ad01116"
+  },
+  {
+   "at": 1797516091200,
+   "book": 29,
+   "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "amount": 255078,
+   "tx": "0xfa006ccabc45f77f08ff8aec82f91e0f722271af21f352a9c19fef0ca96371d3"
+  },
+  {
+   "at": 1797516104200,
+   "book": 30,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 113432,
+   "tx": "0x3c11f117469fdc5f9a2698db9c0da5c463501211e54ac7d70205c42d96ef2dd0"
+  },
+  {
+   "at": 1797525308800,
+   "book": 31,
+   "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "amount": 1463,
+   "tx": "0x0bfc0e88b5d6e30bcd4e592ea12aff60d21117bc205e9c8ccd52d973f75f6b46"
+  },
+  {
+   "at": 1797525333400,
+   "book": 32,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 3156,
+   "tx": "0x6185bb6db48c2f3f9697564a3a2dbb6b5040f5c00719c7b42b8ceea76066f174"
+  },
+  {
+   "at": 1797525359600,
+   "book": 33,
+   "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "amount": 17754,
+   "tx": "0xf2921401c8c32eef3e1d4534852746962a2e80d831177b8351f1406bf687334f"
+  },
+  {
+   "at": 1797525395400,
+   "book": 34,
+   "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "amount": 15930,
+   "tx": "0xe5f67e38afeaf2b90a3010545a1a3454e1bd05af32eeca9d33555600f6a0155a"
+  },
+  {
+   "at": 1797529190600,
+   "book": 35,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 430015.856201,
+   "tx": "0x5912007d7bcd614dfb5fa7c2ba582b6b35ab740654b45316c6efbe73c4e93c59"
+  },
+  {
+   "at": 1797529221000,
+   "book": 36,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 239363.652429,
+   "tx": "0xcabbccb4e932a2b887d4d3811cfb114722bb97af47e3e0044aade09055df5de6"
+  },
+  {
+   "at": 1797529798000,
+   "book": 25,
+   "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "amount": 3970,
+   "tx": "0x87756a4a258f599f7dcfc1f350f5358899bece6d74fc1500b8198c9b0093e7c0"
+  },
+  {
+   "at": 1797532129400,
+   "book": 37,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 9003,
+   "tx": "0x63ffbe325ad281e22ac7fa33a99c747645f5fb078a1c1cf743f506e8dedc596a"
+  },
+  {
+   "at": 1797534598400,
+   "book": 27,
+   "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
+   "amount": 100384,
+   "tx": "0xef7acad68098c5e8adb96c9aa727e760a874150abfa8710077a63e0be195a3a3"
+  },
+  {
+   "at": 1797539387800,
+   "book": 44,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 9417.4,
+   "tx": "0xab4a2641780dd4f010bd14547e1d3f9cc53dc26c23a27dfb69392d9942324cf6"
+  },
+  {
+   "at": 1797539482200,
+   "book": 26,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 132541,
+   "tx": "0x94cb052d23c6132301a31e241bdbde0896059866d1ae6bf78f716cd4ad186335"
+  },
+  {
+   "at": 1797541718800,
+   "book": 48,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 70150,
+   "tx": "0x9cd800a15bafb63e85c2cc318b3f36363e5e61be02cfeaec58ec932b4231396e"
+  },
+  {
+   "at": 1797544113400,
+   "book": 52,
+   "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "amount": 151070,
+   "tx": "0x139d6c04133f1a9fd7ba17b2ae4b894695b6b034fcec854fb0886294243d3fb4"
+  },
+  {
+   "at": 1797546459600,
+   "book": 57,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 290166,
+   "tx": "0x8896224541c0fd196a3ab526651b260eaeb9c453333793412651bf2f2edfc79c"
+  }
+ ],
+ "moves": [
+  {
+   "at": 1797516856600,
+   "who": "0x3E9F5c72AD51A18956d458E69810b7608648c1d6",
+   "label": "lp-whale 0x3E9F…c1d6",
+   "what": "deposito",
+   "product": "NextBlock Yield",
+   "amount": 200000,
+   "tx": "0x5f4a1fdf4a703f17335030a2292f13e3f8c6aef249a67b0b4a4c46d8f0dda534"
+  },
+  {
+   "at": 1797516859600,
+   "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
+   "label": "lp-holder-2 0xb8e5…8D5D",
+   "what": "deposito",
+   "product": "NextBlock Yield",
+   "amount": 200000,
+   "tx": "0x1c4831f877e31b36f49f0b71e487b86ea424f343acfc2118f27ac3f8d8a4efc4"
+  },
+  {
+   "at": 1797516863400,
+   "who": "0x1C769d05968A97C101fb1a9972DaC0aeA371546B",
+   "label": "lp-recurring-1 0x1C76…546B",
+   "what": "deposito",
+   "product": "NextBlock Yield",
+   "amount": 200000,
+   "tx": "0x6c81c48ae6c79b16420c0e8d5c1badcca42da25c7e7c466a9b583017760dd0f4"
+  },
+  {
+   "at": 1797516867400,
+   "who": "0x1248B15D6342dfF6D2a7CD9D301D4e7B9EE5d35A",
+   "label": "NextBlock Yield 0x1248…d35A",
+   "what": "acquisto interno",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 133500,
+   "tx": "0x1751948495ce6349029bf7881ade0b425dda4c7f047d95ceeec8b493d9cda3ef"
+  },
+  {
+   "at": 1797516869000,
+   "who": "0x1248B15D6342dfF6D2a7CD9D301D4e7B9EE5d35A",
+   "label": "NextBlock Yield 0x1248…d35A",
+   "what": "acquisto interno",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 133500,
+   "tx": "0x437e2737d28d0f1fd792a535ca220238fb933e2cac918f9a441981445463ece3"
+  },
+  {
+   "at": 1797516870800,
+   "who": "0x1248B15D6342dfF6D2a7CD9D301D4e7B9EE5d35A",
+   "label": "NextBlock Yield 0x1248…d35A",
+   "what": "acquisto interno",
+   "product": "Flight delays 2018 to 2022, tranche C",
+   "amount": 133500,
+   "tx": "0x2b051d1b63dc65990bd0d49e433666bbdfea7c75c1a8e54c1ec940aa8c9c3d20"
+  },
+  {
+   "at": 1797516882400,
+   "who": "0x6BC562a3ca970f98183F42f09fE46F49d2cE1266",
+   "label": "lp-recurring-2 0x6BC5…1266",
+   "what": "deposito",
+   "product": "NextBlock High Yield",
+   "amount": 200000,
+   "tx": "0x604d241a8a08e364e9bfc5c01e5e99ca06520b89998b44b31ff331363b587eab"
+  },
+  {
+   "at": 1797516885800,
+   "who": "0x924C31ecDc7391D7bE6D808747940682E1ec3390",
+   "label": "lp-panic-1 0x924C…3390",
+   "what": "deposito",
+   "product": "NextBlock High Yield",
+   "amount": 200000,
+   "tx": "0xa05995e80bc7a8d75e2be63bfcec3a2d7f03f19197c927821449aeaa031981bd"
+  },
+  {
+   "at": 1797516888800,
+   "who": "0x87BEA92633085DA2A206FaA9Bc1e86B82432562E",
+   "label": "lp-panic-2 0x87BE…562E",
+   "what": "deposito",
+   "product": "NextBlock High Yield",
+   "amount": 200000,
+   "tx": "0x189f28bd6e872a68e314daa973778c32ac5e3daa239fff3e533f8cd82b03059d"
+  },
+  {
+   "at": 1797516892400,
+   "who": "0x07a1F01066361904e770B25aDB1695a87396809c",
+   "label": "NextBlock High Yield 0x07a1…809c",
+   "what": "acquisto interno",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 106800,
+   "tx": "0xfce281181e3393d5216443c7bf68c7f9b326b7333857d72e8c822a52cf68f6bc"
+  },
+  {
+   "at": 1797516894000,
+   "who": "0x07a1F01066361904e770B25aDB1695a87396809c",
+   "label": "NextBlock High Yield 0x07a1…809c",
+   "what": "acquisto interno",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 106800,
+   "tx": "0x398b03ea403a6922841eb066434f1d7862d4945b971c43d2e3f15504b5829750"
+  },
+  {
+   "at": 1797516895800,
+   "who": "0x07a1F01066361904e770B25aDB1695a87396809c",
+   "label": "NextBlock High Yield 0x07a1…809c",
+   "what": "acquisto interno",
+   "product": "Flight delays 2018 to 2022, tranche C",
+   "amount": 106800,
+   "tx": "0xb0b867bb7c64743ab537c0e0a280d176a877981c45a7e770ea6735dc2fe0974d"
+  },
+  {
+   "at": 1797516908800,
+   "who": "0x271dD3Ab2D6d3Fd05e7E81291CE2F151bbBc6bDF",
+   "label": "lp-levered 0x271d…6bDF",
+   "what": "deposito",
+   "product": "NextBlock Prudent",
+   "amount": 200000,
+   "tx": "0x5ca9f9eb7296b58e7777b2b753d91d71cee45bb1e1cda4070110dbe6edd60e88"
+  },
+  {
+   "at": 1797516912600,
+   "who": "0x85B8f09D69Df44Bd4f4803eAF6D741990A38353e",
+   "label": "lp-smart-owner-1 0x85B8…353e",
+   "what": "deposito",
+   "product": "NextBlock Prudent",
+   "amount": 200000,
+   "tx": "0xde83d6baa379ac58c0402bd7bd7cc86bece8bfafbb250534e28dc1adadc0388b"
+  },
+  {
+   "at": 1797516916600,
+   "who": "0x9B5b5F63d2580CA723A395Cf4eF251F30a4d356f",
+   "label": "lp-smart-owner-2 0x9B5b…356f",
+   "what": "deposito",
+   "product": "NextBlock Prudent",
+   "amount": 200000,
+   "tx": "0xd523a9cdc3ebaba1b14062f51cb782cf7aa3545ef7fef87727cf616bd38d8a43"
+  },
+  {
+   "at": 1797516919800,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "NextBlock Prudent 0x1B42…d6c9",
+   "what": "acquisto interno",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 160200,
+   "tx": "0xaabf777bcb82b445d41daed93d688331967419e2812ea974392df70209e090e6"
+  },
+  {
+   "at": 1797516921600,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "NextBlock Prudent 0x1B42…d6c9",
+   "what": "acquisto interno",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 106800,
+   "tx": "0x1653e2ec125a366de20a710465f01d21ab37faf9996be1b1a3748a47c85132a7"
+  },
+  {
+   "at": 1797516923000,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "NextBlock Prudent 0x1B42…d6c9",
+   "what": "acquisto interno",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "amount": 106800,
+   "tx": "0xfaaa455a967260ecf3355571b5b7dd6d027173ad9d27b656b38c713b1528f9f0"
+  },
+  {
+   "at": 1797516924600,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "NextBlock Prudent 0x1B42…d6c9",
+   "what": "acquisto interno",
+   "product": "Marine, Baltimore bridge 2024, tranche B",
+   "amount": 80100,
+   "tx": "0x7f17efa4a5b6880453d4a831eae1987818bd08a93b7e9564ce39de1fdc8a622b"
+  },
+  {
+   "at": 1797516926600,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "NextBlock Prudent 0x1B42…d6c9",
+   "what": "acquisto interno",
+   "product": "Italy catastrophe 2023, tranche C",
+   "amount": 80100,
+   "tx": "0x13bf2c1603e7f5bc9e15f90b0f566662c92dfa75d4253c12f03ffe3a500976ad"
+  },
+  {
+   "at": 1797525289600,
+   "who": "0x279b23e563D6Eece2313525710FEbC56e34bE5Aa",
+   "label": "investitore compratore senior 0x279b…E5Aa",
+   "what": "deposito",
+   "product": "3-Day Term #1",
+   "amount": 793866.666666,
+   "tx": "0x64fde71fd68e4383064e1ae1102dc3eb3a73294e307296db53b933c5841c5a70"
+  },
+  {
+   "at": 1797525292200,
+   "who": "0x107F8083dFaA3228233C30B19e00cfbFdbdCF588",
+   "label": "investitore emotivo 0x107F…F588",
+   "what": "deposito",
+   "product": "3-Day Term #1",
+   "amount": 793866.666666,
+   "tx": "0xe8ea368bec2b06db024463da2d33451a388ef569568a348a00e2daec30159fed"
+  },
+  {
+   "at": 1797525300200,
+   "who": "0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460",
+   "label": "investitore cacciatore di rendimento 0x42b8…1460",
+   "what": "deposito",
+   "product": "3-Day Term #1",
+   "amount": 793866.666666,
+   "tx": "0x13c936e7df58ec69028ac6577321ebde55dc235c3f0c1c767e16474e3ea8cad2"
+  },
+  {
+   "at": 1797525318400,
+   "who": "0x30f716657739E97c86d725e2543f93EfA099aC13",
+   "label": "investitore cacciatore di rendimento 0x30f7…aC13",
+   "what": "deposito",
+   "product": "5-Day Term #1",
+   "amount": 1080300,
+   "tx": "0xc340e0212a241aef39b1ca21a062a083e8843d0f92f5ec1c5daa94fa5853d9bb"
+  },
+  {
+   "at": 1797525321600,
+   "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
+   "label": "investitore compratore senior 0xAF6B…4aC1",
+   "what": "deposito",
+   "product": "5-Day Term #1",
+   "amount": 1080300,
+   "tx": "0xc917129afbdb54f3af5de338b2b99665b7f731fdc7dbfd3a001a94e0ff3c0171"
+  },
+  {
+   "at": 1797525324600,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "deposito",
+   "product": "5-Day Term #1",
+   "amount": 1080300,
+   "tx": "0x2b750330369e620e9c4ba862caafe8f9e81cd4e54c88bb2697b78602a048a8bf"
+  },
+  {
+   "at": 1797525343200,
+   "who": "0x58d06C181CE08529170A3632c3A8eF84B6D46Db2",
+   "label": "investitore investitore in strategie 0x58d0…6Db2",
+   "what": "deposito",
+   "product": "10-Day Term #1",
+   "amount": 2135900,
+   "tx": "0x81dd39cc4e9ac0caa2d643be99cd72b015ee3a0b236f25b8f23a51068b4664e2"
+  },
+  {
+   "at": 1797525346200,
+   "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
+   "label": "investitore compratore senior 0xAF6B…4aC1",
+   "what": "deposito",
+   "product": "10-Day Term #1",
+   "amount": 2135900,
+   "tx": "0x4a94205c9269e329edd342810b229cf3a345020b87b40aab9e04cac2b24e8869"
+  },
+  {
+   "at": 1797525349000,
+   "who": "0xDB79171c522fF8db232EA205c1cD24c8413fB03B",
+   "label": "investitore investitore in strategie 0xDB79…B03B",
+   "what": "deposito",
+   "product": "10-Day Term #1",
+   "amount": 2135900,
+   "tx": "0x0cc3eb0c9f217ba165a570b31aa035a46a0b5a0c7f9e4a4c12f32867805d5181"
+  },
+  {
+   "at": 1797525371800,
+   "who": "0x58d06C181CE08529170A3632c3A8eF84B6D46Db2",
+   "label": "investitore investitore in strategie 0x58d0…6Db2",
+   "what": "deposito",
+   "product": "15-Day Term #1",
+   "amount": 2294933.333333,
+   "tx": "0x051f4f31e5f2b69c69df900a51dc99e61eeba680246c7f013b5e796def8bd0cb"
+  },
+  {
+   "at": 1797525385400,
+   "who": "0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF",
+   "label": "investitore risparmiatore 0x11F8…1FAF",
+   "what": "deposito",
+   "product": "15-Day Term #1",
+   "amount": 2294933.333333,
+   "tx": "0x08ba0067e0fe205278f60f7f3ea6f5d9aa06cbce68e86cd2332ff4968163fd1c"
+  },
+  {
+   "at": 1797525388400,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "deposito",
+   "product": "15-Day Term #1",
+   "amount": 2294933.333333,
+   "tx": "0x83612d5ba217af1287ec7f5ab4d3d824d6cd1a69ef9d373fbe138fbc420239d8"
+  },
+  {
+   "at": 1797525419800,
+   "who": "0x489f1752B224557287B6A8E62Fb41F0040C16837",
+   "label": "investitore trader 0x489f…6837",
+   "what": "prelievo",
+   "product": "Aviation book 16",
+   "amount": 533256.468427,
+   "tx": "0x4b453c74f73db3bc755cdfd2f0d8bdc3300b86c90b80224e0c2987fb6049c045"
+  },
+  {
+   "at": 1797525429600,
+   "who": "0x895D30adB3197722bE98EEF42cf73553C6eCBd89",
+   "label": "investitore compratore junior 0x895D…Bd89",
+   "what": "prelievo",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 966688.350121,
+   "tx": "0x760687576dc454a8bf8b4bd3d89534981dced582766a41cae7643cc9b6ab939f"
+  },
+  {
+   "at": 1797525434600,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "richiesta di uscita (quote)",
+   "product": "5-Day Term #1",
+   "amount": 0,
+   "tx": "0x862dfba728a6a8fe218dea4d96dfd3553815ead120f5d0ae32b1ebe7e7100b20"
+  },
+  {
+   "at": 1797525446000,
+   "who": "0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F",
+   "label": "investitore balena 0x22E5…831F",
+   "what": "richiesta di uscita (quote)",
+   "product": "Aviation book 16",
+   "amount": 0,
+   "tx": "0x86eb71a80fbff913618e74802eeda6ea6b00b38114f2d470124ea64a94d6bbf6"
+  },
+  {
+   "at": 1797525449000,
+   "who": "0x38f1D52F97cc05aF034320eA2448b090b3680d10",
+   "label": "investitore trader 0x38f1…0d10",
+   "what": "deposito",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 148283,
+   "tx": "0xf516605544f417ce4fa36737b2203bb10d9f7fd9fc53f033b8e520f00fc007ad"
+  },
+  {
+   "at": 1797525450400,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "esterno 0x1B42…d6c9",
+   "what": "richiesta di uscita (quote)",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 0,
+   "tx": "0x60b3dfa5d0ac4bb29d22deb0b32e4f4838d3b4ecfac8b6931c9dd97ea1ef555f"
+  },
+  {
+   "at": 1797525460600,
+   "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
+   "label": "investitore cacciatore di rendimento 0xDA85…8a91",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine book 12",
+   "amount": 0,
+   "tx": "0xaf7455c2633cebafd7abfe378d2e695c7ccd4e8eff1f163a05aef761c93acbdf"
+  },
+  {
+   "at": 1797525465800,
+   "who": "0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333",
+   "label": "investitore balena 0x0483…7333",
+   "what": "richiesta di uscita (quote)",
+   "product": "junior di 0x3748…8Af4",
+   "amount": 0,
+   "tx": "0x284de408ce14a68c7b4974aa40091ecc3e699a7f8d4f8a9f7f1e8e8737a9a0d3"
+  },
+  {
+   "at": 1797525489000,
+   "who": "0x3Bc462E5fBD4CC84fba7FD4C96D0D50d6dBD384F",
+   "label": "0x3Bc4…384F 0x3Bc4…384F",
+   "what": "acquisto interno",
+   "product": "Balanced Core",
+   "amount": 148283,
+   "tx": "0x06109dd6dc63aba113d4a61f662a808a26c0cb4fd1cedde00bf9896933bbf388"
+  },
+  {
+   "at": 1797525490400,
+   "who": "0x374894b671a5e7E57C76903201BB4367d4378Af4",
+   "label": "esterno 0x3748…8Af4",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 0,
+   "tx": "0x4b1d9e10b52d42c620e9055c6d9ed90797436ce039cc5318b8b028813d52a206"
+  },
+  {
+   "at": 1797525499800,
+   "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
+   "label": "investitore trader 0x98E1…801E",
+   "what": "richiesta di uscita (quote)",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 0,
+   "tx": "0xdc1298dbd35cea1e94aea15039ef0727cd280ee49c8100416c61c81b505d3fbf"
+  },
+  {
+   "at": 1797525529600,
+   "who": "0xDB79171c522fF8db232EA205c1cD24c8413fB03B",
+   "label": "investitore investitore in strategie 0xDB79…B03B",
+   "what": "prelievo",
+   "product": "10-Day Term #1",
+   "amount": 1710214.003243,
+   "tx": "0xb6e10501977a638f35187bc689f20626bb4a4ffc5aa18670c75dd95dbd845a0f"
+  },
+  {
+   "at": 1797525535200,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "richiesta di uscita (quote)",
+   "product": "15-Day Term #1",
+   "amount": 0,
+   "tx": "0x423d5e472523fc6626a7dee63751d76cbb0d92f7dac302590dae227b7d8c46f4"
+  },
+  {
+   "at": 1797525540200,
+   "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
+   "label": "investitore balena 0x4Bc8…E9bD",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche B",
+   "amount": 0,
+   "tx": "0x5a133dffb0b7279814e8e65cc02b719657e382361472189915f05375c2e4e558"
+  },
+  {
+   "at": 1797525571600,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "prelievo",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "amount": 682559.739049,
+   "tx": "0xa42fb36ce062f92b9aa93e0211f5126481c899e23f7b5469f1972dfb2529545d"
+  },
+  {
+   "at": 1797525575000,
+   "who": "0x107F8083dFaA3228233C30B19e00cfbFdbdCF588",
+   "label": "investitore emotivo 0x107F…F588",
+   "what": "prelievo",
+   "product": "3-Day Term #1",
+   "amount": 278596.252526,
+   "tx": "0x2948c6028a9ee3e2a4503a95dc4d89afae0f382a00b0b9d18c20cf4d26c563a3"
+  },
+  {
+   "at": 1797525579600,
+   "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
+   "label": "investitore compratore senior 0x546E…1885",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x2f55ca75b3941ca7b078b95c971251ef21a2d07cf3f0129994a64141fbdfb668"
+  },
+  {
+   "at": 1797525610400,
+   "who": "0x3Bc462E5fBD4CC84fba7FD4C96D0D50d6dBD384F",
+   "label": "esterno 0x3Bc4…384F",
+   "what": "richiesta di uscita (quote)",
+   "product": "Balanced Core",
+   "amount": 0,
+   "tx": "0x283df06bd6853e46be3e52558bdff75c59c7bca85133df387253a5d9b0f06e45"
+  },
+  {
+   "at": 1797525642800,
+   "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
+   "label": "investitore compratore senior 0xAF6B…4aC1",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x6dfe21880fdb85a8e3eb1f5110a97ca8c74d017c5d8160780aa6dfa7ac337ee2"
+  },
+  {
+   "at": 1797525684600,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "richiesta di uscita (quote)",
+   "product": "15-Day Term #1",
+   "amount": 0,
+   "tx": "0x4828cd8ce3d4b916a770adc129627a0f3409d4597bcd3a2387f56f02270641cc"
+  },
+  {
+   "at": 1797525715800,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "richiesta di uscita (quote)",
+   "product": "5-Day Term #1",
+   "amount": 0,
+   "tx": "0x058a863bb5ef2df92cf8e7f91981868c8665a1997a0e3aac48149ffcd867af69"
+  },
+  {
+   "at": 1797525719000,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "richiesta di uscita (quote)",
+   "product": "15-Day Term #1",
+   "amount": 0,
+   "tx": "0x8d94613d0b47b5a76722475e3cf0082c79f8ada89e9b2ece1f35462fb7a289ae"
+  },
+  {
+   "at": 1797525720400,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "esterno 0x1B42…d6c9",
+   "what": "richiesta di uscita (quote)",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 0,
+   "tx": "0x1d026e18b2dd9253c4c0bb67405e3d278b0bf545f3c84f4d51eb0695398ecec1"
+  },
+  {
+   "at": 1797529179800,
+   "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
+   "label": "lp-holder-1 0x6191…d48f",
+   "what": "deposito",
+   "product": "Surety 2016, quota share 25%",
+   "amount": 4336323.5,
+   "tx": "0x93e3dd6ac28c7c3ec867f0ffbe4065e84f2c759f59d0480ab8460062266a84af"
+  },
+  {
+   "at": 1797529184600,
+   "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
+   "label": "lp-holder-2 0xb8e5…8D5D",
+   "what": "deposito",
+   "product": "Surety 2016, quota share 25%",
+   "amount": 4336323.5,
+   "tx": "0x60d0b74c4f0712a2e55b8daa978a0643106cbd70dc7cf981526cd3482fe74f1b"
+  },
+  {
+   "at": 1797529210200,
+   "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
+   "label": "lp-holder-1 0x6191…d48f",
+   "what": "deposito",
+   "product": "Surety 2017, quota share 25%",
+   "amount": 2481429.5,
+   "tx": "0xe8e9b14cd085c531abc793f46a834136f1286bf0df7647d9eb9933f1e384c095"
+  },
+  {
+   "at": 1797529214800,
+   "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
+   "label": "lp-holder-2 0xb8e5…8D5D",
+   "what": "deposito",
+   "product": "Surety 2017, quota share 25%",
+   "amount": 2481429.5,
+   "tx": "0x5519bd00ead01f57b11ec4faa31ade7572b17aec0648f3f4eefb429a3dce6ab3"
+  },
+  {
+   "at": 1797529805400,
+   "who": "0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3",
+   "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
+   "what": "richiesta di uscita (quote)",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x62407c1c0ac09bf41a18ebb90e8245a644f3c985692f5ba9d3a9037d4f55a64d"
+  },
+  {
+   "at": 1797529810600,
+   "who": "0xEF054C946ef540bb29E11707337325eDb702992F",
+   "label": "attaccante 0xEF05…992F",
+   "what": "deposito",
+   "product": "NextBlock High Yield",
+   "amount": 300000,
+   "tx": "0xc172fc8ed1dc9daf89235ec87594699120cac29cd7d52e33aaa94714b12d3aab"
+  },
+  {
+   "at": 1797529812800,
+   "who": "0xEF054C946ef540bb29E11707337325eDb702992F",
+   "label": "attaccante 0xEF05…992F",
+   "what": "prelievo",
+   "product": "NextBlock High Yield",
+   "amount": 300000.016734,
+   "tx": "0x3243c681e1425207c7dd79f87e2cbc693ec474a9408fbac3d21d6bad41ba4cff"
+  },
+  {
+   "at": 1797529817400,
+   "who": "0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF",
+   "label": "investitore risparmiatore 0x11F8…1FAF",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x9794f99809398e94d67e56003364db548794f2a1dc1e35130d72cc49c930b39d"
+  },
+  {
+   "at": 1797529820400,
+   "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
+   "label": "investitore emotivo 0xAd20…8A58",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0xb4cef32f88d6853bde17bd1c1299d632af9a6b6a81be7ce5f5227710c7babedf"
+  },
+  {
+   "at": 1797529832000,
+   "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
+   "label": "investitore balena 0x4Bc8…E9bD",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche B",
+   "amount": 0,
+   "tx": "0xc3909f2569abf13dfa5edf78e0a822d901e60512fb576ac4f553967e1d5d06f8"
+  },
+  {
+   "at": 1797529848200,
+   "who": "0x279b23e563D6Eece2313525710FEbC56e34bE5Aa",
+   "label": "investitore compratore senior 0x279b…E5Aa",
+   "what": "richiesta di uscita (quote)",
+   "product": "3-Day Term #1",
+   "amount": 0,
+   "tx": "0xf5e1835c84f6c9bae81b9fcbe100793f504996b5174d33cf8e9ee45aa2595675"
+  },
+  {
+   "at": 1797529851200,
+   "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
+   "label": "investitore emotivo 0x1e9A…1e31",
+   "what": "richiesta di uscita (quote)",
+   "product": "Aviation book 13",
+   "amount": 0,
+   "tx": "0x02021243d58e7dce836bd85f75b8222b4487ef018dec4176df9990e9cbff3619"
+  },
+  {
+   "at": 1797529854400,
+   "who": "0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585",
+   "label": "investitore investitore in strategie 0x1a0A…a585",
+   "what": "richiesta di uscita (quote)",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x671bd0762f952bbcad76f03fbb7cc809d92fbc4439be06f0653d7e582eaa44f9"
+  },
+  {
+   "at": 1797529856800,
+   "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
+   "label": "investitore balena 0x4Bc8…E9bD",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche B",
+   "amount": 0,
+   "tx": "0xe097b56668ff7411f809d3d604c7b3060a48d817028116e7013e5034b74ac01f"
+  },
+  {
+   "at": 1797529864400,
+   "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
+   "label": "investitore compratore senior 0x546E…1885",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x509320790ae7bb56005cefa6ceae69ba3605adad7c426ed4016a72b35acb65d6"
+  },
+  {
+   "at": 1797529867200,
+   "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
+   "label": "investitore compratore senior 0xAF6B…4aC1",
+   "what": "prelievo",
+   "product": "10-Day Term #1",
+   "amount": 84023.966867,
+   "tx": "0x3647da6e19890f57346dae9bf90801fa6d790848098aa0cc9c7ca06c78d5230c"
+  },
+  {
+   "at": 1797529877000,
+   "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
+   "label": "investitore balena 0x4Bc8…E9bD",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche B",
+   "amount": 0,
+   "tx": "0x59adc20f5e3234863e08d2c72275cb6ffad4abb1e110220ae90a08f37ec23a06"
+  },
+  {
+   "at": 1797529878600,
+   "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
+   "label": "investitore emotivo 0x1e9A…1e31",
+   "what": "deposito",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 922796,
+   "tx": "0xd941ab311498efb9bc075032ccb707845cbc56c064ffd4cba1048e257cb79517"
+  },
+  {
+   "at": 1797529881200,
+   "who": "0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3",
+   "label": "investitore trader 0xfEAa…f2E3",
+   "what": "richiesta di uscita (quote)",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 0,
+   "tx": "0x2102ea12ff9f75df2081158aee95ccbc84e5e32c28bb92fcb012e2819fa97034"
+  },
+  {
+   "at": 1797529883800,
+   "who": "0x279b23e563D6Eece2313525710FEbC56e34bE5Aa",
+   "label": "investitore compratore senior 0x279b…E5Aa",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3748…8Af4",
+   "amount": 0,
+   "tx": "0xbfc4c61dfc503a449ce054d0da46b0963cfd2627ed12df2755cf8a11010fa3e9"
+  },
+  {
+   "at": 1797529901600,
+   "who": "0x9126F14777dfAC3eBe8CC6AefEB7f1dB797f1B3b",
+   "label": "0x9126…1B3b 0x9126…1B3b",
+   "what": "vendita interna",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 10680.01479,
+   "tx": "0xa0dc86ca5c11858115ce423795f60a2bcfbe1ebef3357a91eb2bb85e47eaa65a"
+  },
+  {
+   "at": 1797529902600,
+   "who": "0xa560F8c2CBca61BA56803d7Cf6059Af6B119BFb9",
+   "label": "0xa560…BFb9 0xa560…BFb9",
+   "what": "vendita interna",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 10680.405716,
+   "tx": "0xe17125ad8702223e26eb5db5b338816f87248895ecdedf83f0c56084a091db2b"
+  },
+  {
+   "at": 1797529909000,
+   "who": "0x12F945b225f0a1c51e1e350d98ED8e38eB80A246",
+   "label": "0x12F9…A246 0x12F9…A246",
+   "what": "vendita interna",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 3398175.71939,
+   "tx": "0xdc5b880cd9eba165cac6dedc1be7a50bb40ac9b4dbe19a7225640336098fc227"
+  },
+  {
+   "at": 1797529915600,
+   "who": "0xCEcaa4026511161aD11C77F349185492AACa646f",
+   "label": "0xCEca…646f 0xCEca…646f",
+   "what": "vendita interna",
+   "product": "Marine book 12",
+   "amount": 948443.534863,
+   "tx": "0xa8dcea5a60a17dee8b951ebc01649ac9073abffcd51d7abafaefa268cf79f6f6"
+  },
+  {
+   "at": 1797529916400,
+   "who": "0xaeFcbB7892bcD65479E65c17eFd0F223eb4bb391",
+   "label": "0xaeFc…b391 0xaeFc…b391",
+   "what": "vendita interna",
+   "product": "Aviation book 13",
+   "amount": 376624.049681,
+   "tx": "0x88b8679eeb1a1fa7b1accd8331a3d45f74c065bb0f6a28cbe190ffdc8639dca0"
+  },
+  {
+   "at": 1797529917600,
+   "who": "0x23d96E83623F4B315974cCF18f6A9E198a7D59ec",
+   "label": "0x23d9…59ec 0x23d9…59ec",
+   "what": "vendita interna",
+   "product": "Aviation book 16",
+   "amount": 3394185.277845,
+   "tx": "0x06682337988baa89f37809ed57400e62c57efdcf35b4d1b50e6841dc4a23df37"
+  },
+  {
+   "at": 1797529919000,
+   "who": "0xeAbDecce52153818c280a570b97B359A52E36115",
+   "label": "0xeAbD…6115 0xeAbD…6115",
+   "what": "vendita interna",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 922795.999999,
+   "tx": "0xc77b25f3631bf257a1c8c455423a19eea4e64c3afdd7925a317fd6d48af1ed55"
+  },
+  {
+   "at": 1797529927800,
+   "who": "0x374894b671a5e7E57C76903201BB4367d4378Af4",
+   "label": "esterno 0x3748…8Af4",
+   "what": "uscita incassata",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 3398175.71939,
+   "tx": "0xfe2cad268ec9b848ea93c200c81dd6d9294dcfb6d376f1ef7e773e8540064684"
+  },
+  {
+   "at": 1797529931800,
+   "who": "0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3",
+   "label": "investitore trader 0xfEAa…f2E3",
+   "what": "richiesta di uscita (quote)",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 0,
+   "tx": "0x5e78d5f3f91fdd3276cdc1ead30517759fb017e234220b0df6326cc37c86a95c"
+  },
+  {
+   "at": 1797529934600,
+   "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
+   "label": "investitore compratore senior 0x546E…1885",
+   "what": "uscita incassata",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 419353.659448,
+   "tx": "0xa279879cb9eba364f897003c8af549247658158b115a9fe7972d554fafc4234e"
+  },
+  {
+   "at": 1797529935600,
+   "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
+   "label": "investitore compratore senior 0x546E…1885",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x8308c61dda7ce815e28aecbf2958c3dcc4867ece486278d238040310c772ef40"
+  },
+  {
+   "at": 1797529943200,
+   "who": "0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585",
+   "label": "investitore investitore in strategie 0x1a0A…a585",
+   "what": "uscita incassata",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0xb2327b188f54d67e9e7cc2dd64d1962ff65ade08d9af83b1f3b9e7769d40c501"
+  },
+  {
+   "at": 1797529943800,
+   "who": "0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585",
+   "label": "investitore investitore in strategie 0x1a0A…a585",
+   "what": "richiesta di uscita (quote)",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x759fa99214737355370d5b485137e3ccc5dda43986eb3d9cee68e250725614ae"
+  },
+  {
+   "at": 1797529973600,
+   "who": "0x374894b671a5e7E57C76903201BB4367d4378Af4",
+   "label": "esterno 0x3748…8Af4",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 0,
+   "tx": "0xec1d651eccac1a13ebb173bf49737e1140498c11a30b6dbb81a0c24db12917aa"
+  },
+  {
+   "at": 1797529979000,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "richiesta di uscita (quote)",
+   "product": "15-Day Term #1",
+   "amount": 0,
+   "tx": "0x016a4b1e04b6d7238a6b96751f879e245144ea2beaca1eb7b127c8e14b48e635"
+  },
+  {
+   "at": 1797529987200,
+   "who": "0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333",
+   "label": "investitore balena 0x0483…7333",
+   "what": "prelievo",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 2403839.99562,
+   "tx": "0xafce535863b9e1b8a3249e0ad0d1a86b072a681893ec2ac5ad475a2500bf51f5"
+  },
+  {
+   "at": 1797530032200,
+   "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
+   "label": "investitore compratore senior 0xAF6B…4aC1",
+   "what": "uscita incassata",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 104595.675757,
+   "tx": "0x66e76a2082cda35bfc9261f091b6cf17b41467c5c4c0075f8701d6ec8ab186cf"
+  },
+  {
+   "at": 1797530036800,
+   "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
+   "label": "investitore cacciatore di rendimento 0xDA85…8a91",
+   "what": "uscita incassata",
+   "product": "Marine book 12",
+   "amount": 948443.534863,
+   "tx": "0xc9777450b6b750ba4593e121ea062b14f20a1f46abd9d0d6ffe6798dc9d567e0"
+  },
+  {
+   "at": 1797530037400,
+   "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
+   "label": "investitore cacciatore di rendimento 0xDA85…8a91",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine book 12",
+   "amount": 0,
+   "tx": "0x928500421a0ac94e94ee02498f71c00ea5a76e6e21560f651875e1d8ab88ec7b"
+  },
+  {
+   "at": 1797531066000,
+   "who": "0x810fa6726eeB6014c2F77Bb4802A5734C28b0F3e",
+   "label": "esterno 0x810f…0F3e",
+   "what": "deposito",
+   "product": "Balanced Core",
+   "amount": 200000,
+   "tx": "0xbf4a16a8449a4bf9a8211c95ddd767a1a68cee914fe31544868715c5a1e85fc9"
+  },
+  {
+   "at": 1797531157600,
+   "who": "0x810fa6726eeB6014c2F77Bb4802A5734C28b0F3e",
+   "label": "esterno 0x810f…0F3e",
+   "what": "deposito",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 100000,
+   "tx": "0xda92dbb2953f1a7b3972be13e8c6a9bc1259435f09f97d0817a22d22b9ba7928"
+  },
+  {
+   "at": 1797532050400,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "esterno 0x1B42…d6c9",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche B",
+   "amount": 0,
+   "tx": "0x0a1cc8a6d7dcedf21d20804e6ef15a291d319cdc704fd863d2a539578809ede4"
+  },
+  {
+   "at": 1797532105200,
+   "who": "0x961FDbF0DD933A28640e715A762B367E69cE516C",
+   "label": "investitore compratore junior 0x961F…516C",
+   "what": "deposito",
+   "product": "Surety 2017, quota share 25%",
+   "amount": 900607,
+   "tx": "0x3bfc7a7c3559d44432465de1525fb2986fa8d11eb88119d6884a02a9d0797159"
+  },
+  {
+   "at": 1797532109200,
+   "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
+   "label": "investitore emotivo 0x1e9A…1e31",
+   "what": "uscita incassata",
+   "product": "Aviation book 13",
+   "amount": 376624.049681,
+   "tx": "0xb72bc0be0a5c79d23289b424c1e9a2b6e6e0a6eb537885c9dda053ab797f1863"
+  },
+  {
+   "at": 1797532110200,
+   "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
+   "label": "investitore emotivo 0x1e9A…1e31",
+   "what": "richiesta di uscita (quote)",
+   "product": "Aviation book 13",
+   "amount": 0,
+   "tx": "0x9ef005babec458dd574f2426c938e03263b6ecf66a4a8c529cb07f2901820dae"
+  },
+  {
+   "at": 1797532120600,
+   "who": "0x683786c40fE0473f1768324c86D4FE766cA14afc",
+   "label": "investitore risparmiatore 0x6837…4afc",
+   "what": "deposito",
+   "product": "15-Day Term #1",
+   "amount": 308088,
+   "tx": "0x6e8a73d34237a87ffe803f6777f7a18a1195aad83257692fb1121f35332672c0"
+  },
+  {
+   "at": 1797532133800,
+   "who": "0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0",
+   "label": "investitore risparmiatore 0x34af…13E0",
+   "what": "deposito",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 991038,
+   "tx": "0x1741dc2fd15c22e6e0175dc7a07b40950aa0cde26a0f629d1733c75590e98895"
+  },
+  {
+   "at": 1797532155200,
+   "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
+   "label": "investitore risparmiatore 0x9335…E46a",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche C",
+   "amount": 1390361,
+   "tx": "0x4e755507a2f83f93c6a408fda8842377546bed43ab688383d40e381e407250ad"
+  },
+  {
+   "at": 1797532187600,
+   "who": "0xadfdCfdb3d8C59c96616b1E3c877633419A37aec",
+   "label": "investitore emotivo 0xadfd…7aec",
+   "what": "deposito",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 599982,
+   "tx": "0xe867f91971a48f5867de194b85fa32b243cb68504df3726238f4508950ab164d"
+  },
+  {
+   "at": 1797532190200,
+   "who": "0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B",
+   "label": "investitore compratore senior 0x5246…492B",
+   "what": "deposito",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 134545,
+   "tx": "0x7dea1c821b038aa90f1c984aa63a5f994a95867060783ef037c61a14f88af79f"
+  },
+  {
+   "at": 1797532193400,
+   "who": "0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3",
+   "label": "investitore trader 0xfEAa…f2E3",
+   "what": "deposito",
+   "product": "Surety 2017, quota share 25%",
+   "amount": 301034,
+   "tx": "0x83f302b71a4e896fd6490e096b4dd8d6e1f3e677e3e3130ec3fdb561f88c5d9f"
+  },
+  {
+   "at": 1797532269400,
+   "who": "0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3",
+   "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
+   "what": "deposito",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 390497,
+   "tx": "0x3a2d5f2a77b846dbebb41bc028887a31b4fb9ea0d24d4f1474511ca860166899"
+  },
+  {
+   "at": 1797532271600,
+   "who": "0x489f1752B224557287B6A8E62Fb41F0040C16837",
+   "label": "investitore trader 0x489f…6837",
+   "what": "deposito",
+   "product": "Balanced Core",
+   "amount": 259621,
+   "tx": "0xae612b2ee1001d2ca1095179a7ed49d4fdf48206f01b0ca3a07e355868bc97ab"
+  },
+  {
+   "at": 1797532288200,
+   "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
+   "label": "investitore risparmiatore 0x9335…E46a",
+   "what": "richiesta di uscita (quote)",
+   "product": "Italy catastrophe 2023, tranche C",
+   "amount": 0,
+   "tx": "0x49721354cc9a0e0241543f460207c5219d2d2b44f85d1d1a6bb94b4742c12e30"
+  },
+  {
+   "at": 1797532313200,
+   "who": "0x8E3cD8c6306ba9bdAF283398f2D3cCbc82861F02",
+   "label": "0x8E3c…1F02 0x8E3c…1F02",
+   "what": "vendita interna",
+   "product": "Italy catastrophe 2023, tranche C",
+   "amount": 685157.933904,
+   "tx": "0x79acd44b7943870aa6186b637ba68f5b7f299aea0fa225898051a7251fdd452a"
+  },
+  {
+   "at": 1797532382800,
+   "who": "0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333",
+   "label": "investitore balena 0x0483…7333",
+   "what": "uscita incassata",
+   "product": "junior di 0x3748…8Af4",
+   "amount": 0,
+   "tx": "0x43c04a32908272ad083e9c928dbe1118d1424c57beca04ffea293b1cbdbe2064"
+  },
+  {
+   "at": 1797532431000,
+   "who": "0x374894b671a5e7E57C76903201BB4367d4378Af4",
+   "label": "0x3748…8Af4 0x3748…8Af4",
+   "what": "acquisto interno",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 2971040.766854,
+   "tx": "0x673cbf27e16a337579774848e7d1046fc3bf3fd43570cdbc5117190b7912ff8f"
+  },
+  {
+   "at": 1797534403000,
+   "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
+   "label": "investitore emotivo 0xAd20…8A58",
+   "what": "deposito",
+   "product": "Surety 2017, quota share 25%",
+   "amount": 1211244,
+   "tx": "0xcd8e189c772485da56175ff71e9692ff669ef6667c613a09dd96a4c03378b5bd"
+  },
+  {
+   "at": 1797534408400,
+   "who": "0x895D30adB3197722bE98EEF42cf73553C6eCBd89",
+   "label": "investitore compratore junior 0x895D…Bd89",
+   "what": "richiesta di uscita (quote)",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 0,
+   "tx": "0x0ba4e734dbae68e007435a9e4453a478d9e253101324602f6ae143085e77baed"
+  },
+  {
+   "at": 1797534428600,
+   "who": "0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A",
+   "label": "investitore risparmiatore 0xcF02…ab8A",
+   "what": "richiesta di uscita (quote)",
+   "product": "Balanced Core",
+   "amount": 0,
+   "tx": "0xdd445e55db44eaf8fafcbc54f27bbe3a45f3325443160f78a6657bd18e61384b"
+  },
+  {
+   "at": 1797534515600,
+   "who": "0x114903344b2E137a1C865C8d02b160f624d4aa9B",
+   "label": "investitore balena 0x1149…aa9B",
+   "what": "deposito",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 5094731,
+   "tx": "0x1df022ee93b9cd90c866d644d31479482297d0d9ece7030fca961077ecac43d3"
+  },
+  {
+   "at": 1797534683800,
+   "who": "0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D",
+   "label": "investitore balena 0x41c6…1D5D",
+   "what": "deposito",
+   "product": "10-Day Term #1",
+   "amount": 1798126,
+   "tx": "0x72d4ae208965f4a9d309bf462f46ea2c746c9259b56e03a07a4a465fe28bc949"
+  },
+  {
+   "at": 1797534731800,
+   "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
+   "label": "investitore emotivo 0xAd20…8A58",
+   "what": "deposito",
+   "product": "Aviation book 16",
+   "amount": 1359437,
+   "tx": "0xf3aa9d55d0f0a961d356928c8f9d2006145762d7913696f9ec2d764a88821c16"
+  },
+  {
+   "at": 1797534735000,
+   "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
+   "label": "investitore trader 0x6f4d…862A",
+   "what": "deposito",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 246529,
+   "tx": "0x6f4192b46111b89df44575206db17845ed28d42d5a2d0caa5f5c8d1395d7505d"
+  },
+  {
+   "at": 1797534758800,
+   "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
+   "label": "investitore risparmiatore 0x9335…E46a",
+   "what": "deposito",
+   "product": "Surety 2017, quota share 25%",
+   "amount": 355553,
+   "tx": "0x881ec8a34b0c1b0b9d23c33275dd8c182ee3e25f3e13df1d47ecd70110a22ff6"
+  },
+  {
+   "at": 1797534810600,
+   "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
+   "label": "investitore balena 0x4Bc8…E9bD",
+   "what": "deposito",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 1094824,
+   "tx": "0xaa4eae71cf297315b2ee51fb2c7b15eff3e8cc668377111e09953047b06c4e93"
+  },
+  {
+   "at": 1797536939600,
+   "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
+   "label": "investitore cacciatore di rendimento 0xDA85…8a91",
+   "what": "prelievo",
+   "product": "Marine book 12",
+   "amount": 51784.614699,
+   "tx": "0xc548b791f6b38454e9400a8c8ac6bbea6388985c02e9c878ad1f94d66d561255"
+  },
+  {
+   "at": 1797536948200,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "esterno 0x1B42…d6c9",
+   "what": "uscita incassata",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 10680.01479,
+   "tx": "0x8405f0824ac6e60e81deb9476c9d81c3fc4b7abc234e8fa26fb88697709578b5"
+  },
+  {
+   "at": 1797537200600,
+   "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
+   "label": "investitore cacciatore di rendimento 0xDA85…8a91",
+   "what": "deposito",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 1364658,
+   "tx": "0x90151ec4beaaa69c8d5f4b21ee21262954558eb64bd288b7dbc8f0ee5284c37b"
+  },
+  {
+   "at": 1797537209000,
+   "who": "0x489f1752B224557287B6A8E62Fb41F0040C16837",
+   "label": "investitore trader 0x489f…6837",
+   "what": "richiesta di uscita (quote)",
+   "product": "Aviation book 13",
+   "amount": 0,
+   "tx": "0xa1ed071d96c6c4c2e3e032cbc8d3b1754cba1506c2077c7352b60e07327b1da3"
+  },
+  {
+   "at": 1797537226200,
+   "who": "0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585",
+   "label": "investitore investitore in strategie 0x1a0A…a585",
+   "what": "richiesta di uscita (quote)",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0xb1d4f857778e3c68071fc524459e1c040b612969256fced094b1b23b90642d90"
+  },
+  {
+   "at": 1797537263200,
+   "who": "0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF",
+   "label": "investitore risparmiatore 0x11F8…1FAF",
+   "what": "uscita incassata",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 13951.146209,
+   "tx": "0x6642729b28bb346dfc55b14f25ed10598a22546320667f6a42ae815993adb808"
+  },
+  {
+   "at": 1797537269400,
+   "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
+   "label": "investitore emotivo 0xAd20…8A58",
+   "what": "richiesta di uscita (quote)",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 0,
+   "tx": "0x2ca4068e92c6c05645582f07a4861c69b2dcf3bf973615fab50b07fb8688c03b"
+  },
+  {
+   "at": 1797539292000,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "esterno 0x1B42…d6c9",
+   "what": "richiesta di uscita (quote)",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "amount": 0,
+   "tx": "0xeaa3e6ba0c3aeacd2431b0e91a0f40b85ec44581a4bfe0e4749fc06f5337b689"
+  },
+  {
+   "at": 1797539379200,
+   "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
+   "label": "investitore trader 0x6f4d…862A",
+   "what": "deposito",
+   "product": "Balanced Core",
+   "amount": 56655,
+   "tx": "0x64bfb066bc470d785d520aa13d7312da17536fb583ecd3c65df2cd37a4e048ca"
+  },
+  {
+   "at": 1797539440600,
+   "who": "0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E",
+   "label": "investitore compratore junior 0x0c28…0d0E",
+   "what": "deposito",
+   "product": "Casualty book 17",
+   "amount": 99561,
+   "tx": "0xd910756023c7bf5e06d633cbbc5b9e3a5a205946e16bddcf3beeaa6057467d9a"
+  },
+  {
+   "at": 1797539443800,
+   "who": "0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A",
+   "label": "investitore risparmiatore 0xcF02…ab8A",
+   "what": "deposito",
+   "product": "Casualty book 14",
+   "amount": 1334672,
+   "tx": "0xfb76ace12f8259eea43639a956721bda72f1abe3d4fd06253b244844ddf26254"
+  },
+  {
+   "at": 1797539449000,
+   "who": "0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3",
+   "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
+   "what": "richiesta di uscita (quote)",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "amount": 0,
+   "tx": "0x27258428b87e605d5cec4f7b8bbaff5499a20d5d980e4b0065dba4ee7370d536"
+  },
+  {
+   "at": 1797539558200,
+   "who": "0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333",
+   "label": "investitore balena 0x0483…7333",
+   "what": "richiesta di uscita (quote)",
+   "product": "junior di 0x3748…8Af4",
+   "amount": 0,
+   "tx": "0x757685f79c429e560e7f44c99f20b57492784e511105674a55a1afa3cc5766a6"
+  },
+  {
+   "at": 1797539581600,
+   "who": "0xDB79171c522fF8db232EA205c1cD24c8413fB03B",
+   "label": "investitore investitore in strategie 0xDB79…B03B",
+   "what": "prelievo",
+   "product": "10-Day Term #1",
+   "amount": 67289.441954,
+   "tx": "0x8cab3241e21d890ccba14f06effa52a779c5d7ba646dacac82d3b8a9e7adff81"
+  },
+  {
+   "at": 1797539616800,
+   "who": "0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F",
+   "label": "investitore balena 0x22E5…831F",
+   "what": "deposito",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 1818124,
+   "tx": "0xa87e7571df2624f7c3c121198ad0aacaac1b5a521994e854b6cc0b857cb1ab20"
+  },
+  {
+   "at": 1797541633600,
+   "who": "0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460",
+   "label": "investitore cacciatore di rendimento 0x42b8…1460",
+   "what": "richiesta di uscita (quote)",
+   "product": "3-Day Term #1",
+   "amount": 0,
+   "tx": "0xb9dd2d671ad4486ac0c64ef9f91e86e56035773e1c441702e97cb561ef390b3b"
+  },
+  {
+   "at": 1797541639200,
+   "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
+   "label": "investitore balena 0x4Bc8…E9bD",
+   "what": "richiesta di uscita (quote)",
+   "product": "Marine, Baltimore bridge 2024, tranche B",
+   "amount": 0,
+   "tx": "0xd6892eca465fc9311d9434b746c7f44d8e6b31f1a6765fedeb811d26de24f96c"
+  },
+  {
+   "at": 1797541665200,
+   "who": "0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0",
+   "label": "investitore risparmiatore 0x34af…13E0",
+   "what": "richiesta di uscita (quote)",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x4896b8d04eb71eca6e662400cb49a5c2a9bedb32d2c84f99952f5653bad9581c"
+  },
+  {
+   "at": 1797541672400,
+   "who": "0x8c079d38b21B794974bdAe770b9b9Db69712d81B",
+   "label": "investitore cacciatore di rendimento 0x8c07…d81B",
+   "what": "deposito",
+   "product": "junior di 0x3Bc4…384F",
+   "amount": 45508.202123,
+   "tx": "0x86eaaa741cc61eb56ed37e05cc6d07e1d8bf53f629886ba5fe60cc07f7e667b2"
+  },
+  {
+   "at": 1797541727400,
+   "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
+   "label": "investitore compratore senior 0xAF6B…4aC1",
+   "what": "deposito",
+   "product": "Agriculture book 15",
+   "amount": 843325,
+   "tx": "0x55fa0880cdd1f94108ec7c1dd23649c53bfd67342cb5df09f8ab69f689ef1eb1"
+  },
+  {
+   "at": 1797541777400,
+   "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
+   "label": "investitore compratore junior 0x6226…bD13",
+   "what": "deposito",
+   "product": "3-Day Term #1",
+   "amount": 1305776,
+   "tx": "0x437c2c863e57380a8e0d705d7ba1b9ef9cc73419c10bd854bb427b1007c4a3e8"
+  },
+  {
+   "at": 1797541782400,
+   "who": "0x114903344b2E137a1C865C8d02b160f624d4aa9B",
+   "label": "investitore balena 0x1149…aa9B",
+   "what": "deposito",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 872029,
+   "tx": "0x5f799af7cafe81c3b485b10ca9fd9b3e441eacd3d5c7e435ff40b86f6cf89bcc"
+  },
+  {
+   "at": 1797541784600,
+   "who": "0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D",
+   "label": "investitore balena 0x41c6…1D5D",
+   "what": "prelievo",
+   "product": "10-Day Term #1",
+   "amount": 244282.12744,
+   "tx": "0xb82227b428bcf6a6f5682f27ca4402302b92243da99a73ec8dd993aad0976bdb"
+  },
+  {
+   "at": 1797541791400,
+   "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
+   "label": "investitore emotivo 0xAd20…8A58",
+   "what": "deposito",
+   "product": "Marine book 28",
+   "amount": 1228540,
+   "tx": "0x8347a3cea8d206fc19b314833da4ed04c855a74ff2f10348e9b14371cf1f9fb8"
+  },
+  {
+   "at": 1797541794000,
+   "who": "0x489f1752B224557287B6A8E62Fb41F0040C16837",
+   "label": "investitore trader 0x489f…6837",
+   "what": "deposito",
+   "product": "Casualty book 17",
+   "amount": 178420,
+   "tx": "0xd0776e7eef853290a5fe59398eb6670ab0c320f707f35318832ff9145b720771"
+  },
+  {
+   "at": 1797541890200,
+   "who": "0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D",
+   "label": "investitore balena 0x41c6…1D5D",
+   "what": "prelievo",
+   "product": "10-Day Term #1",
+   "amount": 756132.244609,
+   "tx": "0xffb0c8ba21c273cef3430ae9cc3c91d7fd29cb49b4f0fece1a27c9bdefeb0cb5"
+  },
+  {
+   "at": 1797543903400,
+   "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
+   "label": "investitore compratore junior 0x6226…bD13",
+   "what": "prelievo",
+   "product": "3-Day Term #1",
+   "amount": 712642.220259,
+   "tx": "0x80b51f4b5533a53783f6070b33151081b3c5d209d5abd3d56dc22ec329f259f1"
+  },
+  {
+   "at": 1797543906000,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "deposito",
+   "product": "Surety book 29",
+   "amount": 1113321,
+   "tx": "0x561dc099acac74975eae946c53452745bfaef64f1ed745c66bc7c831ae332972"
+  },
+  {
+   "at": 1797543908800,
+   "who": "0xadfdCfdb3d8C59c96616b1E3c877633419A37aec",
+   "label": "investitore emotivo 0xadfd…7aec",
+   "what": "richiesta di uscita (quote)",
+   "product": "senior di 0x3Bc4…384F",
+   "amount": 0,
+   "tx": "0x178a3a621e1f2935ece30c0cf6f4c5d467dde1d4f2b8517b4f0336b19bd6c18d"
+  },
+  {
+   "at": 1797543921400,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "richiesta di uscita (quote)",
+   "product": "15-Day Term #1",
+   "amount": 0,
+   "tx": "0xf5764df5b9c077149ab4e16bb5b8f970c5f904ea08c4f59132d8e175b2fb7538"
+  },
+  {
+   "at": 1797543969400,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "deposito",
+   "product": "Flight cancellations 2018 to 2022, tranche B",
+   "amount": 1117345,
+   "tx": "0x619cc424cdb5a848105f41048e7926f1bde6eb44c23e268604e54406671278e2"
+  },
+  {
+   "at": 1797543979400,
+   "who": "0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A",
+   "label": "investitore risparmiatore 0xcF02…ab8A",
+   "what": "prelievo",
+   "product": "Balanced Core",
+   "amount": 407486.709987,
+   "tx": "0xba572fb3cbd79b2072cd0a5d056dc6554059c4b7c989f6bedfebccd848889d14"
+  },
+  {
+   "at": 1797544027800,
+   "who": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9",
+   "label": "esterno 0x1B42…d6c9",
+   "what": "richiesta di uscita (quote)",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 0,
+   "tx": "0x68c352f1e429f338313c30075fcaa790f1d1fde3cf08815b0ffe1157e91099ef"
+  },
+  {
+   "at": 1797544105800,
+   "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
+   "label": "investitore risparmiatore 0x9335…E46a",
+   "what": "deposito",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 1320429,
+   "tx": "0x803e6dc20ae2b64d443be1520954e1adda3f7474179a84d78fd1fc4f50d1f6f8"
+  },
+  {
+   "at": 1797546139000,
+   "who": "0xadfdCfdb3d8C59c96616b1E3c877633419A37aec",
+   "label": "investitore emotivo 0xadfd…7aec",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche C",
+   "amount": 263713,
+   "tx": "0xb2a3cf40f0f8600b6fa94677ab53cf1e30537c372419cde25b1e607d7074843a"
+  },
+  {
+   "at": 1797546142800,
+   "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
+   "label": "investitore compratore junior 0x6226…bD13",
+   "what": "deposito",
+   "product": "Balanced Core",
+   "amount": 959931,
+   "tx": "0x1014fa89448247b2538bde4b9cc4364630d977828c0a98c9cbec4cd3d3aee2b6"
+  },
+  {
+   "at": 1797546188800,
+   "who": "0x38f1D52F97cc05aF034320eA2448b090b3680d10",
+   "label": "investitore trader 0x38f1…0d10",
+   "what": "deposito",
+   "product": "10-Day Term #1",
+   "amount": 92430,
+   "tx": "0x6772708469514b4f5640732d4363a67fded83ff3113c8e80dfbaef5cb3008a48"
+  },
+  {
+   "at": 1797546191800,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "richiesta di uscita (quote)",
+   "product": "15-Day Term #1",
+   "amount": 0,
+   "tx": "0xd74cfa84785d891d60fb38602500efeb43f990a38376870cfa14261624c90442"
+  },
+  {
+   "at": 1797546318200,
+   "who": "0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333",
+   "label": "investitore balena 0x0483…7333",
+   "what": "deposito",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "amount": 2372040,
+   "tx": "0xbbd9428432ed58320ff464cbe706877bd580b605029e51d046150eae51ec0158"
+  },
+  {
+   "at": 1797546324400,
+   "who": "0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d",
+   "label": "investitore investitore in strategie 0x1754…2D6d",
+   "what": "deposito",
+   "product": "3-Day Term #1",
+   "amount": 861308,
+   "tx": "0xe5cfc2e064ee78f1c0de652208a1180c01e546002965e5e07ae82757616040df"
+  },
+  {
+   "at": 1797546326200,
+   "who": "0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c",
+   "label": "investitore compratore junior 0x334F…C42c",
+   "what": "deposito",
+   "product": "Casualty book 26",
+   "amount": 467361,
+   "tx": "0x92a9961e24544def362d722de79646541045fe5e400245f9d863ab62c318956d"
+  },
+  {
+   "at": 1797546333400,
+   "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
+   "label": "investitore trader 0x6f4d…862A",
+   "what": "deposito",
+   "product": "15-Day Term #1",
+   "amount": 297288,
+   "tx": "0x7e4227ee8e24cf414ba1e36c6e5b281d5a19e99d8d5b55444057986633557020"
+  },
+  {
+   "at": 1797546335400,
+   "who": "0xadfdCfdb3d8C59c96616b1E3c877633419A37aec",
+   "label": "investitore emotivo 0xadfd…7aec",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 1398482,
+   "tx": "0xef322fb596ee60b85cd5cb0f8baa90d112d56a5df1dd5ff8150297ff15ba0600"
+  },
+  {
+   "at": 1797546337600,
+   "who": "0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D",
+   "label": "investitore balena 0x41c6…1D5D",
+   "what": "deposito",
+   "product": "Aviation book 27",
+   "amount": 4285415,
+   "tx": "0xbe19428d182e7c74eefcd47cb9d49d80664b6b52a888c5aab7f5741fca80bc01"
+  },
+  {
+   "at": 1797546441200,
+   "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
+   "label": "investitore trader 0x6f4d…862A",
+   "what": "deposito",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 395900,
+   "tx": "0x5891d6fa25cd08fa1897a482bba407f8b2c7e0a6dac46e4480d1c118c5a0911a"
+  },
+  {
+   "at": 1797546443200,
+   "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
+   "label": "investitore investitore in strategie 0x2086…5FBa",
+   "what": "deposito",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 688483,
+   "tx": "0xe70066849bef62e448864731ded08332d6ec40d2e6cf939c23ecc45225e80725"
+  },
+  {
+   "at": 1797546446600,
+   "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
+   "label": "investitore balena 0x4Bc8…E9bD",
+   "what": "richiesta di uscita (quote)",
+   "product": "Flight cancellations 2018 to 2022, tranche B",
+   "amount": 0,
+   "tx": "0xf79cab395d807f3910f695a9415a9314122e1aad24478ecc0326ea2d2e035395"
+  },
+  {
+   "at": 1797546454000,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "deposito",
+   "product": "Casualty book 26",
+   "amount": 554145,
+   "tx": "0x08627f7a826fc6c99ba9d1bed6cedb725f3f0e9ab8f5044d4f823f0e48262e68"
+  },
+  {
+   "at": 1797546502800,
+   "who": "0x38f1D52F97cc05aF034320eA2448b090b3680d10",
+   "label": "investitore trader 0x38f1…0d10",
+   "what": "prelievo",
+   "product": "10-Day Term #1",
+   "amount": 36524.368053,
+   "tx": "0x55f32f2440d4ce592942a9768347d1566b4ea0e466fc2e742e0b3cf7697794fd"
+  },
+  {
+   "at": 1797546505800,
+   "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
+   "label": "investitore emotivo 0x2bb6…fE32",
+   "what": "prelievo",
+   "product": "Casualty book 26",
+   "amount": 282561.784771,
+   "tx": "0x51756bd92a6ef7d4fd796b1e7896ed557b1196374fa4418abb8dac35f0134a96"
+  }
+ ],
+ "agent": {
+  "runs": 9,
+  "ok": 685,
+  "refused": 290,
+  "byAction": {
+   "new-vault": {
+    "ok": 33,
+    "refused": 0
+   },
+   "new-queue": {
+    "ok": 44,
+    "refused": 0
+   },
+   "mint": {
+    "ok": 92,
+    "refused": 0
+   },
+   "approve": {
+    "ok": 115,
+    "refused": 0
+   },
+   "enter-vault": {
+    "ok": 49,
+    "refused": 0
+   },
+   "new-book": {
+    "ok": 25,
+    "refused": 1
+   },
+   "review": {
+    "ok": 25,
+    "refused": 0
+   },
+   "approve-book": {
+    "ok": 22,
+    "refused": 0
+   },
+   "activate-book": {
+    "ok": 22,
+    "refused": 0
+   },
+   "bind-book": {
+    "ok": 22,
+    "refused": 0
+   },
+   "allocate": {
+    "ok": 15,
+    "refused": 28
+   },
+   "premium": {
+    "ok": 11,
+    "refused": 0
+   },
+   "leave-vault": {
+    "ok": 15,
+    "refused": 0
+   },
+   "queue-vault": {
+    "ok": 30,
+    "refused": 0
+   },
+   "enter-junior": {
+    "ok": 5,
+    "refused": 13
+   },
+   "syndicate-reduce": {
+    "ok": 5,
+    "refused": 5
+   },
+   "syndicate-claim": {
+    "ok": 1,
+    "refused": 9
+   },
+   "queue-junior": {
+    "ok": 7,
+    "refused": 0
+   },
+   "tranche-invest": {
+    "ok": 65,
+    "refused": 0
+   },
+   "tranche-cash": {
+    "ok": 3,
+    "refused": 0
+   },
+   "tranche-claim": {
+    "ok": 1,
+    "refused": 74
+   },
+   "syndicate-buy": {
+    "ok": 0,
+    "refused": 13
+   },
+   "queue-senior": {
+    "ok": 8,
+    "refused": 0
+   },
+   "claim-file": {
+    "ok": 5,
+    "refused": 0
+   },
+   "claim-assess": {
+    "ok": 10,
+    "refused": 0
+   },
+   "settle-epoch": {
+    "ok": 11,
+    "refused": 138
+   },
+   "claim-queue": {
+    "ok": 7,
+    "refused": 0
+   },
+   "enter-strategy-waiting": {
+    "ok": 23,
+    "refused": 1
+   },
+   "reject-book": {
+    "ok": 3,
+    "refused": 0
+   },
+   "kyc": {
+    "ok": 6,
+    "refused": 0
+   },
+   "enter-senior": {
+    "ok": 2,
+    "refused": 8
+   },
+   "claim-dispute": {
+    "ok": 1,
+    "refused": 0
+   },
+   "claim-reject": {
+    "ok": 1,
+    "refused": 0
+   },
+   "premium-instalment": {
+    "ok": 1,
+    "refused": 0
+   }
+  },
+  "attacks": 25,
+  "held": 24,
+  "findings": [
+   {
+    "severity": "P0",
+    "title": "tranche split is not the whole",
+    "detail": "0x3Bc462E5fBD4CC84fba7FD4C96D0D50d6dBD384F: 13397717162436 + 14290922620780 != 27688639864488"
+   },
+   {
+    "severity": "P0",
+    "title": "senior loses while the junior has value",
+    "detail": "0x3Bc462E5fBD4CC84fba7FD4C96D0D50d6dBD384F"
+   },
+   {
+    "severity": "P0",
+    "title": "tranche split is not the whole",
+    "detail": "0x3Bc462E5fBD4CC84fba7FD4C96D0D50d6dBD384F: 13397720195303 + 14439212263785 != 27836932540428"
+   },
+   {
+    "severity": "P0",
+    "title": "senior loses while the junior has value",
+    "detail": "0x3Bc462E5fBD4CC84fba7FD4C96D0D50d6dBD384F"
+   },
+   {
+    "severity": "P0",
+    "title": "senior loses while the junior has value",
+    "detail": "0x374894b671a5e7E57C76903201BB4367d4378Af4"
+   },
+   {
+    "severity": "P1",
+    "title": "donation sandwich on a strategy",
+    "detail": "30,000 donated to 0x07a1F0. "
+   }
+  ],
+  "reasons": {
+   "syndicate-claim: RQ__NotSettled(N)": 9,
+   "syndicate-reduce: Strategy__RequestOpen(Nx…, N)": 5,
+   "tranche-claim: RQ__NotSettled(N)": 74,
+   "syndicate-buy: Strategy__MaxWeight(Nx…, N N)": 7,
+   "settle-epoch: RQ__ExitsHeld()": 138,
+   "allocate: InsuranceVault__AllocationExceedsCapacity(N N)": 17,
+   "syndicate-buy: Strategy__ExitsHeld(Nx…)": 6,
+   "allocate: nothing the limits allow": 11,
+   "enter-junior: reverted on chain Nx…": 3,
+   "enter-senior: ERCNExceededMaxDeposit(Nx…, N N)": 8,
+   "enter-junior: ERCNExceededMaxDeposit(Nx…, N N)": 10,
+   "new-book: HTTP request failed.": 1,
+   "enter-strategy-waiting: HTTP request failed.": 1
+  }
+ }
+}
