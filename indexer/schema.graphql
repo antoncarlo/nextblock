@@ -493,3 +493,67 @@ type StrategyFlow @entity(immutable: true) {
   blockNumber: BigInt!
   txHash: Bytes!
 }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Partner pools (PoolListing) and senior/junior shares (TrancheFactory, with the
+# TrancheVault template for each class).
+# ─────────────────────────────────────────────────────────────────────────────
+
+"A pool of another protocol, from its proposal to its listing or rejection."
+type ListedPool @entity {
+  "listing id"
+  id: ID!
+  pool: Bytes!
+  proposer: Bytes!
+  documentsHash: Bytes!
+  assessor: Bytes
+  assessmentHash: Bytes
+  "the vault NextBlock created over the pool; null until listed"
+  vault: Bytes
+  "PROPOSED | ASSESSED | LISTED | REJECTED"
+  status: String!
+  proposedAt: BigInt!
+  updatedAt: BigInt!
+}
+
+"One vault split in senior and junior shares."
+type TranchePair @entity {
+  "TranchePool address"
+  id: ID!
+  underlying: Bytes!
+  senior: Bytes!
+  junior: Bytes!
+  juniorMinBps: Int!
+  seniorRateBps: Int!
+  cap: BigInt!
+  createdAt: BigInt!
+  createdAtBlock: BigInt!
+  flows: [TrancheFlow!]! @derivedFrom(field: "pair")
+}
+
+"Which pair a class belongs to, and which class it is."
+type TrancheClass @entity(immutable: true) {
+  "class (TrancheVault) address"
+  id: ID!
+  pair: TranchePair!
+  "SENIOR | JUNIOR"
+  side: String!
+}
+
+"Money into or out of one class."
+type TrancheFlow @entity(immutable: true) {
+  "txHash-logIndex"
+  id: ID!
+  pair: TranchePair!
+  tranche: Bytes!
+  "SENIOR | JUNIOR"
+  side: String!
+  "DEPOSIT | WITHDRAW"
+  kind: String!
+  owner: Bytes!
+  assets: BigInt!
+  shares: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: Bytes!
+}

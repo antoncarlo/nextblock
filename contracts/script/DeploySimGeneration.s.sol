@@ -10,7 +10,11 @@ import {ProtocolRoles} from "../src/ProtocolRoles.sol";
 import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 import {RedemptionQueue} from "../src/RedemptionQueue.sol";
 import {ShareTimeLedger} from "../src/ShareTimeLedger.sol";
+import {ExternalPoolDeployer} from "../src/external/ExternalPoolDeployer.sol";
+import {PoolListing} from "../src/external/PoolListing.sol";
 import {StrategyFactory} from "../src/strategy/StrategyFactory.sol";
+import {TrancheDeployer} from "../src/tranche/TrancheDeployer.sol";
+import {TrancheFactory} from "../src/tranche/TrancheFactory.sol";
 
 /// @title DeploySimGeneration
 /// @author Anton Carlo Santoro
@@ -96,8 +100,26 @@ contract DeploySimGeneration is Script {
         compliance.setExitQueue(address(stack.vault()), address(queue));
         stack.shareLedger().syncHolder(address(stack.vault()), address(queue));
 
+        // Strategies read the widest list: our vaults, listed partner pools, and the
+        // senior and junior shares of either.
+        PoolListing listing = new PoolListing(
+            address(roles),
+            address(usdc),
+            address(compliance),
+            address(stack.shareLedger()),
+            address(stack.factory()),
+            address(stack.distributor()),
+            address(new ExternalPoolDeployer())
+        );
+        TrancheFactory tranches = new TrancheFactory(
+            address(roles),
+            address(compliance),
+            address(stack.shareLedger()),
+            address(listing),
+            address(new TrancheDeployer())
+        );
         StrategyFactory factory = new StrategyFactory(
-            address(roles), address(usdc), address(compliance), address(stack.shareLedger()), address(stack.factory())
+            address(roles), address(usdc), address(compliance), address(stack.shareLedger()), address(tranches)
         );
 
         // 8M to the LPs, 1.5M to the cedants, 0.5M to the premium payer.
@@ -114,12 +136,16 @@ contract DeploySimGeneration is Script {
             string memory path = string.concat("deployments/", vm.toString(block.chainid), "-sim.json");
             vm.writeJson(vm.toString(address(queue)), path, ".redemptionQueue");
             vm.writeJson(vm.toString(address(factory)), path, ".strategyFactory");
+            vm.writeJson(vm.toString(address(listing)), path, ".poolListing");
+            vm.writeJson(vm.toString(address(tranches)), path, ".trancheFactory");
             vm.writeJson(vm.toString(address(stack.shareLedger())), path, ".shareTimeLedger");
         }
         console2.log("sim generation  usdc:", address(usdc));
         console2.log("                vault:", address(stack.vault()));
         console2.log("                queue:", address(queue));
         console2.log("      strategyFactory:", address(factory));
+        console2.log("          poolListing:", address(listing));
+        console2.log("       trancheFactory:", address(tranches));
         console2.log("test dollars minted:", TOTAL_MINT / 1e6);
     }
 
