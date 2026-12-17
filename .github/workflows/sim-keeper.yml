@@ -1,7 +1,11 @@
 # The live simulation generation, kept running from here so it does not depend on any one
-# computer being on. Every six hours: the vault NAV is republished (the lending market stops
-# pricing collateral after a day) and every claim is advanced. In the first run of each UTC
-# day the lending desk and the bad actor go again.
+# computer being on. Every hour: the vault NAV is republished (the lending market stops
+# pricing collateral after a day), every claim is advanced, and the swarm acts: the term
+# ladder (3, 5, 10 and 15-day vaults, renewed until 31 December) is kept on cover, premiums
+# are paid, then investors, companies and attackers move in the market regime of the
+# six-hour slot (calm, bull, bear, catastrophe, bank run, recovery, in turn). In the run of
+# 01 UTC the lending desk and the bad actor go again. Each run keeps the swarm's report as
+# an artifact; sim-daily-report.yml reads them at midnight in Rome.
 #
 # The keys are test keys of the simulation (chainAllowlist 84532 and 31337 in the key map):
 # they exist only in the secrets SIM_KEYS_MAP and SIM_KEYS_SECRET and in a temporary folder
@@ -10,7 +14,7 @@ name: sim-keeper
 
 on:
   schedule:
-    - cron: "23 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       daily:
@@ -28,10 +32,32 @@ permissions:
 jobs:
   keeper:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # The swarm opens new vaults with their own exit queue: it deploys the queue from
+      # the build. Without the build it opens new books on the companies' vaults only.
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.8.3
+
+      # Only the exit queue's bytecode is needed; the build is kept between runs.
+      - name: Cache the contract build
+        uses: actions/cache@v4
+        with:
+          path: |
+            contracts/out
+            contracts/cache
+          key: forge-${{ runner.os }}-${{ hashFiles('contracts/src/**', 'contracts/foundry.toml') }}
+
+      - name: Build the contracts
+        working-directory: contracts
+        run: forge build --skip test --skip script
 
       - name: Setup Node 22
         uses: actions/setup-node@v4
@@ -67,10 +93,11 @@ jobs:
       - name: Run the keeper
         env:
           SIM_LOG_DIR: ${{ runner.temp }}/simlogs
+          SIM_REPORT_DIR: ${{ runner.temp }}/simlogs
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             export SIM_DAILY=${{ inputs.daily && '1' || '0' }}
-          elif [ "$(date -u +%H)" -lt 6 ]; then
+          elif [ "$(date -u +%H)" = "01" ]; then
             export SIM_DAILY=1
           else
             export SIM_DAILY=0
@@ -80,6 +107,15 @@ jobs:
       - name: Show the log
         if: always()
         run: cat "$RUNNER_TEMP"/simlogs/keeper-*.log 2>/dev/null | grep -v "ExperimentalWarning\|trace-warnings" || echo "no log"
+
+      - name: Keep the swarm report for the daily report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swarm-${{ github.run_id }}
+          path: ${{ runner.temp }}/simlogs/swarm-*.json
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Remove the keys
         if: always()
