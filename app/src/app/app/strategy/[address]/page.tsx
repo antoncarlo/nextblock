@@ -25,6 +25,7 @@ import { WatchButton } from "@/components/ui/Watch";
 import { useStrategyHistory } from "@/hooks/useStrategyHistory";
 import { TrackRecordPanel } from "@/components/strategy/TrackRecordPanel";
 import { StrategyActivityPanel } from "@/components/strategy/StrategyActivityPanel";
+import { useProtocolAccess } from "@/hooks/useProtocolAccess";
 
 const TABS: readonly PageTab[] = [
   { id: "overview", label: "Overview" },
@@ -32,6 +33,9 @@ const TABS: readonly PageTab[] = [
   { id: "activity", label: "Activity" },
   { id: "position", label: "Your position" },
 ];
+
+// The syndicate runs the strategy and does not invest in it: its pages carry no position tab.
+const SYNDICATE_TABS: readonly PageTab[] = TABS.filter((t) => t.id !== "position");
 
 export default function StrategyPage({ params }: { params: Promise<{ address: string }> }) {
   return (
@@ -46,7 +50,13 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
   const strategy = isAddress(raw) ? (raw as `0x${string}`) : undefined;
   const { address: user } = useAccount();
   const d = useStrategy(strategy, user);
-  const tab = useSelectedTab(TABS);
+  const access = useProtocolAccess();
+  // Read from the chain: the syndicate of this strategy, or a wallet holding the syndicate role
+  // (UNDERWRITING_CURATOR_ROLE). Investors keep the position tab.
+  const syndicateView =
+    !!user && ((!!d.row?.syndicate && d.row.syndicate.toLowerCase() === user.toLowerCase()) || access.isCurator);
+  const tabs = syndicateView ? SYNDICATE_TABS : TABS;
+  const tab = useSelectedTab(tabs);
   const own = d.row;
   const { news } = useStrategyHistory(useMemo(() => (own ? [own] : []), [own]));
 
@@ -90,14 +100,14 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
       )}
       <div style={{ backgroundColor: "#F2F1EE", padding: "16px 32px 0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
         <div className="mx-auto" style={{ maxWidth: 1200 }}>
-          <PageTabs tabs={TABS} />
+          <PageTabs tabs={tabs} />
         </div>
       </div>
       <div className="mx-auto flex flex-col gap-6" style={{ maxWidth: 1200, padding: "32px" }}>
         {tab === "overview" && <Overview d={d} />}
         {tab === "allocation" && <Allocation positions={d.positions} nav={r?.nav ?? null} maxWeight={m?.maxWeightBps ?? null} />}
         {tab === "activity" && <StrategyActivityPanel strategy={strategy} />}
-        {tab === "position" && <YourPosition d={d} strategy={strategy} />}
+        {tab === "position" && !syndicateView && <YourPosition d={d} strategy={strategy} />}
       </div>
     </div>
   );
