@@ -62,7 +62,31 @@ const A = {
   vault: abi('InsuranceVault'), strategy: abi('StrategyVault'), strategies: abi('StrategyFactory'), vaults: abi('VaultFactory'),
   registry: abi('ComplianceRegistry'), portfolios: abi('PortfolioRegistry'), distributor: abi('PremiumDistributor'),
   claims: abi('ClaimManager'), queue: abi('RedemptionQueue'), tranches: abi('TrancheFactory'), pool: abi('TranchePool'),
+  market: abi('LendingMarket'),
 };
+/** Every event of every protocol contract, one ABI to read any log. */
+const ALL_EVENTS: Abi = (() => {
+  const seen = new Set<string>();
+  const out: unknown[] = [];
+  for (const f of readdirSync(new URL('.', ABI_DIR))) {
+    if (!f.endsWith('.json')) continue;
+    for (const e of abi(f.slice(0, -5)) as { type: string; name?: string; inputs?: { type: string }[] }[]) {
+      if (e.type !== 'event') continue;
+      const sig = `${e.name}(${(e.inputs ?? []).map((i) => i.type).join(',')})`;
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      out.push(e);
+    }
+  }
+  return out as Abi;
+})();
+/** The events each kind of contract can emit: the denominator of the coverage. */
+const EVENTS_OF: Record<string, string[]> = {
+  InsuranceVault: [], StrategyVault: [], TrancheVault: [], TranchePool: [], RedemptionQueue: [], LendingMarket: [], PremiumDistributor: [],
+  ClaimManager: [], PortfolioRegistry: [], ComplianceRegistry: [], NavOracle: [], VaultFactory: [], StrategyFactory: [], TrancheFactory: [],
+  PoolListing: [], VaultAllocator: [], AIAssessor: [], ClaimReceipt: [], PastPremiumPool: [],
+};
+for (const k of Object.keys(EVENTS_OF)) EVENTS_OF[k] = (abi(k) as unknown as { type: string; name: string }[]).filter((e) => e.type === 'event').map((e) => e.name);
 // Events over a whole day: the Base endpoint answers 200 blocks at a time, publicnode 10,000.
 const logsRpc = process.env.LOGS_RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com';
 const logClients = [logsRpc, rpc].map((url) => createPublicClient({ chain: baseSepolia, transport: http(url, { retryCount: 4, retryDelay: 800 }) }));
@@ -196,16 +220,20 @@ async function main() {
   const recordBlock = await blockAt(Number(dep.timestamp ?? 0), head);
   const created = await logs([dep.strategyFactory], A.strategies, recordBlock, head.number);
   const born = new Map<string, number>();
-  const stamp = new Map<bigint, number>();
-  const stampAll = async (bns: bigint[]) => {
-    const todo = [...new Set(bns)].filter((b) => !stamp.has(b));
-    for (let i = 0; i < todo.length; i += 50) {
-      const got = await Promise.all(todo.slice(i, i + 50).map((b) => pub.getBlock({ blockNumber: b })));
-      got.forEach((b) => stamp.set(b.number, Number(b.timestamp) * 1000));
-    }
+  // Base makes its blocks at a fixed interval: the time of any block is read off two
+  // known ones, with no request per block (thousands of them broke the public node).
+  const anchors = (await Promise.all([recordBlock, fromBlock, toBlock, head.number].map((n) => pub.getBlock({ blockNumber: n }))))
+    .map((b) => [Number(b.number), Number(b.timestamp) * 1000] as const)
+    .sort((x, y) => x[0] - y[0]);
+  const tsOf = (bn: bigint) => {
+    const n = Number(bn);
+    let i = 0;
+    while (i < anchors.length - 2 && n > anchors[i + 1]![0]) i++;
+    const [n0, t0] = anchors[i]!;
+    const [n1, t1] = anchors[i + 1]!;
+    return n1 === n0 ? t0 : Math.round(t0 + ((n - n0) * (t1 - t0)) / (n1 - n0));
   };
-  const tsOf = (bn: bigint) => stamp.get(bn) ?? 0;
-  await stampAll(created.map((l) => l.blockNumber!));
+  const stampAll = async (_bns: bigint[]) => {};
   for (const l of created) if (l.eventName === 'StrategyCreated') born.set(String(l.args.strategy).toLowerCase(), tsOf(l.blockNumber!));
 
   // Books, the ladder, claims.
@@ -264,6 +292,171 @@ async function main() {
   const premiums = premiumLogs.filter((l) => l.eventName === 'PremiumReceived').map((l) => ({ at: tsOf(l.blockNumber!), book: Number(l.args.portfolioId), from: String(l.args.from), amount: usd(l.args.grossAmount as bigint), tx: l.transactionHash! }));
   const claimEvents = claimLogs.map((l) => ({ at: tsOf(l.blockNumber!), event: l.eventName, id: Number(l.args.claimId ?? -1) }));
 
+  // The lending market: its state now, and the day's moves.
+  const MARKET = dep.lendingMarket && !/^0x0+$/.test(dep.lendingMarket) ? (dep.lendingMarket as Address) : null;
+  let lending: null | {
+    supplied: number; borrowed: number; utilization: number; aprBorrow: number; collateralShares: string; collateralToken: string;
+    lltvBps: number; liqLtvBps: number; positions: { who: string; label: string; debt: number; healthy: boolean }[];
+    day: Record<string, { count: number; amount: number }>;
+  } = null;
+  if (MARKET) {
+    const [ts, tb, tc, ct, slope, base, lltv, liq] = await Promise.all([
+      read<bigint>(MARKET, A.market, 'totalSupplyAssets'), read<bigint>(MARKET, A.market, 'totalBorrowAssets'), read<bigint>(MARKET, A.market, 'totalCollateral'),
+      read<Address>(MARKET, A.market, 'collateralToken'), read<bigint>(MARKET, A.market, 'slopePerSecondWad'), read<bigint>(MARKET, A.market, 'baseRatePerSecondWad'),
+      read<bigint>(MARKET, A.market, 'lltvBps'), read<bigint>(MARKET, A.market, 'liqLtvBps'),
+    ]);
+    const util = ts > 0n ? Number(tb) / Number(ts) : 0;
+    const marketLogs = await logs([MARKET], A.market, fromBlock, toBlock);
+    await stampAll(marketLogs.map((l) => l.blockNumber!));
+    const day: Record<string, { count: number; amount: number }> = {};
+    const borrowers = new Set<string>();
+    for (const l of marketLogs) {
+      const k = l.eventName;
+      const amt = usd((l.args.assets ?? l.args.repaid ?? 0n) as bigint);
+      (day[k] ??= { count: 0, amount: 0 }).count++;
+      day[k]!.amount += amt;
+      if (k === 'Borrow' || k === 'CollateralDeposited') borrowers.add(String(l.args.borrower).toLowerCase());
+    }
+    // Every borrower the day saw, and every wallet the swarm knows.
+    for (const r of runs) for (const i of r.roster?.investors ?? []) borrowers.add(i.address.toLowerCase());
+    const positions = [];
+    for (const b of borrowers) {
+      const debt = await read<bigint>(MARKET, A.market, 'borrowAssetsOf', [b as Address]).catch(() => 0n);
+      if (debt === 0n) continue;
+      const healthy = await read<boolean>(MARKET, A.market, 'isHealthy', [b as Address]).catch(() => true);
+      positions.push({ who: b, label: label(b), debt: usd(debt), healthy });
+    }
+    const perSecond = Number(base + (slope * BigInt(Math.round(util * 1e6))) / 1_000_000n) / 1e18;
+    lending = {
+      supplied: usd(ts), borrowed: usd(tb), utilization: util, aprBorrow: perSecond * 365 * 86_400, collateralShares: tc.toString(), collateralToken: ct,
+      lltvBps: Number(lltv), liqLtvBps: Number(liq), positions, day,
+    };
+  }
+
+  // --- the ledger: coverage, money in and out by actor, waits. Carried from day to day in
+  // the JSON; the first report builds it from the birth of the generation.
+  const prevLedgerFile = `${OUT}/${romeDate(new Date(startMs - 12 * 3_600_000))}.json`;
+  type Ledger = {
+    toBlock: string;
+    coverage: Record<string, number>;
+    investors: Record<string, { in: number; out: number }>;
+    lenders: Record<string, { in: number; out: number }>;
+    cedants: Record<string, { premium: number; claims: number }>;
+    exitsOpen: Record<string, number>;
+    exitWaits: number[];
+    depositsOpen: Record<string, number>;
+    depositWaits: number[];
+  };
+  const prevLedger = existsSync(prevLedgerFile) ? (JSON.parse(readFileSync(prevLedgerFile, 'utf8')) as { ledger?: Ledger }).ledger : undefined;
+  const ledger: Ledger = prevLedger ?? { toBlock: '0', coverage: {}, investors: {}, lenders: {}, cedants: {}, exitsOpen: {}, exitWaits: [], depositsOpen: {}, depositWaits: [] };
+  const kindOf = new Map<string, string>();
+  for (const v of vaults) kindOf.set(v.toLowerCase(), 'InsuranceVault');
+  for (const s of strategies) kindOf.set(s.toLowerCase(), 'StrategyVault');
+  for (const p of pools) { kindOf.set(p.pool.toLowerCase(), 'TranchePool'); kindOf.set(p.senior.toLowerCase(), 'TrancheVault'); kindOf.set(p.junior.toLowerCase(), 'TrancheVault'); }
+  for (const q of queues) kindOf.set(q.q.toLowerCase(), 'RedemptionQueue');
+  const named: [string, string][] = [['premiumDistributor', 'PremiumDistributor'], ['claimManager', 'ClaimManager'], ['portfolioRegistry', 'PortfolioRegistry'],
+    ['complianceRegistry', 'ComplianceRegistry'], ['navOracle', 'NavOracle'], ['vaultFactory', 'VaultFactory'], ['strategyFactory', 'StrategyFactory'],
+    ['trancheFactory', 'TrancheFactory'], ['poolListing', 'PoolListing'], ['vaultAllocator', 'VaultAllocator'], ['aiAssessor', 'AIAssessor'],
+    ['claimReceipt', 'ClaimReceipt'], ['pastPremiumPool', 'PastPremiumPool'], ['lendingMarket', 'LendingMarket']];
+  for (const [key, kind] of named) if (dep[key] && !/^0x0+$/.test(dep[key])) kindOf.set(String(dep[key]).toLowerCase(), kind);
+  const scanFrom = prevLedger ? BigInt(prevLedger.toBlock) + 1n : recordBlock;
+  const allLogs = await logs([...kindOf.keys()] as Address[], ALL_EVENTS, scanFrom, toBlock);
+  await stampAll(allLogs.map((l) => l.blockNumber!));
+  const coverageToday: Record<string, number> = {};
+  const add = (o: Record<string, { in: number; out: number }>, a: string, k: 'in' | 'out', v: number) => { (o[a.toLowerCase()] ??= { in: 0, out: 0 })[k] += v; };
+  for (const l of allLogs) {
+    const kind = kindOf.get(l.address.toLowerCase()) ?? 'Other';
+    const key = `${kind}.${l.eventName}`;
+    ledger.coverage[key] = (ledger.coverage[key] ?? 0) + 1;
+    if (l.blockNumber! >= fromBlock) coverageToday[key] = (coverageToday[key] ?? 0) + 1;
+    const a = l.args as Record<string, unknown>;
+    const t = tsOf(l.blockNumber!);
+    const isHolding = kind === 'InsuranceVault' || kind === 'StrategyVault' || kind === 'TrancheVault';
+    if (isHolding && l.eventName === 'Deposit' && !internal.has(String(a.owner).toLowerCase())) add(ledger.investors, String(a.owner), 'in', usd(a.assets as bigint));
+    if (isHolding && l.eventName === 'Withdraw' && !internal.has(String(a.owner).toLowerCase())) add(ledger.investors, String(a.owner), 'out', usd(a.assets as bigint));
+    if (kind === 'RedemptionQueue' && l.eventName === 'RedemptionClaimed' && !internal.has(String(a.lp).toLowerCase())) add(ledger.investors, String(a.lp), 'out', usd(a.assetsPaid as bigint));
+    if (kind === 'RedemptionQueue' && l.eventName === 'RedemptionRequested') ledger.exitsOpen[`${l.address}|${a.epochId}|${String(a.lp).toLowerCase()}`] = t;
+    if (kind === 'RedemptionQueue' && l.eventName === 'RedemptionClaimed') {
+      const k = `${l.address}|${a.epochId}|${String(a.lp).toLowerCase()}`;
+      if (ledger.exitsOpen[k]) { ledger.exitWaits.push(t - ledger.exitsOpen[k]!); delete ledger.exitsOpen[k]; }
+    }
+    if (kind === 'StrategyVault' && l.eventName === 'DepositRequested') ledger.depositsOpen[`${l.address}|${String(a.receiver).toLowerCase()}`] ??= t;
+    if (kind === 'StrategyVault' && l.eventName === 'DepositRequested') add(ledger.investors, String(a.receiver), 'in', usd(a.assets as bigint));
+    if (kind === 'StrategyVault' && l.eventName === 'DepositCancelled') add(ledger.investors, String(a.receiver), 'out', usd(a.assets as bigint));
+    if (kind === 'StrategyVault' && (l.eventName === 'DepositSettled' || l.eventName === 'DepositCancelled')) {
+      const k = `${l.address}|${String(a.receiver).toLowerCase()}`;
+      if (ledger.depositsOpen[k]) { ledger.depositWaits.push(t - ledger.depositsOpen[k]!); delete ledger.depositsOpen[k]; }
+      // a settled deposit also emits Deposit; it was already counted when requested
+      if (l.eventName === 'DepositSettled') add(ledger.investors, String(a.receiver), 'in', -usd(a.assets as bigint));
+    }
+    // A loan is cash out of the platform to the investor, a repayment cash back in.
+    if (kind === 'LendingMarket' && l.eventName === 'Borrow') add(ledger.investors, String(a.borrower), 'out', usd(a.assets as bigint));
+    if (kind === 'LendingMarket' && l.eventName === 'Repay') add(ledger.investors, String(a.borrower), 'in', usd(a.assets as bigint));
+    if (kind === 'LendingMarket' && l.eventName === 'Supply') add(ledger.lenders, String(a.lender), 'in', usd(a.assets as bigint));
+    if (kind === 'LendingMarket' && l.eventName === 'Withdraw') add(ledger.lenders, String(a.lender), 'out', usd(a.assets as bigint));
+    if (kind === 'PremiumDistributor' && l.eventName === 'PremiumReceived') (ledger.cedants[String(a.from).toLowerCase()] ??= { premium: 0, claims: 0 }).premium += usd(a.grossAmount as bigint);
+    if (kind === 'ClaimManager' && l.eventName === 'ClaimPaid') (ledger.cedants[String(a.to).toLowerCase()] ??= { premium: 0, claims: 0 }).claims += usd(a.amount as bigint);
+  }
+  ledger.toBlock = toBlock.toString();
+
+  // What each investor holds now, everywhere, and what it made.
+  const holdersAll = [...vaults, ...strategies, ...pools.flatMap((p) => [p.senior, p.junior])];
+  const investorList = Object.keys(ledger.investors);
+  const values = await Promise.all(investorList.map(async (inv) => {
+    const bals = await Promise.all(holdersAll.map((h) => read<bigint>(h, A.vault, 'balanceOf', [inv as Address]).catch(() => 0n)));
+    let v = 0;
+    for (let i = 0; i < holdersAll.length; i++) if (bals[i]! > 0n) v += usd(await read<bigint>(holdersAll[i]!, A.vault, 'convertToAssets', [bals[i]!]).catch(() => 0n));
+    const pend = await Promise.all(strategies.map((s) => read<bigint>(s, A.strategy, 'pendingDeposit', [inv as Address]).catch(() => 0n)));
+    v += pend.reduce((x, y) => x + usd(y), 0);
+    // Shares waiting in an exit queue are still the investor's.
+    for (const k of Object.keys(ledger.exitsOpen)) {
+      const [q, epoch, lp] = k.split('|');
+      if (lp !== inv) continue;
+      const of = queueOf.get(q!.toLowerCase());
+      const sh = await read<bigint>(q as Address, A.queue, 'sharesRequested', [BigInt(epoch!), inv as Address]).catch(() => 0n);
+      if (of && sh > 0n) v += usd(await read<bigint>(of, A.vault, 'convertToAssets', [sh]).catch(() => 0n));
+    }
+    // Collateral posted in the lending market, less what is owed on it.
+    if (MARKET) {
+      const [coll, debt] = await Promise.all([read<bigint>(MARKET, A.market, 'collateralOf', [inv as Address]).catch(() => 0n), read<bigint>(MARKET, A.market, 'borrowAssetsOf', [inv as Address]).catch(() => 0n)]);
+      if (coll > 0n && lending) v += usd(await read<bigint>(lending.collateralToken as Address, A.vault, 'convertToAssets', [coll]).catch(() => 0n));
+      v -= usd(debt);
+    }
+    return v;
+  }));
+  const investorPnl = investorList.map((a, i) => ({ who: a, label: label(a), in: ledger.investors[a]!.in, out: ledger.investors[a]!.out, now: values[i]!, pnl: values[i]! + ledger.investors[a]!.out - ledger.investors[a]!.in }))
+    .filter((x) => x.in > 0);
+
+  // The platform's revenue and the syndicates'.
+  const [protoAccrued, protoPaid, uwAccrued, uwPaid] = await Promise.all([
+    read<bigint>(dep.premiumDistributor, A.distributor, 'accruedProtocolFees'), read<bigint>(dep.premiumDistributor, A.distributor, 'totalProtocolFeesPaid'),
+    read<bigint>(dep.premiumDistributor, A.distributor, 'accruedUnderwritingFees'), read<bigint>(dep.premiumDistributor, A.distributor, 'totalUnderwritingFeesPaid'),
+  ]);
+  const vaultFees = await Promise.all(vaults.map((v) => read<bigint>(v, A.vault, 'accumulatedFees').catch(() => 0n)));
+  const bySyndicate: Record<string, number> = {};
+  const acct = await Promise.all(books.map((b) => read<readonly bigint[]>(dep.premiumDistributor, A.distributor, 'premiumAccounting', [BigInt(b.pid)]).catch(() => [0n, 0n, 0n, 0n] as readonly bigint[])));
+  const managers = new Map<string, string>();
+  for (const v of vaults) managers.set(v.toLowerCase(), await read<Address>(v, A.vault, 'vaultManager').catch(() => ZERO as Address));
+  books.forEach((b, i) => { const m = managers.get(b.vault.toLowerCase()) ?? ZERO; if (m !== ZERO) bySyndicate[m.toLowerCase()] = (bySyndicate[m.toLowerCase()] ?? 0) + usd(acct[i]![3]!); });
+  let lendingFees = 0;
+  if (MARKET) {
+    const fr = await read<Address>(MARKET, A.market, 'feeRecipient').catch(() => ZERO as Address);
+    if (fr !== ZERO) {
+      const [sh, ts2, tsh] = await Promise.all([read<bigint>(MARKET, A.market, 'supplyShares', [fr]), read<bigint>(MARKET, A.market, 'totalSupplyAssets'), read<bigint>(MARKET, A.market, 'totalSupplyShares')]);
+      const own = ledger.lenders[fr.toLowerCase()];
+      lendingFees = tsh > 0n ? usd((sh * ts2) / tsh) - ((own?.in ?? 0) - (own?.out ?? 0)) : 0;
+    }
+  }
+  const strategyFees = await Promise.all(strategies.map(async (s) => {
+    const fr = await read<Address>(s, A.strategy, 'feeRecipient').catch(() => ZERO as Address);
+    const sh = fr === ZERO ? 0n : await read<bigint>(s, A.vault, 'balanceOf', [fr]).catch(() => 0n);
+    return { strategy: nameOf(s), recipient: fr, value: sh > 0n ? usd(await read<bigint>(s, A.vault, 'convertToAssets', [sh])) : 0 };
+  }));
+  const economics = {
+    platform: { premiumFees: usd(protoAccrued + protoPaid), lendingFees, vaultManagementFees: vaultFees.reduce((x, y) => x + usd(y), 0) },
+    syndicates: { underwritingFees: usd(uwAccrued + uwPaid), bySyndicate, strategyFees },
+  };
+
   // Yesterday, for the changes.
   const prevDay = romeDate(new Date(startMs - 12 * 3_600_000));
   const prevFile = `${OUT}/${prevDay}.json`;
@@ -312,6 +505,30 @@ async function main() {
   md.push(`- **Agenti:** ${runs.length} passaggi dello sciame su 24, ${agent.ok} azioni riuscite e ${agent.refused} rifiutate, ${agent.attacks} attacchi (${agent.held} respinti), ${agent.findings.length} problemi trovati.`);
   md.push(`- **Gas (ETH di prova):** ${gas.roster.toFixed(4)} sui portafogli dei ruoli, ${gas.swarm.toFixed(4)} sui portafogli dello sciame${MAP && gas.richest < 0.004 ? '. **Attenzione: il gas sta finendo, servono ETH di Base Sepolia sui portafogli dei ruoli**' : ''}.`, '');
 
+  // --- economics ---
+  const prevEco = existsSync(prevLedgerFile) ? (JSON.parse(readFileSync(prevLedgerFile, 'utf8')) as { economics?: typeof economics }).economics : undefined;
+  const dayOf = (now: number, before: number | undefined) => (before === undefined ? '' : ` (oggi ${now - before >= 0 ? '+' : ''}${money(now - before)})`);
+  const P = economics.platform;
+  md.push('## Economia', '');
+  md.push('**Piattaforma (NextBlock)**, cumulato dalla nascita della generazione:', '');
+  md.push(`- Commissione di protocollo sui premi: ${money(P.premiumFees)}${dayOf(P.premiumFees, prevEco?.platform.premiumFees)}`);
+  md.push(`- Quota di protocollo sugli interessi dei prestiti: ${money(P.lendingFees)}${dayOf(P.lendingFees, prevEco?.platform.lendingFees)}`);
+  md.push(`- Commissioni di gestione dei vault maturate: ${money(P.vaultManagementFees)}${dayOf(P.vaultManagementFees, prevEco?.platform.vaultManagementFees)}`);
+  md.push(`- **Totale: ${money(P.premiumFees + P.lendingFees + P.vaultManagementFees)}**`, '');
+  md.push(`**Sindacati**: commissione di sottoscrizione sui premi ${money(economics.syndicates.underwritingFees)}${dayOf(economics.syndicates.underwritingFees, prevEco?.syndicates.underwritingFees)}.`);
+  for (const [s, v] of Object.entries(economics.syndicates.bySyndicate)) md.push(`- ${label(s)}: ${money(v)}`);
+  for (const f of economics.syndicates.strategyFees) md.push(`- Commissioni della strategia ${f.strategy} (a ${label(f.recipient)}): ${money(f.value)}`);
+  md.push('');
+  const pos = investorPnl.filter((x) => x.pnl > 0).length;
+  const totIn = investorPnl.reduce((s, x) => s + x.in, 0);
+  const totPnl = investorPnl.reduce((s, x) => s + x.pnl, 0);
+  md.push(`**Investitori**: ${investorPnl.length} hanno versato ${money(totIn)}; risultato complessivo ${totPnl >= 0 ? '+' : ''}${money(totPnl)} (${pct(totIn ? totPnl / totIn : 0)}); ${pos} in guadagno, ${investorPnl.length - pos} in perdita o in pari.`, '');
+  md.push('| Investitore | Versato | Ritirato | Valore oggi | Risultato | % |', '|---|---:|---:|---:|---:|---:|');
+  for (const x of [...investorPnl].sort((a, b) => b.in - a.in).slice(0, 25)) md.push(`| ${x.label} | ${money(x.in)} | ${money(x.out)} | ${money(x.now)} | ${x.pnl >= 0 ? '+' : ''}${money(x.pnl)} | ${pct(x.in ? x.pnl / x.in : 0)} |`);
+  md.push('', '**Compagnie**: premi pagati contro sinistri incassati.', '', '| Compagnia | Premi pagati | Sinistri incassati | Saldo per la compagnia |', '|---|---:|---:|---:|');
+  for (const [c, v] of Object.entries(ledger.cedants)) md.push(`| ${label(c)} | ${money(v.premium)} | ${money(v.claims)} | ${v.claims - v.premium >= 0 ? '+' : ''}${money(v.claims - v.premium)} |`);
+  md.push('');
+
   md.push('## Strategie', '');
   md.push('| Strategia | Valore | Prezzo quota | Giorno | Dalla nascita | Annualizzato | Cassa libera | Depositi | Entrate oggi | Uscite oggi |', '|---|---:|---:|---:|---:|---:|---:|---|---:|---:|');
   for (const s of strategyRows) {
@@ -322,7 +539,7 @@ async function main() {
     const annual = days >= 1 ? Math.pow(s.price, 365 / days) - 1 : NaN;
     const ins = moves.filter((m) => m.product === s.name && m.what === 'deposito').reduce((x, m) => x + m.amount, 0);
     const outs = moves.filter((m) => m.product === s.name && (m.what === 'prelievo' || m.what === 'uscita incassata')).reduce((x, m) => x + m.amount, 0);
-    md.push(`| ${s.name} | ${money(s.assets)} | ${s.price.toFixed(6)} | ${p0 ? pct(s.price / p0 - 1, 3) : 'n.d.'} | ${pct(since, 3)} | ${Number.isFinite(annual) ? pct(annual) : 'meno di un giorno'} | ${s.assets ? Math.round((s.idle / s.assets) * 100) : 0}% | ${s.exitsHeld ? 'sospesi: sinistro in decisione su un vault detenuto' : s.status === 2 ? 'aperti' : `stato ${s.status}`} | ${money(ins)} | ${money(outs)} |`);
+    md.push(`| ${s.name} | ${money(s.assets)} | ${s.price.toFixed(6)} | ${p0 ? pct(s.price / p0 - 1, 3) : 'n.d.'} | ${pct(since, 3)} | ${Number.isFinite(annual) ? pct(annual) : 'meno di un giorno'} | ${s.assets ? Math.round((s.idle / s.assets) * 100) : 0}% | ${s.exitsHeld ? 'aperti, in attesa della decisione su un sinistro; uscite sospese' : s.status === 2 ? 'aperti' : `stato ${s.status}`} | ${money(ins)} | ${money(outs)} |`);
   }
   md.push('');
   for (const s of strategyRows) {
@@ -355,6 +572,25 @@ async function main() {
   if (external.length === 0) md.push('| - | - | nessun movimento | - | - |');
   md.push('');
 
+  if (lending) {
+    const L = lending;
+    const d = (k: string) => L.day[k] ?? { count: 0, amount: 0 };
+    md.push('## Mercato di prestito', '');
+    md.push(`Garanzia: quote di ${nameOf(L.collateralToken)}. Prestito fino al ${L.lltvBps / 100}% del valore della garanzia, liquidazione oltre il ${L.liqLtvBps / 100}%.`, '');
+    md.push('| Depositato | Prestato | Utilizzo | Tasso annuo sui prestiti | Posizioni aperte | Posizioni a rischio |', '|---:|---:|---:|---:|---:|---:|');
+    md.push(`| ${money(L.supplied)} | ${money(L.borrowed)} | ${pct(L.utilization).replace('+', '')} | ${pct(L.aprBorrow).replace('+', '')} | ${L.positions.length} | ${L.positions.filter((p) => !p.healthy).length} |`, '');
+    md.push('| Movimenti del giorno | Numero | Importo |', '|---|---:|---:|');
+    for (const [k, t] of [['Supply', 'Depositi dei prestatori'], ['Withdraw', 'Ritiri dei prestatori'], ['CollateralDeposited', 'Garanzie depositate (quote)'], ['Borrow', 'Prestiti'], ['Repay', 'Rimborsi'], ['CollateralWithdrawn', 'Garanzie ritirate (quote)'], ['Liquidate', 'Liquidazioni'], ['BadDebtRealized', 'Crediti inesigibili']] as const) {
+      const v = d(k);
+      md.push(`| ${t} | ${v.count} | ${k.startsWith('Collateral') ? '-' : money(v.amount)} |`);
+    }
+    if (L.positions.length) {
+      md.push('', '| Debitore | Debito | Stato |', '|---|---:|---|');
+      for (const p of L.positions.sort((x, y) => y.debt - x.debt).slice(0, 30)) md.push(`| ${p.label} | ${money(p.debt)} | ${p.healthy ? 'sana' : 'da liquidare'} |`);
+    }
+    md.push('');
+  }
+
   md.push('## Premi versati', '');
   if (premiums.length === 0) md.push('Nessun premio versato oggi.');
   else {
@@ -368,6 +604,36 @@ async function main() {
   else {
     md.push('| # | Contratto | Vault | Richiesto | Approvato | Stato | Fine periodo di contestazione |', '|---:|---|---|---:|---:|---|---|');
     for (const c of claims) md.push(`| ${c.id} | #${c.book} | ${nameOf(c.vault)} | ${money(c.requested)} | ${money(c.approved)} | ${STATUS_IT[c.status] ?? c.status}${c.frozen ? ' (congelato)' : ''} | ${new Date(c.deadline * 1000).toLocaleString('it-IT', { timeZone: TZ })} |`);
+  }
+  md.push('');
+
+  // --- coverage of the functions ---
+  md.push('## Copertura delle funzioni', '');
+  md.push('Ogni funzione che cambia lo stato lascia un evento: qui quanti ne ha visti la catena, oggi e dalla nascita della generazione, da chiunque (agenti, persone sul sito). Gli eventi mai visti sono funzioni mai usate.', '');
+  const never: string[] = [];
+  md.push('| Contratto | Evento | Oggi | Totale |', '|---|---|---:|---:|');
+  for (const [kind, events] of Object.entries(EVENTS_OF)) {
+    for (const e of events) {
+      const k = `${kind}.${e}`;
+      const total = ledger.coverage[k] ?? 0;
+      if (total === 0) { never.push(k); continue; }
+      md.push(`| ${kind} | ${e} | ${coverageToday[k] ?? 0} | ${total} |`);
+    }
+  }
+  const coveredKinds = Object.values(EVENTS_OF).reduce((s, e) => s + e.length, 0);
+  md.push('', `Eventi visti almeno una volta: ${coveredKinds - never.length} su ${coveredKinds}.`, '');
+  if (never.length) md.push(`**Mai visti** (${never.length}): ${never.join(', ')}.`, '');
+
+  // --- how easy it was ---
+  const med = (xs: number[]) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]!; };
+  const hours = (ms: number | null) => (ms === null ? 'n.d.' : `${(ms / 3_600_000).toLocaleString('it-IT', { maximumFractionDigits: 1 })} ore`);
+  md.push('## Facilità d\'uso', '');
+  md.push(`- Uscite in coda: ${ledger.exitWaits.length} incassate, attesa mediana ${hours(med(ledger.exitWaits))}, la più lunga ${hours(ledger.exitWaits.length ? Math.max(...ledger.exitWaits) : null)}; ${Object.keys(ledger.exitsOpen).length} ancora in attesa.`);
+  md.push(`- Depositi in attesa di un sinistro (strategie): ${ledger.depositWaits.length} chiusi, attesa mediana ${hours(med(ledger.depositWaits))}; ${Object.keys(ledger.depositsOpen).length} ancora in attesa.`);
+  if (runs.length) {
+    const rows = Object.entries(agent.byAction).filter(([, c]) => c.ok + c.refused >= 3).sort((a, b) => b[1].refused / (b[1].ok + b[1].refused) - a[1].refused / (a[1].ok + a[1].refused)).slice(0, 12);
+    md.push('', 'Operazioni con più rifiuti oggi (il motivo è nell\'attività degli agenti):', '', '| Operazione | Riuscite | Rifiutate | Rifiuti |', '|---|---:|---:|---:|');
+    for (const [k, c] of rows) md.push(`| ${k} | ${c.ok} | ${c.refused} | ${pct(c.refused / (c.ok + c.refused), 0).replace('+', '')} |`);
   }
   md.push('');
 
@@ -396,7 +662,7 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(`${OUT}/${DAY}.md`, md.join('\n'));
   writeFileSync(`${OUT}/${DAY}-movimenti.csv`, ['ora_roma;chi;indirizzo;operazione;prodotto;importo;tx', ...moves.map((m) => [new Date(m.at).toLocaleString('it-IT', { timeZone: TZ }), who.get(m.who.toLowerCase()) ?? '', m.who, m.what, m.product, m.amount.toFixed(2), m.tx].join(';'))].join('\n'));
-  writeFileSync(`${OUT}/${DAY}.json`, JSON.stringify({ day: DAY, fromBlock: fromBlock.toString(), toBlock: toBlock.toString(), platform, target: TARGET, gas, vaults: vaultRows, strategies: strategyRows, ladder, books, claims, premiums, moves, agent }, null, 1));
+  writeFileSync(`${OUT}/${DAY}.json`, JSON.stringify({ day: DAY, fromBlock: fromBlock.toString(), toBlock: toBlock.toString(), platform, target: TARGET, gas, lending, economics, ledger, coverageToday, investorPnl, vaults: vaultRows, strategies: strategyRows, ladder, books, claims, premiums, moves, agent }, null, 1));
   console.log(`report ${OUT}/${DAY}.md: platform ${money(platform)}, ${external.length} moves, ${premiums.length} premiums, ${runs.length} swarm runs`);
 }
 

@@ -96,7 +96,8 @@ const A = {
   vaults: abi('VaultFactory'), registry: abi('ComplianceRegistry'), portfolios: abi('PortfolioRegistry'),
   distributor: abi('PremiumDistributor'), allocator: abi('VaultAllocator'), claims: abi('ClaimManager'), ai: abi('AIAssessor'),
   tranches: abi('TrancheFactory'), tranche: abi('TrancheVault'), pool: abi('TranchePool'), listing: abi('PoolListing'),
-  roles: abi('ProtocolRoles'), nav: abi('NavOracle'),
+  roles: abi('ProtocolRoles'), nav: abi('NavOracle'), market: abi('LendingMarket'),
+  priceOracle: [{ type: 'function', name: 'priceCollateralUSDC', stateMutability: 'view', inputs: [{ name: 'shares', type: 'uint256' }], outputs: [{ name: '', type: 'uint256' }] }] as Abi,
   ledger: [{ type: 'function', name: 'syncHolder', stateMutability: 'nonpayable', inputs: [{ name: 'token', type: 'address' }, { name: 'holder', type: 'address' }], outputs: [] }] as Abi,
 };
 const queueArtifact = new URL('../../../../contracts/out/RedemptionQueue.sol/RedemptionQueue.json', import.meta.url);
@@ -510,6 +511,110 @@ async function advanceBook(book: Book, vault: Address, rejectChance = 0): Promis
   return book.status === 3;
 }
 
+// --- the lending market ---
+
+const MARKET = dep.lendingMarket && !/^0x0+$/.test(dep.lendingMarket) ? (dep.lendingMarket as Address) : null;
+const LENDERS = new Set(['steady', 'whale', 'yield', 'senior']);
+/** Share of the most it may borrow a borrower takes, by market regime. */
+const LEVER: Record<Regime, [number, number]> = { calm: [0.3, 0.6], bull: [0.5, 0.85], bear: [0.6, 0.9], catastrophe: [0.7, 0.97], 'bank-run': [0.2, 0.5], recovery: [0.4, 0.7] };
+let marketInfo: { collateral: Address; oracle: Address; lltv: bigint } | null = null;
+async function market() {
+  if (!MARKET) return null;
+  if (!marketInfo) {
+    const [collateral, oracle, lltv] = await Promise.all([
+      read<Address>(MARKET, A.market, 'collateralToken'), read<Address>(MARKET, A.market, 'oracle'), read<bigint>(MARKET, A.market, 'lltvBps'),
+    ]);
+    marketInfo = { collateral, oracle, lltv };
+  }
+  return marketInfo;
+}
+/** USDC the market can pay out now. */
+async function marketCash(): Promise<bigint> {
+  const [s, b] = await Promise.all([read<bigint>(MARKET!, A.market, 'totalSupplyAssets'), read<bigint>(MARKET!, A.market, 'totalBorrowAssets')]);
+  return s > b ? s - b : 0n;
+}
+/**
+ * One move on the lending market. Lenders supply USDC or take some back (more in a run
+ * on the bank). Borrowers buy nbRV of the market's vault, post it, borrow a share of
+ * what the LTV allows (larger in a bull or a catastrophe), repay, and take the
+ * collateral back once the loan is gone.
+ */
+async function lend(lp: { address: Address; kind: string }) {
+  const m = await market();
+  if (!m) return;
+  const me = lp.address;
+  await screen(me);
+  if (LENDERS.has(lp.kind)) {
+    const shares = await read<bigint>(MARKET!, A.market, 'supplyShares', [me]);
+    if (shares > 0n && chance(REGIME === 'bank-run' ? 0.6 : 0.2)) {
+      const [ts, tsh] = await Promise.all([read<bigint>(MARKET!, A.market, 'totalSupplyAssets'), read<bigint>(MARKET!, A.market, 'totalSupplyShares')]);
+      const mine = tsh > 0n ? (shares * ts) / tsh : 0n;
+      let amount = (mine * BigInt(Math.round(between(0.2, 1) * 100))) / 100n;
+      const cash = await marketCash();
+      if (amount > cash) amount = cash;
+      if (amount > 1_000n * D) await act(me, 'lend-withdraw', MARKET!, A.market, 'withdraw', [amount, me], `${fmt(amount)} back from the market`);
+      return;
+    }
+    const amount = BigInt(Math.round(between(50_000, lp.kind === 'whale' ? 3_000_000 : 800_000))) * D;
+    await cash(me, amount);
+    await allow(me, MARKET!);
+    await act(me, 'lend-supply', MARKET!, A.market, 'supply', [amount], `${fmt(amount)} lent to the market`);
+    return;
+  }
+  const [debt, posted] = await Promise.all([read<bigint>(MARKET!, A.market, 'borrowAssetsOf', [me]), read<bigint>(MARKET!, A.market, 'collateralOf', [me])]);
+  if (debt > 0n && chance(REGIME === 'recovery' || REGIME === 'bank-run' ? 0.6 : 0.3)) {
+    const part = chance(0.5) ? debt + D : (debt * BigInt(Math.round(between(0.2, 0.8) * 100))) / 100n;
+    await cash(me, part);
+    await allow(me, MARKET!);
+    await act(me, 'loan-repay', MARKET!, A.market, 'repay', [part], `${fmt(part)} repaid`);
+    return;
+  }
+  if (debt === 0n && posted > 0n && chance(0.4)) {
+    await act(me, 'collateral-out', MARKET!, A.market, 'withdrawCollateral', [posted, me], 'collateral back, loan closed');
+    return;
+  }
+  // Collateral: nbRV of the market's vault, bought if the borrower has none.
+  let held = await read<bigint>(m.collateral, A.vault, 'balanceOf', [me]);
+  if (held === 0n && posted === 0n) {
+    const amount = BigInt(Math.round(between(100_000, 1_500_000))) * D;
+    const r = await enterInto(me, { kind: 'vault', address: m.collateral }, amount);
+    if (!r.ok) return;
+    await waitFor(async () => (held = await read<bigint>(m.collateral, A.vault, 'balanceOf', [me])) > 0n);
+  }
+  if (held > 0n) {
+    await allow(me, MARKET!, m.collateral);
+    const r = await act(me, 'collateral-in', MARKET!, A.market, 'depositCollateral', [held], 'nbRV posted as collateral');
+    if (!r.ok) return;
+    await waitFor(async () => (await read<bigint>(MARKET!, A.market, 'collateralOf', [me])) > posted);
+  }
+  const total = await read<bigint>(MARKET!, A.market, 'collateralOf', [me]);
+  const value = await read<bigint>(m.oracle, A.priceOracle, 'priceCollateralUSDC', [total]).catch(() => 0n);
+  const [lo, hi] = LEVER[REGIME];
+  const room = (value * m.lltv) / 10_000n;
+  const target = (room * BigInt(Math.round(between(lo, hi) * 1_000))) / 1_000n;
+  let amount = target > debt ? target - debt : 0n;
+  const cashNow = await marketCash();
+  if (amount > cashNow) amount = cashNow;
+  if (amount < 1_000n * D) { note(me, 'loan-borrow', false, value === 0n ? 'collateral not priced (NAV stale?)' : 'nothing the market can lend now'); return; }
+  await act(me, 'loan-borrow', MARKET!, A.market, 'borrow', [amount, me], `${fmt(amount)} borrowed on ${fmt(value)} of collateral`);
+}
+/** The keeper accrues the interest and liquidates the positions no longer healthy. */
+async function lendingKeeper() {
+  if (!(await market())) return;
+  await act(ID.allocator, 'lend-accrue', MARKET!, A.market, 'accrue', [], 'interest accrued');
+  const debts = await Promise.all(LPS.map((l) => read<bigint>(MARKET!, A.market, 'borrowAssetsOf', [l.address]).catch(() => 0n)));
+  for (let i = 0; i < LPS.length; i++) {
+    if (debts[i]! === 0n || Date.now() > DEADLINE) continue;
+    const who = LPS[i]!.address;
+    if (await read<boolean>(MARKET!, A.market, 'isHealthy', [who]).catch(() => true)) continue;
+    const repay = debts[i]! / 2n;
+    await screen(ID.allocator);
+    await cash(ID.allocator, repay);
+    await allow(ID.allocator, MARKET!);
+    await act(ID.allocator, 'liquidate', MARKET!, A.market, 'liquidate', [who, repay], `${short(who)}: ${fmt(repay)} repaid for collateral`);
+  }
+}
+
 // --- shared vaults at work ---
 
 /** Share of a shared vault's capital the companies keep on cover. */
@@ -866,6 +971,7 @@ async function advanceClaims() {
 
 async function keeper() {
   await settleWaiting();
+  await lendingKeeper();
   for (const [vault, q] of world.queues) {
     if (q === ZERO || Date.now() > DEADLINE) continue;
     const matures = await read<bigint>(q, A.queue, 'currentEpochMaturesAt');
@@ -1141,6 +1247,15 @@ async function invariants() {
     const vs = await read<bigint>(p.pool, A.pool, 'vaultShares');
     if (vs > (await read<bigint>(p.underlying, A.vault, 'balanceOf', [p.pool]))) findings.push({ severity: 'P0', title: 'tranche shares not backed', detail: p.pool });
   }
+  if (MARKET && marketInfo) {
+    const [ts, tb, tc, bal, coll] = await Promise.all([
+      read<bigint>(MARKET, A.market, 'totalSupplyAssets'), read<bigint>(MARKET, A.market, 'totalBorrowAssets'), read<bigint>(MARKET, A.market, 'totalCollateral'),
+      read<bigint>(dep.usdc, A.usdc, 'balanceOf', [MARKET]), read<bigint>(marketInfo.collateral, A.vault, 'balanceOf', [MARKET]),
+    ]);
+    if (tb > ts) findings.push({ severity: 'P0', title: 'lending: more borrowed than supplied', detail: `${tb} > ${ts}` });
+    if (bal + tb + D < ts) findings.push({ severity: 'P0', title: 'lending: cash not backed', detail: `balance ${bal} + borrowed ${tb} < supplied ${ts}` });
+    if (coll < tc) findings.push({ severity: 'P0', title: 'lending: collateral not backed', detail: `${coll} < ${tc}` });
+  }
   for (const s of world.strategies) {
     const idle = await read<bigint>(s, A.strategy, 'idleAssets');
     if (idle > (await read<bigint>(dep.usdc, A.usdc, 'balanceOf', [s]))) findings.push({ severity: 'P0', title: 'strategy cash not backed', detail: s });
@@ -1154,14 +1269,14 @@ async function invariants() {
 
 // --- the run ---
 
-type Move = 'enter' | 'leave' | 'queue' | 'book' | 'allocate' | 'premium' | 'claim' | 'claims' | 'keeper' | 'syndicate' | 'attack';
+type Move = 'enter' | 'leave' | 'queue' | 'book' | 'allocate' | 'premium' | 'claim' | 'claims' | 'keeper' | 'syndicate' | 'attack' | 'lend';
 const MIX: Record<Regime, Partial<Record<Move, number>>> = {
-  calm: { enter: 30, leave: 8, queue: 6, book: 5, allocate: 10, premium: 8, claim: 2, claims: 5, keeper: 8, syndicate: 6, attack: 12 },
-  bull: { enter: 45, leave: 4, queue: 3, book: 9, allocate: 12, premium: 10, claim: 1, claims: 3, keeper: 5, syndicate: 6, attack: 8 },
-  bear: { enter: 10, leave: 14, queue: 16, book: 3, allocate: 5, premium: 5, claim: 9, claims: 10, keeper: 10, syndicate: 6, attack: 12 },
-  catastrophe: { enter: 6, leave: 10, queue: 20, book: 1, allocate: 3, premium: 3, claim: 18, claims: 14, keeper: 10, syndicate: 4, attack: 14 },
-  'bank-run': { enter: 3, leave: 25, queue: 35, book: 1, allocate: 2, premium: 3, claim: 3, claims: 6, keeper: 12, syndicate: 4, attack: 10 },
-  recovery: { enter: 35, leave: 5, queue: 4, book: 7, allocate: 12, premium: 10, claim: 2, claims: 8, keeper: 8, syndicate: 6, attack: 8 },
+  calm: { lend: 12, enter: 30, leave: 8, queue: 6, book: 5, allocate: 10, premium: 8, claim: 2, claims: 5, keeper: 8, syndicate: 6, attack: 12 },
+  bull: { lend: 14, enter: 45, leave: 4, queue: 3, book: 9, allocate: 12, premium: 10, claim: 1, claims: 3, keeper: 5, syndicate: 6, attack: 8 },
+  bear: { lend: 12, enter: 10, leave: 14, queue: 16, book: 3, allocate: 5, premium: 5, claim: 9, claims: 10, keeper: 10, syndicate: 6, attack: 12 },
+  catastrophe: { lend: 10, enter: 6, leave: 10, queue: 20, book: 1, allocate: 3, premium: 3, claim: 18, claims: 14, keeper: 10, syndicate: 4, attack: 14 },
+  'bank-run': { lend: 14, enter: 3, leave: 25, queue: 35, book: 1, allocate: 2, premium: 3, claim: 3, claims: 6, keeper: 12, syndicate: 4, attack: 10 },
+  recovery: { lend: 12, enter: 35, leave: 5, queue: 4, book: 7, allocate: 12, premium: 10, claim: 2, claims: 8, keeper: 8, syndicate: 6, attack: 8 },
 };
 const SEVERITY: Record<Regime, [number, number]> = { calm: [0.02, 0.1], bull: [0.01, 0.05], bear: [0.1, 0.4], catastrophe: [0.6, 1], 'bank-run': [0.05, 0.2], recovery: [0.02, 0.1] };
 function choose(): Move {
@@ -1209,6 +1324,7 @@ async function main() {
       else if (move === 'claims') await advanceClaims();
       else if (move === 'keeper') { await keeper(); for (const l of LPS.slice(0, 10)) for (const q of world.queues.values()) if (q !== ZERO && chance(0.05)) await claimQueued(l.address, q); }
       else if (move === 'syndicate') await syndicate();
+      else if (move === 'lend') await lend(lp);
       else await attack(pick(ATTACKERS));
       if (i % 5 === 4) await invariants();
     } catch (e) {
