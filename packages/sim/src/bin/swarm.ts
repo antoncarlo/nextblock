@@ -115,6 +115,11 @@ async function waitFor(check: () => Promise<boolean>, tries = 10): Promise<boole
 }
 const read = async <T>(address: Address, a: Abi, functionName: string, args: readonly unknown[] = []): Promise<T> =>
   (await pub.readContract({ address, abi: a, functionName, args } as never)) as T;
+/** A read at a given block: the reads one check compares must all see the same block
+ *  (the public endpoint answers from several nodes, and a pool's senior value grows
+ *  every second). */
+const readAt = async <T>(blockNumber: bigint, address: Address, a: Abi, functionName: string, args: readonly unknown[] = []): Promise<T> =>
+  (await pub.readContract({ address, abi: a, functionName, args, blockNumber } as never)) as T;
 
 // --- keys: the roster's, and the swarm's derived from one of them ---
 
@@ -548,12 +553,22 @@ const FLIGHTS = JSON.parse(readFileSync(new URL('../../data/flight-delays-bts-20
   url: string; sha256: string; airports: string[];
   days: Record<string, Record<string, { flights: number; delayedPct: number; cancelledPct: number }>>;
 };
-/** The cover pays when, on one day of its term, more than this share of the airport's flights arrive 15 minutes late. */
-const DELAY_TRIGGER = 0.15;
-const DELAY_EXHAUST = 0.3;
+/**
+ * Each airport has its own trigger: its 90th percentile day of December 2024 for the
+ * share of flights arriving 15 minutes late, so the cover pays only on a day that was
+ * bad for that airport. It pays in proportion to how far the day went past the
+ * trigger, in full only if every flight was late.
+ */
+const TRIGGER: Record<string, number> = {};
+const EXHAUST: Record<string, number> = {};
+for (const airport of FLIGHTS.airports) {
+  const pcts = Object.values(FLIGHTS.days).map((d) => d[airport]?.delayedPct ?? 0).sort((x, y) => x - y);
+  TRIGGER[airport] = pcts[Math.floor(pcts.length * 0.9)]!;
+  EXHAUST[airport] = 1;
+}
 /** A day of the cover, read on the same day of December 2024. */
 const flightDay = (t: bigint) => `2024-12-${String(new Date(Number(t) * 1000).getUTCDate()).padStart(2, '0')}`;
-const payoutShare = (pct: number) => Math.min(1, Math.max(0, (pct - DELAY_TRIGGER) / (DELAY_EXHAUST - DELAY_TRIGGER)));
+const payoutShare = (airport: string, pct: number) => Math.min(1, Math.max(0, (pct - TRIGGER[airport]!) / (EXHAUST[airport]! - TRIGGER[airport]!)));
 /** Expected loss of a cover of `days` on `airport`, over every window of December 2024. */
 function flightExpectedLoss(airport: string, days: number): number {
   const keys = Object.keys(FLIGHTS.days).sort();
@@ -562,7 +577,7 @@ function flightExpectedLoss(airport: string, days: number): number {
   for (let i = 0; i + days <= keys.length; i++) {
     let worst = 0;
     for (const k of keys.slice(i, i + days)) worst = Math.max(worst, FLIGHTS.days[k]?.[airport]?.delayedPct ?? 0);
-    total += payoutShare(worst);
+    total += payoutShare(airport, worst);
     windows++;
   }
   return windows ? total / windows : 0;
@@ -583,7 +598,7 @@ async function flightClaim(book: Book) {
   const airport = book.name.split(' ').at(-1)!;
   const end = world.now < book.expiry ? world.now : book.expiry;
   const worst = flightWorst(airport, book.start, end);
-  if (worst.pct <= DELAY_TRIGGER) return;
+  if (worst.pct <= TRIGGER[airport]!) return;
   const n = Number(await read<bigint>(dep.claimManager, A.claims, 'getClaimCount'));
   for (let i = Math.max(0, n - 80); i < n; i++) {
     const c = await read<{ portfolioId: bigint }>(dep.claimManager, A.claims, 'getClaim', [BigInt(i)]);
@@ -591,15 +606,15 @@ async function flightClaim(book: Book) {
   }
   const line = await read<bigint>(book.vault, A.vault, 'portfolioAllocation', [book.pid]);
   if (line === 0n) return;
-  const share = BigInt(Math.round(payoutShare(worst.pct) * 10_000));
+  const share = BigInt(Math.round(payoutShare(airport, worst.pct) * 10_000));
   const amount = ((line * share) / 10_000n / (1_000n * D)) * 1_000n * D + 2n; // 2: a true loss, approve in full
   if (amount < 1_000n * D) return;
   if (!(await read<boolean>(dep.claimManager, A.claims, 'parametricEligible', [book.pid]))) {
     await act(ID.owner, 'parametric', dep.claimManager, A.claims, 'setParametricEligible', [book.pid, true], `book ${book.pid}`);
   }
   const evidence = keccak256(toHex(JSON.stringify({ source: FLIGHTS.url, sha256: FLIGHTS.sha256, airport, day: worst.day, row: worst.row })));
-  await act(book.cedant, 'claim-flight', dep.claimManager, A.claims, 'submitClaim', [book.vault, book.pid, amount, 1, evidence, world.now - 60n],
-    `${airport} ${worst.day}: ${(worst.pct * 100).toFixed(1)}% of flights late, ${fmt(amount)} on book ${book.pid}`);
+  await act(book.cedant, 'claim-flight', dep.claimManager, A.claims, 'submitClaim', [book.vault, book.pid, amount, 1, evidence, world.now - 60n > book.start ? world.now - 60n : book.start],
+    `${airport} ${worst.day}: ${(worst.pct * 100).toFixed(1)}% of flights late (trigger ${(TRIGGER[airport]! * 100).toFixed(1)}%), ${fmt(amount)} on book ${book.pid}`);
 }
 
 // --- the term ladder ---
@@ -670,7 +685,7 @@ async function ladder() {
         const days = Math.max(1, Math.round(Number(expiry - world.now) / 86_400));
         const premium = BigInt(Math.max(1_000, Math.round(Number(coverage / D) * flightExpectedLoss(airport, days) * 1.25))) * D;
         book = await bookOn(vault!, cedant, 'Flight delay', `${term}-Day Term #${n} Run-off Flight delay ${airport}`, coverage, expiry, 0,
-          { meta: `bts:2024-12:${airport}:arrdel15>${DELAY_TRIGGER}`, premium });
+          { meta: `bts:2024-12:${airport}:arrdel15>${TRIGGER[airport]!.toFixed(4)}`, premium });
         if (book) await act(ID.owner, 'parametric', dep.claimManager, A.claims, 'setParametricEligible', [book.pid, true], `book ${book.pid}`);
       } else {
         const ln = pick(LINES);
@@ -1104,6 +1119,9 @@ async function attack(x: { address: Address; screened: boolean }) {
 // --- what must hold, read after every action ---
 
 async function invariants() {
+  // Every check reads one block: values read at different moments do not compare.
+  const at = await pub.getBlockNumber();
+  const read = <T,>(address: Address, a: Abi, fn: string, args: readonly unknown[] = []) => readAt<T>(at, address, a, fn, args);
   for (const p of world.pools) {
     const [s, j] = await read<readonly [bigint, bigint]>(p.pool, A.pool, 'split');
     const total = await read<bigint>(p.pool, A.pool, 'totalValue');

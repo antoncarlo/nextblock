@@ -49,3 +49,26 @@ done and refused, the most frequent reasons, attacks and findings). A CSV with e
 and a JSON with all the data go with it. By hand:
 
 `node --experimental-strip-types src/bin/daily-report.ts --deployment ../../contracts/deployments/84532-sim.json --out <folder> [--runs <folder of swarm-*.json>] [--day YYYY-MM-DD] [--map keys.map.json]`
+
+## Flight delays on public data, and the two premium modes
+
+The 3 and 5-day lines of the ladder are parametric flight-delay covers on one of the ten
+busiest US airports, read on `data/flight-delays-bts-2024-12.json`: the share of flights
+arriving 15 minutes late per day and airport in December 2024, computed from the US
+Bureau of Transportation Statistics on-time file (URL and SHA-256 in the file). A day of
+the cover is read on the same day of December 2024. Each airport's trigger is its 90th
+percentile day; a day past it pays in proportion to how far it went, in full only if every
+flight was late. The premium is 1.25 times the expected loss over every window of that
+length in the month, paid at once (run-off). When the trigger is broken, the company files
+the parametric claim, the evidence hash being the data row.
+
+The 10 and 15-day lines, and half of the other books, are open treaties: a deposit premium
+of a fifth at binding, then instalments as the cover runs, as bordereaux are settled. The
+other books are run-off: the whole premium at once.
+
+## Runs that do not depend on GitHub's schedule
+
+GitHub often runs scheduled workflows hours late or not at all. Each keeper run starts the
+next one 30 minutes after it ends (workflow_dispatch, the one event a workflow may start
+for itself), until 1 January 2027 01:00 UTC; the hourly schedule only restarts the chain if
+it breaks. From 23:00 UTC the chain also starts the nightly report.
