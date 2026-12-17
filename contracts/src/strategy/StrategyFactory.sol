@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 import {ProtocolRoles, ProtocolRoleConstants} from "../ProtocolRoles.sol";
+import {StrategyDeployer} from "./StrategyDeployer.sol";
 import {StrategyVault} from "./StrategyVault.sol";
 
 /// @title StrategyFactory
@@ -34,6 +35,8 @@ contract StrategyFactory is ProtocolRoleConstants {
     address public immutable shareLedger;
     /// @notice VaultFactory whose vaults strategies may hold.
     address public immutable vaultFactory;
+    /// @notice Holds the StrategyVault creation code (EIP-170); only this factory calls it.
+    StrategyDeployer public immutable deployer;
 
     /// @notice Every strategy created, in order.
     address[] public strategies;
@@ -95,6 +98,7 @@ contract StrategyFactory is ProtocolRoleConstants {
         complianceRegistry = complianceRegistry_;
         shareLedger = shareLedger_;
         vaultFactory = vaultFactory_;
+        deployer = new StrategyDeployer();
     }
 
     /// @notice Create a strategy in Draft. The caller is its syndicate.
@@ -110,8 +114,7 @@ contract StrategyFactory is ProtocolRoleConstants {
         StrategyVault.Mandate calldata mandate
     ) external onlyRole(UNDERWRITING_CURATOR_ROLE) returns (address strategy) {
         if (bytes(name).length == 0 || bytes(symbol).length == 0) revert StrategyFactory__InvalidParams();
-        strategy = address(
-            new StrategyVault(
+        strategy = deployer.deploy(
                 StrategyVault.InitParams({
                     asset: IERC20(asset),
                     name: name,
@@ -122,9 +125,9 @@ contract StrategyFactory is ProtocolRoleConstants {
                     vaultFactory: vaultFactory,
                     syndicate: msg.sender,
                     feeRecipient: feeRecipient,
+                    factory: address(this),
                     mandate: mandate
                 })
-            )
         );
         strategies.push(strategy);
         isStrategy[strategy] = true;

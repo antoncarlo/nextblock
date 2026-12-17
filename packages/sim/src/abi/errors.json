@@ -2581,6 +2581,11 @@
  },
  {
   "type": "error",
+  "name": "Strategy__DepositsWait",
+  "inputs": []
+ },
+ {
+  "type": "error",
   "name": "Strategy__ExitsHeld",
   "inputs": [
    {
@@ -2643,6 +2648,17 @@
   "inputs": [
    {
     "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "Strategy__NoPendingDeposit",
+  "inputs": [
+   {
+    "name": "receiver",
     "type": "address",
     "internalType": "address"
    }
@@ -2721,6 +2737,17 @@
     "name": "status",
     "type": "uint8",
     "internalType": "enum StrategyVault.Status"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "StrategyDeployer__NotFactory",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
    }
   ]
  },

@@ -1,0 +1,48 @@
+{
+  "strategies": [
+    {
+      "id": "yield",
+      "name": "Yield",
+      "weights": {
+        "V04A": 0.25,
+        "V05A": 0.25,
+        "V06A": 0.25,
+        "V08C": 0.25
+      },
+      "expectedReturn": 0.14375,
+      "badYear": -0.7604166666666667,
+      "pAnyHit": 0.33175,
+      "maxWeightBps": 2500
+    },
+    {
+      "id": "high-yield",
+      "name": "High Yield",
+      "weights": {
+        "V04A": 0.2,
+        "V05A": 0.2,
+        "V06A": 0.2,
+        "V08C": 0.2,
+        "V07B": 0.2
+      },
+      "expectedReturn": 0.19,
+      "badYear": -0.6833333333333333,
+      "pAnyHit": 0.4988125,
+      "maxWeightBps": 2000
+    },
+    {
+      "id": "prudent",
+      "name": "Prudent",
+      "weights": {
+        "V03": 0.3,
+        "V04B": 0.2,
+        "V05B": 0.2,
+        "V06B": 0.15,
+        "V04C": 0.15
+      },
+      "expectedReturn": 0.039639751064310946,
+      "badYear": -0.7425928065883173,
+      "pAnyHit": 0.12411136,
+      "maxWeightBps": 3000
+    }
+  ]
+}

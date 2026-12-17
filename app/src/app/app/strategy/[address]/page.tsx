@@ -83,8 +83,9 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
       />
       {r?.exitsHeld && (
         <div className="glass-note glass-note-warn mx-auto mt-6 p-4 text-sm" style={{ maxWidth: 1200 }}>
-          A vault this strategy holds is paused or has a claim awaiting a decision. Until it is decided nobody enters or leaves
-          the strategy and the syndicate buys nothing in that vault: the price is not trusted until the loss, if any, is booked.
+          A vault this strategy holds has a claim awaiting a decision (or is paused). Until it is decided nobody leaves the
+          strategy and the syndicate buys nothing in that vault. You can still put money in: it waits apart, outside the price,
+          and becomes nbST after the decision, so the claim is neither your loss nor your gain.
         </div>
       )}
       <div style={{ backgroundColor: "#F2F1EE", padding: "16px 32px 0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
@@ -230,6 +231,8 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
   const [queued, setQueued] = useState("");
   const approve = useStrategyWrite();
   const deposit = useStrategyWrite();
+  const settle = useStrategyWrite();
+  const cancel = useStrategyWrite();
   const withdraw = useStrategyWrite();
   const queueApprove = useStrategyWrite();
   const request = useStrategyWrite();
@@ -237,6 +240,11 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
   if (!user) return <Notice text="Connect your wallet to see and change your position." />;
 
   const assets = amount ? parseUSDC(amount) : 0n;
+  // Strategies of the current code take money at any time (depositRoom); the first
+  // ones only through maxDeposit.
+  const room = u.depositRoom ?? u.maxDeposit ?? 0n;
+  const waits = u.depositsWait === true;
+  const pending = u.pending ?? 0n;
   const needsApproval = (u.allowance ?? 0n) < assets;
   const outAssets = out ? parseUSDC(out) : 0n;
   let queuedShares = 0n;
@@ -260,28 +268,65 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
         />
       </Panel>
       <Panel label="Subscribe" title="Deposit USDC">
-        {(u.maxDeposit ?? 0n) === 0n ? (
+        {pending > 0n && (
+          <div className="glass-note mb-4 p-3 text-sm">
+            <p className="text-gray-800">
+              {formatUSDC(pending)} of yours {waits ? "waits for the claim decision" : "is ready to become nbST"}.
+            </p>
+            <div className="mt-2 flex gap-2">
+              {!waits && (
+                <button
+                  type="button"
+                  className="glass-btn glass-btn-primary"
+                  disabled={settle.pending}
+                  onClick={() => settle.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "settleDeposit", args: [user] }, { onSuccess: done })}
+                >
+                  Receive my nbST
+                </button>
+              )}
+              <button
+                type="button"
+                className="glass-btn glass-btn-secondary"
+                disabled={cancel.pending}
+                onClick={() => cancel.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "cancelDeposit", args: [] }, { onSuccess: done })}
+              >
+                Take it back
+              </button>
+            </div>
+            <TxNote {...settle} done="Your nbST are in your wallet." />
+            <TxNote {...cancel} done="The USDC is back in your wallet." />
+          </div>
+        )}
+        {room === 0n ? (
           <p className="text-sm text-gray-600">
-            Deposits are closed for your wallet now: the strategy is not raising, it is full, its entries are held, or your wallet
-            is not whitelisted.
+            Deposits are closed for your wallet now: the strategy is not raising, it is full, it is paused, or your wallet is
+            not whitelisted.
           </p>
         ) : (
           <>
-            <AmountInput value={amount} onChange={setAmount} maxAmount={u.maxDeposit ?? 0n} maxLabel="Open to you" />
+            <AmountInput value={amount} onChange={setAmount} maxAmount={room} maxLabel="Open to you" />
+            {waits && (
+              <p className="mt-2 text-xs text-gray-600">
+                A claim on a vault the strategy holds is being decided. Your USDC waits apart and becomes nbST at the price after
+                the decision: the claim is not yours.
+              </p>
+            )}
             <button
               type="button"
               className="glass-btn glass-btn-primary mt-3 w-full"
-              disabled={assets === 0n || assets > (u.maxDeposit ?? 0n) || approve.pending || deposit.pending}
+              disabled={assets === 0n || assets > room || approve.pending || deposit.pending}
               onClick={() =>
                 needsApproval
                   ? approve.writeContract({ address: NEXTBLOCK_ADDRESSES.usdc as `0x${string}`, abi: erc20Abi, functionName: "approve", args: [strategy, assets] }, { onSuccess: done })
-                  : deposit.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "deposit", args: [assets, user] }, { onSuccess: done })
+                  : u.depositRoom !== null
+                    ? deposit.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "requestDeposit", args: [assets, user] }, { onSuccess: done })
+                    : deposit.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "deposit", args: [assets, user] }, { onSuccess: done })
               }
             >
-              {needsApproval ? "Approve USDC" : "Deposit"}
+              {needsApproval ? "Approve USDC" : waits ? "Deposit (nbST after the decision)" : "Deposit"}
             </button>
             <TxNote {...approve} done="USDC approved. Now deposit." />
-            <TxNote {...deposit} done="Deposited: your nbST are in your wallet." />
+            <TxNote {...deposit} done={waits ? "Deposited: your USDC waits for the decision." : "Deposited: your nbST are in your wallet."} />
           </>
         )}
       </Panel>

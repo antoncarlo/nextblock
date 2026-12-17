@@ -134,7 +134,13 @@ async function main() {
         let amount = target - held;
         const open = (await pub.readContract({ address: vault, abi: A.vault, functionName: 'maxDeposit', args: [addr] })) as bigint;
         if (amount > open) amount = open;
-        if (amount > 0n) await send(ID.strategist, addr, A.strategy, 'allocate', [vault, amount, ''], `buys ${amount / 1_000_000n} of ${id}`);
+        // A vault with a claim undecided takes no new money from a strategy: it is
+        // left for the swarm's syndicate to buy once the claim is decided.
+        if (amount > 0n) {
+          await send(ID.strategist, addr, A.strategy, 'allocate', [vault, amount, ''], `buys ${amount / 1_000_000n} of ${id}`).catch((e) =>
+            console.log(`  --  ${(e instanceof Error ? e.message : String(e)).split('\n')[0]}`),
+          );
+        }
       }
     }
   }

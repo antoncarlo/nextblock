@@ -107,9 +107,19 @@ interface IStrategyVaultRegistry {
 ///        price until harvest() locks it and then releases it linearly over
 ///        PROFIT_UNLOCK_PERIOD, so nobody can enter just before a jump and leave
 ///        just after it;
-///      - while a held vault is paused or has a claim awaiting a decision, the
-///        strategy takes no deposit, lets no capital out and buys nothing in that
-///        vault: the price is not trusted until the loss, if any, is booked.
+///      - while a held vault has a claim awaiting a decision, or a claim
+///        approved and not yet paid, the strategy lets no capital out and buys
+///        nothing in that vault, but keeps taking money: requestDeposit takes
+///        the USDC and keeps it apart, outside the price and not invested, and
+///        the nbST are issued by settleDeposit once the claim is decided, at
+///        the price of that moment. Whoever comes in during a claim takes no
+///        part of it, neither the loss nor a reserve that comes back, and those
+///        already in keep theirs whole. Until then the depositor may take the
+///        USDC back with cancelDeposit;
+///        nbST are therefore only ever issued with no claim open and no reserve
+///        booked on a held vault, when a vault's entry and exit prices are one;
+///      - while a held vault or the strategy itself is paused (an emergency of
+///        the Sentinel), nothing enters or leaves.
 ///      The strategy holds nbRV as a whitelisted holder (KYC'd syndicate entity),
 ///      not as an approved venue, so the premium paid late on its shares
 ///      (PastPremiumPool) is owed to it and enters its cash.
@@ -199,6 +209,10 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @notice Cash the strategy has booked: deposits, withdrawals, orders and
     ///         released profit. The price never reads the token balance.
     uint256 internal _idleAccounted;
+    /// @notice USDC taken by requestDeposit while a claim is undecided, per receiver.
+    mapping(address => uint256) public pendingDeposit;
+    /// @notice Sum of pendingDeposit: kept apart, outside the price.
+    uint256 public totalPendingDeposits;
     /// @notice Outside USDC harvested and not yet released into the price.
     uint256 public lockedProfit;
     /// @notice Start of the current release of lockedProfit.
@@ -231,6 +245,12 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     event VaultHeld(address indexed vault, bool held);
     /// @notice Outside USDC was booked and will enter the price by `unlockEnd`.
     event ProfitLocked(uint256 amount, uint256 totalLocked, uint64 unlockEnd);
+    /// @notice USDC taken while a claim on a held vault is undecided; nbST come at settlement.
+    event DepositRequested(address indexed caller, address indexed receiver, uint256 assets);
+    /// @notice A waiting deposit became nbST at the price after the decision.
+    event DepositSettled(address indexed receiver, uint256 assets, uint256 shares);
+    /// @notice A waiting deposit went back to its receiver.
+    event DepositCancelled(address indexed receiver, uint256 assets);
     /// @notice Fees were accrued and minted.
     event FeesAccrued(uint256 managementShares, uint256 performanceShares, uint256 highWaterMark);
 
@@ -262,6 +282,10 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     error Strategy__Paused();
     /// @notice A held or target vault is paused or has a claim awaiting a decision.
     error Strategy__ExitsHeld(address vault);
+    /// @notice Deposits are not waiting on a claim: settle when it is decided.
+    error Strategy__DepositsWait();
+    /// @notice No waiting deposit for this receiver.
+    error Strategy__NoPendingDeposit(address receiver);
     /// @notice More cash asked than the strategy has booked.
     error Strategy__InsufficientCash(uint256 asked, uint256 available);
 
@@ -290,6 +314,7 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         address vaultFactory;
         address syndicate;
         address feeRecipient;
+        address factory; // the StrategyFactory: it publishes the strategy
         Mandate mandate;
     }
 
@@ -299,6 +324,7 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (
             p.protocolRoles == address(0) || p.registry == address(0) || p.shareLedger == address(0)
                 || p.vaultFactory == address(0) || p.syndicate == address(0) || p.feeRecipient == address(0)
+                || p.factory == address(0)
                 || m.maxWeightBps == 0 || m.maxWeightBps > BPS || m.bufferFloorBps > BPS || m.maxVaults == 0
                 || m.maxVaults > MAX_HELD_VAULTS || m.managementFeeBps > MAX_MANAGEMENT_FEE_BPS
                 || m.performanceFeeBps > MAX_PERFORMANCE_FEE_BPS || m.fundingPeriod == 0 || m.softCap == 0
@@ -309,7 +335,7 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         registry = IComplianceRegistry(p.registry);
         shareLedger = p.shareLedger;
         vaultFactory = IStrategyVaultRegistry(p.vaultFactory);
-        factory = msg.sender;
+        factory = p.factory;
         syndicate = p.syndicate;
         feeRecipient = p.feeRecipient;
         _mandate = m;
@@ -457,7 +483,8 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @return amount USDC newly locked
     function harvest() external nonReentrant returns (uint256 amount) {
         _realizeProfit();
-        uint256 tracked = _idleAccounted + lockedProfit;
+        // Waiting deposits are the depositors' money, not profit.
+        uint256 tracked = _idleAccounted + lockedProfit + totalPendingDeposits;
         uint256 balance = IERC20(asset()).balanceOf(address(this));
         if (balance <= tracked) return 0;
         amount = balance - tracked;
@@ -528,14 +555,86 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         value += v.convertToAssets(shares);
     }
 
-    /// @notice Deposits open in Funding and Live, to screened receivers, up to the hard cap.
+    /// @notice Immediate deposits: open in Funding and Live, to screened receivers,
+    ///         up to the hard cap, when no claim on a held vault is undecided.
+    ///         Otherwise the money goes through requestDeposit (see depositRoom).
     function maxDeposit(address receiver) public view override returns (uint256) {
+        if (depositsWait()) return 0;
+        return depositRoom(receiver);
+    }
+
+    /// @notice USDC `receiver` can put in now, at once or waiting on a claim.
+    function depositRoom(address receiver) public view returns (uint256) {
         if (status != Status.Funding && status != Status.Live) return 0;
         if (status == Status.Funding && block.timestamp > fundingDeadline) return 0;
-        if (exitsHeld() || !registry.canReceive(receiver)) return 0;
-        uint256 assets = totalAssets();
+        if (_entriesPaused() || !registry.canReceive(receiver)) return 0;
+        uint256 assets = totalAssets() + totalPendingDeposits;
         return assets >= _mandate.hardCap ? 0 : _mandate.hardCap - assets;
     }
+
+    /// @notice True while deposits wait: a held vault has a claim awaiting a
+    ///         decision, or a claim approved and not yet paid.
+    function depositsWait() public view returns (bool) {
+        uint256 n = _heldVaults.length;
+        for (uint256 i = 0; i < n; i++) {
+            address vault = _heldVaults[i];
+            if (_vaultHeld(vault) || _reserveBooked(vault)) return true;
+        }
+        return false;
+    }
+
+    // slither-disable-start reentrancy-no-eth
+    /// @notice Put USDC in at any time. With no claim undecided it is an ordinary
+    ///         deposit; otherwise the USDC is kept apart and the nbST are issued by
+    ///         settleDeposit after the decision, at the price of that moment.
+    /// @param assets USDC to put in
+    /// @param receiver Who receives the nbST
+    /// @return shares nbST minted now (zero when the deposit waits)
+    function requestDeposit(uint256 assets, address receiver) external nonReentrant returns (uint256 shares) {
+        if (assets == 0) revert Strategy__InvalidParams();
+        uint256 room = depositRoom(receiver);
+        if (assets > room) revert ERC4626ExceededMaxDeposit(receiver, assets, room);
+        if (!depositsWait()) {
+            shares = previewDeposit(assets);
+            _deposit(_msgSender(), receiver, assets, shares);
+            return shares;
+        }
+        if (_msgSender() != receiver) registry.requireCanReceive(_msgSender());
+        pendingDeposit[receiver] += assets;
+        totalPendingDeposits += assets;
+        emit DepositRequested(_msgSender(), receiver, assets);
+        IERC20(asset()).safeTransferFrom(_msgSender(), address(this), assets);
+    }
+
+    /// @notice Issue the nbST of a waiting deposit once the claim is decided.
+    ///         Anyone may call it; the nbST go to the receiver.
+    /// @param receiver Whose waiting deposit
+    /// @return shares nbST minted
+    function settleDeposit(address receiver) external nonReentrant returns (uint256 shares) {
+        if (depositsWait()) revert Strategy__DepositsWait();
+        uint256 assets = pendingDeposit[receiver];
+        if (assets == 0) revert Strategy__NoPendingDeposit(receiver);
+        _accrueFees();
+        shares = previewDeposit(assets);
+        pendingDeposit[receiver] = 0;
+        totalPendingDeposits -= assets;
+        _idleAccounted += assets;
+        emit DepositSettled(receiver, assets, shares);
+        emit Deposit(receiver, receiver, assets, shares);
+        _mint(receiver, shares);
+    }
+
+    /// @notice Take back a waiting deposit, before it is settled.
+    /// @return assets USDC returned
+    function cancelDeposit() external nonReentrant returns (uint256 assets) {
+        assets = pendingDeposit[_msgSender()];
+        if (assets == 0) revert Strategy__NoPendingDeposit(_msgSender());
+        pendingDeposit[_msgSender()] = 0;
+        totalPendingDeposits -= assets;
+        emit DepositCancelled(_msgSender(), assets);
+        IERC20(asset()).safeTransfer(_msgSender(), assets);
+    }
+    // slither-disable-end reentrancy-no-eth
 
     /// @notice Share mirror of maxDeposit.
     function maxMint(address receiver) public view override returns (uint256) {
@@ -717,6 +816,25 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         }
         profitUnlockStart = uint64(block.timestamp);
         if (lockedProfit == 0) profitUnlockEnd = uint64(block.timestamp);
+    }
+
+    /// @dev True when `vault` has a claim approved and not yet paid: its reserve
+    ///      is booked and could still come back. Vaults without the getter (none
+    ///      today) count as having none.
+    function _reserveBooked(address vault) internal view returns (bool) {
+        (bool ok, bytes memory data) = vault.staticcall(abi.encodeWithSignature("totalPendingClaims()"));
+        return ok && data.length >= 32 && abi.decode(data, (uint256)) != 0;
+    }
+
+    /// @dev True when the strategy or a held vault is paused: nothing enters then.
+    function _entriesPaused() internal view returns (bool) {
+        if (registry.vaultPaused(address(this))) return true;
+        uint256 n = _heldVaults.length;
+        for (uint256 i = 0; i < n; i++) {
+            address vault = _heldVaults[i];
+            if (IComplianceRegistry(IStrategyTargetVault(vault).complianceRegistry()).vaultPaused(vault)) return true;
+        }
+        return false;
     }
 
     /// @dev True when `vault` is paused or has a claim awaiting a decision.
