@@ -130,7 +130,10 @@ async function main() {
     throw new Error(`safe-signer-2 (${ID.owner}) does not hold OWNER_ROLE on this generation: the operator grants it once (grantRole on ${dep.protocolRoles}).`);
   }
 
-  const wanted = new Set(prices.strategies.flatMap((s) => Object.keys(s.weights)));
+  // --books V01,V02 seeds those books only (each on its own capital, --capital); by
+  // default every book the strategies hold.
+  const only = process.argv.includes('--books') ? new Set(arg('books').split(',')) : null;
+  const wanted = only ?? new Set(prices.strategies.flatMap((s) => Object.keys(s.weights)));
   const books = prices.books.filter((b) => wanted.has(b.id) && b.insurable);
   const now = (await pub.getBlock()).timestamp;
   let lp = 0;
@@ -211,8 +214,9 @@ async function main() {
     }
   }
 
-  // Strategies, as drafts: publication waits for an attested simulation.
-  for (const s of prices.strategies) {
+  // Strategies, as drafts: publication waits for an attested simulation. Not when only
+  // some books are seeded.
+  for (const s of only ? [] : prices.strategies) {
     if (state.strategies[s.id] || !dep.strategyFactory) continue;
     const sheet = keccak256(toHex(JSON.stringify(s)));
     const { receipt } = await send(ID.strategist, dep.strategyFactory, A.strategies, 'createStrategy', [
