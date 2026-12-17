@@ -108,9 +108,11 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
   ];
 
   return (
-    // One column: the deposit panel already stands beside every vault tab.
-    <div className="grid gap-6">
-      <div className="space-y-6">
+    // One column: the deposit panel already stands beside every vault tab. The children may
+    // shrink below the width of the portfolio table, which scrolls sideways inside its card:
+    // otherwise the table widens the column and runs under the deposit panel on tablets.
+    <div className="grid min-w-0 grid-cols-1 gap-6">
+      <div className="min-w-0 space-y-6">
         <section className="glass p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -213,7 +215,7 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
         </section>
       </div>
 
-      <aside className="grid gap-6 md:grid-cols-2">
+      <aside className="grid min-w-0 gap-6 md:grid-cols-2">
         <section className="glass p-5">
           <div className="flex items-start justify-between gap-2">
             <p className="section-label">Concentration</p>

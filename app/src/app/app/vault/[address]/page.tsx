@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, use } from "react";
+import { Suspense, use, useMemo } from "react";
 import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs";
 import { WatchButton } from "@/components/ui/Watch";
 import { OriginChip } from "@/components/ui/OriginChip";
@@ -58,6 +58,9 @@ const VAULT_TABS: PageTab[] = [
   { id: "position", label: "Your position" },
 ];
 
+// The syndicate runs the vault and does not invest in it: its pages carry no position tab.
+const SYNDICATE_TABS: PageTab[] = VAULT_TABS.filter((t) => t.id !== "position");
+
 export default function VaultDetailPage({ params }: { params: Promise<{ address: string }> }) {
   // The selected tab lives in the URL, which needs a Suspense boundary.
   return (
@@ -72,7 +75,6 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
   const vaultAddress = resolvedParams.address as `0x${string}`;
   const { address: userAddress, isConnected } = useAccount();
   const chainId = useChainId();
-  const tab = useSelectedTab(VAULT_TABS);
 
   const { data: vaultInfo, isLoading: vaultLoading } = useVaultInfoSafe(vaultAddress);
   const { terms: offeringTermsMap } = useOfferingTerms();
@@ -90,6 +92,11 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
     : false;
   // The management page is for the Syndicate of the vault, the Allocator and governance.
   const isManager = isSyndicate || (isConnected && (access.isAllocator || access.isOwner));
+  // Read from the chain: the manager of this vault, or a wallet holding the syndicate role
+  // (UNDERWRITING_CURATOR_ROLE). Investors keep the position tab.
+  const syndicateView = isSyndicate || (isConnected && access.isCurator);
+  const tabs = useMemo(() => (syndicateView ? SYNDICATE_TABS : VAULT_TABS), [syndicateView]);
+  const tab = useSelectedTab(tabs);
 
   if (vaultLoading) return <VaultDetailSkeleton />;
 
@@ -247,7 +254,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
 
       {/* Tab bar */}
       <div className="mx-auto" style={{ maxWidth: "1200px", padding: "16px 32px 0" }}>
-        <PageTabs tabs={VAULT_TABS} />
+        <PageTabs tabs={tabs} />
       </div>
 
       {/* Main content: the tab, with the deposit and withdraw panel beside every tab */}

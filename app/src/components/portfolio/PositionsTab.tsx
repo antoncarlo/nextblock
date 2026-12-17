@@ -76,7 +76,7 @@ export function PositionsTab() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-6 lg:col-span-2">
+      <div className="min-w-0 space-y-6 lg:col-span-2">
         <StrategyPositions />
         <section className="glass">
           <header className="flex items-start justify-between gap-3 px-5 pt-5">
@@ -145,7 +145,7 @@ export function PositionsTab() {
         </section>
       </div>
 
-      <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+      <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
         <PastPremiumPanel />
         <QueueCard />
         <BorrowCard />
