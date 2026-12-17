@@ -114,6 +114,40 @@ export function renderKybApplicationEmail(input: KybApplicationEmailInput): Rend
   return { subject, text, html };
 }
 
+export interface KycExpiryDigestInput {
+  /** The summary line, e.g. from kycExpirySummary. */
+  summary: string;
+  rows: Array<{ wallet: string; name: string; expiryIso: string; state: 'expired' | 'expiring'; days: number }>;
+  appUrl: string;
+}
+
+/**
+ * Operator digest: whitelisted wallets whose KYC date on the ComplianceRegistry has passed
+ * or falls within the alert window. Goes to the KYB reviewer address, not to the investors.
+ */
+export function renderKycExpiryDigestEmail(input: KycExpiryDigestInput): RenderedEmail {
+  const consoleUrl = safeUrl(input.appUrl, '/app/admin/users#kyc-expiry');
+  const subject = `NextBlock: verification expiry, ${input.rows.length} wallet${input.rows.length === 1 ? '' : 's'} to review`;
+  const line = (r: KycExpiryDigestInput['rows'][number]) =>
+    `${r.wallet}${r.name ? ` (${r.name})` : ''}: ${r.expiryIso.slice(0, 10)}, ${
+      r.state === 'expired' ? `expired ${Math.abs(r.days)} days ago` : `expires in ${r.days} days`
+    }`;
+
+  const text =
+    `${input.summary}\n\n` + input.rows.map(line).join('\n') + `\n\nReview and renew in the users console:\n${consoleUrl}`;
+
+  const html =
+    `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;max-width:560px;">` +
+    `<p style="font-size:14px;line-height:1.5;">${escapeHtml(input.summary)}</p>` +
+    `<ul style="font-size:12px;color:#374151;padding-left:18px;">` +
+    input.rows.map((r) => `<li style="margin:2px 0;">${escapeHtml(line(r))}</li>`).join('') +
+    `</ul>` +
+    `<p style="font-size:14px;margin-top:16px;"><a href="${escapeAttr(consoleUrl)}" style="color:#1B3A6B;font-weight:500;">Open the users console</a></p>` +
+    `</div>`;
+
+  return { subject, text, html };
+}
+
 function escapeHtml(s: string): string {
   return s
     .replaceAll('&', '&amp;')

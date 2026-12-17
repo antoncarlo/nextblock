@@ -117,6 +117,7 @@ export default function AdminPage() {
             { href: '/app/admin/ai-assessments', title: 'AI assessments', desc: 'Sentinel queue: publish pending assessments on-chain' },
             { href: '/app/admin/bordereau', title: 'Bordereau', desc: 'Review and propose bordereau assertions' },
             { href: '/app/admin/sanctions', title: 'Sanctions', desc: 'Screening matches review' },
+            { href: '/app/admin/users', title: 'Users', desc: 'User registry, operation log with CSV export, verification expiry' },
             { href: '/app/admin/system-status', title: 'System status', desc: 'Providers, env readiness, RPC and DB probes' },
             { href: '/admin/analytics', title: 'Site analytics', desc: 'Visits, cities, behavioral events (internal)' },
           ].map((c) => (

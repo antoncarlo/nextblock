@@ -7,6 +7,8 @@ import { operatorAuthMessage } from '@/lib/kyb/schema';
 import { useApplicantApplications } from '@/hooks/useApplicantApplications';
 import { AppIcon } from '@/components/shared/AppIcon';
 import { verificationReminder, VERIFICATION_ACTION_LABELS } from '@/lib/kyb/applicant-journey';
+import { useKycExpiryAlerts } from '@/hooks/useKycExpiryAlerts';
+import { kycExpirySummary } from '@/lib/admin/user-registry';
 
 /**
  * In-app notification bell.
@@ -20,6 +22,11 @@ import { verificationReminder, VERIFICATION_ACTION_LABELS } from '@/lib/kyb/appl
  *
  * Backend status is checked at mount and again on open; when unavailable, the
  * panel renders a degraded message instead of inventing state.
+ *
+ * For an operator (showOperatorAlerts), the bell also carries the verification expiry
+ * watch: whitelisted wallets whose ComplianceRegistry KYC date has passed or falls within
+ * 30 days, read from the subgraph and the registry (public data, no signature), with a
+ * link to the users console.
  */
 
 interface NotificationRow {
@@ -42,13 +49,16 @@ type PanelState =
   | { phase: 'ready'; items: NotificationRow[]; unreadCount: number }
   | { phase: 'error'; message: string };
 
-export function NotificationBell() {
+export function NotificationBell({ showOperatorAlerts = false }: { showOperatorAlerts?: boolean }) {
   const { address, isConnected } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const [open, setOpen] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [state, setState] = useState<PanelState>({ phase: 'idle' });
   const { pending } = useApplicantApplications();
+  const kycWatch = useKycExpiryAlerts({ enabled: showOperatorAlerts });
+  const kycAlerts = showOperatorAlerts ? kycWatch.alerts : [];
+  const todo = pending.length + (kycAlerts.length > 0 ? 1 : 0);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,14 +162,14 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={handleToggle}
-        aria-label={pending.length > 0 ? `Notifications: ${pending.length} to do` : 'Notifications'}
+        aria-label={todo > 0 ? `Notifications: ${todo} to do` : 'Notifications'}
         aria-expanded={open}
         title="Notifications"
         className="glass-pill"
         style={{ position: 'relative', width: 38, height: 38, padding: 0, justifyContent: 'center', cursor: 'pointer' }}
       >
         <AppIcon name="notification" size={20} />
-        {pending.length > 0 && (
+        {todo > 0 && (
           <span
             aria-hidden
             style={{ position: 'absolute', top: 1, right: 1, width: 10, height: 10, borderRadius: 5, background: '#DC2626', border: '2px solid #FAFAF8' }}
@@ -188,6 +198,21 @@ export function NotificationBell() {
             )}
           </div>
           <div style={{ padding: 8 }}>
+            {kycAlerts.length > 0 && (
+              <Link
+                href="/app/admin/users#kyc-expiry"
+                onClick={handleToggle}
+                className="glass glass-hover mb-2 flex items-start gap-3 p-3 no-underline"
+              >
+                <span className="glass-chip">
+                  <AppIcon name="compliance" size={22} />
+                </span>
+                <span className="flex flex-col gap-1">
+                  <span className="text-[13px] leading-snug text-[color:var(--ink)]">{kycExpirySummary(kycAlerts)}</span>
+                  <span className="text-[13px] font-semibold text-[color:var(--tint)]">Review verification expiry</span>
+                </span>
+              </Link>
+            )}
             {pending.map((item) => (
               <Link
                 key={item.applicantType}
