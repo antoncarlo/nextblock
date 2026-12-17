@@ -17,6 +17,10 @@ on:
     - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
+      wait_minutes:
+        description: "Minutes to wait before acting (the chain spaces its runs this way)"
+        type: string
+        default: "0"
       daily:
         description: "Run the daily part too (lending desk and bad actor)"
         type: boolean
@@ -28,12 +32,22 @@ concurrency:
 
 permissions:
   contents: read
+  # To start the next run of the chain and the nightly report (workflow_dispatch is
+  # the one event the workflow token may trigger).
+  actions: write
 
 jobs:
   keeper:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
+      # Scheduled runs on GitHub are often late by hours or dropped: each run starts the
+      # next one when it ends, and waits here first. The hourly schedule above stays as
+      # the fallback that restarts the chain if it ever breaks.
+      - name: Wait for the next slot
+        if: github.event_name == 'workflow_dispatch' && inputs.wait_minutes != '0' && inputs.wait_minutes != ''
+        run: sleep $(( ${{ inputs.wait_minutes }} * 60 ))
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -120,3 +134,25 @@ jobs:
       - name: Remove the keys
         if: always()
         run: rm -rf "$RUNNER_TEMP/simkeys"
+
+      # The chain: the next run in 30 minutes, until the ladder ends (midnight in Rome
+      # between 31 December 2026 and 1 January 2027, plus two hours for the exits). One
+      # run is kept pending at most (concurrency group above), so the chain never piles up.
+      - name: Start the next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%s)" -ge "$(date -u -d '2027-01-01T01:00:00Z' +%s)" ]; then echo "the ladder is over: chain stopped"; exit 0; fi
+          gh workflow run sim-keeper.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" -f wait_minutes=30
+
+      # The nightly report from the chain too, from 23:00 UTC (midnight in Rome), in
+      # case its own schedule is late. It writes nothing new if the day is already there.
+      - name: Start the nightly report
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%H)" = "23" ]; then
+            gh workflow run sim-daily-report.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
+          fi

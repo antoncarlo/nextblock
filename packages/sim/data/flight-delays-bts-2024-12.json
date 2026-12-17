@@ -1,0 +1,1632 @@
+{
+ "source": "US Department of Transportation, Bureau of Transportation Statistics: Reporting Carrier On-Time Performance (1987-present), December 2024",
+ "url": "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2024_12.zip",
+ "sha256": "a324577aa76d1f0aa36239f8010b6b5270fea0ff5ac846177753b76a42c5d01c",
+ "method": "Per day and origin airport, over all reporting carriers: flights, share of flights cancelled, share of flights not cancelled that arrived 15 minutes or more late (ArrDel15). The ten origin airports with most flights in the month.",
+ "airports": [
+  "ATL",
+  "DEN",
+  "DFW",
+  "ORD",
+  "CLT",
+  "PHX",
+  "LAX",
+  "LAS",
+  "MCO",
+  "LGA"
+ ],
+ "days": {
+  "2024-12-19": {
+   "LGA": {
+    "flights": 494,
+    "delayedPct": 0.1903,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 950,
+    "delayedPct": 0.1253,
+    "cancelledPct": 0.0032
+   },
+   "CLT": {
+    "flights": 616,
+    "delayedPct": 0.2484,
+    "cancelledPct": 0.0016
+   },
+   "LAX": {
+    "flights": 565,
+    "delayedPct": 0.1912,
+    "cancelledPct": 0.0071
+   },
+   "DFW": {
+    "flights": 903,
+    "delayedPct": 0.1916,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 807,
+    "delayedPct": 0.3928,
+    "cancelledPct": 0.0211
+   },
+   "PHX": {
+    "flights": 618,
+    "delayedPct": 0.2055,
+    "cancelledPct": 0.0097
+   },
+   "MCO": {
+    "flights": 471,
+    "delayedPct": 0.1699,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 895,
+    "delayedPct": 0.133,
+    "cancelledPct": 0.0011
+   },
+   "LAS": {
+    "flights": 555,
+    "delayedPct": 0.1441,
+    "cancelledPct": 0.0162
+   }
+  },
+  "2024-12-20": {
+   "LGA": {
+    "flights": 474,
+    "delayedPct": 0.5253,
+    "cancelledPct": 0.0211
+   },
+   "ATL": {
+    "flights": 952,
+    "delayedPct": 0.2973,
+    "cancelledPct": 0.0074
+   },
+   "CLT": {
+    "flights": 621,
+    "delayedPct": 0.3092,
+    "cancelledPct": 0.0081
+   },
+   "LAX": {
+    "flights": 566,
+    "delayedPct": 0.3551,
+    "cancelledPct": 0.0053
+   },
+   "DFW": {
+    "flights": 906,
+    "delayedPct": 0.2296,
+    "cancelledPct": 0.0022
+   },
+   "ORD": {
+    "flights": 808,
+    "delayedPct": 0.5755,
+    "cancelledPct": 0.0074
+   },
+   "PHX": {
+    "flights": 622,
+    "delayedPct": 0.3103,
+    "cancelledPct": 0.0129
+   },
+   "MCO": {
+    "flights": 484,
+    "delayedPct": 0.3182,
+    "cancelledPct": 0.0041
+   },
+   "DEN": {
+    "flights": 912,
+    "delayedPct": 0.2357,
+    "cancelledPct": 0.0088
+   },
+   "LAS": {
+    "flights": 537,
+    "delayedPct": 0.3259,
+    "cancelledPct": 0.0223
+   }
+  },
+  "2024-12-21": {
+   "LGA": {
+    "flights": 331,
+    "delayedPct": 0.5952,
+    "cancelledPct": 0.0302
+   },
+   "ATL": {
+    "flights": 941,
+    "delayedPct": 0.3167,
+    "cancelledPct": 0.0032
+   },
+   "CLT": {
+    "flights": 593,
+    "delayedPct": 0.3592,
+    "cancelledPct": 0.0067
+   },
+   "DFW": {
+    "flights": 878,
+    "delayedPct": 0.2278,
+    "cancelledPct": 0.0011
+   },
+   "LAX": {
+    "flights": 550,
+    "delayedPct": 0.3945,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 732,
+    "delayedPct": 0.2268,
+    "cancelledPct": 0.0055
+   },
+   "PHX": {
+    "flights": 591,
+    "delayedPct": 0.2623,
+    "cancelledPct": 0.0085
+   },
+   "MCO": {
+    "flights": 505,
+    "delayedPct": 0.3446,
+    "cancelledPct": 0.004
+   },
+   "DEN": {
+    "flights": 864,
+    "delayedPct": 0.272,
+    "cancelledPct": 0.0058
+   },
+   "LAS": {
+    "flights": 459,
+    "delayedPct": 0.3094,
+    "cancelledPct": 0.0087
+   }
+  },
+  "2024-12-22": {
+   "LGA": {
+    "flights": 393,
+    "delayedPct": 0.2468,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 957,
+    "delayedPct": 0.2299,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 611,
+    "delayedPct": 0.2488,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 564,
+    "delayedPct": 0.1862,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 896,
+    "delayedPct": 0.1194,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 796,
+    "delayedPct": 0.1495,
+    "cancelledPct": 0.0038
+   },
+   "PHX": {
+    "flights": 622,
+    "delayedPct": 0.2347,
+    "cancelledPct": 0.0032
+   },
+   "MCO": {
+    "flights": 487,
+    "delayedPct": 0.2382,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 908,
+    "delayedPct": 0.1696,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 541,
+    "delayedPct": 0.2384,
+    "cancelledPct": 0.0018
+   }
+  },
+  "2024-12-23": {
+   "LGA": {
+    "flights": 403,
+    "delayedPct": 0.1266,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 962,
+    "delayedPct": 0.157,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 616,
+    "delayedPct": 0.1331,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 565,
+    "delayedPct": 0.1575,
+    "cancelledPct": 0.0018
+   },
+   "DFW": {
+    "flights": 898,
+    "delayedPct": 0.1893,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 798,
+    "delayedPct": 0.1216,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 623,
+    "delayedPct": 0.1557,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 488,
+    "delayedPct": 0.1803,
+    "cancelledPct": 0.002
+   },
+   "DEN": {
+    "flights": 910,
+    "delayedPct": 0.1022,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 535,
+    "delayedPct": 0.1215,
+    "cancelledPct": 0.0019
+   }
+  },
+  "2024-12-24": {
+   "LGA": {
+    "flights": 252,
+    "delayedPct": 0.4127,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 747,
+    "delayedPct": 0.1499,
+    "cancelledPct": 0.0013
+   },
+   "CLT": {
+    "flights": 448,
+    "delayedPct": 0.5357,
+    "cancelledPct": 0.0045
+   },
+   "LAX": {
+    "flights": 459,
+    "delayedPct": 0.1895,
+    "cancelledPct": 0.0087
+   },
+   "DFW": {
+    "flights": 559,
+    "delayedPct": 0.7138,
+    "cancelledPct": 0.1664
+   },
+   "ORD": {
+    "flights": 570,
+    "delayedPct": 0.2404,
+    "cancelledPct": 0.0018
+   },
+   "PHX": {
+    "flights": 431,
+    "delayedPct": 0.2343,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 392,
+    "delayedPct": 0.176,
+    "cancelledPct": 0.0026
+   },
+   "DEN": {
+    "flights": 773,
+    "delayedPct": 0.1281,
+    "cancelledPct": 0.0026
+   },
+   "LAS": {
+    "flights": 397,
+    "delayedPct": 0.1108,
+    "cancelledPct": 0.0025
+   }
+  },
+  "2024-12-25": {
+   "LGA": {
+    "flights": 248,
+    "delayedPct": 0.0282,
+    "cancelledPct": 0.004
+   },
+   "ATL": {
+    "flights": 748,
+    "delayedPct": 0.0882,
+    "cancelledPct": 0.0027
+   },
+   "CLT": {
+    "flights": 415,
+    "delayedPct": 0.0916,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 467,
+    "delayedPct": 0.1156,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 722,
+    "delayedPct": 0.2258,
+    "cancelledPct": 0.0235
+   },
+   "ORD": {
+    "flights": 590,
+    "delayedPct": 0.0729,
+    "cancelledPct": 0.0017
+   },
+   "PHX": {
+    "flights": 432,
+    "delayedPct": 0.0741,
+    "cancelledPct": 0.0023
+   },
+   "MCO": {
+    "flights": 394,
+    "delayedPct": 0.0584,
+    "cancelledPct": 0.0076
+   },
+   "DEN": {
+    "flights": 782,
+    "delayedPct": 0.1023,
+    "cancelledPct": 0.0064
+   },
+   "LAS": {
+    "flights": 408,
+    "delayedPct": 0.0441,
+    "cancelledPct": 0.0025
+   }
+  },
+  "2024-12-26": {
+   "LGA": {
+    "flights": 340,
+    "delayedPct": 0.1765,
+    "cancelledPct": 0.0088
+   },
+   "ATL": {
+    "flights": 956,
+    "delayedPct": 0.2573,
+    "cancelledPct": 0.0063
+   },
+   "CLT": {
+    "flights": 610,
+    "delayedPct": 0.1885,
+    "cancelledPct": 0.0082
+   },
+   "LAX": {
+    "flights": 564,
+    "delayedPct": 0.2606,
+    "cancelledPct": 0.016
+   },
+   "DFW": {
+    "flights": 897,
+    "delayedPct": 0.5184,
+    "cancelledPct": 0.2765
+   },
+   "ORD": {
+    "flights": 800,
+    "delayedPct": 0.2575,
+    "cancelledPct": 0.0213
+   },
+   "PHX": {
+    "flights": 623,
+    "delayedPct": 0.297,
+    "cancelledPct": 0.0112
+   },
+   "MCO": {
+    "flights": 488,
+    "delayedPct": 0.3197,
+    "cancelledPct": 0.0164
+   },
+   "DEN": {
+    "flights": 909,
+    "delayedPct": 0.3168,
+    "cancelledPct": 0.0187
+   },
+   "LAS": {
+    "flights": 537,
+    "delayedPct": 0.2961,
+    "cancelledPct": 0.013
+   }
+  },
+  "2024-12-27": {
+   "LGA": {
+    "flights": 342,
+    "delayedPct": 0.1901,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 963,
+    "delayedPct": 0.378,
+    "cancelledPct": 0.0021
+   },
+   "CLT": {
+    "flights": 615,
+    "delayedPct": 0.3317,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 565,
+    "delayedPct": 0.2655,
+    "cancelledPct": 0.0053
+   },
+   "DFW": {
+    "flights": 902,
+    "delayedPct": 0.4102,
+    "cancelledPct": 0.0033
+   },
+   "ORD": {
+    "flights": 795,
+    "delayedPct": 0.3635,
+    "cancelledPct": 0.0063
+   },
+   "PHX": {
+    "flights": 627,
+    "delayedPct": 0.2616,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 489,
+    "delayedPct": 0.3763,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 913,
+    "delayedPct": 0.2497,
+    "cancelledPct": 0.0077
+   },
+   "LAS": {
+    "flights": 536,
+    "delayedPct": 0.2313,
+    "cancelledPct": 0.0019
+   }
+  },
+  "2024-12-28": {
+   "LGA": {
+    "flights": 310,
+    "delayedPct": 0.2226,
+    "cancelledPct": 0.0032
+   },
+   "ATL": {
+    "flights": 942,
+    "delayedPct": 0.5711,
+    "cancelledPct": 0.0255
+   },
+   "CLT": {
+    "flights": 592,
+    "delayedPct": 0.3598,
+    "cancelledPct": 0.0101
+   },
+   "DFW": {
+    "flights": 880,
+    "delayedPct": 0.625,
+    "cancelledPct": 0.0636
+   },
+   "LAX": {
+    "flights": 551,
+    "delayedPct": 0.3013,
+    "cancelledPct": 0.0127
+   },
+   "ORD": {
+    "flights": 733,
+    "delayedPct": 0.2769,
+    "cancelledPct": 0.0068
+   },
+   "PHX": {
+    "flights": 593,
+    "delayedPct": 0.2681,
+    "cancelledPct": 0.0034
+   },
+   "MCO": {
+    "flights": 505,
+    "delayedPct": 0.4574,
+    "cancelledPct": 0.0079
+   },
+   "DEN": {
+    "flights": 865,
+    "delayedPct": 0.3052,
+    "cancelledPct": 0.0081
+   },
+   "LAS": {
+    "flights": 463,
+    "delayedPct": 0.2181,
+    "cancelledPct": 0.0022
+   }
+  },
+  "2024-12-29": {
+   "LGA": {
+    "flights": 337,
+    "delayedPct": 0.2582,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 956,
+    "delayedPct": 0.5544,
+    "cancelledPct": 0.0063
+   },
+   "CLT": {
+    "flights": 607,
+    "delayedPct": 0.6656,
+    "cancelledPct": 0.0264
+   },
+   "LAX": {
+    "flights": 565,
+    "delayedPct": 0.2619,
+    "cancelledPct": 0.0088
+   },
+   "DFW": {
+    "flights": 898,
+    "delayedPct": 0.3185,
+    "cancelledPct": 0.0078
+   },
+   "ORD": {
+    "flights": 793,
+    "delayedPct": 0.4048,
+    "cancelledPct": 0.0113
+   },
+   "PHX": {
+    "flights": 624,
+    "delayedPct": 0.3141,
+    "cancelledPct": 0.0064
+   },
+   "MCO": {
+    "flights": 488,
+    "delayedPct": 0.6148,
+    "cancelledPct": 0.0328
+   },
+   "DEN": {
+    "flights": 908,
+    "delayedPct": 0.359,
+    "cancelledPct": 0.0055
+   },
+   "LAS": {
+    "flights": 539,
+    "delayedPct": 0.3525,
+    "cancelledPct": 0
+   }
+  },
+  "2024-12-30": {
+   "LGA": {
+    "flights": 340,
+    "delayedPct": 0.1059,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 961,
+    "delayedPct": 0.1915,
+    "cancelledPct": 0.001
+   },
+   "CLT": {
+    "flights": 616,
+    "delayedPct": 0.138,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 567,
+    "delayedPct": 0.1164,
+    "cancelledPct": 0.0018
+   },
+   "DFW": {
+    "flights": 901,
+    "delayedPct": 0.182,
+    "cancelledPct": 0.0022
+   },
+   "ORD": {
+    "flights": 797,
+    "delayedPct": 0.2033,
+    "cancelledPct": 0.0013
+   },
+   "PHX": {
+    "flights": 628,
+    "delayedPct": 0.1258,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 490,
+    "delayedPct": 0.2204,
+    "cancelledPct": 0.002
+   },
+   "DEN": {
+    "flights": 913,
+    "delayedPct": 0.2212,
+    "cancelledPct": 0.0044
+   },
+   "LAS": {
+    "flights": 532,
+    "delayedPct": 0.1673,
+    "cancelledPct": 0.0056
+   }
+  },
+  "2024-12-31": {
+   "LGA": {
+    "flights": 256,
+    "delayedPct": 0.082,
+    "cancelledPct": 0
+   },
+   "ATL": {
+    "flights": 759,
+    "delayedPct": 0.1686,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 516,
+    "delayedPct": 0.1725,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 491,
+    "delayedPct": 0.0794,
+    "cancelledPct": 0.002
+   },
+   "DFW": {
+    "flights": 690,
+    "delayedPct": 0.1232,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 481,
+    "delayedPct": 0.1185,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 652,
+    "delayedPct": 0.1166,
+    "cancelledPct": 0.0061
+   },
+   "DEN": {
+    "flights": 779,
+    "delayedPct": 0.2003,
+    "cancelledPct": 0.0013
+   },
+   "MCO": {
+    "flights": 409,
+    "delayedPct": 0.1834,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 409,
+    "delayedPct": 0.1345,
+    "cancelledPct": 0
+   }
+  },
+  "2024-12-01": {
+   "ATL": {
+    "flights": 1073,
+    "delayedPct": 0.3243,
+    "cancelledPct": 0.0009
+   },
+   "LGA": {
+    "flights": 497,
+    "delayedPct": 0.2012,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 661,
+    "delayedPct": 0.2738,
+    "cancelledPct": 0.003
+   },
+   "LAX": {
+    "flights": 583,
+    "delayedPct": 0.1252,
+    "cancelledPct": 0.0017
+   },
+   "DFW": {
+    "flights": 955,
+    "delayedPct": 0.2262,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 630,
+    "delayedPct": 0.1746,
+    "cancelledPct": 0.0032
+   },
+   "DEN": {
+    "flights": 943,
+    "delayedPct": 0.1113,
+    "cancelledPct": 0.0011
+   },
+   "ORD": {
+    "flights": 873,
+    "delayedPct": 0.2623,
+    "cancelledPct": 0.0034
+   },
+   "LAS": {
+    "flights": 552,
+    "delayedPct": 0.1214,
+    "cancelledPct": 0.0036
+   },
+   "MCO": {
+    "flights": 476,
+    "delayedPct": 0.2521,
+    "cancelledPct": 0
+   }
+  },
+  "2024-12-02": {
+   "ATL": {
+    "flights": 1046,
+    "delayedPct": 0.2294,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 503,
+    "delayedPct": 0.159,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 659,
+    "delayedPct": 0.2367,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 568,
+    "delayedPct": 0.1144,
+    "cancelledPct": 0.0035
+   },
+   "DFW": {
+    "flights": 922,
+    "delayedPct": 0.1605,
+    "cancelledPct": 0.0011
+   },
+   "PHX": {
+    "flights": 650,
+    "delayedPct": 0.2369,
+    "cancelledPct": 0.0031
+   },
+   "DEN": {
+    "flights": 913,
+    "delayedPct": 0.1325,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 827,
+    "delayedPct": 0.2479,
+    "cancelledPct": 0.0024
+   },
+   "LAS": {
+    "flights": 552,
+    "delayedPct": 0.1431,
+    "cancelledPct": 0.0018
+   },
+   "MCO": {
+    "flights": 473,
+    "delayedPct": 0.1882,
+    "cancelledPct": 0.0021
+   }
+  },
+  "2024-12-03": {
+   "ATL": {
+    "flights": 921,
+    "delayedPct": 0.1227,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 496,
+    "delayedPct": 0.0867,
+    "cancelledPct": 0.002
+   },
+   "CLT": {
+    "flights": 526,
+    "delayedPct": 0.173,
+    "cancelledPct": 0.0019
+   },
+   "LAX": {
+    "flights": 507,
+    "delayedPct": 0.0947,
+    "cancelledPct": 0.0079
+   },
+   "DFW": {
+    "flights": 773,
+    "delayedPct": 0.1151,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 761,
+    "delayedPct": 0.0775,
+    "cancelledPct": 0.0026
+   },
+   "LAS": {
+    "flights": 462,
+    "delayedPct": 0.0801,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 385,
+    "delayedPct": 0.1506,
+    "cancelledPct": 0.0052
+   },
+   "PHX": {
+    "flights": 532,
+    "delayedPct": 0.1429,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 681,
+    "delayedPct": 0.1248,
+    "cancelledPct": 0.0029
+   }
+  },
+  "2024-12-04": {
+   "ATL": {
+    "flights": 903,
+    "delayedPct": 0.1606,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 500,
+    "delayedPct": 0.19,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 515,
+    "delayedPct": 0.1709,
+    "cancelledPct": 0.0019
+   },
+   "LAX": {
+    "flights": 498,
+    "delayedPct": 0.1406,
+    "cancelledPct": 0.006
+   },
+   "DFW": {
+    "flights": 755,
+    "delayedPct": 0.2583,
+    "cancelledPct": 0.0013
+   },
+   "DEN": {
+    "flights": 770,
+    "delayedPct": 0.0792,
+    "cancelledPct": 0.0039
+   },
+   "LAS": {
+    "flights": 448,
+    "delayedPct": 0.1071,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 368,
+    "delayedPct": 0.1413,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 472,
+    "delayedPct": 0.1695,
+    "cancelledPct": 0.0042
+   },
+   "ORD": {
+    "flights": 676,
+    "delayedPct": 0.2515,
+    "cancelledPct": 0.0059
+   }
+  },
+  "2024-12-05": {
+   "ATL": {
+    "flights": 947,
+    "delayedPct": 0.207,
+    "cancelledPct": 0.0011
+   },
+   "LGA": {
+    "flights": 497,
+    "delayedPct": 0.4044,
+    "cancelledPct": 0.004
+   },
+   "CLT": {
+    "flights": 593,
+    "delayedPct": 0.2648,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 537,
+    "delayedPct": 0.1453,
+    "cancelledPct": 0.0019
+   },
+   "DFW": {
+    "flights": 835,
+    "delayedPct": 0.2048,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 573,
+    "delayedPct": 0.1449,
+    "cancelledPct": 0.0017
+   },
+   "MCO": {
+    "flights": 420,
+    "delayedPct": 0.1952,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 743,
+    "delayedPct": 0.2423,
+    "cancelledPct": 0.0013
+   },
+   "DEN": {
+    "flights": 809,
+    "delayedPct": 0.1236,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 544,
+    "delayedPct": 0.1618,
+    "cancelledPct": 0.0092
+   }
+  },
+  "2024-12-06": {
+   "ATL": {
+    "flights": 954,
+    "delayedPct": 0.1174,
+    "cancelledPct": 0.001
+   },
+   "LGA": {
+    "flights": 502,
+    "delayedPct": 0.3745,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 601,
+    "delayedPct": 0.2562,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 542,
+    "delayedPct": 0.3026,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 843,
+    "delayedPct": 0.1684,
+    "cancelledPct": 0.0012
+   },
+   "MCO": {
+    "flights": 427,
+    "delayedPct": 0.1288,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 751,
+    "delayedPct": 0.1784,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 577,
+    "delayedPct": 0.1785,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 816,
+    "delayedPct": 0.136,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 539,
+    "delayedPct": 0.2263,
+    "cancelledPct": 0.0037
+   }
+  },
+  "2024-12-08": {
+   "ATL": {
+    "flights": 964,
+    "delayedPct": 0.1369,
+    "cancelledPct": 0.001
+   },
+   "LGA": {
+    "flights": 457,
+    "delayedPct": 0.0875,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 599,
+    "delayedPct": 0.202,
+    "cancelledPct": 0.0017
+   },
+   "LAX": {
+    "flights": 550,
+    "delayedPct": 0.1109,
+    "cancelledPct": 0.0018
+   },
+   "DFW": {
+    "flights": 842,
+    "delayedPct": 0.2007,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 439,
+    "delayedPct": 0.1298,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 747,
+    "delayedPct": 0.1084,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 610,
+    "delayedPct": 0.0902,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 854,
+    "delayedPct": 0.0995,
+    "cancelledPct": 0.0012
+   },
+   "LAS": {
+    "flights": 591,
+    "delayedPct": 0.1946,
+    "cancelledPct": 0.0017
+   }
+  },
+  "2024-12-09": {
+   "ATL": {
+    "flights": 1009,
+    "delayedPct": 0.225,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 500,
+    "delayedPct": 0.15,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 599,
+    "delayedPct": 0.2321,
+    "cancelledPct": 0.0017
+   },
+   "LAX": {
+    "flights": 545,
+    "delayedPct": 0.0954,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 841,
+    "delayedPct": 0.1677,
+    "cancelledPct": 0.0012
+   },
+   "ORD": {
+    "flights": 716,
+    "delayedPct": 0.1034,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 426,
+    "delayedPct": 0.0915,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 559,
+    "delayedPct": 0.0877,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 813,
+    "delayedPct": 0.0861,
+    "cancelledPct": 0.0062
+   },
+   "LAS": {
+    "flights": 537,
+    "delayedPct": 0.0987,
+    "cancelledPct": 0.0019
+   }
+  },
+  "2024-12-10": {
+   "ATL": {
+    "flights": 917,
+    "delayedPct": 0.1843,
+    "cancelledPct": 0.0044
+   },
+   "LGA": {
+    "flights": 498,
+    "delayedPct": 0.2691,
+    "cancelledPct": 0.002
+   },
+   "CLT": {
+    "flights": 528,
+    "delayedPct": 0.2292,
+    "cancelledPct": 0.0057
+   },
+   "LAX": {
+    "flights": 490,
+    "delayedPct": 0.0673,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 793,
+    "delayedPct": 0.2043,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 674,
+    "delayedPct": 0.2359,
+    "cancelledPct": 0.0015
+   },
+   "MCO": {
+    "flights": 366,
+    "delayedPct": 0.0929,
+    "cancelledPct": 0.0027
+   },
+   "PHX": {
+    "flights": 481,
+    "delayedPct": 0.079,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 761,
+    "delayedPct": 0.1078,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 444,
+    "delayedPct": 0.0608,
+    "cancelledPct": 0
+   }
+  },
+  "2024-12-11": {
+   "ATL": {
+    "flights": 921,
+    "delayedPct": 0.1965,
+    "cancelledPct": 0.0033
+   },
+   "LGA": {
+    "flights": 500,
+    "delayedPct": 0.456,
+    "cancelledPct": 0.026
+   },
+   "CLT": {
+    "flights": 533,
+    "delayedPct": 0.3321,
+    "cancelledPct": 0.0038
+   },
+   "LAX": {
+    "flights": 492,
+    "delayedPct": 0.0915,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 790,
+    "delayedPct": 0.1835,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 685,
+    "delayedPct": 0.3431,
+    "cancelledPct": 0.0015
+   },
+   "MCO": {
+    "flights": 371,
+    "delayedPct": 0.283,
+    "cancelledPct": 0.0081
+   },
+   "PHX": {
+    "flights": 496,
+    "delayedPct": 0.131,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 772,
+    "delayedPct": 0.0894,
+    "cancelledPct": 0.0026
+   },
+   "LAS": {
+    "flights": 458,
+    "delayedPct": 0.0939,
+    "cancelledPct": 0.0022
+   }
+  },
+  "2024-12-12": {
+   "ATL": {
+    "flights": 1005,
+    "delayedPct": 0.1652,
+    "cancelledPct": 0.001
+   },
+   "LGA": {
+    "flights": 501,
+    "delayedPct": 0.1996,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 597,
+    "delayedPct": 0.2245,
+    "cancelledPct": 0.0017
+   },
+   "LAX": {
+    "flights": 545,
+    "delayedPct": 0.1541,
+    "cancelledPct": 0.0018
+   },
+   "DFW": {
+    "flights": 838,
+    "delayedPct": 0.1993,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 419,
+    "delayedPct": 0.148,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 751,
+    "delayedPct": 0.2916,
+    "cancelledPct": 0.0053
+   },
+   "PHX": {
+    "flights": 573,
+    "delayedPct": 0.1431,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 812,
+    "delayedPct": 0.1059,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 543,
+    "delayedPct": 0.1713,
+    "cancelledPct": 0
+   }
+  },
+  "2024-12-13": {
+   "ATL": {
+    "flights": 1026,
+    "delayedPct": 0.1179,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 502,
+    "delayedPct": 0.1972,
+    "cancelledPct": 0.002
+   },
+   "CLT": {
+    "flights": 603,
+    "delayedPct": 0.204,
+    "cancelledPct": 0.0017
+   },
+   "LAX": {
+    "flights": 557,
+    "delayedPct": 0.1526,
+    "cancelledPct": 0.0018
+   },
+   "DFW": {
+    "flights": 843,
+    "delayedPct": 0.1945,
+    "cancelledPct": 0.0024
+   },
+   "MCO": {
+    "flights": 447,
+    "delayedPct": 0.1029,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 758,
+    "delayedPct": 0.1755,
+    "cancelledPct": 0.0053
+   },
+   "PHX": {
+    "flights": 609,
+    "delayedPct": 0.1314,
+    "cancelledPct": 0.0016
+   },
+   "DEN": {
+    "flights": 862,
+    "delayedPct": 0.0916,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 580,
+    "delayedPct": 0.1534,
+    "cancelledPct": 0.0017
+   }
+  },
+  "2024-12-15": {
+   "ATL": {
+    "flights": 1018,
+    "delayedPct": 0.2122,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 458,
+    "delayedPct": 0.1201,
+    "cancelledPct": 0.0022
+   },
+   "CLT": {
+    "flights": 599,
+    "delayedPct": 0.2137,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 554,
+    "delayedPct": 0.1209,
+    "cancelledPct": 0.0054
+   },
+   "DFW": {
+    "flights": 840,
+    "delayedPct": 0.2107,
+    "cancelledPct": 0.0012
+   },
+   "MCO": {
+    "flights": 442,
+    "delayedPct": 0.1199,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 757,
+    "delayedPct": 0.2153,
+    "cancelledPct": 0.0238
+   },
+   "PHX": {
+    "flights": 608,
+    "delayedPct": 0.1382,
+    "cancelledPct": 0.0066
+   },
+   "DEN": {
+    "flights": 857,
+    "delayedPct": 0.0933,
+    "cancelledPct": 0.0012
+   },
+   "LAS": {
+    "flights": 587,
+    "delayedPct": 0.2044,
+    "cancelledPct": 0.0051
+   }
+  },
+  "2024-12-16": {
+   "ATL": {
+    "flights": 1009,
+    "delayedPct": 0.1487,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 501,
+    "delayedPct": 0.2036,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 599,
+    "delayedPct": 0.2538,
+    "cancelledPct": 0.0067
+   },
+   "LAX": {
+    "flights": 545,
+    "delayedPct": 0.1523,
+    "cancelledPct": 0.0037
+   },
+   "DFW": {
+    "flights": 842,
+    "delayedPct": 0.3302,
+    "cancelledPct": 0.1105
+   },
+   "ORD": {
+    "flights": 725,
+    "delayedPct": 0.1752,
+    "cancelledPct": 0.0069
+   },
+   "MCO": {
+    "flights": 424,
+    "delayedPct": 0.1981,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 560,
+    "delayedPct": 0.1179,
+    "cancelledPct": 0.0018
+   },
+   "DEN": {
+    "flights": 817,
+    "delayedPct": 0.093,
+    "cancelledPct": 0.0024
+   },
+   "LAS": {
+    "flights": 534,
+    "delayedPct": 0.133,
+    "cancelledPct": 0.0037
+   }
+  },
+  "2024-12-17": {
+   "ATL": {
+    "flights": 931,
+    "delayedPct": 0.0741,
+    "cancelledPct": 0.0021
+   },
+   "LGA": {
+    "flights": 499,
+    "delayedPct": 0.0762,
+    "cancelledPct": 0.002
+   },
+   "CLT": {
+    "flights": 533,
+    "delayedPct": 0.0844,
+    "cancelledPct": 0.0038
+   },
+   "LAX": {
+    "flights": 499,
+    "delayedPct": 0.0762,
+    "cancelledPct": 0.004
+   },
+   "DFW": {
+    "flights": 805,
+    "delayedPct": 0.2124,
+    "cancelledPct": 0.0012
+   },
+   "ORD": {
+    "flights": 687,
+    "delayedPct": 0.0873,
+    "cancelledPct": 0.0044
+   },
+   "MCO": {
+    "flights": 398,
+    "delayedPct": 0.0754,
+    "cancelledPct": 0.005
+   },
+   "PHX": {
+    "flights": 495,
+    "delayedPct": 0.0808,
+    "cancelledPct": 0.004
+   },
+   "DEN": {
+    "flights": 787,
+    "delayedPct": 0.0762,
+    "cancelledPct": 0.0025
+   },
+   "LAS": {
+    "flights": 455,
+    "delayedPct": 0.0791,
+    "cancelledPct": 0
+   }
+  },
+  "2024-12-18": {
+   "ATL": {
+    "flights": 939,
+    "delayedPct": 0.3898,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 501,
+    "delayedPct": 0.1717,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 546,
+    "delayedPct": 0.1612,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 518,
+    "delayedPct": 0.1602,
+    "cancelledPct": 0.0039
+   },
+   "DFW": {
+    "flights": 819,
+    "delayedPct": 0.1709,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 700,
+    "delayedPct": 0.1486,
+    "cancelledPct": 0.0043
+   },
+   "MCO": {
+    "flights": 419,
+    "delayedPct": 0.1456,
+    "cancelledPct": 0.0024
+   },
+   "PHX": {
+    "flights": 512,
+    "delayedPct": 0.1484,
+    "cancelledPct": 0.0059
+   },
+   "DEN": {
+    "flights": 804,
+    "delayedPct": 0.1281,
+    "cancelledPct": 0.005
+   },
+   "LAS": {
+    "flights": 465,
+    "delayedPct": 0.129,
+    "cancelledPct": 0.0108
+   }
+  },
+  "2024-12-07": {
+   "ATL": {
+    "flights": 817,
+    "delayedPct": 0.0979,
+    "cancelledPct": 0
+   },
+   "LGA": {
+    "flights": 286,
+    "delayedPct": 0.0455,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 532,
+    "delayedPct": 0.1316,
+    "cancelledPct": 0
+   },
+   "LAX": {
+    "flights": 462,
+    "delayedPct": 0.1342,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 774,
+    "delayedPct": 0.2158,
+    "cancelledPct": 0
+   },
+   "ORD": {
+    "flights": 621,
+    "delayedPct": 0.1143,
+    "cancelledPct": 0
+   },
+   "MCO": {
+    "flights": 415,
+    "delayedPct": 0.1301,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 444,
+    "delayedPct": 0.1081,
+    "cancelledPct": 0
+   },
+   "DEN": {
+    "flights": 711,
+    "delayedPct": 0.0689,
+    "cancelledPct": 0
+   },
+   "LAS": {
+    "flights": 422,
+    "delayedPct": 0.0972,
+    "cancelledPct": 0
+   }
+  },
+  "2024-12-14": {
+   "ATL": {
+    "flights": 820,
+    "delayedPct": 0.0793,
+    "cancelledPct": 0.0012
+   },
+   "LGA": {
+    "flights": 287,
+    "delayedPct": 0.1185,
+    "cancelledPct": 0
+   },
+   "CLT": {
+    "flights": 533,
+    "delayedPct": 0.2495,
+    "cancelledPct": 0.0019
+   },
+   "LAX": {
+    "flights": 464,
+    "delayedPct": 0.1358,
+    "cancelledPct": 0
+   },
+   "DFW": {
+    "flights": 774,
+    "delayedPct": 0.1822,
+    "cancelledPct": 0.0078
+   },
+   "ORD": {
+    "flights": 625,
+    "delayedPct": 0.1648,
+    "cancelledPct": 0.016
+   },
+   "MCO": {
+    "flights": 416,
+    "delayedPct": 0.0793,
+    "cancelledPct": 0
+   },
+   "PHX": {
+    "flights": 446,
+    "delayedPct": 0.0807,
+    "cancelledPct": 0.0022
+   },
+   "DEN": {
+    "flights": 712,
+    "delayedPct": 0.1053,
+    "cancelledPct": 0.0014
+   },
+   "LAS": {
+    "flights": 420,
+    "delayedPct": 0.1238,
+    "cancelledPct": 0.0024
+   }
+  }
+ }
+}
