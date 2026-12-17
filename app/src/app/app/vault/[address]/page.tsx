@@ -22,6 +22,8 @@ import { VaultLinesPanel } from "@/components/vault/VaultLinesPanel";
 import { VaultDedicationNotice } from "@/components/vault/VaultDedicationNotice";
 import { BufferVisualization } from "@/components/vault/BufferVisualization";
 import { YieldTicker } from "@/components/vault/YieldTicker";
+import { VaultYieldPanel } from "@/components/vault/VaultYieldPanel";
+import { useVaultYield } from "@/hooks/useVaultYield";
 import { DepositSidebar } from "@/components/deposit/DepositSidebar";
 import { useEnsName } from "@/hooks/useEns";
 import {
@@ -82,6 +84,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
   const { data: userShares } = useUserShares(vaultAddress, userAddress);
   const { data: maxWithdraw } = useMaxWithdraw(vaultAddress, userAddress);
   const { data: pendingClaimsData } = usePendingClaims(vaultAddress);
+  const vaultYield = useVaultYield(vaultAddress);
 
   const managerAddr = vaultInfo ? ((vaultInfo as unknown as [string, `0x${string}`])[1]) : undefined;
   const { ensName: managerEns } = useEnsName(managerAddr);
@@ -230,7 +233,14 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
           <div style={{ display: "flex", flexWrap: "wrap", gap: "32px", marginTop: "28px", paddingTop: "24px", borderTop: "1px solid rgba(255,255,255,0.1)" }}>
             {[
               { label: "TVL", value: formatUSDC(assets) },
-              { label: "Share Price", value: `$${sharePrice.toFixed(4)}` },
+              { label: "Share Price", value: `$${sharePrice.toFixed(6)}` },
+              {
+                label: "Expected Yield",
+                value:
+                  vaultYield.yield?.expectedAnnualized == null
+                    ? "—"
+                    : `${(vaultYield.yield.expectedAnnualized * 100).toFixed(2)}% a year`,
+              },
               { label: "Mgmt Fee", value: formatFeeBps(feeBps) },
               { label: "Buffer Ratio", value: formatBufferRatio(bufferBps) },
               { label: "Portfolios", value: book.isUnavailable || book.isLoading ? "—" : String(book.held.length) },
@@ -293,6 +303,9 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
         ) : tab === "overview" ? (
           <div>
             <div className="space-y-6">
+              {/* What the vault earns: expected and realized yield, premium, capital at work */}
+              <VaultYieldPanel vault={vaultAddress} />
+
               {/* Syndicate info */}
               <div className="card-institutional" style={{ padding: "24px 28px" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
