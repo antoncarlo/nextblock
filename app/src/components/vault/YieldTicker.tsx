@@ -20,12 +20,12 @@ export function YieldTicker({ totalAssets, totalSupply }: YieldTickerProps) {
             NAV per Share
           </p>
           <p className="font-mono-num mt-1 text-2xl font-bold text-gray-900">
-            ${sharePrice.toFixed(4)}
+            ${sharePrice.toFixed(6)}
           </p>
         </div>
         <div className="text-right">
           <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
-            P&L
+            Price change since launch
           </p>
           <p
             className={`font-mono-num mt-1 text-lg font-semibold ${
@@ -33,7 +33,7 @@ export function YieldTicker({ totalAssets, totalSupply }: YieldTickerProps) {
             }`}
           >
             {isPositive ? '+' : ''}
-            {pnlPct.toFixed(2)}%
+            {pnlPct.toFixed(4)}%
           </p>
         </div>
       </div>

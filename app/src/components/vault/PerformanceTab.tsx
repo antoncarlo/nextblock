@@ -10,6 +10,8 @@ import { useVaultLines } from '@/hooks/useVaultLines';
 import { lossRatio, returnSince, returnsByQuarter, weightedExpectedLossBps } from '@/lib/vault/metrics';
 import { openingValue, vaultReturn } from '@/lib/returns';
 import { formatUSDC } from '@/lib/formatting';
+import { realizedReturn, sharePriceText } from '@/lib/vault/yield';
+import { VaultYieldPanel } from '@/components/vault/VaultYieldPanel';
 
 const pct = (v: number | null, digits = 2) => (v === null ? '—' : `${(v * 100).toFixed(digits)}%`);
 
@@ -23,6 +25,10 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
   const points = series.points;
   const quarters = returnsByQuarter(points);
   const since = returnSince(points);
+  const realized =
+    series.state === 'ready' && points.length >= 2
+      ? realizedReturn({ startPrice: points[0].v, startTime: points[0].t, priceNow: points[points.length - 1].v, now: points[points.length - 1].t })
+      : null;
   const a = f.accounting;
   const lr = f.indexed ? lossRatio(f.indexed.claimsPaid, f.indexed.premiumsRecorded) : null;
   const used = a ? a.portfolioAllocated : null;
@@ -48,8 +54,14 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
       title: 'Performance',
       rows: [
         { label: 'Total value locked', value: f.totalAssets === null ? '—' : formatUSDC(f.totalAssets), origin: 'ON-CHAIN' },
-        { label: 'Value per share', value: f.price === null ? '—' : `$${(Number(f.price) / 1e6).toFixed(4)}`, origin: 'ON-CHAIN' },
-        { label: 'Return since first deposit', value: pct(since), origin: 'COMPUTED', note: 'From the share-price series, net of fees' },
+        { label: 'Value per share', value: f.price === null ? '—' : sharePriceText(f.price), origin: 'ON-CHAIN' },
+        { label: 'Return since first deposit', value: pct(since, 4), origin: 'COMPUTED', note: 'From the share-price series, net of fees' },
+        {
+          label: 'Return since first deposit, annualized',
+          value: pct(realized?.annualized ?? null),
+          origin: 'COMPUTED',
+          note: 'The return since the first deposit, compounded to a year over the days it was measured on',
+        },
         { label: 'Liquidity buffer target', value: f.bufferRatioBps === null ? '—' : `${(Number(f.bufferRatioBps) / 100).toFixed(2)}%`, origin: 'ON-CHAIN' },
       ],
     },
@@ -80,13 +92,15 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
 
   return (
     <div className="space-y-6">
+      <VaultYieldPanel vault={vault} withLines />
+
       <section className="glass p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="section-label">Value per share</p>
             <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
-              {f.price === null ? '—' : `$${(Number(f.price) / 1e6).toFixed(4)}`}
-              {since !== null && <span className="ml-3 text-base text-gray-500">{since >= 0 ? '+' : ''}{pct(since)} since first deposit</span>}
+              {f.price === null ? '—' : sharePriceText(f.price)}
+              {since !== null && <span className="ml-3 text-base text-gray-500">{since >= 0 ? '+' : ''}{pct(since, 4)} since first deposit</span>}
             </h2>
           </div>
           <OriginChip origin="COMPUTED" title="Assets over shares at each deposit and withdrawal, then today's price" />
