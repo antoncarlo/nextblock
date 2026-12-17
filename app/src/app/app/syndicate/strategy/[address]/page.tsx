@@ -331,7 +331,7 @@ function Overview({ d }: { d: StrategyDetail }) {
             { label: "NAV", value: r?.nav == null ? "—" : formatUSDC(r.nav) },
             { label: "Cash", value: r?.idle == null ? "—" : `${formatUSDC(r.idle)} (${pct(cashShareBps(r.idle, r.nav))})` },
             { label: "Vaults held", value: `${r?.heldVaults?.length ?? "—"} of ${m?.maxVaults ?? "—"}` },
-            { label: "Entries and exits held", value: yes(r?.exitsHeld ?? null) },
+            { label: "Exits held, deposits waiting", value: yes(r?.exitsHeld ?? null) },
             { label: "Simulation attested", value: yes(r?.simulationAttested ?? null) },
             { label: "Whitelisted as a vault holder", value: yes(d.wiring.whitelisted) },
             { label: "Exit queue bound", value: yes(d.wiring.queueBound) },

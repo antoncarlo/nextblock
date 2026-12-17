@@ -157,7 +157,20 @@ export interface StrategyDetail {
   row: StrategyRow | null;
   positions: HeldPosition[];
   wiring: { whitelisted: boolean | null; kycValid: boolean | null; queueBound: boolean | null; exitQueue: Addr | null };
-  user: { shares: bigint | null; assets: bigint | null; maxWithdraw: bigint | null; maxDeposit: bigint | null; usdc: bigint | null; allowance: bigint | null };
+  user: {
+    shares: bigint | null;
+    assets: bigint | null;
+    maxWithdraw: bigint | null;
+    maxDeposit: bigint | null;
+    usdc: bigint | null;
+    allowance: bigint | null;
+    /** USDC the wallet can put in now, at once or waiting on a claim (null on strategies of the first code). */
+    depositRoom: bigint | null;
+    /** True while money put in waits for a claim on a held vault to be decided. */
+    depositsWait: boolean | null;
+    /** USDC of this wallet waiting for nbST. */
+    pending: bigint | null;
+  };
   lockedProfit: bigint | null;
   isLoading: boolean;
   refetch: () => void;
@@ -182,6 +195,9 @@ export function useStrategy(strategy: Addr | undefined, user: Addr | undefined):
       { address: usdc, abi: erc20Abi, functionName: 'balanceOf' as const, args: [me] as const },
       { address: usdc, abi: erc20Abi, functionName: 'allowance' as const, args: [me, s] as const },
       { address: s, abi: STRATEGY_VAULT_ABI, functionName: 'lockedProfit' as const },
+      { address: s, abi: STRATEGY_VAULT_ABI, functionName: 'depositRoom' as const, args: [me] as const },
+      { address: s, abi: STRATEGY_VAULT_ABI, functionName: 'depositsWait' as const },
+      { address: s, abi: STRATEGY_VAULT_ABI, functionName: 'pendingDeposit' as const, args: [me] as const },
     ],
     query: { enabled: Boolean(strategy && STRATEGY_FACTORY), refetchInterval: 20_000 },
   });
@@ -242,6 +258,9 @@ export function useStrategy(strategy: Addr | undefined, user: Addr | undefined):
       maxDeposit: big(r[PER + 5]),
       usdc: big(r[PER + 6]),
       allowance: big(r[PER + 7]),
+      depositRoom: big(r[PER + 9]),
+      depositsWait: ok(r[PER + 10]) ? r[PER + 10]!.result === true : null,
+      pending: big(r[PER + 11]),
     },
     lockedProfit: big(r[PER + 8]),
     isLoading: first.isLoading,

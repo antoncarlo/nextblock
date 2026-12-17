@@ -168,7 +168,7 @@ export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false 
         r.status === 'funding' ? (
           <span className="text-xs text-gray-600">{pct(fundingProgressBps(r.nav, r.mandate?.softCap))} of soft cap</span>
         ) : r.exitsHeld ? (
-          <span className="text-xs text-amber-700">Entries and exits held</span>
+          <span className="text-xs text-amber-700">Claim being decided: exits wait</span>
         ) : (
           <StatusPill status={r.status} />
         ),

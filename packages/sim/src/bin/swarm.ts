@@ -335,7 +335,7 @@ async function enter(lp: { address: Address; kind: string }) {
   const closed: string[] = [];
   for (const want of [...new Set(kinds)]) {
     const options = targets().filter((t) => t.kind === want);
-    const rooms = await Promise.all(options.map((t) => read<bigint>(t.address, A.vault, 'maxDeposit', [lp.address]).catch(() => 0n)));
+    const rooms = await Promise.all(options.map((t) => roomOf(t, lp.address)));
     const open = options.map((t, i) => ({ t, room: rooms[i]! })).filter((x) => x.room >= 1_000n * D);
     if (open.length === 0) { if (options.length > 0) closed.push(want); continue; }
     const { t, room } = pick(open);
@@ -346,10 +346,33 @@ async function enter(lp: { address: Address; kind: string }) {
   }
   note(lp.address, 'enter', false, `nothing takes deposits now (${closed.join(', ')})`);
 }
+/** Room for `a` in `t`. A strategy of the current code takes money at any time: with a
+ *  claim undecided on a held vault the money waits apart (depositRoom). */
+async function roomOf(t: Target, a: Address): Promise<bigint> {
+  if (t.kind === 'strategy') {
+    const room = await read<bigint>(t.address, A.strategy, 'depositRoom', [a]).catch(() => null);
+    if (room !== null) return room;
+  }
+  return read<bigint>(t.address, A.vault, 'maxDeposit', [a]).catch(() => 0n);
+}
 async function enterInto(a: Address, t: Target, amount: bigint) {
   await cash(a, amount);
   await allow(a, t.address);
+  if (t.kind === 'strategy' && (await read<boolean>(t.address, A.strategy, 'depositsWait').catch(() => false))) {
+    return act(a, 'enter-strategy-waiting', t.address, A.strategy, 'requestDeposit', [amount, a], `${fmt(amount)} into ${short(t.address)}, waiting on a claim`);
+  }
   return act(a, `enter-${t.kind}`, t.address, A.vault, 'deposit', [amount, a], `${fmt(amount)} into ${short(t.address)}`);
+}
+/** Deposits that waited on a claim become nbST once it is decided. */
+async function settleWaiting() {
+  for (const s of world.strategies) {
+    if (Date.now() > DEADLINE) return;
+    if (await read<boolean>(s, A.strategy, 'depositsWait').catch(() => true)) continue;
+    const pending = await Promise.all(LPS.map((l) => read<bigint>(s, A.strategy, 'pendingDeposit', [l.address]).catch(() => 0n)));
+    for (let i = 0; i < LPS.length; i++) {
+      if (pending[i]! > 0n) await act(ID.allocator, 'settle-waiting', s, A.strategy, 'settleDeposit', [LPS[i]!.address], `${fmt(pending[i]!)} of ${short(LPS[i]!.address)} in ${short(s)}`);
+    }
+  }
 }
 async function holdings(a: Address): Promise<{ t: Target; shares: bigint }[]> {
   const out = [];
@@ -475,6 +498,44 @@ async function advanceBook(book: Book, vault: Address, rejectChance = 0): Promis
     book.vault = vault;
   }
   return book.status === 3;
+}
+
+// --- shared vaults at work ---
+
+/** Share of a shared vault's capital the companies keep on cover. */
+const SHARED_TARGET_BPS = 6_500n;
+/**
+ * A shared vault (no dedicated company) backs books of several companies. Each run,
+ * when less than SHARED_TARGET_BPS of its capital is on cover, a company brings a new
+ * book there, sized to the gap and to at most a third of the vault; the allocator
+ * gives it its line and the company pays the premium. A vault with nothing on cover
+ * earns nothing: this is what makes its share price grow.
+ */
+async function keepSharedWorking(rounds = 1) {
+  for (let r = 0; r < rounds; r++) await keepSharedOnce();
+}
+async function keepSharedOnce() {
+  const shared = world.vaults.filter((v) => !world.dedicated.has(v.toLowerCase()));
+  for (const vault of shared) {
+    if (Date.now() > DEADLINE) return;
+    const assets = await read<bigint>(vault, A.vault, 'totalAssets');
+    if (assets < 1_000_000n * D) continue;
+    const live = booksOf(vault).filter((b) => b.status === 3 && b.expiry > world.now + 86_400n);
+    const held = await Promise.all(live.map((b) => read<bigint>(vault, A.vault, 'portfolioAllocation', [b.pid])));
+    // A book still without its full line gets it first.
+    for (let i = 0; i < live.length; i++) if (held[i]! < live[i]!.coverage / 2n && (await allocate(live[i]!))) await payPremium(live[i]!);
+    const lines = (await Promise.all(live.map((b) => read<bigint>(vault, A.vault, 'portfolioAllocation', [b.pid])))).reduce((s, x) => s + x, 0n);
+    if (lines * 10_000n >= assets * SHARED_TARGET_BPS || live.length >= 8) continue;
+    const gap = (assets * SHARED_TARGET_BPS) / 10_000n - lines;
+    const most = assets / 3n;
+    const coverage = ((gap < most ? gap : most) / (100_000n * D)) * 100_000n * D;
+    if (coverage < 500_000n * D) continue;
+    const cedant = pick(ID.cedants);
+    const line = pick(LINES);
+    const days = BigInt(rng.int(30, 120));
+    const book = await bookOn(vault, cedant, line, `${line} ${days} days, ${world.names.get(vault.toLowerCase()) || 'shared vault'}`, coverage, world.now + days * 86_400n, 0);
+    if (book && (await allocate(book))) await payPremium(book);
+  }
 }
 
 // --- the term ladder ---
@@ -692,6 +753,7 @@ async function advanceClaims() {
 // --- keeper and syndicate ---
 
 async function keeper() {
+  await settleWaiting();
   for (const [vault, q] of world.queues) {
     if (q === ZERO || Date.now() > DEADLINE) continue;
     const matures = await read<bigint>(q, A.queue, 'currentEpochMaturesAt');
@@ -1001,8 +1063,12 @@ async function main() {
   if (!(await topUp([...roles, ...LPS.map((l) => l.address), ...ATTACKERS.map((a) => a.address)]))) console.log('  gas is short: the run goes on with who has some');
   for (const p of world.pools) await screen(p.pool);
   for (const a of ATTACKERS.filter((x) => x.screened)) await screen(a.address);
-  // Every run, before the crowd moves: the ladder on cover, the premiums paid.
+  const ONLY = process.argv.includes('--only') ? arg('only') : '';
+  // Every run, before the crowd moves: the shared vaults on cover, the ladder on
+  // cover, the premiums paid.
   try {
+    await keepSharedWorking(ONLY === 'shared' ? 4 : 1);
+    if (ONLY === 'shared') { world = await readWorld(); await payPremium(); console.log('shared vaults done'); return; }
     await ladder();
     world = await readWorld();
     await payPremium();

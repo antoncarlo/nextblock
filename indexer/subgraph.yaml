@@ -436,7 +436,7 @@ dataSources:
     name: StrategyFactory
     network: base-sepolia
     source:
-      address: "0x970FF0E351bFBE67812A1D8454Fae6166eC2650e"
+      address: "0x7a5c5cde5084bed42823f1b7479d55feea65ab03"
       abi: StrategyFactory
       startBlock: 72584809
     mapping:

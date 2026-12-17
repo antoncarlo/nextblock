@@ -42,7 +42,7 @@ export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<"lendingMarket" | "poo
   lendingMarket: "0xcdfc2f090f5337e1931Ce569275911cD551b6882",
   poolListing: "0x9A5A818a095Dad30A63a44aF83D506e11A8F0ec5",
   redemptionQueue: "0x9683225461da71410371F9F12e91e24C65072183",
-  strategyFactory: "0x970FF0E351bFBE67812A1D8454Fae6166eC2650e",
+  strategyFactory: "0x7a5c5cde5084bed42823f1b7479d55feea65ab03",
   trancheFactory: "0x4aD11e6AA729425957A1062E8a0F99F3503e482c",
 };
 

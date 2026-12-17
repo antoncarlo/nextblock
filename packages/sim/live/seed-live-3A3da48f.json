@@ -42,6 +42,11 @@
     }
   },
   "strategies": {
+    "yield": "0x1248B15D6342dfF6D2a7CD9D301D4e7B9EE5d35A",
+    "high-yield": "0x07a1F01066361904e770B25aDB1695a87396809c",
+    "prudent": "0x1B421fbe1F1B0983Dc2cD094C8A8b008cc31d6c9"
+  },
+  "strategiesV1": {
     "yield": "0x9f32F4231B98Dc66b6805cb1dAa6b774fa341eFd",
     "high-yield": "0x9c6482ACe5a1cb5b4D3080D2c1ED805D9a3d98ac",
     "prudent": "0xDe92678F44bd512609153c534a0130066792c289"
