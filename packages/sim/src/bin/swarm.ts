@@ -299,9 +299,14 @@ async function screen(a: Address) {
   await act(ID.kyc, 'kyc', dep.complianceRegistry, A.registry, 'setKycExpiry', [a, world.now + 365n * 86_400n], short(a));
   await waitFor(() => read<boolean>(dep.complianceRegistry, A.registry, 'canReceive', [a]));
 }
+/** Test dollars minted to each address in this run: an attacker's gain is net of them. */
+const minted = new Map<string, bigint>();
 async function cash(a: Address, amount: bigint) {
   const bal = await read<bigint>(dep.usdc, A.usdc, 'balanceOf', [a]);
-  if (bal < amount) await act(a, 'mint', dep.usdc, A.mint, 'mint', [a, amount - bal + D], `${fmt(amount - bal)} test dollars`);
+  if (bal < amount) {
+    const r = await act(a, 'mint', dep.usdc, A.mint, 'mint', [a, amount - bal + D], `${fmt(amount - bal)} test dollars`);
+    if (r.ok) minted.set(a.toLowerCase(), (minted.get(a.toLowerCase()) ?? 0n) + amount - bal + D);
+  }
 }
 async function allow(a: Address, spender: Address, token: Address = dep.usdc) {
   const al = await read<bigint>(token, A.usdc, 'allowance', [a, spender]);
@@ -933,6 +938,7 @@ async function attack(x: { address: Address; screened: boolean }) {
   const t = targets();
   const vault = pick(world.vaults);
   const before = await wealth(me);
+  const mintedBefore = minted.get(me.toLowerCase()) ?? 0n;
   let name = '';
   let detail = '';
   let permitted = false;
@@ -1108,8 +1114,9 @@ async function attack(x: { address: Address; screened: boolean }) {
     detail += `stopped: ${(e instanceof Error ? e.message : String(e)).split('\n')[0]}`;
   }
   if (!name) return;
-  // Only the wealth the attack created is a gain: donations it made count against it.
-  const gain = (await wealth(me)) - before;
+  // Only the wealth the attack created is a gain: donations it made count against it,
+  // and the test dollars it minted for itself are not a gain.
+  const gain = (await wealth(me)) - before - ((minted.get(me.toLowerCase()) ?? 0n) - mintedBefore);
   const verdict = permitted || gain > D ? 'FINDING' : 'HELD';
   attacks.push({ attack: name, verdict, detail: `${detail}attacker ${gain >= 0n ? '+' : ''}${fmt(gain)}` });
   console.log(`${verdict === 'HELD' ? '  HELD   ' : '  FINDING'} ${name}: ${detail}attacker ${gain >= 0n ? '+' : ''}${(Number(gain) / 1e6).toFixed(2)}`);
