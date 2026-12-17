@@ -1,0 +1,114 @@
+# The daily report of the simulation generation, written just after midnight in Rome: where
+# the money is, how each strategy is doing, the term ladder, who put in or took out what and
+# when, premiums, claims, gas, and what the swarm did in each of its hourly runs.
+#
+# The report only reads the chain and the swarm reports the hourly runs of sim-keeper.yml
+# kept as artifacts. It is committed to the branch sim-reports (folder daily/), which no
+# deployment and no CI builds, and shown in the summary of the run.
+name: sim-daily-report
+
+on:
+  schedule:
+    # 23:05 UTC is 00:05 in Rome in winter time, until the end of the ladder.
+    - cron: "5 23 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Day to report, YYYY-MM-DD (Rome); empty for the day that just ended"
+        type: string
+        default: ""
+
+concurrency:
+  group: sim-daily-report
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (lockfile)
+        run: npm ci
+
+      - name: Fetch the swarm reports of the last two days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/runs"
+          since=$(date -u -d '-50 hours' +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.name | startswith(\"swarm-\")) | select(.expired == false) | select(.created_at >= \"$since\") | .id" \
+            > "$RUNNER_TEMP/ids.txt" || true
+          while read -r id; do
+            [ -z "$id" ] && continue
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "$RUNNER_TEMP/a.zip" && \
+              unzip -o -q "$RUNNER_TEMP/a.zip" -d "$RUNNER_TEMP/runs/$id" || echo "artifact $id not read"
+          done < "$RUNNER_TEMP/ids.txt"
+          echo "swarm reports: $(find "$RUNNER_TEMP/runs" -name 'swarm-*.json' | wc -l)"
+
+      - name: Check out the reports branch
+        run: |
+          if git ls-remote --exit-code --heads origin sim-reports > /dev/null; then
+            git fetch --depth 1 origin sim-reports
+            git worktree add "$RUNNER_TEMP/reports" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/reports"
+            git -C "$RUNNER_TEMP/reports" checkout --orphan sim-reports
+            git -C "$RUNNER_TEMP/reports" rm -rf -q . || true
+          fi
+
+      - name: Write the report
+        env:
+          SIM_KEYS_MAP: ${{ secrets.SIM_KEYS_MAP }}
+        run: |
+          MAP_ARG=""
+          if [ -n "$SIM_KEYS_MAP" ]; then
+            printf '%s' "$SIM_KEYS_MAP" > "$RUNNER_TEMP/keys.map.json"
+            MAP_ARG="--map $RUNNER_TEMP/keys.map.json"
+          fi
+          DAY_ARG=""
+          if [ -n "${{ inputs.day }}" ]; then DAY_ARG="--day ${{ inputs.day }}"; fi
+          cd packages/sim
+          node --experimental-strip-types src/bin/daily-report.ts \
+            --deployment ../../contracts/deployments/84532-sim.json \
+            --out "$RUNNER_TEMP/reports/daily" --runs "$RUNNER_TEMP/runs" $MAP_ARG $DAY_ARG
+          rm -f "$RUNNER_TEMP/keys.map.json"
+
+      - name: Index and commit
+        run: |
+          cd "$RUNNER_TEMP/reports"
+          {
+            echo "# Report giornalieri della simulazione"
+            echo
+            echo "Un file per giornata (ora di Roma), scritto ogni notte da sim-daily-report.yml."
+            echo
+            for f in $(ls daily/*.md | sort -r); do
+              d=$(basename "$f" .md)
+              echo "- [$d]($f) · [movimenti CSV](daily/$d-movimenti.csv) · [dati JSON](daily/$d.json)"
+            done
+          } > README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "report: $(ls daily/*.md | sort | tail -1 | xargs basename .md)"
+          git push origin HEAD:sim-reports
+
+      - name: Show the report
+        if: always()
+        run: |
+          f=$(ls "$RUNNER_TEMP"/reports/daily/*.md 2>/dev/null | sort | tail -1)
+          [ -n "$f" ] && cat "$f" >> "$GITHUB_STEP_SUMMARY" || echo "no report"

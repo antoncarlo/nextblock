@@ -1066,6 +1066,85 @@
  },
  {
   "type": "error",
+  "name": "ExternalPoolVault__Buffer",
+  "inputs": [
+   {
+    "name": "asked",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "available",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ExternalPoolVault__Closed",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ExternalPoolVault__Held",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ExternalPoolVault__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ExternalPoolVault__NoRate",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ExternalPoolVault__PoolShortfall",
+  "inputs": [
+   {
+    "name": "received",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "expected",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ExternalPoolVault__RateMoved",
+  "inputs": [
+   {
+    "name": "live",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "expected",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ExternalPoolVault__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
   "name": "FailedCall",
   "inputs": []
  },
@@ -1796,6 +1875,71 @@
     "name": "role",
     "type": "bytes32",
     "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PoolListing__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "PoolListing__NotAPool",
+  "inputs": [
+   {
+    "name": "pool",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PoolListing__PoolInUse",
+  "inputs": [
+   {
+    "name": "pool",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PoolListing__SelfAssessment",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PoolListing__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PoolListing__WrongStatus",
+  "inputs": [
+   {
+    "name": "id",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum PoolListing.Status"
    }
   ]
  },
@@ -2743,6 +2887,91 @@
     "name": "expectedStates",
     "type": "bytes32",
     "internalType": "bytes32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TrancheFactory__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TrancheFactory__NotAVault",
+  "inputs": [
+   {
+    "name": "vault",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TrancheFactory__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TranchePool__EntryLoss",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "assets",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TranchePool__Held",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TranchePool__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TranchePool__NoExitQueue",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TranchePool__NoRequest",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TranchePool__RequestOpen",
+  "inputs": [
+   {
+    "name": "epochId",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "TranchePool__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
    }
   ]
  },

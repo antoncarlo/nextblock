@@ -45,6 +45,10 @@ const CONTRACTS = [
   'PastPremiumPool',
   'StrategyFactory',
   'StrategyVault',
+  'PoolListing',
+  'TrancheFactory',
+  'TrancheVault',
+  'TranchePool',
 ];
 
 // A data source names one ABI, so the contracts that share a data source are written as one

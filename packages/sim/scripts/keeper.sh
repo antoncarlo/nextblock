@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# The simulation generation, kept running. Every run: the vault NAV is republished (the
-# lending market stops pricing collateral after a day) and every claim is advanced as far
-# as its window allows. Once a day: the lending desk and the bad actor go again.
+# The simulation generation, kept running. Every run (hourly from GitHub Actions): the
+# vault NAV is republished (the lending market stops pricing collateral after a day), every
+# claim is advanced as far as its window allows, and the swarm acts: the term ladder kept
+# on cover, premiums paid, then investors, companies and attackers. Once a day: the lending
+# desk and the bad actor go again.
 #
 #   packages/sim/scripts/keeper.sh <folder with keys.map.json and .sim-keys.json>
 #
@@ -11,6 +13,8 @@
 #   SIM_STATE_DIR  where the seed and claims state live (default: packages/sim/live)
 #   SIM_LOG_DIR    where the log goes (default: packages/sim/reports)
 #   SIM_DAILY      1 runs the daily part, 0 skips it; unset decides from a marker file
+#   SIM_SWARM_ACTIONS, SIM_SWARM_MINUTES   size of the swarm's run (default 40 actions, 20 minutes)
+#   SIM_REPORT_DIR where the swarm writes its JSON report (default: packages/sim/reports)
 # Exits non-zero when a step fails, so a scheduler sees it.
 set -u
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
@@ -37,6 +41,8 @@ run() {
 } >> "$LOG"
 run lending-run.ts --nav-only
 run claims-run.ts --state "$SEED" --claims "$CLAIMS"
+# The crowd: investors, companies and attackers, in the market regime of this six-hour slot.
+run swarm.ts --state "$SEED" --actions "${SIM_SWARM_ACTIONS:-40}" --minutes "${SIM_SWARM_MINUTES:-20}"
 if [ "${SIM_DAILY:-}" = "1" ]; then
   DAILY=1
 elif [ "${SIM_DAILY:-}" = "0" ]; then
@@ -51,5 +57,5 @@ if [ "$DAILY" = "1" ]; then
   run attack.ts --state "$SEED"
   date +%Y-%m-%d > "$DAY"
 fi
-grep -E "FINDING|stopped|step failed" "$LOG" | tail -5
+grep -E "FINDING|stopped|step failed|^regime" "$LOG" | tail -8
 exit "$FAILED"

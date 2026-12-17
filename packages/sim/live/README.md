@@ -6,5 +6,46 @@ for the generation whose ProtocolRoles address starts with `<roles>`. Everything
 on Base Sepolia. The keys stay in the repository secrets `SIM_KEYS_MAP` and `SIM_KEYS_SECRET`
 and are written to a temporary folder only for the duration of a run.
 
-Run by `.github/workflows/sim-keeper.yml` every six hours, or by hand:
+Run by `.github/workflows/sim-keeper.yml` every hour, or by hand:
 `packages/sim/scripts/keeper.sh <folder with keys.map.json and .sim-keys.json>`.
+
+## The swarm
+
+`src/bin/swarm.ts` runs in every keeper pass, every hour. Forty investors with different habits (whales,
+steady savers, traders, panic sellers, yield chasers, junior and senior buyers, strategy
+buyers), the three companies, the syndicate, the keeper and twelve attackers act one
+transaction at a time. Each six-hour slot has its own market regime, in turn: calm, bull,
+bear, catastrophe, bank run, recovery. Deposits grow toward 100 million test dollars.
+
+It keeps no state of its own: vaults, strategies, senior/junior pools, books, claims and
+pending exits are read from the chain. Its wallets are derived from one simulation key, so
+they exist wherever the keys do; their gas comes from the roster's wallets. A claim filed by
+the swarm carries its plan in the last three digits of its amount (1 false loss, 2 approve
+in full, 3 approve half).
+
+An attack is a FINDING when a step the protocol must refuse goes through, or when the
+attacker ends richer by more than a dollar; a broken accounting rule (senior/junior split,
+cash and shares not backed, queue escrow) is a P0 finding. A run with findings exits with
+code 2, so the scheduled job turns red. Each run writes `reports/swarm-<time>-<regime>.json`.
+
+## The term ladder
+
+Four lines of dedicated vaults, named `3-Day Term #n`, `5-Day Term #n`, `10-Day Term #n` and
+`15-Day Term #n`. Each vault carries one book of its term. When the book reaches its end, the
+next hourly run closes it, opens vault #n+1 of the same line with a new book, seeds it with
+the crowd's money, allocates the line, has the company pay the premium, and moves the holders
+of #n into #n+1. The last book of every line ends at midnight in Rome between 31 December 2026
+and 1 January 2027; after that the holders of the last vaults take their money out. The
+ladder is read from the vault names on the chain: nothing is kept between runs.
+
+## The daily report
+
+`src/bin/daily-report.ts`, run by `.github/workflows/sim-daily-report.yml` at 00:05 in Rome,
+writes the day that ended to the branch `sim-reports` (folder `daily/`): money on the
+platform against the 100 million target, every strategy (value, share price, day and since
+launch, composition, whether it takes deposits), the ladder, every vault, who deposited or
+withdrew what and when, premiums, claims, gas left, and the swarm's hourly runs (actions
+done and refused, the most frequent reasons, attacks and findings). A CSV with every move
+and a JSON with all the data go with it. By hand:
+
+`node --experimental-strip-types src/bin/daily-report.ts --deployment ../../contracts/deployments/84532-sim.json --out <folder> [--runs <folder of swarm-*.json>] [--day YYYY-MM-DD] [--map keys.map.json]`

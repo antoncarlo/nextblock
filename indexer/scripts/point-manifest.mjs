@@ -39,6 +39,8 @@ const KEY = {
   ProtocolRoles: 'protocolRoles',
   PastPremiumPool: 'pastPremiumPool',
   StrategyFactory: 'strategyFactory',
+  PoolListing: 'poolListing',
+  TrancheFactory: 'trancheFactory',
 };
 
 const raw = readFileSync(MANIFEST, 'utf8');

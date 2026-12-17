@@ -4,6 +4,8 @@ name: CI
 
 on:
   push:
+    # The nightly simulation reports are data, not code.
+    branches-ignore: [sim-reports]
   pull_request:
 
 jobs:
