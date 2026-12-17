@@ -72,3 +72,28 @@ GitHub often runs scheduled workflows hours late or not at all. Each keeper run 
 next one 30 minutes after it ends (workflow_dispatch, the one event a workflow may start
 for itself), until 1 January 2027 01:00 UTC; the hourly schedule only restarts the chain if
 it breaks. From 23:00 UTC the chain also starts the nightly report.
+
+## The lending market
+
+The swarm uses the lending market like its users would. Lenders (steady savers, whales,
+yield chasers, senior buyers) supply USDC and take it back, more in a run on the bank.
+Borrowers (traders, panic sellers, junior buyers, strategy buyers) buy nbRV of the
+market's vault, post it as collateral, borrow a share of what the LTV allows (larger in a
+bull market or a catastrophe), repay, and take their collateral back. The keeper accrues
+the interest and liquidates what is no longer healthy. Invariants: never more borrowed than
+supplied, cash and collateral backed.
+
+## What the nightly report measures
+
+- Coverage: every event of every protocol contract seen on the chain that day and since the
+  generation was born, from anyone (agents, people on the site); the events never seen are
+  the functions nobody has used yet.
+- Economics: what the platform earned (protocol fee on premiums, protocol share of lending
+  interest, vault management fees), what the syndicates earned (underwriting fees, strategy
+  fees), each investor's money in, out, value today and result (queued shares, collateral
+  and debt included), each company's premiums against claims received.
+- Ease of use: exits through the queues (median and longest wait), deposits that waited on a
+  claim, and the operations refused most often.
+
+The figures build on the previous day's report (a ledger carried in its JSON); the first
+report builds them from the birth of the generation.
