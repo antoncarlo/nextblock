@@ -84,7 +84,9 @@ contract StrategyOpenDepositsTest is StrategyBase {
 
     function _file() internal returns (uint256 id) {
         vm.prank(cedant);
-        id = claims.submitClaim(address(vaultA), pid, CLAIM, ClaimManager.ClaimType.PARAMETRIC, keccak256("loss"), uint64(block.timestamp));
+        id = claims.submitClaim(
+            address(vaultA), pid, CLAIM, ClaimManager.ClaimType.PARAMETRIC, keccak256("loss"), uint64(block.timestamp)
+        );
         assertTrue(claims.exitsHeld(address(vaultA)), "the vault holds its exits");
     }
 
@@ -223,8 +225,9 @@ contract StrategyOpenDepositsTest is StrategyBase {
         amount = bound(amount, 1_000e6, 800_000e6);
         uint256 id = _file();
         uint256 snap = vm.snapshotState();
-        if (pay) _approveAndPay(id);
-        else {
+        if (pay) {
+            _approveAndPay(id);
+        } else {
             vm.prank(committee);
             claims.rejectClaim(id, "unfounded");
         }
@@ -233,8 +236,9 @@ contract StrategyOpenDepositsTest is StrategyBase {
         vm.revertToState(snap);
 
         _request(newcomer, amount);
-        if (pay) _approveAndPay(id);
-        else {
+        if (pay) {
+            _approveAndPay(id);
+        } else {
             vm.prank(committee);
             claims.rejectClaim(id, "unfounded");
         }

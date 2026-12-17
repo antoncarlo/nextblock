@@ -115,19 +115,19 @@ contract StrategyFactory is ProtocolRoleConstants {
     ) external onlyRole(UNDERWRITING_CURATOR_ROLE) returns (address strategy) {
         if (bytes(name).length == 0 || bytes(symbol).length == 0) revert StrategyFactory__InvalidParams();
         strategy = deployer.deploy(
-                StrategyVault.InitParams({
-                    asset: IERC20(asset),
-                    name: name,
-                    symbol: symbol,
-                    protocolRoles: address(protocolRoles),
-                    registry: complianceRegistry,
-                    shareLedger: shareLedger,
-                    vaultFactory: vaultFactory,
-                    syndicate: msg.sender,
-                    feeRecipient: feeRecipient,
-                    factory: address(this),
-                    mandate: mandate
-                })
+            StrategyVault.InitParams({
+                asset: IERC20(asset),
+                name: name,
+                symbol: symbol,
+                protocolRoles: address(protocolRoles),
+                registry: complianceRegistry,
+                shareLedger: shareLedger,
+                vaultFactory: vaultFactory,
+                syndicate: msg.sender,
+                feeRecipient: feeRecipient,
+                factory: address(this),
+                mandate: mandate
+            })
         );
         strategies.push(strategy);
         isStrategy[strategy] = true;

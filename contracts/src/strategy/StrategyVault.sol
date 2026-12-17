@@ -324,9 +324,8 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (
             p.protocolRoles == address(0) || p.registry == address(0) || p.shareLedger == address(0)
                 || p.vaultFactory == address(0) || p.syndicate == address(0) || p.feeRecipient == address(0)
-                || p.factory == address(0)
-                || m.maxWeightBps == 0 || m.maxWeightBps > BPS || m.bufferFloorBps > BPS || m.maxVaults == 0
-                || m.maxVaults > MAX_HELD_VAULTS || m.managementFeeBps > MAX_MANAGEMENT_FEE_BPS
+                || p.factory == address(0) || m.maxWeightBps == 0 || m.maxWeightBps > BPS || m.bufferFloorBps > BPS
+                || m.maxVaults == 0 || m.maxVaults > MAX_HELD_VAULTS || m.managementFeeBps > MAX_MANAGEMENT_FEE_BPS
                 || m.performanceFeeBps > MAX_PERFORMANCE_FEE_BPS || m.fundingPeriod == 0 || m.softCap == 0
                 || m.hardCap < m.softCap || m.sheetHash == bytes32(0)
                 || uint256(m.maxWeightBps) + uint256(m.bufferFloorBps) > BPS * uint256(m.maxVaults)
@@ -634,6 +633,7 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         emit DepositCancelled(_msgSender(), assets);
         IERC20(asset()).safeTransfer(_msgSender(), assets);
     }
+
     // slither-disable-end reentrancy-no-eth
 
     /// @notice Share mirror of maxDeposit.
