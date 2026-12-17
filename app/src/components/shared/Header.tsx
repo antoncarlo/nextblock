@@ -388,7 +388,7 @@ export function Header() {
         {/* Wallet */}
         <div className="flex items-center gap-3">
           <EmailAuthControls />
-          {isConnected && <NotificationBell />}
+          {isConnected && <NotificationBell showOperatorAlerts={showAdmin} />}
           <WalletRoleIndicator />
           <div className="whitespace-nowrap">
             <WalletButton />

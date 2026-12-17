@@ -68,6 +68,14 @@ export const WHITELISTED_QUERY = `query Whitelisted($n: Int!) {
   complianceAccounts(first: $n, where: { whitelisted: true, blocked: false }) { id }
 }`;
 
+/** Every wallet the registry holds a KYC date for, the earliest date first (expiry watch). */
+export const KYC_EXPIRY_WATCH_QUERY = `query KycExpiryWatch($n: Int!) {
+  ${META}
+  complianceAccounts(first: $n, orderBy: kycExpiry, orderDirection: asc, where: { kycExpiry_gt: "0" }) {
+    id whitelisted blocked kycExpiry
+  }
+}`;
+
 export const COMPLIANCE_ACCOUNT_QUERY = `query ComplianceAccount($id: ID!) {
   ${META}
   complianceAccount(id: $id) {
