@@ -1,57 +1,219 @@
 'use client';
 
 import { useState } from 'react';
-import { useAccount, useChainId, useWriteContract } from 'wagmi';
-import { useTxOutcome } from '@/hooks/useTxOutcome';
-import { erc20Abi } from 'viem';
-import { useAddresses } from '@/hooks/useAddresses';
+import { useAccount, useChainId, usePublicClient, useReadContracts, useSendTransaction, useWriteContract } from 'wagmi';
+import { decodeErrorResult, encodeFunctionData, erc20Abi, type Hex } from 'viem';
 import { useLendingMarket } from '@/hooks/useLendingMarket';
-import { LENDING_MARKET_ABI, LENDING_CHAIN_ID } from '@/config/lending';
-import { parseUSDC, formatUSDC } from '@/lib/formatting';
+import {
+  COMPLIANCE_CAN_RECEIVE_ABI,
+  LENDING_CHAIN_ID,
+  LENDING_MARKET_ABI,
+  NAV_SHARE_ORACLE_ABI,
+} from '@/config/lending';
+import { formatUSDC } from '@/lib/formatting';
 import { SHARE_SYMBOL, SHARE_DISCLAIMER } from '@/lib/disclosure';
+import {
+  LENDING_ACTIONS,
+  RECEIPT_TIMEOUT_MS,
+  classifyFailure,
+  failureMessage,
+  needsApproval,
+  parseAmount,
+  type FailureKind,
+  type LendingAction,
+} from '@/lib/lending/flow';
 
 interface LendingMarketPanelProps {
   /** Deployed LendingMarket address, or undefined when not yet deployed. */
   marketAddress?: `0x${string}`;
 }
 
+type Hash = `0x${string}`;
+
+type Step =
+  | { phase: 'idle' }
+  | { phase: 'approve-sign' }
+  | { phase: 'approve-wait'; hash: Hash }
+  | { phase: 'check' }
+  | { phase: 'action-sign' }
+  | { phase: 'action-wait'; hash: Hash }
+  | { phase: 'done'; hash: Hash }
+  | { phase: 'failed'; message: string; hash?: Hash };
+
 const ZERO_ADDR = '0x0000000000000000000000000000000000000000' as const;
+const ONE_SHARE = 10n ** 18n;
+const ACTION_ORDER: LendingAction[] = ['depositCollateral', 'borrow', 'repay', 'withdrawCollateral', 'supply', 'withdraw'];
+
+function formatShares(raw: bigint): string {
+  return (Number(raw) / 1e18).toLocaleString('en-US', { maximumFractionDigits: 4 });
+}
+
+/** Calldata of the market call for an action. */
+function marketCalldata(action: LendingAction, amount: bigint, to: `0x${string}`): Hex {
+  const abi = LENDING_MARKET_ABI;
+  switch (action) {
+    case 'supply':
+      return encodeFunctionData({ abi, functionName: 'supply', args: [amount] });
+    case 'withdraw':
+      return encodeFunctionData({ abi, functionName: 'withdraw', args: [amount, to] });
+    case 'depositCollateral':
+      return encodeFunctionData({ abi, functionName: 'depositCollateral', args: [amount] });
+    case 'withdrawCollateral':
+      return encodeFunctionData({ abi, functionName: 'withdrawCollateral', args: [amount, to] });
+    case 'borrow':
+      return encodeFunctionData({ abi, functionName: 'borrow', args: [amount, to] });
+    case 'repay':
+      return encodeFunctionData({ abi, functionName: 'repay', args: [amount] });
+  }
+}
 
 /**
- * Borrower/lender panel for a permissioned LendingMarket: borrow USDC against
- * restricted nbRV collateral. Renders an explicit "not deployed" state until a
- * market address is configured. The vault share is NAV-bearing, not a stablecoin
- * (see disclaimer).
+ * Names the custom error in a refused eth_call, from the revert data the RPC returned.
+ * The result has the shape `classifyFailure` reads, so the message names the reason.
+ */
+function withRevertName(err: unknown): unknown {
+  let e: unknown = err;
+  for (let depth = 0; depth < 10 && e && typeof e === 'object'; depth++) {
+    const raw = (e as { data?: unknown }).data;
+    const hex = typeof raw === 'string' ? raw : (raw as { data?: unknown } | undefined)?.data;
+    if (typeof hex === 'string' && /^0x[0-9a-fA-F]{8}/.test(hex)) {
+      try {
+        const { errorName } = decodeErrorResult({ abi: LENDING_MARKET_ABI, data: hex as Hex });
+        return { name: 'ContractRevert', data: { errorName }, cause: err };
+      } catch {
+        return err;
+      }
+    }
+    e = (e as { cause?: unknown }).cause;
+  }
+  return err;
+}
+
+/**
+ * Borrower/lender panel for a permissioned LendingMarket: post restricted vault shares
+ * as collateral, borrow USDC against them, repay, and supply USDC as a lender.
+ *
+ * Every action runs as one sequence: approval when the market must pull tokens, wait
+ * for that receipt and check its status, simulate the action (eth_call) so a refusal is named
+ * before anything is signed, send it, wait for its receipt and check its status. Each
+ * step ends in a confirmed receipt or a message saying what failed; none waits
+ * without limit.
  */
 export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
-  const addresses = useAddresses();
+  const client = usePublicClient({ chainId: LENDING_CHAIN_ID });
   const market = useLendingMarket(marketAddress);
+  const { writeContractAsync } = useWriteContract();
+  const { sendTransactionAsync } = useSendTransaction();
 
+  const [action, setAction] = useState<LendingAction>('depositCollateral');
   const [amount, setAmount] = useState('');
-  const parsed = parseUSDC(amount);
+  const [step, setStep] = useState<Step>({ phase: 'idle' });
+
+  const spec = LENDING_ACTIONS[action];
+  const parsed = parseAmount(amount, spec.decimals);
   const wrongChain = chainId !== LENDING_CHAIN_ID;
+  const mkAddr = marketAddress ?? ZERO_ADDR;
+  const user = address ?? ZERO_ADDR;
 
-  const { writeContract, data: txHash, isPending, error, reset } = useWriteContract();
-  // Success is what the receipt's status says: a reverted transaction has a receipt too.
-  const { confirmed: isSuccess, reverted: isReverted, pending: confirming } = useTxOutcome(txHash);
+  // What the market itself points at: the compliance registry, the loan token, the price feed.
+  const { data: wiring } = useReadContracts({
+    contracts: [
+      { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'compliance' },
+      { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'loanToken' },
+      { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'oracle' },
+    ],
+    query: { enabled: !!marketAddress },
+  });
+  const complianceAddr = wiring?.[0]?.status === 'success' ? wiring[0].result : undefined;
+  const loanToken = wiring?.[1]?.status === 'success' ? wiring[1].result : undefined;
+  const oracleAddr = wiring?.[2]?.status === 'success' ? wiring[2].result : undefined;
+  const collateralToken = market.collateralToken;
 
-  function approveUsdc() {
-    if (!marketAddress) return;
-    writeContract({ address: addresses.usdc, abi: erc20Abi, functionName: 'approve', args: [marketAddress, parsed] });
+  const { data: wallet, refetch: refetchWallet } = useReadContracts({
+    contracts: [
+      { address: complianceAddr ?? ZERO_ADDR, abi: COMPLIANCE_CAN_RECEIVE_ABI, functionName: 'canReceive', args: [user] },
+      { address: loanToken ?? ZERO_ADDR, abi: erc20Abi, functionName: 'allowance', args: [user, mkAddr] },
+      { address: loanToken ?? ZERO_ADDR, abi: erc20Abi, functionName: 'balanceOf', args: [user] },
+      { address: collateralToken ?? ZERO_ADDR, abi: erc20Abi, functionName: 'allowance', args: [user, mkAddr] },
+      { address: collateralToken ?? ZERO_ADDR, abi: erc20Abi, functionName: 'balanceOf', args: [user] },
+      { address: oracleAddr ?? ZERO_ADDR, abi: NAV_SHARE_ORACLE_ABI, functionName: 'tryPriceCollateralUSDC', args: [ONE_SHARE] },
+    ],
+    query: { enabled: !!marketAddress && !!address && !!complianceAddr && !!loanToken && !!collateralToken && !!oracleAddr },
+  });
+  const canReceive = wallet?.[0]?.status === 'success' ? wallet[0].result : undefined;
+  const loanAllowance = wallet?.[1]?.status === 'success' ? wallet[1].result : undefined;
+  const loanBalance = wallet?.[2]?.status === 'success' ? wallet[2].result : undefined;
+  const collAllowance = wallet?.[3]?.status === 'success' ? wallet[3].result : undefined;
+  const collBalance = wallet?.[4]?.status === 'success' ? wallet[4].result : undefined;
+  const price = wallet?.[5]?.status === 'success' ? wallet[5].result : undefined;
+  const priced = price ? price[0] : undefined;
+
+  const busy = ['approve-sign', 'approve-wait', 'check', 'action-sign', 'action-wait'].includes(step.phase);
+  const ineligible = spec.needsEligibility && canReceive === false;
+  const unpriced = action === 'borrow' && priced === false;
+  const allowance = spec.pulls === 'loan' ? loanAllowance : spec.pulls === 'collateral' ? collAllowance : undefined;
+  const willApprove = needsApproval(action, allowance, parsed);
+
+  function fail(f: FailureKind, hash?: Hash) {
+    setStep({ phase: 'failed', message: failureMessage(f), hash });
   }
-  function doSupply() {
-    if (!marketAddress) return;
-    writeContract({ address: marketAddress, abi: LENDING_MARKET_ABI, functionName: 'supply', args: [parsed] });
-  }
-  function doRepay() {
-    if (!marketAddress) return;
-    writeContract({ address: marketAddress, abi: LENDING_MARKET_ABI, functionName: 'repay', args: [parsed] });
-  }
-  function doBorrow() {
-    if (!marketAddress) return;
-    writeContract({ address: marketAddress, abi: LENDING_MARKET_ABI, functionName: 'borrow', args: [parsed, address ?? ZERO_ADDR] });
+
+  async function run() {
+    if (!marketAddress || !address || !client || parsed <= 0n || busy) return;
+    let lastHash: Hash | undefined;
+    try {
+      if (willApprove) {
+        const token = spec.pulls === 'loan' ? loanToken : collateralToken;
+        if (!token) {
+          setStep({ phase: 'failed', message: 'The token address of the market could not be read. Reload the page and try again.' });
+          return;
+        }
+        setStep({ phase: 'approve-sign' });
+        const approveHash = await writeContractAsync({
+          chainId: LENDING_CHAIN_ID,
+          address: token,
+          abi: erc20Abi,
+          functionName: 'approve',
+          args: [marketAddress, parsed],
+        });
+        lastHash = approveHash;
+        setStep({ phase: 'approve-wait', hash: approveHash });
+        const approval = await client.waitForTransactionReceipt({ hash: approveHash, timeout: RECEIPT_TIMEOUT_MS });
+        if (approval.status !== 'success') {
+          fail({ kind: 'reverted', step: 'approval' }, approveHash);
+          return;
+        }
+        await refetchWallet();
+      }
+
+      // Simulate first: a refusal is named here, before the wallet is asked to sign.
+      setStep({ phase: 'check' });
+      const data = marketCalldata(action, parsed, address);
+      try {
+        await client.call({ account: address, to: marketAddress, data });
+      } catch (simErr) {
+        throw withRevertName(simErr);
+      }
+
+      setStep({ phase: 'action-sign' });
+      const hash = await sendTransactionAsync({ chainId: LENDING_CHAIN_ID, to: marketAddress, data });
+      lastHash = hash;
+      setStep({ phase: 'action-wait', hash });
+      const receipt = await client.waitForTransactionReceipt({ hash, timeout: RECEIPT_TIMEOUT_MS });
+      if (receipt.status !== 'success') {
+        fail({ kind: 'reverted', step: 'action' }, hash);
+        return;
+      }
+      setStep({ phase: 'done', hash });
+      setAmount('');
+    } catch (err) {
+      fail(classifyFailure(err), lastHash);
+    } finally {
+      market.refetch();
+      void refetchWallet();
+    }
   }
 
   // --- Not deployed yet ---
@@ -102,9 +264,11 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
           <div className="rounded-lg border border-gray-100 px-3 py-2">
             <p className="mb-1 text-xs text-gray-500">Your position</p>
             <div className="grid grid-cols-2 gap-1 text-xs text-gray-700">
-              <span>Supplied: {formatUSDC(market.userSupplyShares)} sh</span>
-              <span>Collateral: {(Number(market.userCollateral) / 1e18).toFixed(2)} {SHARE_SYMBOL}</span>
+              <span>Collateral posted: {formatShares(market.userCollateral)} {SHARE_SYMBOL}</span>
               <span>Debt: {formatUSDC(market.userDebt)} USDC</span>
+              <span>In wallet: {collBalance === undefined ? '-' : formatShares(collBalance)} {SHARE_SYMBOL}</span>
+              <span>In wallet: {loanBalance === undefined ? '-' : formatUSDC(loanBalance)} USDC</span>
+              <span>Supply shares: {market.userSupplyShares.toString()}</span>
               <span>
                 Health:{' '}
                 <span className={market.userHealthy ? 'font-medium text-emerald-700' : 'font-medium text-red-700'}>
@@ -120,45 +284,78 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
           <p className="py-2 text-center text-sm text-gray-500">Connect your wallet to interact.</p>
         ) : (
           <div className="space-y-2">
-            <input
-              type="text"
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="Amount (USDC)"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-400 focus:outline-none"
-            />
+            <div className="grid grid-cols-3 gap-1" role="tablist" aria-label="Lending action">
+              {ACTION_ORDER.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  role="tab"
+                  aria-selected={a === action}
+                  disabled={busy}
+                  onClick={() => {
+                    setAction(a);
+                    setAmount('');
+                    setStep({ phase: 'idle' });
+                  }}
+                  className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
+                    a === action ? 'glass-btn-primary' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {LENDING_ACTIONS[a].label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={amount}
+                disabled={busy}
+                onChange={(e) => {
+                  setAmount(e.target.value);
+                  if (!busy) setStep({ phase: 'idle' });
+                }}
+                placeholder={`Amount (${spec.unit === 'USDC' ? 'USDC' : SHARE_SYMBOL})`}
+                aria-label={`${spec.label} amount`}
+                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-400 focus:outline-none"
+              />
+              <span className="shrink-0 text-xs text-gray-500">{spec.unit === 'USDC' ? 'USDC' : SHARE_SYMBOL}</span>
+            </div>
+
             {wrongChain && (
               <div className="p-2 text-xs font-medium glass-note glass-note-warn">
                 Switch to Base Sepolia (chain {LENDING_CHAIN_ID}) to transact.
               </div>
             )}
-            <div className="grid grid-cols-2 gap-2">
-              <ActionButton label="Approve USDC" onClick={approveUsdc} disabled={wrongChain || parsed <= 0n || isPending || confirming} />
-              <ActionButton label="Supply" onClick={doSupply} disabled={wrongChain || parsed <= 0n || isPending || confirming} />
-              <ActionButton label="Borrow" onClick={doBorrow} disabled={wrongChain || parsed <= 0n || isPending || confirming} primary />
-              <ActionButton label="Repay" onClick={doRepay} disabled={wrongChain || parsed <= 0n || isPending || confirming} />
-            </div>
-            {(isPending || confirming) && (
-              <p className="text-center text-xs text-gray-400">Confirm in wallet / waiting for confirmation...</p>
+            {ineligible && (
+              <div className="p-2 text-xs glass-note glass-note-warn" role="status">
+                This wallet is not eligible in the compliance registry (whitelist and valid KYC). The market refuses
+                collateral, supply and borrowing from it until verification is complete.
+              </div>
             )}
-            {isReverted && (
-              <p className="p-2 text-center text-xs glass-note glass-note-error" role="status">
-                The contract refused the transaction: nothing changed.
+            {unpriced && (
+              <div className="p-2 text-xs glass-note glass-note-warn" role="status">
+                Borrowing is closed until a current NAV is published for the collateral vault.
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void run()}
+              disabled={wrongChain || parsed <= 0n || busy || ineligible || unpriced || market.paused && spec.needsEligibility}
+              className="w-full rounded-lg px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 glass-btn-primary"
+            >
+              {busy ? 'In progress' : willApprove && parsed > 0n ? `Approve and ${spec.label.toLowerCase()}` : spec.label}
+            </button>
+            {willApprove && parsed > 0n && !busy && (
+              <p className="text-[11px] text-gray-500">
+                Two signatures: the approval that lets the market move this amount, then the {spec.label.toLowerCase()}{' '}
+                itself, sent as soon as the approval is confirmed.
               </p>
             )}
-            {isSuccess && (
-              <p className="text-center text-xs font-medium text-emerald-600">
-                Transaction confirmed.{' '}
-                <button type="button" onClick={() => { setAmount(''); market.refetch(); reset(); }} className="underline">
-                  reset
-                </button>
-              </p>
-            )}
-            {error && <p className="p-2 text-xs glass-note glass-note-error">{error.message.slice(0, 140)}</p>}
-            <p className="text-[11px] text-gray-400">
-              Collateral ({SHARE_SYMBOL}) deposit/withdraw is managed from the vault position view.
-            </p>
+
+            <StepStatus step={step} twoSteps={willApprove} label={spec.label} />
           </div>
         )}
       </div>
@@ -169,37 +366,56 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   );
 }
 
+function StepStatus({ step, twoSteps, label }: { step: Step; twoSteps: boolean; label: string }) {
+  const lower = label.toLowerCase();
+  const text: Partial<Record<Step['phase'], string>> = {
+    'approve-sign': 'Step 1 of 2: confirm the approval in your wallet.',
+    'approve-wait': 'Step 1 of 2: waiting for the approval to be confirmed on-chain.',
+    check: 'Checking the request with the market.',
+    'action-sign': `${twoSteps ? 'Step 2 of 2: c' : 'C'}onfirm the ${lower} in your wallet.`,
+    'action-wait': `Waiting for the ${lower} to be confirmed on-chain.`,
+  };
+  if (step.phase === 'idle') return null;
+  if (step.phase === 'done') {
+    return (
+      <p className="text-center text-xs font-medium text-emerald-600" role="status">
+        Confirmed on-chain. <TxLink hash={step.hash} />
+      </p>
+    );
+  }
+  if (step.phase === 'failed') {
+    return (
+      <p className="p-2 text-xs glass-note glass-note-error" role="alert">
+        {step.message} {step.hash && <TxLink hash={step.hash} />}
+      </p>
+    );
+  }
+  return (
+    <p className="text-center text-xs text-gray-500" role="status">
+      {text[step.phase]} {'hash' in step && <TxLink hash={step.hash} />}
+    </p>
+  );
+}
+
+function TxLink({ hash }: { hash: `0x${string}` }) {
+  return (
+    <a
+      href={`https://sepolia.basescan.org/tx/${hash}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="underline"
+    >
+      View transaction
+    </a>
+  );
+}
+
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-2 py-1.5 glass-tile">
       <p className="text-gray-400">{label}</p>
       <p className="font-semibold text-gray-900">{value}</p>
     </div>
-  );
-}
-
-function ActionButton({
-  label,
-  onClick,
-  disabled,
-  primary,
-}: {
-  label: string;
-  onClick: () => void;
-  disabled: boolean;
-  primary?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 ${
-        primary ? 'glass-btn-primary' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-      }`}
-    >
-      {label}
-    </button>
   );
 }
 

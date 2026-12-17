@@ -37,6 +37,8 @@ export const LENDING_MARKET_ABI = [
   { type: 'function', name: 'totalCollateral', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'paused', stateMutability: 'view', inputs: [], outputs: [{ type: 'bool' }] },
   { type: 'function', name: 'collateralToken', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
+  { type: 'function', name: 'loanToken', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
+  { type: 'function', name: 'compliance', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
   {
     type: 'function',
     name: 'supplyShares',
@@ -107,6 +109,37 @@ export const LENDING_MARKET_ABI = [
     stateMutability: 'nonpayable',
     inputs: [{ name: 'assets', type: 'uint256' }],
     outputs: [{ type: 'uint256' }],
+  },
+  // --- errors: listed so a simulated call names the reason it would fail ---
+  { type: 'error', name: 'LendingMarket__InvalidParams', inputs: [] },
+  { type: 'error', name: 'LendingMarket__ZeroAmount', inputs: [] },
+  { type: 'error', name: 'LendingMarket__NotWhitelisted', inputs: [{ name: 'account', type: 'address' }] },
+  { type: 'error', name: 'LendingMarket__SupplyCapExceeded', inputs: [{ name: 'cap', type: 'uint256' }] },
+  { type: 'error', name: 'LendingMarket__InsufficientShares', inputs: [] },
+  { type: 'error', name: 'LendingMarket__InsufficientCollateral', inputs: [] },
+  { type: 'error', name: 'LendingMarket__HealthFactorTooLow', inputs: [] },
+  { type: 'error', name: 'LendingMarket__InsufficientLiquidity', inputs: [] },
+  { type: 'error', name: 'LendingMarket__BorrowCapExceeded', inputs: [{ name: 'cap', type: 'uint256' }] },
+  { type: 'error', name: 'LendingMarket__NoDebt', inputs: [] },
+  { type: 'error', name: 'LendingMarket__PositionHealthy', inputs: [] },
+  { type: 'error', name: 'LendingMarket__Unauthorized', inputs: [{ name: 'account', type: 'address' }, { name: 'role', type: 'bytes32' }] },
+  { type: 'error', name: 'LendingMarket__Paused', inputs: [] },
+  { type: 'error', name: 'NavOracle__NoAttestation', inputs: [{ name: 'vault', type: 'address' }] },
+  { type: 'error', name: 'NavOracle__StaleNav', inputs: [{ name: 'vault', type: 'address' }, { name: 'updatedAt', type: 'uint64' }, { name: 'maxStaleness', type: 'uint64' }] },
+  { type: 'error', name: 'NavOracle__FeedPaused', inputs: [{ name: 'vault', type: 'address' }] },
+  { type: 'error', name: 'NavShareOracle__NoSupply', inputs: [] },
+  { type: 'error', name: 'ERC20InsufficientBalance', inputs: [{ name: 'sender', type: 'address' }, { name: 'balance', type: 'uint256' }, { name: 'needed', type: 'uint256' }] },
+  { type: 'error', name: 'ERC20InsufficientAllowance', inputs: [{ name: 'spender', type: 'address' }, { name: 'allowance', type: 'uint256' }, { name: 'needed', type: 'uint256' }] },
+] as const;
+
+/** The market's compliance check: the same answer the market reads before supply, collateral and borrow. */
+export const COMPLIANCE_CAN_RECEIVE_ABI = [
+  {
+    type: 'function',
+    name: 'canReceive',
+    stateMutability: 'view',
+    inputs: [{ name: 'account', type: 'address' }],
+    outputs: [{ type: 'bool' }],
   },
 ] as const;
 
