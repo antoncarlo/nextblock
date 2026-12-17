@@ -96,7 +96,7 @@ export function useDepositFlow({
 
   // Success is what the receipt's status says: a reverted transaction has a
   // receipt too, and must not start the deposit nor be reported as one.
-  const { confirmed: approveConfirmed, reverted: approveReverted } = useTxOutcome(approveHash);
+  const { confirmed: approveConfirmed, reverted: approveReverted, failed: approveNoReceipt } = useTxOutcome(approveHash);
 
   // Deposit step
   const {
@@ -106,7 +106,7 @@ export function useDepositFlow({
     error: depositError,
   } = useWriteContract();
 
-  const { confirmed: depositConfirmed, reverted: depositReverted } = useTxOutcome(depositHash);
+  const { confirmed: depositConfirmed, reverted: depositReverted, failed: depositNoReceipt } = useTxOutcome(depositHash);
 
   // Handle approve confirmation -> auto-proceed to deposit
   useEffect(() => {
@@ -139,6 +139,14 @@ export function useDepositFlow({
       dispatch({ type: 'FAILED', message: 'The vault refused the deposit. Nothing was deposited.' });
     }
   }, [approveReverted, depositReverted, flow.status]);
+
+  // No receipt within the wait (or the RPC failed): stop and say so instead of spinning.
+  useEffect(() => {
+    const unknownOutcome =
+      'No receipt arrived for the transaction. Check it in your wallet or on the block explorer before trying again.';
+    if (approveNoReceipt && flow.status === 'APPROVING') dispatch({ type: 'FAILED', message: unknownOutcome });
+    if (depositNoReceipt && flow.status === 'DEPOSITING') dispatch({ type: 'FAILED', message: unknownOutcome });
+  }, [approveNoReceipt, depositNoReceipt, flow.status]);
 
   // Handle errors
   useEffect(() => {
