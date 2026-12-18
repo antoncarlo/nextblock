@@ -1283,6 +1283,38 @@
  },
  {
   "type": "error",
+  "name": "InsuranceVault__IdleNotAllowed",
+  "inputs": [
+   {
+    "name": "requested",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "allowed",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "InsuranceVault__IdleShortfall",
+  "inputs": [
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "available",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
   "name": "InsuranceVault__InsufficientBuffer",
   "inputs": [
    {
@@ -1522,6 +1554,32 @@
  },
  {
   "type": "error",
+  "name": "LendingSupplyVault__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingSupplyVault__NotTransferable",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingSupplyVault__OnlyForSelf",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
   "name": "MissingPrecompile",
   "inputs": [
    {
@@ -1542,6 +1600,75 @@
    },
    {
     "name": "cap",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "MultiplyVault__ExitNotAvailable",
+  "inputs": [
+   {
+    "name": "debtLeft",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "collateralLeft",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "MultiplyVault__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "MultiplyVault__NoPrice",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "MultiplyVault__NotEligible",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "MultiplyVault__Paused",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "MultiplyVault__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "MultiplyVault__WithinLimit",
+  "inputs": [
+   {
+    "name": "ltvBps",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "maxLtvBps",
     "type": "uint256",
     "internalType": "uint256"
    }
@@ -3379,6 +3506,11 @@
  {
   "type": "error",
   "name": "VaultDeployer__AlreadyBound",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "VaultDeployer__CreateFailed",
   "inputs": []
  },
  {
