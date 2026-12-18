@@ -322,6 +322,43 @@ contract IdleCashTest is IdleCashSetup {
         vm.stopPrank();
     }
 
+    function test_theSupplyVaultNeedsAFactory() public {
+        vm.expectRevert(LendingSupplyVault.LendingSupplyVault__InvalidParams.selector);
+        new LendingSupplyVault(market, address(0));
+    }
+
+    function test_theSupplyVaultShowsItsPositionAndTheMarketsCash() public {
+        _invest(400_000e6);
+        assertApproxEqAbs(venue.totalAssets(), 400_000e6, 1);
+        assertEq(venue.liquidity(), 400_000e6, "nothing borrowed yet");
+        assertEq(venue.maxMint(stranger), 0, "not a vault");
+        assertEq(venue.maxMint(address(vault)), type(uint256).max, "no supply cap");
+    }
+
+    function test_theMarketsSupplyCapBoundsTheSupplyVault() public {
+        _invest(100_000e6);
+        // Tightening a cap is the curator's.
+        vm.prank(syndicate);
+        market.setCaps(150_000e6, 0);
+        assertEq(venue.maxDeposit(address(vault)), 50_000e6);
+        assertGt(venue.maxMint(address(vault)), 0);
+        vm.prank(syndicate);
+        market.setCaps(90_000e6, 0);
+        assertEq(venue.maxDeposit(address(vault)), 0, "above the cap already");
+    }
+
+    function test_aVaultMayMintAndRedeemDirectly() public {
+        uint256 shares = 1e17;
+        uint256 cost = venue.previewMint(shares);
+        vm.startPrank(address(vault));
+        usdc.approve(address(venue), cost);
+        venue.mint(shares, address(vault));
+        assertEq(venue.maxRedeem(address(vault)), shares);
+        uint256 back = venue.redeem(shares, address(vault), address(vault));
+        vm.stopPrank();
+        assertApproxEqAbs(back, cost, 1);
+    }
+
     function test_venueSharesDoNotMove() public {
         _invest(100_000e6);
         uint256 shares = venue.balanceOf(address(vault));
