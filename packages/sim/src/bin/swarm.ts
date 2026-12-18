@@ -1140,13 +1140,15 @@ async function attack(x: { address: Address; screened: boolean }) {
     } else if (kind === 3 && x.screened) {
       name = 'junior: leave below the floor';
       const p = pick(world.pools);
-      const most = await read<bigint>(p.junior, A.vault, 'maxWithdraw', [me]);
       const bal = await read<bigint>(p.junior, A.vault, 'balanceOf', [me]);
       if (bal === 0n) {
         const room = await read<bigint>(p.junior, A.vault, 'maxDeposit', [me]);
         const amt = room < 50_000n * D ? room : 50_000n * D;
         if (amt > 0n) { await cash(me, amt); await allow(me, p.junior); await send(me, p.junior, A.vault, 'deposit', [amt, me]); }
       }
+      // The most it may take is read after its own deposit: read before, it is the most of
+      // an empty position, and taking more than that is no breach (a false P1 on 18 Dec).
+      const most = await read<bigint>(p.junior, A.vault, 'maxWithdraw', [me]);
       const value = await read<bigint>(p.junior, A.vault, 'convertToAssets', [await read<bigint>(p.junior, A.vault, 'balanceOf', [me])]);
       if (value > most + D) await refuse('withdraw past maxWithdraw', p.junior, A.vault, 'withdraw', [most + D, me, me]);
       else detail += 'nothing held back to test. ';

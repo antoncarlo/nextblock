@@ -14,36 +14,36 @@ export const NEXTBLOCK_SCHEMA_VERSION = 1 as const;
 /** The deployment record the app reads, e.g. "84532-sim" or "84532-staging". */
 export const NEXTBLOCK_DEPLOYMENT: string = "84532-sim";
 
-export const NEXTBLOCK_DEPLOYMENT_TIMESTAMP = 1797438815 as const;
+export const NEXTBLOCK_DEPLOYMENT_TIMESTAMP = 1797608508 as const;
 
 export const NEXTBLOCK_ADDRESSES = {
-  adapterRegistry: "0x6dbC1917a9cab5BcB4f02b6439EfbAF02757D49c",
-  aiAssessor: "0x9f1cb6b5b43372BCbFB0B618C1F35604fa487C34",
-  bordereauOracle: "0x860aBEEAE4Bf13cC1861Dcc9cc60c4D986C11587",
-  claimManager: "0x79a1aA150418E44dD1B48DFdF9ab7BE26ee70210",
-  claimReceipt: "0x6dd11a1EC1A937B640Ac90ff46B51e7BF12F6280",
-  complianceRegistry: "0xEc77FFA52d0f758f77E57dB3fAcBCB6aA248E26E",
-  lens: "0xb6EAB8F129A5915cf127F7845f1E0Be1E160c692",
-  navOracle: "0x25aFC8e96B600920A90f07027C0356a2CFb9b038",
-  portfolioRegistry: "0x3ED33439e136152c0fa16AA29b235Cffa3263acD",
-  premiumDistributor: "0x6Eeaed872ad3c8AC81E64c9F9E025CD716C482d2",
-  protocolRoles: "0x3A3da48f4b2Ebbd945c714a7994e5127d122e5f0",
+  adapterRegistry: "0xB95827d7BD8E5Ceb9a3B0B6cc41ba1f95c7CACA8",
+  aiAssessor: "0x78CB13Be6382C7957E7dFb90E137F1427caF1973",
+  bordereauOracle: "0xDa3Af26B542a5E04F012DC3e437a2fA0a8cd8d17",
+  claimManager: "0xfa26d9D2eAF8bfa551a684E58040a8BA4573FC77",
+  claimReceipt: "0xfF12c7111d889e609D9f4f9956A3c8Cff5a1d0ae",
+  complianceRegistry: "0xa6ca1747A0A35176Bc046Bc756bEe81755483Af7",
+  lens: "0x29134cc8d48c828DCC8910A860ee92e874e3A061",
+  navOracle: "0xd2Bade4B21eBC0F1FC305b27edf7a68B5a79Aa43",
+  portfolioRegistry: "0xB0df906aef3afE08f7bc8918d91da824CB251a79",
+  premiumDistributor: "0x9d8Df6d30097120cF3b91e917bcE3392f549C913",
+  protocolRoles: "0x2F11282F923D9494E7C6f8386C4D58EF17F9Be5c",
   protocolTimelock: "0x0000000000000000000000000000000000000000",
   safe: "0x0000000000000000000000000000000000000000",
-  usdc: "0x5ef2a107E939B0E9027b609513cDA22C6047dCed",
-  vault: "0x94ED8C20364a04de1812978729A9C15089e04610",
-  vaultAllocator: "0x9c35e7977792Fd03E90609CC1f905551De7961fB",
-  vaultDeployer: "0x8FdfF34f749Fae086641533528507625bF19e2aB",
-  vaultFactory: "0xC6Ac954c8eB8BEb7A108D4481A1D033bd58a5a23",
+  usdc: "0x9ef15F41780F62AfF561537f4c614bC9C83F5b4B",
+  vault: "0x49545C5Cc368622d177d48688e17474d0D110a16",
+  vaultAllocator: "0x97870B737A999831A529bbd3479E7FE012b169FD",
+  vaultDeployer: "0x6337cd7b08BB6bE3bdc1Eecb2DbdD582aB34770d",
+  vaultFactory: "0x333f76E7d7c704C9eB8b25ee60835fE7138f304C",
 } as const;
 
 /** Contracts deployed after the generation; a key is absent until its deploy. */
 export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<"lendingMarket" | "poolListing" | "redemptionQueue" | "strategyFactory" | "trancheFactory", `0x${string}`>> = {
-  lendingMarket: "0xcdfc2f090f5337e1931Ce569275911cD551b6882",
-  poolListing: "0x9A5A818a095Dad30A63a44aF83D506e11A8F0ec5",
-  redemptionQueue: "0x9683225461da71410371F9F12e91e24C65072183",
-  strategyFactory: "0x7a5c5cde5084bed42823f1b7479d55feea65ab03",
-  trancheFactory: "0x4aD11e6AA729425957A1062E8a0F99F3503e482c",
+  lendingMarket: "0xe77C9CfB67dD0afF2471Cb46077587b32Cf7C99c",
+  poolListing: "0x08014f364181A139978ec8C4440A6982Dd89047F",
+  redemptionQueue: "0x6A9734A43e2040B34Fb319e4DcdEf9f938ACf31b",
+  strategyFactory: "0x832d42dfeE354f7aFd25d205E82e555946e9bAA6",
+  trancheFactory: "0x7687Bd2684dDB1afaBe7e3bFbCd2417F9Df1B800",
 };
 
 export const NEXTBLOCK_ROLES = {
