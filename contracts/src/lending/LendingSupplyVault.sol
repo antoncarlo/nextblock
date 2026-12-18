@@ -41,6 +41,11 @@ contract LendingSupplyVault is ERC4626 {
     /// @notice The factory whose vaults may deposit.
     IVaultRegistry public immutable factory;
 
+    /// @notice Emitted when deposited USDC is lent to the market.
+    event Lent(uint256 assets, uint256 marketShares);
+    /// @notice Emitted when USDC is brought back from the market to pay a withdrawal.
+    event Recalled(uint256 assets, uint256 marketShares);
+
     /// @notice Shares of this vault never move between holders.
     error LendingSupplyVault__NotTransferable();
     /// @notice A deposit or withdrawal for someone other than the caller.
@@ -149,7 +154,8 @@ contract LendingSupplyVault is ERC4626 {
         if (caller != receiver) revert LendingSupplyVault__OnlyForSelf(caller, receiver);
         super._deposit(caller, receiver, assets, shares);
         IERC20(asset()).forceApprove(address(market), assets);
-        market.supply(assets);
+        uint256 marketShares = market.supply(assets);
+        emit Lent(assets, marketShares);
     }
 
     /// @dev Brings back from the market what the cash in hand does not cover, then pays.
@@ -159,7 +165,11 @@ contract LendingSupplyVault is ERC4626 {
     {
         if (caller != owner_) revert LendingSupplyVault__OnlyForSelf(caller, owner_);
         uint256 cash = IERC20(asset()).balanceOf(address(this));
-        if (assets > cash) market.withdraw(assets - cash, address(this));
+        if (assets > cash) {
+            uint256 recalled = assets - cash;
+            uint256 marketShares = market.withdraw(recalled, address(this));
+            emit Recalled(recalled, marketShares);
+        }
         super._withdraw(caller, receiver, owner_, assets, shares);
     }
 

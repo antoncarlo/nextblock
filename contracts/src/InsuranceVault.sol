@@ -833,13 +833,13 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
         // Booked, not sent: paying a claim frees no cash for a fee.
         _accrueFees();
-        // Every claim reserve is in cash before anything leaves.
-        _keepCash(totalPendingClaims);
 
-        // SECURITY: state changes BEFORE the external transfer (CEI).
+        // SECURITY: state changes BEFORE any external call (CEI).
         totalPendingClaims -= amount;
         _earnOnClaim(claimId, portfolioId);
 
+        // This payment and every other claim reserve are in cash before anything leaves.
+        _keepCash(totalPendingClaims + amount);
         IERC20(asset()).safeTransfer(to, amount);
 
         emit PortfolioClaimPaid(claimId, portfolioId, to, amount);
