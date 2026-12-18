@@ -47,6 +47,7 @@ import { fromInvocation } from '../util/invocation.ts';
 import { loadSimKeys } from '../adapters/staging.ts';
 import { decodeRevert } from '../adapters/anvil.ts';
 import { makeRng } from '../risk/prng.ts';
+import { annualRate, capitalHeadroom, UTILISATION_TARGET_BPS } from '../books/lines.ts';
 
 // --- inputs ---
 
@@ -358,13 +359,20 @@ async function enter(lp: { address: Address; kind: string }) {
   note(lp.address, 'enter', false, `nothing takes deposits now (${closed.join(', ')})`);
 }
 /** Room for `a` in `t`. A strategy of the current code takes money at any time: with a
- *  claim undecided on a held vault the money waits apart (depositRoom). */
+ *  claim undecided on a held vault the money waits apart (depositRoom). A vault takes
+ *  only the capital its live books need over the target utilisation: money beyond that
+ *  would sit with no cover under it and thin everyone's return. */
 async function roomOf(t: Target, a: Address): Promise<bigint> {
   if (t.kind === 'strategy') {
     const room = await read<bigint>(t.address, A.strategy, 'depositRoom', [a]).catch(() => null);
     if (room !== null) return room;
   }
-  return read<bigint>(t.address, A.vault, 'maxDeposit', [a]).catch(() => 0n);
+  const most = await read<bigint>(t.address, A.vault, 'maxDeposit', [a]).catch(() => 0n);
+  if (t.kind !== 'vault' || most === 0n) return most;
+  const assets = await read<bigint>(t.address, A.vault, 'totalAssets').catch(() => 0n);
+  const cover = booksOf(t.address).filter((b) => b.status === 3 && b.expiry > world.now).reduce((s, b) => s + b.coverage, 0n);
+  const head = capitalHeadroom(assets, cover);
+  return head < most ? head : most;
 }
 async function enterInto(a: Address, t: Target, amount: bigint) {
   await cash(a, amount);
@@ -470,7 +478,8 @@ async function newVault(name: string, symbol: string, display: string, cedant: A
 /** A company's book through review to cover, bound to `vault`. */
 async function bookOn(vault: Address, cedant: Address, line: string, name: string, coverage: bigint, expiry: bigint, rejectChance: number, opts: { meta?: string; premium?: bigint } = {}): Promise<Book | null> {
   const days = Number(expiry - world.now) / 86_400;
-  const rate = between(0.06, 0.14) * (days / 365);
+  // Each line of business at its own annual rate on line, pro rata for the days.
+  const rate = annualRate(line, rng.next()) * (days / 365);
   const premium = opts.premium ?? BigInt(Math.max(1, Math.round(Number(coverage / D) * rate))) * D;
   const r = await act(cedant, 'new-book', dep.portfolioRegistry, A.portfolios, 'submitPortfolio', [[
     name, opts.meta ?? 'sim:swarm', keccak256(toHex(`${name}:${world.now}:${rng.next()}`)), line, pick(PLACES),
@@ -615,22 +624,24 @@ async function lendingKeeper() {
   }
 }
 
-// --- shared vaults at work ---
+// --- capital at work ---
 
-/** Share of a shared vault's capital the companies keep on cover. */
-const SHARED_TARGET_BPS = 6_500n;
+/** Share of a vault's capital the companies keep on cover; the rest is the buffer. */
+const SHARED_TARGET_BPS = UTILISATION_TARGET_BPS;
 /**
- * A shared vault (no dedicated company) backs books of several companies. Each run,
- * when less than SHARED_TARGET_BPS of its capital is on cover, a company brings a new
- * book there, sized to the gap and to at most a third of the vault; the allocator
- * gives it its line and the company pays the premium. A vault with nothing on cover
- * earns nothing: this is what makes its share price grow.
+ * Every vault but the term ladder's (one book each) is kept at work. Each run, when less
+ * than SHARED_TARGET_BPS of its capital is on cover, a company brings a new book there,
+ * sized to the gap and to at most a third of the vault: any company for a shared vault,
+ * the vault's own company for a dedicated one. The allocator gives it its line and the
+ * company pays the premium. Capital with nothing on cover earns nothing.
  */
 async function keepSharedWorking(rounds = 1) {
   for (let r = 0; r < rounds; r++) await keepSharedOnce();
 }
 async function keepSharedOnce() {
-  const shared = world.vaults.filter((v) => !world.dedicated.has(v.toLowerCase()));
+  // The seeded test books keep their vault to themselves, and so does the ladder.
+  const seeded = new Set(Object.values(seed.books).map((b) => b.vault.toLowerCase()));
+  const shared = world.vaults.filter((v) => !seeded.has(v.toLowerCase()) && !termOf(world.names.get(v.toLowerCase()) ?? ''));
   for (const vault of shared) {
     if (Date.now() > DEADLINE) return;
     const assets = await read<bigint>(vault, A.vault, 'totalAssets');
@@ -645,8 +656,10 @@ async function keepSharedOnce() {
     const most = assets / 3n;
     const coverage = ((gap < most ? gap : most) / (100_000n * D)) * 100_000n * D;
     if (coverage < 500_000n * D) continue;
-    const cedant = pick(ID.cedants);
-    const line = pick(LINES);
+    // A company's own vault takes more of the same line ("Aviation book 16" takes aviation).
+    const cedant = (world.dedicated.get(vault.toLowerCase()) as Address | undefined) ?? pick(ID.cedants);
+    const own = /^(.+) book \d+$/.exec(world.names.get(vault.toLowerCase()) ?? '')?.[1];
+    const line = own && LINES.includes(own) ? own : pick(LINES);
     const days = BigInt(rng.int(30, 120));
     const book = await bookOn(vault, cedant, line, `${line} ${mode()} ${days} days, ${world.names.get(vault.toLowerCase()) || 'shared vault'}`, coverage, world.now + days * 86_400n, 0);
     if (book && (await allocate(book))) await payPremium(book);

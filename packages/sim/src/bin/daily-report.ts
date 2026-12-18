@@ -479,7 +479,20 @@ async function main() {
     richest: Math.max(0, ...gasBal.filter((_, i) => rosterSet.has(gasWallets[i]!)).map((b) => Number(b) / 1e18)),
   };
   const platform = vaultRows.reduce((s, v) => s + v.assets, 0) + strategyRows.reduce((s, x) => s + x.idle, 0);
-  const now = Date.now();
+  // The day's end, so a day written later sees the covers live at its midnight.
+  const now = endMs;
+  // Capital at work and the premium it earns over a year, by vault: each live book's
+  // premium, for the share of its cover the vault holds, at its pace per day.
+  const atWork = vaultRows.map((v) => {
+    const live = books.filter((b) => b.vault.toLowerCase() === v.address.toLowerCase() && b.status === 3 && b.end * 1000 > now);
+    const line = live.reduce((s, b) => s + b.line, 0);
+    const annual = live.reduce((s, b) => s + (b.coverage > 0 ? (b.premium * (b.line / b.coverage) * 365 * 86_400) / Math.max(86_400, b.end - b.start) : 0), 0);
+    return { address: v.address.toLowerCase(), assets: v.assets, live: live.length, line, annual };
+  });
+  const workOf = (address: string) => atWork.find((x) => x.address === address.toLowerCase())!;
+  const totCap = atWork.reduce((s, x) => s + x.assets, 0);
+  const totLine = atWork.reduce((s, x) => s + Math.min(x.line, x.assets), 0);
+  const totAnnual = atWork.reduce((s, x) => s + x.annual, 0);
 
   // --- the swarm ---
   const agent = { runs: runs.length, ok: 0, refused: 0, byAction: {} as Record<string, { ok: number; refused: number }>, attacks: 0, held: 0, findings: [] as Run['findings'], reasons: {} as Record<string, number> };
@@ -501,8 +514,9 @@ async function main() {
   // --- write ---
   const md: string[] = [];
   md.push(`# Report giornaliero della simulazione: ${dayIt}`, '');
-  md.push(`Generazione di simulazione su Base Sepolia (ProtocolRoles ${dep.protocolRoles}), in dollari di prova. Giornata di Roma, blocchi ${fromBlock}-${toBlock}${endMs < startMs + 86_400_000 ? `, parziale fino alle ${hhmm(endMs)}` : ''}. Scritto il ${new Date(now).toLocaleString('it-IT', { timeZone: TZ })}.`, '');
+  md.push(`Generazione di simulazione su Base Sepolia (ProtocolRoles ${dep.protocolRoles}), in dollari di prova. Giornata di Roma, blocchi ${fromBlock}-${toBlock}${endMs < startMs + 86_400_000 ? `, parziale fino alle ${hhmm(endMs)}` : ''}. Scritto il ${new Date().toLocaleString('it-IT', { timeZone: TZ })}.`, '');
   md.push('## Sintesi', '');
+  md.push(`- **Capitale al lavoro:** ${money(totLine)} su ${money(totCap)} nei vault (${totCap > 0 ? Math.round((totLine / totCap) * 100) : 0}%); senza copertura ${money(totCap - totLine)}. **Rendimento annuo da premi:** ${totCap > 0 ? pct(totAnnual / totCap) : '-'} sul capitale, ${totLine > 0 ? pct(totAnnual / totLine) : '-'} sulla parte coperta (lordo: prima delle commissioni e dei sinistri; la cassa ferma non rende).`);
   md.push(`- **Denaro in piattaforma:** ${money(platform)} (obiettivo ${money(TARGET)}: ${platform >= TARGET ? 'raggiunto' : `al ${Math.floor((platform / TARGET) * 100)}%`})${prev ? `, ${pct(platform / prev.platform - 1)} rispetto a ieri` : ''}.`);
   md.push(`- **Depositi del giorno:** ${external.filter((m) => m.what === 'deposito').length} per ${money(deposited)}; **uscite:** ${external.filter((m) => m.what !== 'deposito').length} per ${money(withdrawn)}; richieste di uscita in coda: ${moves.filter((m) => m.what.startsWith('richiesta')).length}.`);
   md.push(`- **Investitori diversi che hanno mosso denaro:** ${new Set(external.map((m) => m.who.toLowerCase())).size}.`);
@@ -562,11 +576,11 @@ async function main() {
   md.push('', 'Ogni vault della scala copre un solo contratto. Alla scadenza il passaggio orario dello sciame apre il vault successivo della stessa durata, gli investitori del precedente si spostano; l\'ultimo contratto di ogni durata finisce a mezzanotte del 31 dicembre.', '');
 
   md.push('## Vault', '');
-  md.push('| Vault | Capitale | Prezzo quota | Giorno | Coperture in corso | Linea allocata |', '|---|---:|---:|---:|---:|---:|');
+  md.push('| Vault | Capitale | Prezzo quota | Giorno | Coperture in corso | Linea allocata | Utilizzo | Premio annuo | Rendimento annuo lordo |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const v of [...vaultRows].sort((a, b) => b.assets - a.assets)) {
     const p0 = prevPrice(prev?.vaults, v.address);
-    const mine = books.filter((b) => b.vault.toLowerCase() === v.address.toLowerCase() && b.status === 3 && b.end * 1000 > now);
-    md.push(`| ${v.name} | ${money(v.assets)} | ${v.price.toFixed(6)} | ${p0 ? pct(v.price / p0 - 1, 3) : 'n.d.'} | ${mine.length} | ${money(mine.reduce((s, b) => s + b.line, 0))} |`);
+    const w = workOf(v.address);
+    md.push(`| ${v.name} | ${money(v.assets)} | ${v.price.toFixed(6)} | ${p0 ? pct(v.price / p0 - 1, 3) : 'n.d.'} | ${w.live} | ${money(w.line)} | ${v.assets > 0 ? Math.round((w.line / v.assets) * 100) : 0}% | ${money(w.annual)} | ${v.assets > 0 ? pct(w.annual / v.assets) : '-'} |`);
   }
   md.push('');
 
