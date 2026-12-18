@@ -97,7 +97,7 @@ const A = {
   vaults: abi('VaultFactory'), registry: abi('ComplianceRegistry'), portfolios: abi('PortfolioRegistry'),
   distributor: abi('PremiumDistributor'), allocator: abi('VaultAllocator'), claims: abi('ClaimManager'), ai: abi('AIAssessor'),
   tranches: abi('TrancheFactory'), tranche: abi('TrancheVault'), pool: abi('TranchePool'), listing: abi('PoolListing'),
-  roles: abi('ProtocolRoles'), nav: abi('NavOracle'), market: abi('LendingMarket'),
+  roles: abi('ProtocolRoles'), nav: abi('NavOracle'), market: abi('LendingMarket'), multiply: abi('MultiplyVault'),
   priceOracle: [{ type: 'function', name: 'priceCollateralUSDC', stateMutability: 'view', inputs: [{ name: 'shares', type: 'uint256' }], outputs: [{ name: '', type: 'uint256' }] }] as Abi,
   ledger: [{ type: 'function', name: 'syncHolder', stateMutability: 'nonpayable', inputs: [{ name: 'token', type: 'address' }, { name: 'holder', type: 'address' }], outputs: [] }] as Abi,
 };
@@ -317,18 +317,21 @@ async function allow(a: Address, spender: Address, token: Address = dep.usdc) {
 
 // --- investors ---
 
-type Target = { kind: 'vault' | 'strategy' | 'senior' | 'junior'; address: Address };
+type Target = { kind: 'vault' | 'strategy' | 'senior' | 'junior' | 'multiply'; address: Address };
 function targets(): Target[] {
   return [
     ...world.vaults.map((address) => ({ kind: 'vault' as const, address })),
     ...world.strategies.map((address) => ({ kind: 'strategy' as const, address })),
     ...world.pools.flatMap((p) => [{ kind: 'senior' as const, address: p.senior }, { kind: 'junior' as const, address: p.junior }]),
+    ...(MULTIPLY ? [{ kind: 'multiply' as const, address: MULTIPLY }] : []),
   ];
 }
 function preferred(kind: string): Target['kind'][] {
   if (kind === 'junior') return ['junior', 'junior', 'vault'];
   if (kind === 'senior') return ['senior', 'senior', 'strategy'];
-  if (kind === 'strategist' || kind === 'yield') return ['strategy', 'strategy', 'vault', 'junior'];
+  if (kind === 'strategist') return ['strategy', 'strategy', 'vault', 'junior'];
+  // Yield chasers and traders take the leveraged position too.
+  if (kind === 'yield' || kind === 'trader') return ['multiply', 'strategy', 'vault', 'junior'];
   return ['vault', 'vault', 'strategy', 'senior', 'junior'];
 }
 function ticket(kind: string): bigint {
@@ -343,7 +346,7 @@ function ticket(kind: string): bigint {
  *  decision; a senior class takes only the room its junior leaves. */
 async function enter(lp: { address: Address; kind: string }) {
   await screen(lp.address);
-  const kinds = [pick(preferred(lp.kind)), 'vault', 'strategy', 'junior', 'senior'] as Target['kind'][];
+  const kinds = [pick(preferred(lp.kind)), 'vault', 'strategy', 'junior', 'senior', 'multiply'] as Target['kind'][];
   const closed: string[] = [];
   for (const want of [...new Set(kinds)]) {
     const options = targets().filter((t) => t.kind === want);
@@ -470,6 +473,7 @@ async function newVault(name: string, symbol: string, display: string, cedant: A
   await act(ID.owner, 'new-vault', vault, A.vault, 'assignSyndicate', [ID.curator], 'syndicate');
   await act(ID.owner, 'new-vault', vault, A.vault, 'setVaultAllocator', [dep.vaultAllocator], 'allocator');
   await bindQueue(vault);
+  if (SUPPLY) await act(ID.owner, 'new-vault', vault, A.vault, 'setIdleVenue', [SUPPLY, IDLE_MAX_BPS], 'free cash venue');
   world.vaults.push(vault);
   world.dedicated.set(vault.toLowerCase(), cedant);
   world.names.set(vault.toLowerCase(), display);
@@ -523,6 +527,48 @@ async function advanceBook(book: Book, vault: Address, rejectChance = 0): Promis
 // --- the lending market ---
 
 const MARKET = dep.lendingMarket && !/^0x0+$/.test(dep.lendingMarket) ? (dep.lendingMarket as Address) : null;
+/** Where the vaults lend their free cash, and the leveraged position: absent on older generations. */
+const SUPPLY = dep.lendingSupplyVault && !/^0x0+$/.test(dep.lendingSupplyVault) ? (dep.lendingSupplyVault as Address) : null;
+const MULTIPLY = dep.multiplyVault && !/^0x0+$/.test(dep.multiplyVault) ? (dep.multiplyVault as Address) : null;
+/** Most of a vault's free capital lent in the market. */
+const IDLE_MAX_BPS = 8_000n;
+
+/**
+ * The free cash of every vault at work: a vault without a venue gets the supply vault
+ * (the market's collateral vault excepted: it may not lend against its own shares),
+ * then the allocator lends what the vault allows. Lines, reserves and unearned premium
+ * stay in cash; the vault brings back what it needs by itself.
+ */
+async function freeCashAtWork() {
+  if (!SUPPLY) return;
+  const m = await market();
+  for (const v of world.vaults) {
+    if (Date.now() > DEADLINE) return;
+    if (m && v.toLowerCase() === m.collateral.toLowerCase()) continue;
+    const venue = await read<Address>(v, A.vault, 'idleVenue').catch(() => null);
+    if (venue === null) continue;
+    if (venue === ZERO) {
+      if (!(await act(ID.owner, 'idle-venue', v, A.vault, 'setIdleVenue', [SUPPLY, IDLE_MAX_BPS], short(v))).ok) continue;
+    }
+    const room = await read<bigint>(v, A.vault, 'idleRoom').catch(() => 0n);
+    if (room >= 1_000n * D) await act(ID.allocator, 'idle-invest', v, A.vault, 'investIdle', [room], `${fmt(room)} of ${short(v)} lent`);
+  }
+}
+
+/**
+ * The leveraged position at its target: anyone brings it back above the maximum (the
+ * keeper does, every run, as interest drifts it up), the allocator builds it back up
+ * after gains.
+ */
+async function multiplyAtTarget() {
+  if (!MULTIPLY) return;
+  const [ltv, max, target, supply] = await Promise.all([
+    read<bigint>(MULTIPLY, A.multiply, 'ltvBps'), read<bigint>(MULTIPLY, A.multiply, 'maxLtvBps'),
+    read<bigint>(MULTIPLY, A.multiply, 'targetLtvBps'), read<bigint>(MULTIPLY, A.vault, 'totalSupply'),
+  ]);
+  if (ltv > max && ltv !== maxUint256) await act(ID.allocator, 'multiply-deleverage', MULTIPLY, A.multiply, 'deleverage', [], `loan-to-value ${ltv} bps above ${max}`);
+  else if (supply > 0n && ltv + 500n < target) await act(ID.allocator, 'multiply-relever', MULTIPLY, A.multiply, 'relever', [], `loan-to-value ${ltv} bps, target ${target}`);
+}
 const LENDERS = new Set(['steady', 'whale', 'yield', 'senior']);
 /** Share of the most it may borrow a borrower takes, by market regime. */
 const LEVER: Record<Regime, [number, number]> = { calm: [0.3, 0.6], bull: [0.5, 0.85], bear: [0.6, 0.9], catastrophe: [0.7, 0.97], 'bank-run': [0.2, 0.5], recovery: [0.4, 0.7] };
@@ -1248,6 +1294,12 @@ async function invariants() {
   // Every check reads one block: values read at different moments do not compare.
   const at = await pub.getBlockNumber();
   const read = <T,>(address: Address, a: Abi, fn: string, args: readonly unknown[] = []) => readAt<T>(at, address, a, fn, args);
+  // The leveraged position must never reach the market's liquidation threshold: the
+  // keeper brings it back to target every run.
+  if (MULTIPLY && MARKET) {
+    const [ltv, liq] = await Promise.all([read<bigint>(MULTIPLY, A.multiply, 'ltvBps'), read<bigint>(MARKET, A.market, 'liqLtvBps')]);
+    if (ltv !== maxUint256 && ltv >= liq) findings.push({ severity: 'P1', title: 'leveraged position at liquidation', detail: `Multiply at ${ltv} bps, threshold ${liq}` });
+  }
   for (const p of world.pools) {
     const [s, j] = await read<readonly [bigint, bigint]>(p.pool, A.pool, 'split');
     const total = await read<bigint>(p.pool, A.pool, 'totalValue');
@@ -1317,6 +1369,8 @@ async function main() {
     await ladder();
     world = await readWorld();
     await payPremium();
+    await freeCashAtWork();
+    await multiplyAtTarget();
   } catch (e) {
     note(ID.owner, 'ladder', false, `stopped: ${(e instanceof Error ? e.message : String(e)).split('\n')[0]}`);
   }
