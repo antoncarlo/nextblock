@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {ERC4626} from "@openzeppelin/contracts/token/ERC20/extensions/ERC4626.sol";
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
@@ -183,6 +184,15 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         who held them, and for how long, can be answered later.
     IShareTimeLedger public immutable shareLedger;
 
+    /// @notice Where the free cash of the vault earns interest while it waits: an
+    ///         ERC-4626 vault on the same asset, or zero for none. Only free cash is
+    ///         placed there: what backs lines, claim reserves, unearned premium and
+    ///         fees owed always stays in the vault as USDC.
+    IERC4626 public idleVenue;
+    /// @notice Most of the free capital that may sit in the venue, in bps; the rest
+    ///         stays as cash for exits. Set by OWNER_ROLE with the venue.
+    uint256 public idleMaxBps;
+
     // --- Events ---
     /// @notice Emitted when accrued management fees are collected.
     event FeesCollected(address indexed recipient, uint256 amount);
@@ -218,6 +228,12 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     event PortfolioClaimPaid(uint256 indexed claimId, uint256 indexed portfolioId, address indexed to, uint256 amount);
     /// @notice Emitted when the payment of a claim earns the premium of the part of the line it consumed.
     event PremiumEarnedOnClaim(uint256 indexed claimId, uint256 indexed portfolioId, uint256 amount);
+    /// @notice Emitted when the venue for free cash, or its limit, changes.
+    event IdleVenueSet(address indexed venue, uint256 maxBps);
+    /// @notice Emitted when free cash is placed in the venue.
+    event IdleInvested(uint256 assets, uint256 venueShares);
+    /// @notice Emitted when cash comes back from the venue.
+    event IdleDivested(uint256 assets, uint256 venueShares);
 
     // --- Errors ---
     /// @notice Withdrawal exceeds the available liquidity buffer.
@@ -259,6 +275,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     error InsuranceVault__CedantIsCurator(address cedant);
     /// @notice The Sentinel has paused this vault: it moves no funds.
     error InsuranceVault__Paused();
+    /// @notice More than the free cash the limit allows would go to the venue.
+    error InsuranceVault__IdleNotAllowed(uint256 requested, uint256 allowed);
+    /// @notice The vault needs cash back from the venue and the venue cannot give it now.
+    error InsuranceVault__IdleShortfall(uint256 needed, uint256 available);
 
     // --- Modifiers ---
     /// @dev Reverts unless msg.sender holds `role` in the central ProtocolRoles manager.
@@ -436,7 +456,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      the result is given before or after the claim reserves. Floors at
     ///      zero, never reverts.
     function _assets(bool beforeReserves) internal view returns (uint256) {
-        uint256 balance = IERC20(asset()).balanceOf(address(this));
+        uint256 balance = _holdings();
         uint256 unearned = _totalUnearnedPremiums();
         uint256 gross = balance > unearned ? balance - unearned : 0;
         uint256 pending = totalPendingClaims;
@@ -464,7 +484,12 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             uint256 kept = _convertToAssets(balanceOf(queue), Math.Rounding.Ceil);
             available = available > kept ? available - kept : 0;
         }
-        return Math.min(userAssets, available);
+        // What the venue cannot pay back now cannot leave now either.
+        uint256 cash = _cash();
+        uint256 locked = _lockedCash();
+        uint256 liquid = (cash > locked ? cash - locked : 0)
+            + (address(idleVenue) == address(0) ? 0 : idleVenue.maxWithdraw(address(this)));
+        return Math.min(userAssets, Math.min(available, liquid));
     }
 
     /// @notice True once this vault has written a line on `portfolioId`. Never cleared.
@@ -510,6 +535,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (assets > available) {
             revert InsuranceVault__InsufficientBuffer(assets, available);
         }
+        _keepCash(_lockedCash() + assets);
 
         super._withdraw(caller, receiver, owner_, assets, shares);
     }
@@ -521,7 +547,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         Keeps bufferRatioBps of free capital liquid at all times; UPR and
     ///         claim reserves are liabilities and never count as allocatable capital.
     function underwritingCapacity() public view returns (uint256) {
-        uint256 balance = IERC20(asset()).balanceOf(address(this));
+        uint256 balance = _holdings();
         uint256 liabilities = _totalUnearnedPremiums() + totalPendingClaims;
         if (balance <= liabilities) return 0;
         // The fee owed is not capital: it leaves for the treasury at the next
@@ -541,14 +567,19 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         from the withdrawal buffer until deallocated.
     /// @param portfolioId Portfolio id in the PortfolioRegistry
     /// @param amount USDC amount to commit (6 decimals)
-    function allocateToPortfolio(uint256 portfolioId, uint256 amount) external onlyVaultAllocator pruneExpired {
+    function allocateToPortfolio(uint256 portfolioId, uint256 amount)
+        external
+        onlyVaultAllocator
+        nonReentrant
+        pruneExpired
+    {
         _notPaused();
         if (amount == 0) revert InsuranceVault__InvalidParams();
         if (!portfolioRegistry.isAllocatable(portfolioId)) {
             revert InsuranceVault__PortfolioNotAllocatable(portfolioId);
         }
 
-        (uint256 balance, uint256 reserved) = _accrueFees();
+        (, uint256 reserved) = _accrueFees();
 
         uint256 capacity = underwritingCapacity();
         if (amount > capacity) revert InsuranceVault__AllocationExceedsCapacity(amount, capacity);
@@ -582,9 +613,12 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
         emit PortfolioAllocated(portfolioId, amount, newAllocation);
 
+        // A line is backed by cash in hand: what the venue holds comes back first.
+        _keepCash(reserved + amount);
+
         // The fee leaves last, once the line is written. The capacity above left
         // it out, so the cash to pay it is still free after this commitment.
-        _forwardFees(balance, reserved + amount);
+        _forwardFees(reserved + amount);
     }
 
     /// @notice Release committed capital from a portfolio.
@@ -598,7 +632,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             revert InsuranceVault__DeallocationExceedsAllocation(portfolioId, amount, allocated);
         }
 
-        (uint256 balance, uint256 reserved) = _accrueFees();
+        (, uint256 reserved) = _accrueFees();
 
         uint256 newAllocation = allocated - amount;
         portfolioAllocation[portfolioId] = newAllocation;
@@ -607,7 +641,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         emit PortfolioDeallocated(portfolioId, amount, newAllocation);
 
         // The fee leaves last: the cash this release frees can pay it at once.
-        _forwardFees(balance, reserved - amount);
+        _forwardFees(reserved - amount);
     }
 
     /// @notice Record an LP-quota premium for a portfolio and pull the USDC in.
@@ -631,7 +665,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (portfolioAllocation[portfolioId] == 0) revert InsuranceVault__NoLineOnPortfolio(portfolioId);
         _notPaused();
 
-        (uint256 balance, uint256 reserved) = _accrueFees();
+        (, uint256 reserved) = _accrueFees();
 
         // The premium is earned from now to the end of the cover, not from its
         // start. Earned from the start, a premium collected mid-cover was partly
@@ -659,7 +693,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         // The fee is sent out of the cash that was free before this premium. The
         // premium frees none: it adds as much to what is reserved as to the
         // balance. After this, only pulling it in remains.
-        _forwardFees(balance, reserved);
+        _forwardFees(reserved);
 
         IERC20(asset()).safeTransferFrom(msg.sender, address(this), amount);
 
@@ -728,7 +762,11 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///         net of UPR (a liability) and existing claim reserves. The portion
     ///         of the portfolio's committed allocation absorbed by the claim is
     ///         released (capital converts from underwriting commitment to reserve).
-    function reservePortfolioClaim(uint256 claimId, uint256 portfolioId, uint256 amount) external onlyClaimManager {
+    function reservePortfolioClaim(uint256 claimId, uint256 portfolioId, uint256 amount)
+        external
+        onlyClaimManager
+        nonReentrant
+    {
         if (amount == 0) revert InsuranceVault__InvalidParams();
         _notPaused();
 
@@ -756,6 +794,9 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         }
 
         totalPendingClaims += amount;
+
+        // A claim reserve is held in cash: what the venue holds comes back first.
+        _keepCash(liabilities + amount);
 
         emit PortfolioClaimReserved(claimId, portfolioId, amount, allocationReleased);
     }
@@ -792,6 +833,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
         // Booked, not sent: paying a claim frees no cash for a fee.
         _accrueFees();
+        // Every claim reserve is in cash before anything leaves.
+        _keepCash(totalPendingClaims);
 
         // SECURITY: state changes BEFORE the external transfer (CEI).
         totalPendingClaims -= amount;
@@ -800,6 +843,86 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         IERC20(asset()).safeTransfer(to, amount);
 
         emit PortfolioClaimPaid(claimId, portfolioId, to, amount);
+    }
+
+    // --- Free cash at work ---
+
+    /// @notice Names the venue where free cash earns interest, and the most of the
+    ///         free capital that may sit there. Only OWNER_ROLE. Zero removes it.
+    ///         The old venue must hold nothing of the vault's when it is changed.
+    /// @param venue ERC-4626 vault on the same asset, or zero
+    /// @param maxBps Most of the free capital that may be placed, in bps
+    function setIdleVenue(address venue, uint256 maxBps) external onlyProtocolRole(OWNER_ROLE) {
+        if (maxBps > BASIS_POINTS) revert InsuranceVault__InvalidParams();
+        IERC4626 old = idleVenue;
+        // The old venue must hold nothing of the vault's; the new one, the same asset.
+        if (
+            (venue != address(old) && address(old) != address(0) && old.balanceOf(address(this)) != 0)
+                || (venue != address(0) && IERC4626(venue).asset() != asset())
+        ) revert InsuranceVault__InvalidParams();
+        idleVenue = IERC4626(venue);
+        idleMaxBps = venue == address(0) ? 0 : maxBps;
+        emit IdleVenueSet(venue, idleMaxBps);
+    }
+
+    /// @notice Places `assets` of free cash in the venue. Only ALLOCATOR_ROLE.
+    /// @param assets USDC to place (6 decimals), at most `idleRoom()`
+    function investIdle(uint256 assets) external onlyProtocolRole(ALLOCATOR_ROLE) nonReentrant pruneExpired {
+        _notPaused();
+        if (assets == 0) revert InsuranceVault__InvalidParams();
+        _accrueFeesInternal();
+        uint256 allowed = idleRoom();
+        if (assets > allowed) revert InsuranceVault__IdleNotAllowed(assets, allowed);
+        IERC4626 venue = idleVenue;
+        IERC20(asset()).forceApprove(address(venue), assets);
+        uint256 shares = venue.deposit(assets, address(this));
+        emit IdleInvested(assets, shares);
+    }
+
+    /// @notice Brings `assets` back from the venue; `type(uint256).max` brings all
+    ///         it can pay now. The venue refuses more than it can pay. ALLOCATOR_ROLE or SENTINEL_ROLE, also while paused:
+    ///         it only reduces risk.
+    /// @param assets USDC to bring back (6 decimals)
+    function divestIdle(uint256 assets) external nonReentrant {
+        if (!protocolRoles.hasRole(ALLOCATOR_ROLE, msg.sender) && !protocolRoles.hasRole(SENTINEL_ROLE, msg.sender)) {
+            revert InsuranceVault__UnauthorizedCaller(msg.sender);
+        }
+        IERC4626 venue = idleVenue;
+        if (assets == type(uint256).max) assets = venue.maxWithdraw(address(this));
+        // The venue refuses more than it can pay; a missing venue fails the call.
+        uint256 shares = venue.withdraw(assets, address(this), address(this));
+        emit IdleDivested(assets, shares);
+    }
+
+    /// @notice What the venue would pay now for the vault's position; zero when it
+    ///         cannot be read.
+    /// @return USDC (6 decimals)
+    function idleInvested() public view returns (uint256) {
+        IERC4626 venue = idleVenue;
+        if (address(venue) == address(0)) return 0;
+        try venue.previewRedeem(venue.balanceOf(address(this))) returns (uint256 assets) {
+            return assets;
+        } catch {
+            return 0;
+        }
+    }
+
+    /// @notice How much more free cash may be placed in the venue now: within the
+    ///         limit on the free capital and out of cash that backs nothing.
+    /// @return USDC (6 decimals)
+    function idleRoom() public view returns (uint256) {
+        IERC4626 venue = idleVenue;
+        if (address(venue) == address(0) || _paused()) return 0;
+        uint256 cash = _cash();
+        uint256 locked = _lockedCash();
+        if (cash <= locked) return 0;
+        uint256 freeCash = cash - locked;
+        uint256 invested = idleInvested();
+        uint256 cap = (freeCash + invested) * idleMaxBps / BASIS_POINTS;
+        // Never above the free cash: the cap is at most free cash plus what is already
+        // lent, since idleMaxBps is at most 100%. What the venue does not accept, its
+        // deposit refuses.
+        return cap > invested ? cap - invested : 0;
     }
 
     /// @notice Set the vault deposit cap (UNCAPPED = 0 disables). Only OWNER_ROLE.
@@ -819,10 +942,10 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @param recipient Address to receive the fees
     function claimFees(address recipient) external onlyProtocolRole(OWNER_ROLE) {
         _notPaused();
-        (uint256 balance, uint256 reserved) = _accrueFees();
+        (, uint256 reserved) = _accrueFees();
 
         uint256 fees = accumulatedFees;
-        uint256 amount = _payableFees(fees, balance, reserved);
+        uint256 amount = _payableFees(fees, _cash(), reserved);
         if (amount == 0) revert InsuranceVault__NoFeesToClaim();
 
         accumulatedFees = fees - amount;
@@ -998,8 +1121,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      the claim path books it and sends nothing. Either way a fee does not
     ///      sit in the vault longer than the time between two operations.
     function _accrueFeesInternal() internal {
-        (uint256 balance, uint256 reserved) = _accrueFees();
-        _forwardFees(balance, reserved);
+        (, uint256 reserved) = _accrueFees();
+        _forwardFees(reserved);
     }
 
     /// @dev Accrue fees to storage.
@@ -1007,7 +1130,7 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @return reserved What of it is not free: unearned premium, claim reserves
     ///         and capital committed to lines
     function _accrueFees() internal returns (uint256 balance, uint256 reserved) {
-        balance = IERC20(asset()).balanceOf(address(this));
+        balance = _holdings();
         uint256 unearned = _totalUnearnedPremiums();
         uint256 pending = totalPendingClaims;
         uint256 preFeeAssets = balance > unearned + pending ? balance - unearned - pending : 0;
@@ -1032,15 +1155,15 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      sent while no treasury is named or the vault is paused. A treasury
     ///      that cannot receive must not stop a provider from leaving, so the
     ///      transfer reports failure instead of reverting.
-    /// @param balance The vault's USDC before the transfer
-    /// @param reserved What of it is reserved or committed once the operation is done
-    function _forwardFees(uint256 balance, uint256 reserved) internal {
+    /// @param reserved What of the vault's USDC is reserved or committed once the operation is done
+    function _forwardFees(uint256 reserved) internal {
         uint256 fees = accumulatedFees;
         if (fees == 0) return;
         address treasury = protocolRoles.treasury();
         if (treasury == address(0) || _paused()) return;
 
-        uint256 amount = _payableFees(fees, balance, reserved);
+        // Paid from cash in hand only: the venue is not drawn to pay a fee.
+        uint256 amount = _payableFees(fees, _cash(), reserved);
         if (amount == 0) return;
 
         // Effect first: the amount comes off what is owed before it is sent.
@@ -1071,13 +1194,44 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      at the next operation, and what a view promises must still be there
     ///      once that has happened.
     function _availableBuffer() internal view returns (uint256) {
-        uint256 balance = IERC20(asset()).balanceOf(address(this));
-        uint256 unearned = _totalUnearnedPremiums();
-        uint256 pending = totalPendingClaims;
-        uint256 net = balance > unearned + pending ? balance - unearned - pending : 0;
-        uint256 reserved = pending + totalPortfolioAllocated + unearned + _accruedFees(net);
+        uint256 balance = _holdings();
+        uint256 reserved = _lockedCash();
         if (balance <= reserved) return 0;
         return balance - reserved;
+    }
+
+    /// @dev What must stay in the vault as USDC: unearned premium, claim reserves,
+    ///      capital committed to lines and fees owed. Never placed in the venue.
+    function _lockedCash() internal view returns (uint256) {
+        uint256 unearned = _totalUnearnedPremiums();
+        uint256 pending = totalPendingClaims;
+        uint256 balance = _holdings();
+        uint256 net = balance > unearned + pending ? balance - unearned - pending : 0;
+        return pending + totalPortfolioAllocated + unearned + _accruedFees(net);
+    }
+
+    /// @dev The vault's USDC in hand.
+    function _cash() internal view returns (uint256) {
+        return IERC20(asset()).balanceOf(address(this));
+    }
+
+    /// @dev Cash in hand plus what the venue would pay for the vault's position.
+    function _holdings() internal view returns (uint256) {
+        return _cash() + idleInvested();
+    }
+
+    /// @dev Brings cash back from the venue until the vault holds `needed` USDC.
+    ///      Reverts when the venue cannot pay it now: nothing that must be paid in
+    ///      cash is ever left without it.
+    function _keepCash(uint256 needed) internal {
+        uint256 cash = _cash();
+        if (cash >= needed) return;
+        uint256 short = needed - cash;
+        IERC4626 venue = idleVenue;
+        uint256 available = address(venue) == address(0) ? 0 : venue.maxWithdraw(address(this));
+        if (short > available) revert InsuranceVault__IdleShortfall(short, available);
+        uint256 shares = venue.withdraw(short, address(this), address(this));
+        emit IdleDivested(short, shares);
     }
 
     /// @dev Drop portfolios whose coverage window has fully elapsed (UPR == 0)

@@ -42,9 +42,34 @@ contract VaultDeployer {
     /// @notice Caller is not the bound factory.
     error VaultDeployer__NotFactory(address caller);
 
-    /// @notice Records the deployer as the one-time binding admin.
+    /// @notice Where the vault's creation code is kept: a contract whose code is the
+    ///         creation code after one STOP byte, so it can never be called into.
+    address public immutable codeStore;
+
+    /// @notice Creating the vault failed.
+    error VaultDeployer__CreateFailed();
+
+    /// @notice Records the deployer as the one-time binding admin and stores the
+    ///         vault's creation code in its own contract.
+    /// @dev The creation code is in this constructor only, not in the deployer's
+    ///      runtime code, so the deployer stays far under EIP-170 however the vault
+    ///      grows: the vault's creation code alone must fit the limit.
     constructor() {
         admin = msg.sender;
+        bytes memory code = type(InsuranceVault).creationCode;
+        // A store bigger than EIP-170 could not be created anyway; this also bounds the cast below.
+        if (code.length + 1 > type(uint16).max) revert VaultDeployer__CreateFailed();
+        // Init code of the store: copy what follows these 12 bytes (the STOP byte and
+        // the vault's creation code) into memory and return it as the store's code.
+        // casting to 'uint16' is safe because the length was bounded just above
+        // forge-lint: disable-next-line(unsafe-typecast)
+        bytes memory init = abi.encodePacked(hex"61", uint16(code.length + 1), hex"80600c6000396000f3", hex"00", code);
+        address store;
+        assembly ("memory-safe") {
+            store := create(0, add(init, 0x20), mload(init))
+        }
+        if (store == address(0)) revert VaultDeployer__CreateFailed();
+        codeStore = store;
     }
 
     /// @notice Bind the factory. One-shot, admin only.
@@ -60,7 +85,20 @@ contract VaultDeployer {
     ///         always passes through the factory's curator gate.
     function deploy(InsuranceVault.VaultInitParams memory params) external returns (address vault) {
         if (msg.sender != factory) revert VaultDeployer__NotFactory(msg.sender);
-        vault = address(new InsuranceVault(params));
+        address store = codeStore;
+        uint256 size = store.code.length - 1;
+        bytes memory creation = new bytes(size);
+        // The creation code, after the STOP byte.
+        assembly ("memory-safe") {
+            extcodecopy(store, add(creation, 0x20), 1, size)
+        }
+        // Concatenation for CREATE, never hashed: no collision to fear.
+        // forge-lint: disable-next-line(encode-packed-collision)
+        bytes memory initcode = abi.encodePacked(creation, abi.encode(params));
+        assembly ("memory-safe") {
+            vault := create(0, add(initcode, 0x20), mload(initcode))
+        }
+        if (vault == address(0)) revert VaultDeployer__CreateFailed();
         emit VaultDeployed(vault, msg.sender);
     }
 }
