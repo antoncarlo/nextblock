@@ -90,8 +90,11 @@ for (const k of Object.keys(EVENTS_OF)) EVENTS_OF[k] = (abi(k) as unknown as { t
 // Events over a whole day: the Base endpoint answers 200 blocks at a time, publicnode 10,000.
 const logsRpc = process.env.LOGS_RPC_URL ?? 'https://base-sepolia-rpc.publicnode.com';
 const logClients = [logsRpc, rpc].map((url) => createPublicClient({ chain: baseSepolia, transport: http(url, { retryCount: 4, retryDelay: 800 }) }));
+/** Once the day's last block is known every read is made at it: balances, prices and
+ *  totals are those of midnight in Rome, the same moment the day's moves end at. */
+let atBlock: bigint | undefined;
 const read = async <T>(address: Address, a: Abi, functionName: string, args: readonly unknown[] = []): Promise<T> =>
-  (await pub.readContract({ address, abi: a, functionName, args } as never)) as T;
+  (await pub.readContract({ address, abi: a, functionName, args, blockNumber: atBlock } as never)) as T;
 const ZERO = '0x0000000000000000000000000000000000000000';
 const usd = (x: bigint | number) => (typeof x === 'bigint' ? Number(x) / 1e6 : x);
 const money = (x: bigint | number) => usd(x).toLocaleString('it-IT', { maximumFractionDigits: 0 });
@@ -180,7 +183,10 @@ async function main() {
   const label = (a: string) => `${who.get(a.toLowerCase()) ?? 'esterno'} ${short(a)}`;
 
   const head = await pub.getBlock();
-  const [fromBlock, toBlock] = await Promise.all([blockAt(Math.floor(startMs / 1000), head), blockAt(Math.floor(endMs / 1000), head)]);
+  const [fromBlock, toBlockRaw] = await Promise.all([blockAt(Math.floor(startMs / 1000), head), blockAt(Math.floor(endMs / 1000), head)]);
+  // The day ends at the last block before midnight.
+  const toBlock = toBlockRaw > fromBlock && toBlockRaw < head.number ? toBlockRaw - 1n : toBlockRaw;
+  atBlock = toBlock;
 
   // What exists.
   const [vaults, strategies, poolAddrs] = await Promise.all([
