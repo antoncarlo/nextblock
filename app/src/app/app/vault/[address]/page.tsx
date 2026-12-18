@@ -23,6 +23,7 @@ import { VaultDedicationNotice } from "@/components/vault/VaultDedicationNotice"
 import { BufferVisualization } from "@/components/vault/BufferVisualization";
 import { YieldTicker } from "@/components/vault/YieldTicker";
 import { VaultYieldPanel } from "@/components/vault/VaultYieldPanel";
+import { IdleCashNote } from "@/components/vault/IdleCashNote";
 import { useVaultYield } from "@/hooks/useVaultYield";
 import { DepositSidebar } from "@/components/deposit/DepositSidebar";
 import { useEnsName } from "@/hooks/useEns";
@@ -312,6 +313,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
             <div className="space-y-6">
               {/* What the vault earns: expected and realized yield, premium, capital at work */}
               <VaultYieldPanel vault={vaultAddress} />
+              <IdleCashNote vault={vaultAddress} />
 
               {/* Syndicate info */}
               <div className="card-institutional" style={{ padding: "24px 28px" }}>

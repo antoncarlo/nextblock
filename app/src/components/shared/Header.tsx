@@ -81,6 +81,7 @@ export function Header() {
   const isAdminActive = pathname?.startsWith('/app/admin') ?? false;
   const isPilotActive = pathname?.startsWith('/app/pilot') ?? false;
   const isBorrowActive = pathname?.startsWith('/app/borrow') ?? false;
+  const isMultiplyActive = pathname?.startsWith('/app/multiply') ?? false;
   const isPortfolioActive = pathname?.startsWith('/app/portfolio') ?? false;
   const isTransparencyActive = pathname?.startsWith('/app/transparency') ?? false;
   const isClaimsActive = pathname?.startsWith('/app/claims') ?? false;
@@ -93,6 +94,7 @@ export function Header() {
     (isPortfolioActive && 'Portfolio') ||
     (isClaimsActive && 'Claims') ||
     (isBorrowActive && 'Borrow') ||
+    (isMultiplyActive && 'Multiply') ||
     (isTransparencyActive && 'Transparency') ||
     (isCedantActive && 'Cedant') ||
     ((isSyndicatesActive || isDashboardActive) && 'Syndicates') ||
@@ -200,6 +202,15 @@ export function Header() {
             className="hover:bg-black/5"
           >
             Borrow
+          </Link>
+
+          {/* Multiply: the leveraged position on a vault */}
+          <Link
+            href="/app/multiply"
+            style={navLinkStyle(isMultiplyActive)}
+            className="hover:bg-black/5"
+          >
+            Multiply
           </Link>
 
           {/* Transparency — protocol-wide state: every deployed vault, global
