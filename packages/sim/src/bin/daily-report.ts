@@ -64,7 +64,7 @@ const A = {
   vault: abi('InsuranceVault'), strategy: abi('StrategyVault'), strategies: abi('StrategyFactory'), vaults: abi('VaultFactory'),
   registry: abi('ComplianceRegistry'), portfolios: abi('PortfolioRegistry'), distributor: abi('PremiumDistributor'),
   claims: abi('ClaimManager'), queue: abi('RedemptionQueue'), tranches: abi('TrancheFactory'), pool: abi('TranchePool'),
-  market: abi('LendingMarket'),
+  market: abi('LendingMarket'), multiply: abi('MultiplyVault'),
 };
 /** Every event of every protocol contract, one ABI to read any log. */
 const ALL_EVENTS: Abi = (() => {
@@ -204,9 +204,20 @@ async function main() {
       read<bigint>(v, A.vault, 'totalAssets'), read<bigint>(v, A.vault, 'totalSupply'), read<string>(v, A.vault, 'vaultName').catch(() => ''),
       read<bigint>(v, A.vault, 'convertToAssets', [10n ** 18n]),
     ]);
+    // Free cash lent in the market; zero on vaults built before it existed.
+    const lent = await read<bigint>(v, A.vault, 'idleInvested').catch(() => 0n);
     names.set(v.toLowerCase(), name || short(v));
-    return { address: v, name: name || short(v), assets: usd(assets), supply: supply.toString(), price: usd(pps) };
+    return { address: v, name: name || short(v), assets: usd(assets), supply: supply.toString(), price: usd(pps), lent: usd(lent) };
   }));
+  // The leveraged position, on generations that have one.
+  const MUL = dep.multiplyVault && !/^0x0+$/.test(dep.multiplyVault) ? (dep.multiplyVault as Address) : null;
+  const multiplyRow = MUL
+    ? await Promise.all([
+        read<bigint>(MUL, A.multiply, 'totalAssets'), read<bigint>(MUL, A.multiply, 'leverageBps'),
+        read<bigint>(MUL, A.multiply, 'ltvBps'), read<bigint>(MUL, A.multiply, 'totalSupply'),
+        read<bigint>(MUL, A.multiply, 'convertToAssets', [10n ** 12n]),
+      ]).then(([assets, lev, ltv, supply, pps]) => ({ address: MUL, assets: usd(assets), leverage: Number(lev) / 10_000, ltvPct: Number(ltv) / 100, supply: supply.toString(), price: usd(pps) }))
+    : null;
   const strategyRows = await Promise.all(strategies.map(async (s) => {
     const [assets, idle, name, decimals, held, status, exitsHeld] = await Promise.all([
       read<bigint>(s, A.strategy, 'totalAssets'), read<bigint>(s, A.strategy, 'idleAssets'), read<string>(s, A.strategy, 'name'),
@@ -518,6 +529,9 @@ async function main() {
   md.push(`# Report giornaliero della simulazione: ${dayIt}`, '');
   md.push(`Generazione di simulazione su Base Sepolia (ProtocolRoles ${dep.protocolRoles}), in dollari di prova. Giornata di Roma, blocchi ${fromBlock}-${toBlock}${endMs < startMs + 86_400_000 ? `, parziale fino alle ${hhmm(endMs)}` : ''}. Scritto il ${new Date().toLocaleString('it-IT', { timeZone: TZ })}.`, '');
   md.push('## Sintesi', '');
+  const lentAll = vaultRows.reduce((sum, v) => sum + v.lent, 0);
+  if (lentAll > 0) md.push(`- **Cassa libera prestata nel mercato:** ${money(lentAll)} da ${vaultRows.filter((v) => v.lent > 0).length} vault, a interesse dai prestiti.`);
+  if (multiplyRow) md.push(`- **Multiply 2x:** valore ${money(multiplyRow.assets)}, leva ${multiplyRow.leverage.toFixed(2)}x, rapporto prestito/garanzia ${multiplyRow.ltvPct.toFixed(1)}%, prezzo quota ${multiplyRow.price.toFixed(6)}.`);
   md.push(`- **Capitale al lavoro:** ${money(totLine)} su ${money(totCap)} nei vault (${totCap > 0 ? Math.round((totLine / totCap) * 100) : 0}%); senza copertura ${money(totCap - totLine)}. **Rendimento annuo da premi:** ${totCap > 0 ? pct(totAnnual / totCap) : '-'} sul capitale, ${totLine > 0 ? pct(totAnnual / totLine) : '-'} sulla parte coperta (lordo: prima delle commissioni e dei sinistri; la cassa ferma non rende).`);
   md.push(`- **Denaro in piattaforma:** ${money(platform)} (obiettivo ${money(TARGET)}: ${platform >= TARGET ? 'raggiunto' : `al ${Math.floor((platform / TARGET) * 100)}%`})${prev ? `, ${pct(platform / prev.platform - 1)} rispetto a ieri` : ''}.`);
   md.push(`- **Depositi del giorno:** ${external.filter((m) => m.what === 'deposito').length} per ${money(deposited)}; **uscite:** ${external.filter((m) => m.what !== 'deposito').length} per ${money(withdrawn)}; richieste di uscita in coda: ${moves.filter((m) => m.what.startsWith('richiesta')).length}.`);

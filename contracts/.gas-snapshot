@@ -258,6 +258,8 @@ DeployLendingLayerTest:test_separatedRoles_deploysTheMarketAndReturnsTheRolesItB
 DeployLendingLayerTest:test_whenTheDeployerAlreadyHoldsTheRoles_theyStay() (gas: 45016140)
 DeployLendingMarketTest:test_run_deploysWiresAndApprovesMarket() (gas: 87347359)
 DeployLendingMarketTest:test_run_rejectsUnexpectedChain() (gas: 42393953)
+DeployLeverageLayerTest:test_aDeployerWithoutOwnerIsStoppedBeforeAnything() (gas: 54020)
+DeployLeverageLayerTest:test_theLayerIsWiredAndTheRolesAreAsBefore() (gas: 5797690)
 DeployRedemptionQueueTest:test_runWithAsset_settlesInTheGivenAsset() (gas: 82719498)
 DeployRedemptionQueueTest:test_run_deploysWiresAndApprovesQueue() (gas: 83184011)
 DeployRedemptionQueueTest:test_run_epochConfig_baselineThenOverride() (gas: 263120429)
