@@ -96,7 +96,7 @@ const ROLE_KEYS = [
 
 // Contracts deployed after the generation, written into the record by their own
 // deploy script. OPTIONAL: exported when present, format-validated when present.
-export const OPTIONAL_CONTRACT_KEYS = ["lendingMarket", "poolListing", "redemptionQueue", "strategyFactory", "trancheFactory"];
+export const OPTIONAL_CONTRACT_KEYS = ["lendingMarket", "lendingSupplyVault", "multiplyVault", "poolListing", "redemptionQueue", "strategyFactory", "trancheFactory"];
 
 const METADATA_KEYS = ["chainId", "schemaVersion", "timestamp", "lensVersion"];
 
