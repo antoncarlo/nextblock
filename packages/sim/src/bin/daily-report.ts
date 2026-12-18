@@ -45,8 +45,10 @@ function romeOffset(d: Date): number {
   const m = /GMT([+-])(\d+)(?::(\d+))?/.exec(p);
   return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0)) : 0;
 }
-// Run at 00:05 in Rome, the day reported is the one that just ended.
-const DAY = arg('day', romeDate(new Date(Date.now() - 60 * 60_000)));
+// Run at 00:05 in Rome, the day reported is the one that just ended. GitHub starts scheduled
+// runs late, by hours at times (the run of 17 Dec started at 03:09 in Rome and reported 18 Dec
+// instead): looking twelve hours back still lands on the day that ended.
+const DAY = arg('day', romeDate(new Date(Date.now() - 12 * 60 * 60_000)));
 const [y, mo, d] = DAY.split('-').map(Number) as [number, number, number];
 const startMs = Date.UTC(y, mo - 1, d) - romeOffset(new Date(Date.UTC(y, mo - 1, d, 12))) * 60_000;
 const endMs = Math.min(startMs + 86_400_000, Date.now());
