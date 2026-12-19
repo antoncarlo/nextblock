@@ -346,9 +346,13 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
 
     /// @notice Withdraw `assets` USDC of supplied liquidity to `to`. Shares burned
     ///         are rounded up (favoring the protocol / remaining lenders).
+    /// @dev The proceeds go to the caller or to a screened address, never to one that was
+    ///      not screened or that the Sentinel blocked (same rule as the vault exits, N-03).
+    ///      A blocked lender can still withdraw to itself.
     function withdraw(uint256 assets, address to) external nonReentrant returns (uint256 shares) {
         if (assets == 0) revert LendingMarket__ZeroAmount();
         if (to == address(0)) revert LendingMarket__InvalidParams();
+        if (to != msg.sender) compliance.requireCanReceive(to);
         _accrue();
         shares = Math.mulDiv(
             assets, totalSupplyShares + VIRTUAL_SHARES, totalSupplyAssets + VIRTUAL_ASSETS, Math.Rounding.Ceil
@@ -398,10 +402,12 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Borrow USDC against posted nbUSDC collateral. Borrower must be a
     ///         compliant LP; the position must stay within `lltvBps`. Reverts if
     ///         the NAV feed is stale/paused (collateral cannot be valued safely).
+    /// @dev The USDC goes to the borrower or to a screened address (N-03).
     function borrow(uint256 assets, address to) external nonReentrant whenNotPaused returns (uint256 shares) {
         if (assets == 0) revert LendingMarket__ZeroAmount();
         if (to == address(0)) revert LendingMarket__InvalidParams();
         if (!compliance.canReceive(msg.sender)) revert LendingMarket__NotWhitelisted(msg.sender);
+        if (to != msg.sender) compliance.requireCanReceive(to);
         _accrue();
 
         shares = Math.mulDiv(
