@@ -25,6 +25,7 @@ import { fromInvocation } from '../util/invocation.ts';
 import { loadSimKeys } from '../adapters/staging.ts';
 import { decodeRevert } from '../adapters/anvil.ts';
 import type { PricedBook, Strategy } from '../books/pricing.ts';
+import { VAULT_MANAGEMENT_FEE_BPS } from '../books/fees.ts';
 
 function arg(name: string, fallback?: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -149,7 +150,7 @@ async function main() {
     // percentage concentration limits do not apply (a single tranche is concentrated
     // by construction) and the absolute ceilings still do. Created by governance.
     if (!s.vault) {
-      const { receipt } = await send(ID.owner, dep.vaultFactory, A.factory, 'createDedicatedVault', [`NextBlock ${b.id}`, `nbRV-${b.id}`, b.name, cedant, 1000n, 0n], `vault ${b.id}`);
+      const { receipt } = await send(ID.owner, dep.vaultFactory, A.factory, 'createDedicatedVault', [`NextBlock ${b.id}`, `nbRV-${b.id}`, b.name, cedant, 1000n, VAULT_MANAGEMENT_FEE_BPS], `vault ${b.id}`);
       s.vault = parseEventLogs({ abi: A.factory, eventName: 'VaultCreated', logs: receipt.logs })[0]!.args.vault;
       save();
     }

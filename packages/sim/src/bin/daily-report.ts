@@ -365,9 +365,19 @@ async function main() {
     exitWaits: number[];
     depositsOpen: Record<string, number>;
     depositWaits: number[];
+    /** The generation the ledger belongs to (its ProtocolRoles): a new generation starts a new ledger. */
+    generation?: string;
+    /** Management fees the vaults have sent to the treasury. */
+    vaultFeesPaid?: number;
   };
-  const prevLedger = existsSync(prevLedgerFile) ? (JSON.parse(readFileSync(prevLedgerFile, 'utf8')) as { ledger?: Ledger }).ledger : undefined;
+  // Yesterday's ledger is carried only within the same generation: money put into an
+  // earlier generation is not in this one's vaults, and counting it would show a loss.
+  const carried = existsSync(prevLedgerFile) ? (JSON.parse(readFileSync(prevLedgerFile, 'utf8')) as { ledger?: Ledger }).ledger : undefined;
+  const generation = String(dep.protocolRoles).toLowerCase();
+  const prevLedger = carried?.generation === generation ? carried : undefined;
   const ledger: Ledger = prevLedger ?? { toBlock: '0', coverage: {}, investors: {}, lenders: {}, cedants: {}, exitsOpen: {}, exitWaits: [], depositsOpen: {}, depositWaits: [] };
+  ledger.generation = generation;
+  ledger.vaultFeesPaid ??= 0;
   const kindOf = new Map<string, string>();
   for (const v of vaults) kindOf.set(v.toLowerCase(), 'InsuranceVault');
   for (const s of strategies) kindOf.set(s.toLowerCase(), 'StrategyVault');
@@ -414,6 +424,7 @@ async function main() {
     if (kind === 'LendingMarket' && l.eventName === 'Supply') add(ledger.lenders, String(a.lender), 'in', usd(a.assets as bigint));
     if (kind === 'LendingMarket' && l.eventName === 'Withdraw') add(ledger.lenders, String(a.lender), 'out', usd(a.assets as bigint));
     if (kind === 'PremiumDistributor' && l.eventName === 'PremiumReceived') (ledger.cedants[String(a.from).toLowerCase()] ??= { premium: 0, claims: 0 }).premium += usd(a.grossAmount as bigint);
+    if (kind === 'InsuranceVault' && l.eventName === 'FeesCollected') ledger.vaultFeesPaid! += usd(a.amount as bigint);
     if (kind === 'ClaimManager' && l.eventName === 'ClaimPaid') (ledger.cedants[String(a.to).toLowerCase()] ??= { premium: 0, claims: 0 }).claims += usd(a.amount as bigint);
   }
   ledger.toBlock = toBlock.toString();
@@ -472,7 +483,7 @@ async function main() {
     return { strategy: nameOf(s), recipient: fr, value: sh > 0n ? usd(await read<bigint>(s, A.vault, 'convertToAssets', [sh])) : 0 };
   }));
   const economics = {
-    platform: { premiumFees: usd(protoAccrued + protoPaid), lendingFees, vaultManagementFees: vaultFees.reduce((x, y) => x + usd(y), 0) },
+    platform: { premiumFees: usd(protoAccrued + protoPaid), lendingFees, vaultManagementFees: (ledger.vaultFeesPaid ?? 0) + vaultFees.reduce((x, y) => x + usd(y), 0) },
     syndicates: { underwritingFees: usd(uwAccrued + uwPaid), bySyndicate, strategyFees },
   };
 

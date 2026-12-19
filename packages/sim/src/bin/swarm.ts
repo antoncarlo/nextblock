@@ -48,6 +48,7 @@ import { loadSimKeys } from '../adapters/staging.ts';
 import { decodeRevert } from '../adapters/anvil.ts';
 import { makeRng } from '../risk/prng.ts';
 import { annualRate, capitalHeadroom, UTILISATION_TARGET_BPS } from '../books/lines.ts';
+import { VAULT_MANAGEMENT_FEE_BPS } from '../books/fees.ts';
 
 // --- inputs ---
 
@@ -465,7 +466,7 @@ async function openBook() {
   if (book && (await allocate(book))) await payPremium(book);
 }
 async function newVault(name: string, symbol: string, display: string, cedant: Address, label: string): Promise<Address | null> {
-  const r = await act(ID.owner, 'new-vault', dep.vaultFactory, A.vaults, 'createDedicatedVault', [name, symbol, display, cedant, 1000n, 0n], label);
+  const r = await act(ID.owner, 'new-vault', dep.vaultFactory, A.vaults, 'createDedicatedVault', [name, symbol, display, cedant, 1000n, VAULT_MANAGEMENT_FEE_BPS], label);
   if (!r.ok) return null;
   const ev = parseEventLogs({ abi: A.vaults, eventName: 'VaultCreated', logs: r.logs as never })[0] as unknown as { args: { vault: Address } };
   const vault = ev.args.vault;
