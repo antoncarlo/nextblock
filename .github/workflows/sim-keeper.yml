@@ -39,7 +39,10 @@ permissions:
 jobs:
   keeper:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # The wait for the slot (30 minutes) counts against this limit. The keeper step has
+    # its own, shorter one: a step that runs out of time fails, while a job that runs out
+    # is cancelled and would skip starting the next run, which stops the chain.
+    timeout-minutes: 100
     steps:
       # Scheduled runs on GitHub are often late by hours or dropped: each run starts the
       # next one when it ends, and waits here first. The hourly schedule above stays as
@@ -105,6 +108,7 @@ jobs:
           ' "$RUNNER_TEMP/simkeys/.sim-keys.json"
 
       - name: Run the keeper
+        timeout-minutes: 55
         env:
           SIM_LOG_DIR: ${{ runner.temp }}/simlogs
           SIM_REPORT_DIR: ${{ runner.temp }}/simlogs
