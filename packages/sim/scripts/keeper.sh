@@ -39,6 +39,8 @@ run() {
 {
   echo; echo "=== $(date -Is) keeper"
 } >> "$LOG"
+# The fee schedule of the business plan: set once, then only read.
+run apply-fees.ts --state "$SEED"
 run lending-run.ts --nav-only
 run claims-run.ts --state "$SEED" --claims "$CLAIMS"
 # The crowd: investors, companies and attackers, in the market regime of this six-hour slot.
