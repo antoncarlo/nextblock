@@ -50,6 +50,70 @@ export function returnsByQuarter(points: readonly Point[]): { label: string; r: 
   return out;
 }
 
+/** Largest fall from an earlier peak, 0 or negative. Null with fewer than two points. */
+export function maxDrawdown(points: readonly Point[]): number | null {
+  if (points.length < 2) return null;
+  const sorted = [...points].sort((a, b) => a.t - b.t);
+  let peak = sorted[0].v;
+  let worst = 0;
+  for (const p of sorted) {
+    if (p.v > peak) peak = p.v;
+    if (peak > 0) worst = Math.min(worst, p.v / peak - 1);
+  }
+  return worst;
+}
+
+/** Below this the figure would rest on too few moves to mean anything. */
+export const VOL_MIN_RETURNS = 10;
+export const VOL_MIN_DAYS = 7;
+const YEAR = 365 * 86_400;
+
+/**
+ * Annualized volatility of the value per share, from the points actually observed. The points
+ * are unevenly spaced (deposits, withdrawals, today), so each log return is weighed by its own
+ * interval: with r_i over dt_i years and drift m = sum(r) / sum(dt), the yearly variance is the
+ * mean of (r_i - m dt_i)^2 / dt_i. A steady accrual therefore has zero volatility. Null below
+ * VOL_MIN_RETURNS returns or VOL_MIN_DAYS of history, or with a non-positive value.
+ */
+export function navVolatility(points: readonly Point[]): number | null {
+  const sorted = [...points].sort((a, b) => a.t - b.t);
+  const r: number[] = [];
+  const dt: number[] = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const a = sorted[i - 1];
+    const b = sorted[i];
+    if (!(a.v > 0) || !(b.v > 0)) return null;
+    if (b.t <= a.t) continue;
+    r.push(Math.log(b.v / a.v));
+    dt.push((b.t - a.t) / YEAR);
+  }
+  const span = sorted.length ? (sorted[sorted.length - 1].t - sorted[0].t) / 86_400 : 0;
+  if (r.length < VOL_MIN_RETURNS || span < VOL_MIN_DAYS) return null;
+  const m = r.reduce((s, x) => s + x, 0) / dt.reduce((s, x) => s + x, 0);
+  const variance = r.reduce((s, x, i) => s + (x - m * dt[i]) ** 2 / dt[i], 0) / r.length;
+  return Math.sqrt(variance);
+}
+
+/**
+ * Loss, expense and combined ratio on gross premium, from the distributor's own accounting of
+ * the portfolios the vault underwrites (gross, protocol fee, underwriting fee) plus the fees the
+ * vault itself collected. Claims paid are the vault's. Null when no gross premium was received.
+ */
+export function underwritingRatios(input: {
+  gross: bigint;
+  protocolFees: bigint;
+  underwritingFees: bigint;
+  vaultFees: bigint;
+  claimsPaid: bigint;
+}): { loss: number; expense: number; combined: number } | null {
+  const { gross, protocolFees, underwritingFees, vaultFees, claimsPaid } = input;
+  if (gross <= 0n) return null;
+  const of = (x: bigint) => Number((x * 1_000_000n) / gross) / 1_000_000;
+  const loss = of(claimsPaid);
+  const expense = of(protocolFees + underwritingFees + vaultFees);
+  return { loss, expense, combined: loss + expense };
+}
+
 /** Herfindahl-Hirschman index of the shares of a total: 1 = one exposure, near 0 = spread. */
 export function hhi(values: readonly bigint[]): number | null {
   const total = values.reduce((s, v) => s + v, 0n);

@@ -7,7 +7,18 @@ import { ModelPending } from '@/components/ui/ModelPending';
 import { useVaultFigures } from '@/hooks/useVaultFigures';
 import { useVaultPriceSeries } from '@/hooks/useVaultPriceSeries';
 import { useVaultLines } from '@/hooks/useVaultLines';
-import { lossRatio, returnSince, returnsByQuarter, weightedExpectedLossBps } from '@/lib/vault/metrics';
+import {
+  lossRatio,
+  maxDrawdown,
+  navVolatility,
+  returnSince,
+  returnsByQuarter,
+  underwritingRatios,
+  VOL_MIN_DAYS,
+  VOL_MIN_RETURNS,
+  weightedExpectedLossBps,
+} from '@/lib/vault/metrics';
+import { useVaultPremiumAccounting } from '@/hooks/useVaultPremiumAccounting';
 import { openingValue, vaultReturn } from '@/lib/returns';
 import { formatUSDC } from '@/lib/formatting';
 import { realizedReturn, sharePriceText } from '@/lib/vault/yield';
@@ -33,6 +44,19 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
   const lr = f.indexed ? lossRatio(f.indexed.claimsPaid, f.indexed.premiumsRecorded) : null;
   const used = a ? a.portfolioAllocated : null;
   const capacityUsed = a && a.portfolioAllocated + a.capacity > 0n ? Number((a.portfolioAllocated * 10_000n) / (a.portfolioAllocated + a.capacity)) / 10_000 : null;
+  const premium = useVaultPremiumAccounting(book.isUnavailable ? [] : book.held.map((l) => l.portfolio.portfolioId));
+  const ratios =
+    premium && f.indexed
+      ? underwritingRatios({
+          gross: premium.gross,
+          protocolFees: premium.protocolFees,
+          underwritingFees: premium.underwritingFees,
+          vaultFees: f.indexed.feesCollected,
+          claimsPaid: f.indexed.claimsPaid,
+        })
+      : null;
+  const vol = series.state === 'ready' ? navVolatility(points) : null;
+  const dd = series.state === 'ready' ? maxDrawdown(points) : null;
   const el = weightedExpectedLossBps(book.held.map((l) => ({ line: l.line, expectedLossBps: l.portfolio.expectedLossBps })));
 
   const parts =
@@ -70,7 +94,16 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
       rows: [
         { label: 'Premiums recorded', value: f.indexed ? formatUSDC(f.indexed.premiumsRecorded) : '—', origin: 'INDEXED' },
         { label: 'Claims paid', value: f.indexed ? formatUSDC(f.indexed.claimsPaid) : '—', origin: 'INDEXED' },
-        { label: 'Realised loss ratio', value: pct(lr, 1), origin: 'COMPUTED', note: 'Claims paid over premiums recorded' },
+        { label: 'Realised loss ratio', value: pct(lr, 1), origin: 'COMPUTED', note: 'Claims paid over the LP quota of premiums recorded' },
+        { label: 'Gross premium received', value: premium ? formatUSDC(premium.gross) : '—', origin: 'ON-CHAIN', note: 'PremiumDistributor accounting of the portfolios this vault underwrites' },
+        { label: 'Loss ratio, on gross premium', value: pct(ratios?.loss ?? null, 1), origin: 'COMPUTED', note: 'Claims paid over gross premium' },
+        {
+          label: 'Expense ratio',
+          value: pct(ratios?.expense ?? null, 1),
+          origin: 'COMPUTED',
+          note: 'Protocol fee and syndicate fee taken from premium, plus the fees the vault collected, over gross premium',
+        },
+        { label: 'Combined ratio', value: pct(ratios?.combined ?? null, 1), origin: 'COMPUTED', note: 'Loss ratio plus expense ratio; under 100% the book made money' },
         { label: 'Unearned premium (UPR)', value: a ? formatUSDC(a.unearnedPremiums) : '—', origin: 'ON-CHAIN' },
         { label: 'Claim reserves', value: a ? formatUSDC(a.pendingClaims) : '—', origin: 'ON-CHAIN' },
         { label: 'Capital committed to lines', value: used === null ? '—' : formatUSDC(used), origin: 'ON-CHAIN' },
@@ -80,6 +113,13 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
     {
       title: 'Risk',
       rows: [
+        {
+          label: 'NAV volatility, annualized',
+          value: vol === null ? (series.state === 'ready' ? `From ${VOL_MIN_RETURNS} moves over ${VOL_MIN_DAYS} days` : '—') : pct(vol),
+          origin: 'COMPUTED',
+          note: 'Standard deviation of the value-per-share moves actually observed, each weighed by its interval, scaled to a year',
+        },
+        { label: 'Largest fall from a peak', value: pct(dd), origin: 'COMPUTED', note: 'Of the value per share, over the observed series' },
         {
           label: 'Expected loss, set at approval',
           value: el === null ? '—' : `${(el / 100).toFixed(2)}% of lines`,
@@ -172,7 +212,7 @@ export function PerformanceTab({ vault }: { vault: `0x${string}` }) {
           </table>
         </div>
         <div className="p-5">
-          <ModelPending what="PML 1/100 and 1/250 · VaR and TVaR 99% · NAV volatility · ratings 1–5" />
+          <ModelPending what="PML 1/100 and 1/250 · VaR and TVaR 99% · ratings 1–5" />
         </div>
       </section>
     </div>

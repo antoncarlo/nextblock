@@ -76,6 +76,13 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
 
   const hhiLines = hhi(lines.map((l) => l.line));
   const hhiCedants = hhi([...byCedant.values()]);
+  const sumBy = (key: (l: VaultLine) => string) => {
+    const m = new Map<string, bigint>();
+    for (const l of lines) m.set(key(l), (m.get(key(l)) ?? 0n) + l.line);
+    return [...m.values()];
+  };
+  const hhiLob = hhi(sumBy((l) => l.portfolio.lineOfBusiness.trim().toLowerCase() || '—'));
+  const hhiJur = hhi(sumBy((l) => l.portfolio.jurisdiction.trim().toUpperCase() || '—'));
   const top = [...lines].sort((x, y) => (y.line > x.line ? 1 : y.line < x.line ? -1 : 0)).slice(0, 3);
   const rows = onlyExpiring ? lines.filter((l) => isExpiring(l.portfolio.expiryTime, now)) : lines;
 
@@ -224,6 +231,8 @@ export function AllocationTab({ vault, name }: { vault: `0x${string}`; name: str
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-gray-500">HHI by portfolio</dt><dd className="font-mono">{hhiLines === null ? '—' : hhiLines.toFixed(2)}</dd></div>
             <div className="flex justify-between"><dt className="text-gray-500">HHI by cedant</dt><dd className="font-mono">{hhiCedants === null ? '—' : hhiCedants.toFixed(2)}</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-500" title="Line of business as each portfolio declared it in the PortfolioRegistry">HHI by line of business</dt><dd className="font-mono">{hhiLob === null ? '—' : hhiLob.toFixed(2)}</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-500" title="Jurisdiction as each portfolio declared it in the PortfolioRegistry">HHI by jurisdiction</dt><dd className="font-mono">{hhiJur === null ? '—' : hhiJur.toFixed(2)}</dd></div>
             <div className="flex justify-between"><dt className="text-gray-500">Effective number of lines</dt><dd className="font-mono">{hhiLines === null ? '—' : (1 / hhiLines).toFixed(1)}</dd></div>
           </dl>
         </section>

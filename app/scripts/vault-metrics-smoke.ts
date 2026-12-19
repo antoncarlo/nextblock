@@ -15,6 +15,9 @@ import {
   returnsByQuarter,
   weightedExpectedLossBps,
   capitalSplit,
+  maxDrawdown,
+  navVolatility,
+  underwritingRatios,
 } from '../src/lib/vault/metrics.ts';
 
 const U = (n: number) => BigInt(n) * 1_000_000n;
@@ -107,6 +110,50 @@ assert.equal(weightedExpectedLossBps([]), null);
   assert.equal(u.status, 'breach', 'protocol-wide exposure over the absolute cap');
   const v = limitUsage({ used: 200n, base: 10_000n, pctCapBps: 6000n, absCap: 1000n, dedicated: false, breach: false });
   assert.equal(v.status, 'within', 'without usedAbs the same figure is used for both');
+}
+
+// largest fall from an earlier peak
+{
+  assert.equal(maxDrawdown([{ t: 1, v: 1 }]), null);
+  const d = maxDrawdown([{ t: 1, v: 1 }, { t: 2, v: 1.2 }, { t: 3, v: 0.9 }, { t: 4, v: 1.3 }, { t: 5, v: 1.17 }]);
+  assert.ok(d !== null && Math.abs(d - (0.9 / 1.2 - 1)) < 1e-12, 'peak 1.2 to trough 0.9 is -25%');
+  assert.equal(maxDrawdown([{ t: 1, v: 1 }, { t: 2, v: 1.1 }]), 0, 'never below a peak');
+}
+
+// annualized NAV volatility from unevenly spaced points
+{
+  // too little history: no figure rather than a number from two points
+  assert.equal(navVolatility([{ t: 0, v: 1 }, { t: DAY, v: 1.01 }]), null);
+  // a steady accrual has no volatility, however the points are spaced
+  const steady = [0, 1, 3, 4, 8, 9, 12, 14, 15, 20, 21].map((d) => ({ t: d * DAY, v: Math.exp(0.05 * (d / 365)) }));
+  const s = navVolatility(steady);
+  assert.ok(s !== null && s < 1e-9, 'constant drift is not volatility');
+  // daily log returns alternating +a/-a: per-year variance = a^2 * 365 (drift removed is 0)
+  const a = 0.01;
+  let v = 1;
+  const alt = [{ t: 0, v }];
+  for (let i = 1; i <= 20; i++) {
+    v *= Math.exp(i % 2 ? a : -a);
+    alt.push({ t: i * DAY, v });
+  }
+  const x = navVolatility(alt);
+  assert.ok(x !== null && Math.abs(x - a * Math.sqrt(365)) < 1e-9, `expected ${a * Math.sqrt(365)}, got ${x}`);
+  // a point at the same instant twice is ignored, not divided by zero
+  assert.ok(navVolatility([...alt, { t: 20 * DAY, v }]) !== null);
+}
+
+// underwriting ratios on gross premium
+{
+  assert.equal(underwritingRatios({ gross: 0n, protocolFees: 0n, underwritingFees: 0n, vaultFees: 0n, claimsPaid: U(1) }), null);
+  // gross 100: 10 protocol fee, 5 to the syndicate, 5 of vault fees, 30 of claims
+  const r = underwritingRatios({ gross: U(100), protocolFees: U(10), underwritingFees: U(5), vaultFees: U(5), claimsPaid: U(30) });
+  assert.ok(r !== null);
+  assert.ok(Math.abs(r.loss - 0.3) < 1e-9);
+  assert.ok(Math.abs(r.expense - 0.2) < 1e-9);
+  assert.ok(Math.abs(r.combined - 0.5) < 1e-9);
+  // claims above the premium give a ratio above 100%, not a capped one
+  const big = underwritingRatios({ gross: U(10), protocolFees: 0n, underwritingFees: 0n, vaultFees: 0n, claimsPaid: U(25) });
+  assert.ok(big !== null && Math.abs(big.loss - 2.5) < 1e-9);
 }
 
 console.log('vault-metrics smoke: all checks passed');
