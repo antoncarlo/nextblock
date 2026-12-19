@@ -450,6 +450,48 @@ contract LendingMarketTest is Test {
         market.borrow(50_000e6, borrower);
     }
 
+    // Proceeds go to the caller or to a screened address, never to one that was not screened
+    // (same rule as the vault's exits, review N-03).
+
+    function test_borrow_toUnscreened_reverts() public {
+        _enableBorrow(100_000e6, 100_000e6, 100_000e6);
+        address outsider = makeAddr("outsider");
+        vm.prank(borrower);
+        vm.expectRevert(
+            abi.encodeWithSelector(ComplianceRegistry.ComplianceRegistry__ReceiverNotWhitelisted.selector, outsider)
+        );
+        market.borrow(1_000e6, outsider);
+    }
+
+    function test_borrow_toScreenedOther_succeeds() public {
+        _enableBorrow(100_000e6, 100_000e6, 100_000e6);
+        address treasury = makeAddr("screenedTreasury");
+        _whitelist(treasury);
+        vm.prank(borrower);
+        market.borrow(1_000e6, treasury);
+        assertEq(usdc.balanceOf(treasury), 1_000e6);
+    }
+
+    function test_withdraw_toUnscreened_reverts() public {
+        _supply(market, lender, SUPPLY_100K);
+        address outsider = makeAddr("outsider");
+        vm.prank(lender);
+        vm.expectRevert(
+            abi.encodeWithSelector(ComplianceRegistry.ComplianceRegistry__ReceiverNotWhitelisted.selector, outsider)
+        );
+        market.withdraw(1_000e6, outsider);
+    }
+
+    function test_withdraw_toSelf_afterBlock_succeeds() public {
+        // A lender the Sentinel blocks can still take its own money back, to itself only.
+        _supply(market, lender, SUPPLY_100K);
+        vm.prank(deployer);
+        compliance.setBlocked(lender, true);
+        vm.prank(lender);
+        market.withdraw(1_000e6, lender);
+        assertEq(usdc.balanceOf(lender), 1_000e6);
+    }
+
     function test_borrow_notWhitelisted_reverts() public {
         _enableBorrow(100_000e6, 100_000e6, 100_000e6);
         address stranger = makeAddr("stranger");
