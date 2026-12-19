@@ -1,13 +1,13 @@
 {
  "day": "2026-12-18",
- "fromBlock": "73132656",
- "toBlock": "73564655",
- "platform": 96647572.846111,
+ "fromBlock": "73132660",
+ "toBlock": "73564659",
+ "platform": 96647573.458926,
  "target": 100000000,
  "gas": {
-  "roster": 0.11871293476289113,
-  "swarm": 0.0284837800570056,
-  "richest": 0.005195454292386618
+  "roster": 0.11864113975208668,
+  "swarm": 0.028372390071021016,
+  "richest": 0.005186409064384591
  },
  "lending": {
   "supplied": 23847810.115143,
@@ -156,7 +156,7 @@
   }
  },
  "ledger": {
-  "toBlock": "73564655",
+  "toBlock": "73564659",
   "coverage": {
    "NavOracle.GuardsUpdated": 2,
    "AIAssessor.AnomalyThresholdUpdated": 2,
@@ -572,38 +572,38 @@
    "0xeabdecce52153818c280a570b97b359a52e36115|1|0xadfdcfdb3d8c59c96616b1e3c877633419a37aec": 1797543908790,
    "0x9126f14777dfac3ebe8cc6aefeb7f1db797f1b3b|1|0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9": 1797544027790,
    "0x8131a6a5d5fadab2af62ac83ec7d2cd334a781af|0|0x4bc8852923ca5e07f932c284674c02dc554fe9bd": 1797546446595,
-   "0x326a99aeb735952d6324b39a22a856429a9336e0|0|0x22e5ae50281c1c84e0fabc72e0a7ebb87764831f": 1797620213044,
-   "0x6a9734a43e2040b34fb319e4dcdef9f938acf31b|0|0xc7e6a3a2a5cca242d616e936ae9175737dba803b": 1797609643965,
-   "0x7d28ee09fc8940d07331b1ad13554ac24e6df11b|0|0xe2637f00fb106431c3ceed1da7e6604a012466ad": 1797609692764,
-   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797626793044,
-   "0xcd86f796d69cc8f0bd8cbdd10efafda9556f1e40|0|0x498902186037ca10283bce3e141369fc703c9ad4": 1797626795244,
-   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x895d30adb3197722be98eef42cf73553c6ecbd89": 1797629021176,
-   "0xb630fb8019eab9a0ebc5067c10e56b08f1e1156e|0|0xbfe221eb3fa9b9cf7f8ca3eac224e18cf62897cd": 1797613613845,
-   "0x3bbfc6c6744e0bf66cb8b7ad2537f27fcc3f535c|0|0x6f4de6780f5df76cc594efa8aa14d3897900862a": 1797620068848,
-   "0x040d682086e7b5906097a7f58c3893de5744dc92|0|0x30f716657739e97c86d725e2543f93efa099ac13": 1797629024576,
-   "0xea3dc27b53ff1e73c1ed921aad6a13e53cc3ef6e|0|0x98e1bb081e2c759731f26718a3845ef9cea5801e": 1797613744841,
-   "0x326a99aeb735952d6324b39a22a856429a9336e0|0|0x8c079d38b21b794974bdae770b9b9db69712d81b": 1797624748106,
-   "0x040d682086e7b5906097a7f58c3893de5744dc92|0|0x4bc8852923ca5e07f932c284674c02dc554fe9bd": 1797626732045,
-   "0x542be991b6609deef236afc72d2171b4f10f8d1b|0|0x546efc451f7218582dcaac8b479ee6a58ea31885": 1797633142250,
-   "0x6c34a820192552ba94868a6e55d08e17c3157215|0|0xcf028dcc4e340a5a40e14f0a89bcfad82780ab8a": 1797633177449,
-   "0xcd86f796d69cc8f0bd8cbdd10efafda9556f1e40|0|0x41c6a5ffa626f0280ba39c32df00ea3a631c1d5d": 1797615835177,
-   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0x5246bf5698a66ad10406ad89dc02df5399c3492b": 1797624548712,
-   "0x326a99aeb735952d6324b39a22a856429a9336e0|0|0x58d06c181ce08529170a3632c3a8ef84b6d46db2": 1797628979377,
-   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x56e9a49615ba4ae5d10b8e7630333eabe671b910": 1797622378978,
-   "0x6d451e01e9ea849c1045badc79b4cb8cd609e142|0|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797617884715,
-   "0xea3dc27b53ff1e73c1ed921aad6a13e53cc3ef6e|0|0xaf6b59ebac69c155439986d0e2dc799c21a74ac1": 1797624405116,
-   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x0c289ac3ebd8a14ce55a9683ba989e8710130d0e": 1797619929452,
-   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x6f4de6780f5df76cc594efa8aa14d3897900862a": 1797633151250,
-   "0x040d682086e7b5906097a7f58c3893de5744dc92|0|0x6226e0efd0709a945a667340e041015d4572bd13": 1797633216648,
-   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0x9335b4e69e811883201f6c0e8a98dfb32368e46a": 1797633308445,
-   "0x6a9734a43e2040b34fb319e4dcdef9f938acf31b|0|0x98e1bb081e2c759731f26718a3845ef9cea5801e": 1797628930779,
-   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x1754c9b10f71b9fb875799de7510f5f0368d2d6d": 1797624412316,
-   "0x6c34a820192552ba94868a6e55d08e17c3157215|0|0x38f1d52f97cc05af034320ea2448b090b3680d10": 1797624453315,
-   "0x3bbfc6c6744e0bf66cb8b7ad2537f27fcc3f535c|0|0x546efc451f7218582dcaac8b479ee6a58ea31885": 1797626709446,
-   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0xda8527adc27b18b7a4d93be19b250493fd4a8a91": 1797626834042,
-   "0x6c34a820192552ba94868a6e55d08e17c3157215|0|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797628897580,
-   "0xcd86f796d69cc8f0bd8cbdd10efafda9556f1e40|0|0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3": 1797633168850,
-   "0xdd7d7794a6926ecf50c50943ba95cd47b73631ed|0|0xad20d54346ea9698c03d1f37884e3fe234fe8a58": 1797633222648
+   "0x326a99aeb735952d6324b39a22a856429a9336e0|0|0x22e5ae50281c1c84e0fabc72e0a7ebb87764831f": 1797620212689,
+   "0x6a9734a43e2040b34fb319e4dcdef9f938acf31b|0|0xc7e6a3a2a5cca242d616e936ae9175737dba803b": 1797609643209,
+   "0x7d28ee09fc8940d07331b1ad13554ac24e6df11b|0|0xe2637f00fb106431c3ceed1da7e6604a012466ad": 1797609692009,
+   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797626792939,
+   "0xcd86f796d69cc8f0bd8cbdd10efafda9556f1e40|0|0x498902186037ca10283bce3e141369fc703c9ad4": 1797626795139,
+   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x895d30adb3197722be98eef42cf73553c6ecbd89": 1797629021156,
+   "0xb630fb8019eab9a0ebc5067c10e56b08f1e1156e|0|0xbfe221eb3fa9b9cf7f8ca3eac224e18cf62897cd": 1797613613239,
+   "0x3bbfc6c6744e0bf66cb8b7ad2537f27fcc3f535c|0|0x6f4de6780f5df76cc594efa8aa14d3897900862a": 1797620068488,
+   "0x040d682086e7b5906097a7f58c3893de5744dc92|0|0x30f716657739e97c86d725e2543f93efa099ac13": 1797629024556,
+   "0xea3dc27b53ff1e73c1ed921aad6a13e53cc3ef6e|0|0x98e1bb081e2c759731f26718a3845ef9cea5801e": 1797613744240,
+   "0x326a99aeb735952d6324b39a22a856429a9336e0|0|0x8c079d38b21b794974bdae770b9b9db69712d81b": 1797624747924,
+   "0x040d682086e7b5906097a7f58c3893de5744dc92|0|0x4bc8852923ca5e07f932c284674c02dc554fe9bd": 1797626731939,
+   "0x542be991b6609deef236afc72d2171b4f10f8d1b|0|0x546efc451f7218582dcaac8b479ee6a58ea31885": 1797633142387,
+   "0x6c34a820192552ba94868a6e55d08e17c3157215|0|0xcf028dcc4e340a5a40e14f0a89bcfad82780ab8a": 1797633177588,
+   "0xcd86f796d69cc8f0bd8cbdd10efafda9556f1e40|0|0x41c6a5ffa626f0280ba39c32df00ea3a631c1d5d": 1797615834656,
+   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0x5246bf5698a66ad10406ad89dc02df5399c3492b": 1797624548522,
+   "0x326a99aeb735952d6324b39a22a856429a9336e0|0|0x58d06c181ce08529170a3632c3a8ef84b6d46db2": 1797628979356,
+   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x56e9a49615ba4ae5d10b8e7630333eabe671b910": 1797622378706,
+   "0x6d451e01e9ea849c1045badc79b4cb8cd609e142|0|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797617884271,
+   "0xea3dc27b53ff1e73c1ed921aad6a13e53cc3ef6e|0|0xaf6b59ebac69c155439986d0e2dc799c21a74ac1": 1797624404921,
+   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x0c289ac3ebd8a14ce55a9683ba989e8710130d0e": 1797619929087,
+   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x6f4de6780f5df76cc594efa8aa14d3897900862a": 1797633151387,
+   "0x040d682086e7b5906097a7f58c3893de5744dc92|0|0x6226e0efd0709a945a667340e041015d4572bd13": 1797633216788,
+   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0x9335b4e69e811883201f6c0e8a98dfb32368e46a": 1797633308589,
+   "0x6a9734a43e2040b34fb319e4dcdef9f938acf31b|0|0x98e1bb081e2c759731f26718a3845ef9cea5801e": 1797628930755,
+   "0xcacad101d92cd55ca091aea0b1386614c1235c54|0|0x1754c9b10f71b9fb875799de7510f5f0368d2d6d": 1797624412121,
+   "0x6c34a820192552ba94868a6e55d08e17c3157215|0|0x38f1d52f97cc05af034320ea2448b090b3680d10": 1797624453121,
+   "0x3bbfc6c6744e0bf66cb8b7ad2537f27fcc3f535c|0|0x546efc451f7218582dcaac8b479ee6a58ea31885": 1797626709338,
+   "0xf2e09597b3f62315d3407e2cc44d8e1d1a5a57ed|0|0xda8527adc27b18b7a4d93be19b250493fd4a8a91": 1797626833939,
+   "0x6c34a820192552ba94868a6e55d08e17c3157215|0|0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31": 1797628897555,
+   "0xcd86f796d69cc8f0bd8cbdd10efafda9556f1e40|0|0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3": 1797633168988,
+   "0xdd7d7794a6926ecf50c50943ba95cd47b73631ed|0|0xad20d54346ea9698c03d1f37884e3fe234fe8a58": 1797633222788
   },
   "exitWaits": [
    4437410,
@@ -637,8 +637,8 @@
    "0x07a1f01066361904e770b25adb1695a87396809c|0x8c079d38b21b794974bdae770b9b9db69712d81b": 1797544136990,
    "0x07a1f01066361904e770b25adb1695a87396809c|0xaf6b59ebac69c155439986d0e2dc799c21a74ac1": 1797546144995,
    "0x1b421fbe1f1b0983dc2cd094c8a8b008cc31d6c9|0x107f8083dfaa3228233c30b19e00cfbfdbdcf588": 1797546376195,
-   "0x199fdd19454e0d27decf151e88ea05f382712ae1|0xad20d54346ea9698c03d1f37884e3fe234fe8a58": 1797620109647,
-   "0x199fdd19454e0d27decf151e88ea05f382712ae1|0xdb79171c522ff8db232ea205c1cd24c8413fb03b": 1797624744906
+   "0x199fdd19454e0d27decf151e88ea05f382712ae1|0xad20d54346ea9698c03d1f37884e3fe234fe8a58": 1797620109288,
+   "0x199fdd19454e0d27decf151e88ea05f382712ae1|0xdb79171c522ff8db232ea205c1cd24c8413fb03b": 1797624744724
   },
   "depositWaits": []
  },
@@ -733,80 +733,80 @@
    "label": "lp-holder-1 0x6191…d48f",
    "in": 7717753,
    "out": 0,
-   "now": 600039.196686,
-   "pnl": -7117713.803314
+   "now": 600039.197171,
+   "pnl": -7117713.802829
   },
   {
    "who": "0xb8e54ebf893a666ae277ab1305a10b6134d78d5d",
    "label": "lp-holder-2 0xb8e5…8d5d",
    "in": 8117753,
    "out": 0,
-   "now": 800043.4149719999,
-   "pnl": -7317709.585028
+   "now": 800043.415542,
+   "pnl": -7317709.584458
   },
   {
    "who": "0x1c769d05968a97c101fb1a9972dac0aea371546b",
    "label": "lp-recurring-1 0x1c76…546b",
    "in": 1150000,
    "out": 0,
-   "now": 650048.5768469999,
-   "pnl": -499951.42315300007
+   "now": 650048.578587,
+   "pnl": -499951.421413
   },
   {
    "who": "0x6bc562a3ca970f98183f42f09fe46f49d2ce1266",
    "label": "lp-recurring-2 0x6bc5…1266",
    "in": 1150000,
    "out": 0,
-   "now": 650047.942332,
-   "pnl": -499952.057668
+   "now": 650047.944073,
+   "pnl": -499952.055927
   },
   {
    "who": "0x924c31ecdc7391d7be6d808747940682e1ec3390",
    "label": "lp-panic-1 0x924c…3390",
    "in": 850000,
    "out": 0,
-   "now": 350011.89948200004,
-   "pnl": -499988.10051799996
+   "now": 350011.89987900003,
+   "pnl": -499988.10012099997
   },
   {
    "who": "0x87bea92633085da2a206faa9bc1e86b82432562e",
    "label": "lp-panic-2 0x87be…562e",
    "in": 850000,
    "out": 0,
-   "now": 350011.89948200004,
-   "pnl": -499988.10051799996
+   "now": 350011.89987900003,
+   "pnl": -499988.10012099997
   },
   {
    "who": "0x3e9f5c72ad51a18956d458e69810b7608648c1d6",
    "label": "lp-whale 0x3e9f…c1d6",
    "in": 850000,
    "out": 0,
-   "now": 350009.22513499996,
-   "pnl": -499990.77486500004
+   "now": 350009.22541099996,
+   "pnl": -499990.77458900004
   },
   {
    "who": "0x271dd3ab2d6d3fd05e7e81291ce2f151bbbc6bdf",
    "label": "lp-levered 0x271d…6bdf",
    "in": 850000,
    "out": 0,
-   "now": 350005.876465,
-   "pnl": -499994.123535
+   "now": 350005.876682,
+   "pnl": -499994.123318
   },
   {
    "who": "0x85b8f09d69df44bd4f4803eaf6d741990a38353e",
    "label": "lp-smart-owner-1 0x85b8…353e",
    "in": 850000,
    "out": 0,
-   "now": 350009.69359599997,
-   "pnl": -499990.30640400003
+   "now": 350009.693955,
+   "pnl": -499990.306045
   },
   {
    "who": "0x9b5b5f63d2580ca723a395cf4ef251f30a4d356f",
    "label": "lp-smart-owner-2 0x9b5b…356f",
    "in": 850000,
    "out": 0,
-   "now": 350009.69359599997,
-   "pnl": -499990.30640400003
+   "now": 350009.693955,
+   "pnl": -499990.306045
   },
   {
    "who": "0x9f32f4231b98dc66b6805cb1daa6b774fa341efd",
@@ -837,16 +837,16 @@
    "label": "investitore emotivo 0x2bb6…fe32",
    "in": 9776512.553475,
    "out": 1635529.606685,
-   "now": 2703743.571976,
-   "pnl": -5437239.374814
+   "now": 2703743.575193,
+   "pnl": -5437239.3715969995
   },
   {
    "who": "0x58d06c181ce08529170a3632c3a8ef84b6d46db2",
    "label": "investitore investitore in strategie 0x58d0…6db2",
    "in": 16949306.333333,
    "out": 0,
-   "now": 1136649.073415,
-   "pnl": -15812657.259918
+   "now": 1136649.074501,
+   "pnl": -15812657.258832
   },
   {
    "who": "0x961fdbf0dd933a28640e715a762b367e69ce516c",
@@ -861,32 +861,32 @@
    "label": "investitore compratore senior 0xaf6b…4ac1",
    "in": 9972980,
    "out": 188619.642624,
-   "now": 3150852.0182069996,
-   "pnl": -6633508.339169
+   "now": 3150852.019487,
+   "pnl": -6633508.337889
   },
   {
    "who": "0xad20d54346ea9698c03d1f37884e3fe234fe8a58",
    "label": "investitore emotivo 0xad20…8a58",
    "in": 13207253,
    "out": 783289.916465,
-   "now": 1890341.6255530003,
-   "pnl": -10533621.457982
+   "now": 1890341.6288840002,
+   "pnl": -10533621.454651
   },
   {
    "who": "0x546efc451f7218582dcaac8b479ee6a58ea31885",
    "label": "investitore compratore senior 0x546e…1885",
    "in": 4242573,
    "out": 419353.659448,
-   "now": 2323270.3159660003,
-   "pnl": -1499949.0245859995
+   "now": 2323270.31704,
+   "pnl": -1499949.0235119998
   },
   {
    "who": "0xcf028dcc4e340a5a40e14f0a89bcfad82780ab8a",
    "label": "investitore risparmiatore 0xcf02…ab8a",
    "in": 5755909,
    "out": 407486.709987,
-   "now": 1938646.827556,
-   "pnl": -3409775.462457
+   "now": 1938646.828324,
+   "pnl": -3409775.461689
   },
   {
    "who": "0x0483e9bcb4f3c2b543e3391baa12f8c22d187333",
@@ -909,24 +909,24 @@
    "label": "investitore trader 0x98e1…801e",
    "in": 3878416,
    "out": 749193.050083,
-   "now": 1709553.4806469998,
-   "pnl": -1419669.4692700002
+   "now": 1709553.4828099997,
+   "pnl": -1419669.4671070003
   },
   {
    "who": "0x4bc8852923ca5e07f932c284674c02dc554fe9bd",
    "label": "investitore balena 0x4bc8…e9bd",
    "in": 27610973,
    "out": 0,
-   "now": 7621897.508970001,
-   "pnl": -19989075.49103
+   "now": 7621897.514928,
+   "pnl": -19989075.485072
   },
   {
    "who": "0xfeaab481a44b48b74b2dab755f5fac23e053f2e3",
    "label": "investitore trader 0xfeaa…f2e3",
    "in": 1699949,
    "out": 494373.290275,
-   "now": 300952.918355,
-   "pnl": -904622.79137
+   "now": 300952.91948599997,
+   "pnl": -904622.790239
   },
   {
    "who": "0x489f1752b224557287b6a8e62fb41f0040c16837",
@@ -941,8 +941,8 @@
    "label": "investitore trader 0x38f1…0d10",
    "in": 3277976,
    "out": 36524.368053,
-   "now": 1938646.8275559999,
-   "pnl": -1302804.8043910002
+   "now": 1938646.828323,
+   "pnl": -1302804.803624
   },
   {
    "who": "0x42b8c39a4d18d84c0f6042d48610afafbfcc1460",
@@ -965,40 +965,40 @@
    "label": "investitore cacciatore di rendimento 0xda85…8a91",
    "in": 10931497,
    "out": 1000228.1495620001,
-   "now": 5824963.070981001,
-   "pnl": -4106305.779456999
+   "now": 5824963.182797001,
+   "pnl": -4106305.667640999
   },
   {
    "who": "0x8c079d38b21b794974bdae770b9b9db69712d81b",
    "label": "investitore cacciatore di rendimento 0x8c07…d81b",
    "in": 9673244.202123,
    "out": 0,
-   "now": 5191396.38279,
-   "pnl": -4481847.819332999
+   "now": 5191396.387745,
+   "pnl": -4481847.814377999
   },
   {
    "who": "0x20fe5d8a4a5fd08cf709638c30728869dd5e3ef3",
    "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
    "in": 6868207.73632,
    "out": 0,
-   "now": 203848.613335,
-   "pnl": -6664359.122985
+   "now": 203848.624917,
+   "pnl": -6664359.111403001
   },
   {
    "who": "0xab3b6e5bc3c2d29854c2c63ffb87cbee40b38d23",
    "label": "attaccante 0xab3b…8d23",
    "in": 280007.425193,
    "out": 100003.016653,
-   "now": 50001.018963,
-   "pnl": -130003.389577
+   "now": 50001.019011,
+   "pnl": -130003.38952900001
   },
   {
    "who": "0x6f4de6780f5df76cc594efa8aa14d3897900862a",
    "label": "investitore trader 0x6f4d…862a",
    "in": 4511700,
    "out": 190132.34844,
-   "now": 2660084.194442,
-   "pnl": -1661483.4571180004
+   "now": 2660084.196832,
+   "pnl": -1661483.4547280003
   },
   {
    "who": "0x107f8083dfaa3228233c30b19e00cfbfdbdcf588",
@@ -1013,72 +1013,72 @@
    "label": "investitore risparmiatore 0x11f8…1faf",
    "in": 8923354.333333,
    "out": 13951.146209,
-   "now": 3479145.0867520003,
-   "pnl": -5430258.100372
+   "now": 3479145.0890849996,
+   "pnl": -5430258.098039001
   },
   {
    "who": "0x1e9a1d4a6333e9bd78bd034c60a4ba31d9b01e31",
    "label": "investitore emotivo 0x1e9a…1e31",
    "in": 11059675,
    "out": 376624.049681,
-   "now": 6651903.156665,
-   "pnl": -4031147.7936539995
+   "now": 6651903.274225,
+   "pnl": -4031147.6760939993
   },
   {
    "who": "0x895d30adb3197722be98eef42cf73553c6ecbd89",
    "label": "investitore compratore junior 0x895d…bd89",
    "in": 3367102,
    "out": 966688.350121,
-   "now": 1436504.110804,
-   "pnl": -963909.5390750002
+   "now": 1436504.1127240001,
+   "pnl": -963909.537155
   },
   {
    "who": "0x1a0a7b9af7f0fc3a40ec31be25f69b1a3c9ea585",
    "label": "investitore investitore in strategie 0x1a0a…a585",
    "in": 4314902.666666,
    "out": 725307.901303,
-   "now": 738745.660709,
-   "pnl": -2850849.104654
+   "now": 738745.6832900001,
+   "pnl": -2850849.0820730003
   },
   {
    "who": "0x22e5ae50281c1c84e0fabc72e0a7ebb87764831f",
    "label": "investitore balena 0x22e5…831f",
    "in": 35534676,
    "out": 0,
-   "now": 15303515.653834,
-   "pnl": -20231160.346166
+   "now": 15303515.668441001,
+   "pnl": -20231160.331559
   },
   {
    "who": "0x30f716657739e97c86d725e2543f93efa099ac13",
    "label": "investitore cacciatore di rendimento 0x30f7…ac13",
    "in": 1669559,
    "out": 0,
-   "now": 589270.460762,
-   "pnl": -1080288.539238
+   "now": 589270.461223,
+   "pnl": -1080288.538777
   },
   {
    "who": "0xdb79171c522ff8db232ea205c1cd24c8413fb03b",
    "label": "investitore investitore in strategie 0xdb79…b03b",
    "in": 3874025,
    "out": 2687809.962587,
-   "now": 827825.0368720001,
-   "pnl": -358390.00054100016
+   "now": 827825.038908,
+   "pnl": -358389.998505
   },
   {
    "who": "0x2086c3c1329cb62e09b2a18f753eea059db75fba",
    "label": "investitore investitore in strategie 0x2086…5fba",
    "in": 6448308.333333001,
    "out": 810345.514538,
-   "now": 490375.372847,
-   "pnl": -5147587.445948001
+   "now": 490375.3746959999,
+   "pnl": -5147587.444099001
   },
   {
    "who": "0xef054c946ef540bb29e11707337325edb702992f",
    "label": "attaccante 0xef05…992f",
    "in": 350000,
    "out": 300000.016734,
-   "now": 50001.440674,
-   "pnl": 1.457408000016585
+   "now": 50001.440737,
+   "pnl": 1.4574710000306368
   },
   {
    "who": "0x810fa6726eeb6014c2f77bb4802a5734c28b0f3e",
@@ -1109,24 +1109,24 @@
    "label": "investitore risparmiatore 0x9335…e46a",
    "in": 4030293,
    "out": 0,
-   "now": 966706.3122909999,
-   "pnl": -3063586.687709
+   "now": 966706.421955,
+   "pnl": -3063586.578045
   },
   {
    "who": "0xadfdcfdb3d8c59c96616b1e3c877633419a37aec",
    "label": "investitore emotivo 0xadfd…7aec",
    "in": 2910546,
    "out": 100033.5259,
-   "now": 93870.70154300002,
-   "pnl": -2716641.772557
+   "now": 93870.70181800002,
+   "pnl": -2716641.772282
   },
   {
    "who": "0x5246bf5698a66ad10406ad89dc02df5399c3492b",
    "label": "investitore compratore senior 0x5246…492b",
    "in": 1098495,
    "out": 251415.873373,
-   "now": 714746.551465,
-   "pnl": -132332.57516200002
+   "now": 714746.632547,
+   "pnl": -132332.4940800001
   },
   {
    "who": "0x114903344b2e137a1c865c8d02b160f624d4aa9b",
@@ -1141,71 +1141,71 @@
    "label": "investitore balena 0x41c6…1d5d",
    "in": 8347382.666666,
    "out": 1000414.3720490001,
-   "now": 2264843.936602,
-   "pnl": -5082124.358015
+   "now": 2264843.974766,
+   "pnl": -5082124.319851
   },
   {
    "who": "0x0c289ac3ebd8a14ce55a9683ba989e8710130d0e",
    "label": "investitore compratore junior 0x0c28…0d0e",
    "in": 5256915,
    "out": 966750.0643819999,
-   "now": 4190697.033409,
-   "pnl": -99467.90220900066
+   "now": 4190697.0387210003,
+   "pnl": -99467.89689699933
   },
   {
    "who": "0x6226e0efd0709a945a667340e041015d4572bd13",
    "label": "investitore compratore junior 0x6226…bd13",
    "in": 2720994,
    "out": 805854.794842,
-   "now": 362082.46327099996,
-   "pnl": -1553056.741887
+   "now": 362082.463721,
+   "pnl": -1553056.741437
   },
   {
    "who": "0x1754c9b10f71b9fb875799de7510f5f0368d2d6d",
    "label": "investitore investitore in strategie 0x1754…2d6d",
    "in": 5692702,
    "out": 0,
-   "now": 4831513.079086,
-   "pnl": -861188.9209139999
+   "now": 4831513.083721001,
+   "pnl": -861188.9162789993
   },
   {
    "who": "0x334fdc80e3a301d41673f3fa7d83b998b2b9c42c",
    "label": "investitore compratore junior 0x334f…c42c",
    "in": 7051404,
    "out": 518701.823784,
-   "now": 6065442.74228,
-   "pnl": -467259.43393599987
+   "now": 6065442.749666001,
+   "pnl": -467259.42654999904
   },
   {
    "who": "0x498902186037ca10283bce3e141369fc703c9ad4",
    "label": "investitore compratore senior 0x4989…9ad4",
    "in": 657366.666666,
    "out": 0,
-   "now": 658347.6074420001,
-   "pnl": 980.9407760000322
+   "now": 658347.644841,
+   "pnl": 980.9781749999383
   },
   {
    "who": "0x56e9a49615ba4ae5d10b8e7630333eabe671b910",
    "label": "attaccante 0x56e9…b910",
    "in": 50000,
    "out": 0,
-   "now": 50001.499956,
-   "pnl": 1.4999559999996563
+   "now": 50001.500019,
+   "pnl": 1.5000189999991562
   },
   {
    "who": "0x15ceb83ce497e9920de696b9d9576fd36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "in": 4829037.080393001,
    "out": 2414518.373326999,
-   "now": 2414531.6049559996,
-   "pnl": 12.897889997810125
+   "now": 2414531.6118220002,
+   "pnl": 12.904755998402834
   }
  ],
  "vaults": [
   {
    "address": "0x49545C5Cc368622d177d48688e17474d0D110a16",
    "name": "Balanced Core",
-   "assets": 38890593.754575,
+   "assets": 38890593.809871,
    "supply": "38889365950589580040423120",
    "price": 1.000031,
    "lent": 0
@@ -1213,7 +1213,7 @@
   {
    "address": "0x105Be7dE99fDE27043DAbb89D1bC1D0ce5b89a42",
    "name": "Surety 2016, excess of loss 8M xs 2M",
-   "assets": 9697504.244299,
+   "assets": 9697504.25188,
    "supply": "9697301747501187024369823",
    "price": 1.00002,
    "lent": 4513498.215409
@@ -1221,7 +1221,7 @@
   {
    "address": "0x39D89f981fD05539352F830Fdab20538B3199007",
    "name": "Italy catastrophe 2023, tranche A",
-   "assets": 540356.079109,
+   "assets": 540356.081214,
    "supply": "540299424078404756908633",
    "price": 1.000104,
    "lent": 216242.247811
@@ -1229,7 +1229,7 @@
   {
    "address": "0x64444e46E7a5372C02683EFDc317F57301a51bE2",
    "name": "Italy catastrophe 2023, tranche B",
-   "assets": 2234513.958942,
+   "assets": 2234513.959784,
    "supply": "2234432781492938841686110",
    "price": 1.000036,
    "lent": 1547605.53843
@@ -1237,7 +1237,7 @@
   {
    "address": "0xeD2fAc580DAd91a32a26449C4b5cD2946Ec7c5b3",
    "name": "Italy catastrophe 2023, tranche C",
-   "assets": 380105.912919,
+   "assets": 380105.91313,
    "supply": "380099980837147584520811",
    "price": 1.000015,
    "lent": 80104.209554
@@ -1245,7 +1245,7 @@
   {
    "address": "0x92344047ab0041317E91a46013E74abE576F607d",
    "name": "US catastrophe 2022, Hurricane Ian, tranche A",
-   "assets": 540355.921213,
+   "assets": 540355.923318,
    "supply": "540299547148880788367703",
    "price": 1.000104,
    "lent": 216242.134995
@@ -1253,7 +1253,7 @@
   {
    "address": "0x4DF026bb8CA18789Bf3fb7366f281d622D63a951",
    "name": "US catastrophe 2022, Hurricane Ian, tranche B",
-   "assets": 406822.465288,
+   "assets": 406822.46613,
    "supply": "406799913082670736509523",
    "price": 1.000055,
    "lent": 109440.958022
@@ -1261,7 +1261,7 @@
   {
    "address": "0x12417b818048C425D5111d3c81c6200D85E5876A",
    "name": "Marine, Baltimore bridge 2024, tranche A",
-   "assets": 9423247.351625,
+   "assets": 9423247.363583,
    "supply": "9422932823564259619621068",
    "price": 1.000033,
    "lent": 4033817.40019
@@ -1269,7 +1269,7 @@
   {
    "address": "0xf9a4f5c9A137799b1904A8E6dD4E29A2573C4D97",
    "name": "Marine, Baltimore bridge 2024, tranche B",
-   "assets": 380122.306915,
+   "assets": 380122.307757,
    "supply": "380099946950339134613558",
    "price": 1.000058,
    "lent": 88080.813082
@@ -1277,7 +1277,7 @@
   {
    "address": "0x35bFDFDCEeb211b704b5c795C7C298A6c8B41531",
    "name": "Flight cancellations 2018 to 2022, tranche B",
-   "assets": 3459792.773065,
+   "assets": 3459792.778327,
    "supply": "3459140750555809420583799",
    "price": 1.000188,
    "lent": 2527810.715259
@@ -1285,7 +1285,7 @@
   {
    "address": "0xE93Bb6696a29e2Ed5811d7252E780DAc5501977e",
    "name": "Flight delays 2018 to 2022, tranche C",
-   "assets": 540346.555585,
+   "assets": 540346.557339,
    "supply": "540299805261869080926059",
    "price": 1.000086,
    "lent": 216241.802726
@@ -1293,7 +1293,7 @@
   {
    "address": "0x2191BA1c5e388A4AB757f4535da3336A2B4EacAE",
    "name": "3-Day Term #1",
-   "assets": 1897850.407364,
+   "assets": 1897850.515178,
    "supply": "1895022602065524231901230",
    "price": 1.001492,
    "lent": 303596.096066
@@ -1301,7 +1301,7 @@
   {
    "address": "0x1e63013607ee37F5192c3D0B40EEA62d48Dd874F",
    "name": "5-Day Term #1",
-   "assets": 3614865.488339,
+   "assets": 3614865.898415,
    "supply": "3604558637075767643602944",
    "price": 1.002859,
    "lent": 830890.661696
@@ -1309,7 +1309,7 @@
   {
    "address": "0xadC9a274f94697044BA19011A318aA557a0AFf17",
    "name": "10-Day Term #1",
-   "assets": 7754587.310228,
+   "assets": 7754587.313297,
    "supply": "7754500000000000000000000",
    "price": 1.000011,
    "lent": 1737017.25927
@@ -1317,7 +1317,7 @@
   {
    "address": "0xB262Df067D18825D56A5776a673e29229dAFC706",
    "name": "15-Day Term #1",
-   "assets": 6425985.316645,
+   "assets": 6425985.319703,
    "supply": "6425900000000000000000000",
    "price": 1.000013,
    "lent": 1439409.188388
@@ -1327,7 +1327,7 @@
   {
    "address": "0xE2637f00FB106431C3cEEd1DA7E6604A012466ad",
    "name": "NextBlock Yield",
-   "assets": 3851773.08439,
+   "assets": 3851773.086033,
    "idle": 3317730,
    "price": 1.000021,
    "status": 2,
@@ -1335,26 +1335,26 @@
    "held": [
     {
      "vault": "0x39D89f981fD05539352F830Fdab20538B3199007",
-     "value": 120162.318027
+     "value": 120162.318495
     },
     {
      "vault": "0x92344047ab0041317E91a46013E74abE576F607d",
-     "value": 133513.685651
+     "value": 133513.686171
     },
     {
      "vault": "0x12417b818048C425D5111d3c81c6200D85E5876A",
-     "value": 133504.262212
+     "value": 133504.262381
     },
     {
      "vault": "0xE93Bb6696a29e2Ed5811d7252E780DAc5501977e",
-     "value": 133511.44983
+     "value": 133511.450264
     }
    ]
   },
   {
    "address": "0x199fDD19454e0d27DEcf151e88eA05f382712aE1",
    "name": "NextBlock High Yield",
-   "assets": 3425358.200517,
+   "assets": 3425358.201994,
    "idle": 2891304,
    "price": 1.000017,
    "status": 2,
@@ -1362,30 +1362,30 @@
    "held": [
     {
      "vault": "0x39D89f981fD05539352F830Fdab20538B3199007",
-     "value": 106810.934837
+     "value": 106810.935253
     },
     {
      "vault": "0x92344047ab0041317E91a46013E74abE576F607d",
-     "value": 106810.934
+     "value": 106810.934416
     },
     {
      "vault": "0x12417b818048C425D5111d3c81c6200D85E5876A",
-     "value": 106803.395768
+     "value": 106803.395903
     },
     {
      "vault": "0xE93Bb6696a29e2Ed5811d7252E780DAc5501977e",
-     "value": 106809.147764
+     "value": 106809.148111
     },
     {
      "vault": "0x35bFDFDCEeb211b704b5c795C7C298A6c8B41531",
-     "value": 106819.788148
+     "value": 106819.788311
     }
    ]
   },
   {
    "address": "0xcfBD656190c23ef4Aa4CB2430DEBDB4291f39d3f",
    "name": "NextBlock Prudent",
-   "assets": 4785507.753909,
+   "assets": 4785507.754516,
    "idle": 4251489,
    "price": 1.000004,
    "status": 2,
@@ -1393,23 +1393,23 @@
    "held": [
     {
      "vault": "0x105Be7dE99fDE27043DAbb89D1bC1D0ce5b89a42",
-     "value": 160203.260395
+     "value": 160203.26052
     },
     {
      "vault": "0x64444e46E7a5372C02683EFDc317F57301a51bE2",
-     "value": 106803.769769
+     "value": 106803.769809
     },
     {
      "vault": "0x4DF026bb8CA18789Bf3fb7366f281d622D63a951",
-     "value": 106805.833864
+     "value": 106805.834085
     },
     {
      "vault": "0xf9a4f5c9A137799b1904A8E6dD4E29A2573C4D97",
-     "value": 80104.658953
+     "value": 80104.65913
     },
     {
      "vault": "0xeD2fAc580DAd91a32a26449C4b5cD2946Ec7c5b3",
-     "value": 80101.230928
+     "value": 80101.230972
     }
    ]
   }
@@ -1421,7 +1421,7 @@
    "current": {
     "address": "0x2191BA1c5e388A4AB757f4535da3336A2B4EacAE",
     "name": "3-Day Term #1",
-    "assets": 1897850.407364,
+    "assets": 1897850.515178,
     "supply": "1895022602065524231901230",
     "price": 1.001492,
     "lent": 303596.096066
@@ -1446,7 +1446,7 @@
    "current": {
     "address": "0x1e63013607ee37F5192c3D0B40EEA62d48Dd874F",
     "name": "5-Day Term #1",
-    "assets": 3614865.488339,
+    "assets": 3614865.898415,
     "supply": "3604558637075767643602944",
     "price": 1.002859,
     "lent": 830890.661696
@@ -1471,7 +1471,7 @@
    "current": {
     "address": "0xadC9a274f94697044BA19011A318aA557a0AFf17",
     "name": "10-Day Term #1",
-    "assets": 7754587.310228,
+    "assets": 7754587.313297,
     "supply": "7754500000000000000000000",
     "price": 1.000011,
     "lent": 1737017.25927
@@ -1496,7 +1496,7 @@
    "current": {
     "address": "0xB262Df067D18825D56A5776a673e29229dAFC706",
     "name": "15-Day Term #1",
-    "assets": 6425985.316645,
+    "assets": 6425985.319703,
     "supply": "6425900000000000000000000",
     "price": 1.000013,
     "lent": 1439409.188388
@@ -2709,161 +2709,161 @@
  ],
  "premiums": [
   {
-   "at": 1797608649396,
+   "at": 1797608648601,
    "book": 0,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 13169.4,
    "tx": "0x804edb5caf341c53bdc15b17810048434f97ad4f969faf2bc089c06e8845d1c9"
   },
   {
-   "at": 1797608690594,
+   "at": 1797608689801,
    "book": 1,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 75000,
    "tx": "0xf1044231f85d2261bd950d3199e14d1f27a33d032e92db95be03987f5652183a"
   },
   {
-   "at": 1797608713594,
+   "at": 1797608712802,
    "book": 2,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 30000,
    "tx": "0xfda9575ac34dc7d56f5b0b1287179e1c6782271616ebd1142092b1263f22273a"
   },
   {
-   "at": 1797608744993,
+   "at": 1797608744202,
    "book": 3,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 7500,
    "tx": "0xdf2f2ce9f52f37c10eecd1afd9a8b1e0934d9f3984ebbec4307b339c67b0980f"
   },
   {
-   "at": 1797608765592,
+   "at": 1797608764802,
    "book": 4,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 75000,
    "tx": "0x91381dede9dafcc734b009cadeac261282545a7a4ab1eb4c128942feac3d257b"
   },
   {
-   "at": 1797608792791,
+   "at": 1797608792002,
    "book": 5,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 30000,
    "tx": "0xf9c19bf89be469994b3fb7b5696bb25e733084231863a1090d8a30bd71d792ec"
   },
   {
-   "at": 1797608820390,
+   "at": 1797608819602,
    "book": 6,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 75000,
    "tx": "0xcc17bc490a4a85e9cfa6387bdbba66ff49b833d5613c6f9545a7baa12cbb558c"
   },
   {
-   "at": 1797608848190,
+   "at": 1797608847403,
    "book": 7,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 30000,
    "tx": "0x60ce3dcbe0ff4bf6ce11cb4696bd74f3858e5a536fa10b58cf72d9879c102ee5"
   },
   {
-   "at": 1797608874189,
+   "at": 1797608873403,
    "book": 8,
    "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
    "amount": 187500,
    "tx": "0xc9bbe99c62ae4a96220c9b342d31fef3ad1acfeaa8ff6cd963769ee744558a49"
   },
   {
-   "at": 1797608898588,
+   "at": 1797608897803,
    "book": 9,
    "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
    "amount": 62499.9,
    "tx": "0x4aa020a6a9302be726fea9e1718afbdfbf1297c0f3693d334ccccbff45f9f9c7"
   },
   {
-   "at": 1797609193579,
+   "at": 1797609192805,
    "book": 10,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 31566,
    "tx": "0x90eb9af914f81348f7a678f7147fa48b317ab93821333f28b360ea8c5c27abe0"
   },
   {
-   "at": 1797609249977,
+   "at": 1797609249206,
    "book": 11,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 200106,
    "tx": "0xb968b479c70969f4e5d3ed5aad7075778f4be4a3303afadaafb542ccfeb26c21"
   },
   {
-   "at": 1797609299576,
+   "at": 1797609298806,
    "book": 12,
    "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
    "amount": 2995.6,
    "tx": "0x11a57289073743992f9b06f5e1902bbbdc74b439b6cf258d774f061fc830a5f3"
   },
   {
-   "at": 1797609349974,
+   "at": 1797609349206,
    "book": 13,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 3968.8,
    "tx": "0x8794cb2b463b228804532fd16f3af86f7d61c694b4b3aeadce45c386da77b4e7"
   },
   {
-   "at": 1797613500448,
+   "at": 1797613499838,
    "book": 15,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 165709,
    "tx": "0xf6822e52c06adfe84904096dcc5528ef344d4aeda2fe84f845e21475d8bc1977"
   },
   {
-   "at": 1797613523047,
+   "at": 1797613522438,
    "book": 16,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 82736,
    "tx": "0x2fc55a9cbcc96f5269b6fd711763a74f80e25fcd5f3dbb6891a77f000bce6c25"
   },
   {
-   "at": 1797613556446,
+   "at": 1797613555838,
    "book": 17,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 36612,
    "tx": "0x75e6948b92fc7b5568180af7afa219836745f323049aadd337e812db33c51f1f"
   },
   {
-   "at": 1797615702781,
+   "at": 1797615702255,
    "book": 18,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 11527.8,
    "tx": "0xf021d8e2566e79696ba96a04437a4a9e6d2c6b3dc8203121ba04a1bf07c6cb8f"
   },
   {
-   "at": 1797617775518,
+   "at": 1797617775070,
    "book": 19,
    "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
    "amount": 76787.2,
    "tx": "0x19fe7bb1b53ac37307d9c39dbdcd23ec425c43e09e363cd6caa59cd2d93ca072"
   },
   {
-   "at": 1797619917653,
+   "at": 1797619917287,
    "book": 21,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 126198,
    "tx": "0xee6859e87c2ab09391ab3b4c6b0c6d6fc6df25fbac49e75004bf017c219f3c53"
   },
   {
-   "at": 1797622219383,
+   "at": 1797622219104,
    "book": 22,
    "from": "0xbdADfda926b4a92f8289C031012b7524E758A3ed",
    "amount": 8267.2,
    "tx": "0xefcc4d2b1d0fe8461e240a9772db0d94b3699977d623524493db73f9065395a2"
   },
   {
-   "at": 1797626687447,
+   "at": 1797626687338,
    "book": 25,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 17038.6,
    "tx": "0xc5670951b2e6cfed93c2b1053937b554fe84ac88dd626f5e285c2617b00c44fc"
   },
   {
-   "at": 1797628858381,
+   "at": 1797628858355,
    "book": 26,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 4360,
@@ -2872,7 +2872,7 @@
  ],
  "moves": [
   {
-   "at": 1797608638596,
+   "at": 1797608637801,
    "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
    "label": "lp-holder-1 0x6191…d48f",
    "what": "deposito",
@@ -2881,7 +2881,7 @@
    "tx": "0x6d3dde5a64eeee3360a09abbaadab270e06f26391381311c17b23361ceb76d1c"
   },
   {
-   "at": 1797608643796,
+   "at": 1797608643001,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
@@ -2890,7 +2890,7 @@
    "tx": "0x192501c1f94627388cb2be99dfda07283d23cd68bbe90da3b4c389239f26b2d3"
   },
   {
-   "at": 1797608665795,
+   "at": 1797608665001,
    "who": "0x1C769d05968A97C101fb1a9972DaC0aeA371546B",
    "label": "lp-recurring-1 0x1C76…546B",
    "what": "deposito",
@@ -2899,7 +2899,7 @@
    "tx": "0x7dbc71588effa5e628dfb928e9a4b4b394b86803627cb2e03846532aa3bad2fa"
   },
   {
-   "at": 1797608671595,
+   "at": 1797608670801,
    "who": "0x6BC562a3ca970f98183F42f09fE46F49d2cE1266",
    "label": "lp-recurring-2 0x6BC5…1266",
    "what": "deposito",
@@ -2908,7 +2908,7 @@
    "tx": "0xae07a056d1740d7a427fc1c3e46712641c0c7152cfba60f30c73f3183e8c1901"
   },
   {
-   "at": 1797608705194,
+   "at": 1797608704401,
    "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
    "label": "lp-holder-1 0x6191…d48f",
    "what": "deposito",
@@ -2917,7 +2917,7 @@
    "tx": "0x17f62cffb9ca504143faf7f824df4a849e918655a34f8cf0226738a2a7c4029d"
   },
   {
-   "at": 1797608708594,
+   "at": 1797608707802,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
@@ -2926,7 +2926,7 @@
    "tx": "0xb2771997d059cd4d2a10a343b3b770f2ba67526b72e93529d24b8a15459c64bb"
   },
   {
-   "at": 1797608735993,
+   "at": 1797608735202,
    "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
    "label": "lp-holder-1 0x6191…d48f",
    "what": "deposito",
@@ -2935,7 +2935,7 @@
    "tx": "0x23e0c085f51a6c96a903d189f031a769edb72149068f0b3f5c73c1e2391ada23"
   },
   {
-   "at": 1797608739593,
+   "at": 1797608738802,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
@@ -2944,7 +2944,7 @@
    "tx": "0xb4ca455f6a9a7a8cd87709822b2453d11f42354d02561a9e1beca72476519dad"
   },
   {
-   "at": 1797608758392,
+   "at": 1797608757602,
    "who": "0x1C769d05968A97C101fb1a9972DaC0aeA371546B",
    "label": "lp-recurring-1 0x1C76…546B",
    "what": "deposito",
@@ -2953,7 +2953,7 @@
    "tx": "0x39ac2b547e662492e53755174160f832db47c0a564f73220cc5f9016d6f9788b"
   },
   {
-   "at": 1797608761392,
+   "at": 1797608760602,
    "who": "0x6BC562a3ca970f98183F42f09fE46F49d2cE1266",
    "label": "lp-recurring-2 0x6BC5…1266",
    "what": "deposito",
@@ -2962,7 +2962,7 @@
    "tx": "0x5b01f0197e9f4a532f6133b4c04bc7d5b0d153969b839159690bb33cf102e78c"
   },
   {
-   "at": 1797608781992,
+   "at": 1797608781202,
    "who": "0x924C31ecDc7391D7bE6D808747940682E1ec3390",
    "label": "lp-panic-1 0x924C…3390",
    "what": "deposito",
@@ -2971,7 +2971,7 @@
    "tx": "0x1b2d2ce259a7371cd9920a852f013d5a5df7da9b638e294b4a64dcda281c7a55"
   },
   {
-   "at": 1797608788391,
+   "at": 1797608787602,
    "who": "0x87BEA92633085DA2A206FaA9Bc1e86B82432562E",
    "label": "lp-panic-2 0x87BE…562E",
    "what": "deposito",
@@ -2980,7 +2980,7 @@
    "tx": "0xb8bb950fd039f57a9823fb108e70e19638530427987faf26edf038643fe66c1b"
   },
   {
-   "at": 1797608809791,
+   "at": 1797608809002,
    "who": "0x3E9F5c72AD51A18956d458E69810b7608648c1d6",
    "label": "lp-whale 0x3E9F…c1d6",
    "what": "deposito",
@@ -2989,7 +2989,7 @@
    "tx": "0x0981bdf490c2459b9752d6b84d0c684aca841ca4225d4054c1f2ab8095a23e59"
   },
   {
-   "at": 1797608815791,
+   "at": 1797608815002,
    "who": "0x271dD3Ab2D6d3Fd05e7E81291CE2F151bbBc6bDF",
    "label": "lp-levered 0x271d…6bDF",
    "what": "deposito",
@@ -2998,7 +2998,7 @@
    "tx": "0x8591195d569e8db1ff02691e3ed43ea770ee6b9d7ba2158622156b5b6c6c67ca"
   },
   {
-   "at": 1797608836590,
+   "at": 1797608835802,
    "who": "0x85B8f09D69Df44Bd4f4803eAF6D741990A38353e",
    "label": "lp-smart-owner-1 0x85B8…353e",
    "what": "deposito",
@@ -3007,7 +3007,7 @@
    "tx": "0xec1a44c5617a2acae4dc0e76733533e377575d369edb7a3350a57e514ab42836"
   },
   {
-   "at": 1797608842990,
+   "at": 1797608842203,
    "who": "0x9B5b5F63d2580CA723A395Cf4eF251F30a4d356f",
    "label": "lp-smart-owner-2 0x9B5b…356f",
    "what": "deposito",
@@ -3016,7 +3016,7 @@
    "tx": "0xccd22b7ca6ed35edac67957497ad2105fa970b2cbe29e009964f657673c4b99b"
   },
   {
-   "at": 1797608865189,
+   "at": 1797608864403,
    "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
    "label": "lp-holder-1 0x6191…d48f",
    "what": "deposito",
@@ -3025,7 +3025,7 @@
    "tx": "0x3af5592af0ce8cf7fa4957690fecdc6f5e9904abba7f732dfb6db867ab4bbc4e"
   },
   {
-   "at": 1797608868589,
+   "at": 1797608867803,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
@@ -3034,7 +3034,7 @@
    "tx": "0x9fce78fc741e393e4a1dd9ab503b2e4fd141355f3902ef7c370f5f31e3cbf410"
   },
   {
-   "at": 1797608889988,
+   "at": 1797608889203,
    "who": "0x1C769d05968A97C101fb1a9972DaC0aeA371546B",
    "label": "lp-recurring-1 0x1C76…546B",
    "what": "deposito",
@@ -3043,7 +3043,7 @@
    "tx": "0x4cfcb405b76b3ee68a9ff51f57c318f49c0fd05fcc854e9ddb55caa242fedebe"
   },
   {
-   "at": 1797608893988,
+   "at": 1797608893203,
    "who": "0x6BC562a3ca970f98183F42f09fE46F49d2cE1266",
    "label": "lp-recurring-2 0x6BC5…1266",
    "what": "deposito",
@@ -3052,7 +3052,7 @@
    "tx": "0x84abd5e18e42a0e64e90fa5775cd15d2bfee1e3949c28e6d88b6d1f18bb141dc"
   },
   {
-   "at": 1797609012185,
+   "at": 1797609011404,
    "who": "0x3E9F5c72AD51A18956d458E69810b7608648c1d6",
    "label": "lp-whale 0x3E9F…c1d6",
    "what": "deposito",
@@ -3061,7 +3061,7 @@
    "tx": "0xd5c491e8c71f893ab0a454bd4b95e6c8d71d01640f191f45226930d954ca4a32"
   },
   {
-   "at": 1797609015585,
+   "at": 1797609014804,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
@@ -3070,7 +3070,7 @@
    "tx": "0x69ac0eb1366e063093eca4f906dce957a5cfbff7fb8db8cbbe76eb78243b27a1"
   },
   {
-   "at": 1797609019384,
+   "at": 1797609018604,
    "who": "0x1C769d05968A97C101fb1a9972DaC0aeA371546B",
    "label": "lp-recurring-1 0x1C76…546B",
    "what": "deposito",
@@ -3079,7 +3079,7 @@
    "tx": "0x416d52da1bfd96a40faeb3aff75b7ead435ff2e3e5107f052c0be6f6920c7e10"
   },
   {
-   "at": 1797609023184,
+   "at": 1797609022404,
    "who": "0xE2637f00FB106431C3cEEd1DA7E6604A012466ad",
    "label": "NextBlock Yield 0xE263…66ad",
    "what": "acquisto interno",
@@ -3088,7 +3088,7 @@
    "tx": "0x1a591e240286285683ebfd80243a4d3fe6199d4a4fe739068d67959dc41e0c44"
   },
   {
-   "at": 1797609025184,
+   "at": 1797609024404,
    "who": "0xE2637f00FB106431C3cEEd1DA7E6604A012466ad",
    "label": "NextBlock Yield 0xE263…66ad",
    "what": "acquisto interno",
@@ -3097,7 +3097,7 @@
    "tx": "0x49e548b718a3f86869586a1574b30bb73d3e82a816dbf5fe3132672f27da8e46"
   },
   {
-   "at": 1797609026984,
+   "at": 1797609026204,
    "who": "0xE2637f00FB106431C3cEEd1DA7E6604A012466ad",
    "label": "NextBlock Yield 0xE263…66ad",
    "what": "acquisto interno",
@@ -3106,7 +3106,7 @@
    "tx": "0xb88b76a0b13436e74ac6bcfdf57f4fdc4e608c49d40e9aaba14700907e33791e"
   },
   {
-   "at": 1797609028584,
+   "at": 1797609027804,
    "who": "0xE2637f00FB106431C3cEEd1DA7E6604A012466ad",
    "label": "NextBlock Yield 0xE263…66ad",
    "what": "acquisto interno",
@@ -3115,7 +3115,7 @@
    "tx": "0xfc0d53a66a2d5dcc04ce6fbce85ade7cfe3e9b35135b5a033f6629ddd87e70d3"
   },
   {
-   "at": 1797609041184,
+   "at": 1797609040404,
    "who": "0x6BC562a3ca970f98183F42f09fE46F49d2cE1266",
    "label": "lp-recurring-2 0x6BC5…1266",
    "what": "deposito",
@@ -3124,7 +3124,7 @@
    "tx": "0xa468d31a2ec75fa19cd60f2277b36d167b06bce670fc03e73d9449f7b06df2ab"
   },
   {
-   "at": 1797609044584,
+   "at": 1797609043804,
    "who": "0x924C31ecDc7391D7bE6D808747940682E1ec3390",
    "label": "lp-panic-1 0x924C…3390",
    "what": "deposito",
@@ -3133,7 +3133,7 @@
    "tx": "0x22af50902edc26b32943cbaacdb3e3c997866c443e5953b6148bef3240888655"
   },
   {
-   "at": 1797609048384,
+   "at": 1797609047604,
    "who": "0x87BEA92633085DA2A206FaA9Bc1e86B82432562E",
    "label": "lp-panic-2 0x87BE…562E",
    "what": "deposito",
@@ -3142,7 +3142,7 @@
    "tx": "0xca3f3a8cfb493c38f4b87922b95a25f674b08f3c9f01bd2326a86cd0502df248"
   },
   {
-   "at": 1797609051383,
+   "at": 1797609050604,
    "who": "0x199fDD19454e0d27DEcf151e88eA05f382712aE1",
    "label": "NextBlock High Yield 0x199f…2aE1",
    "what": "acquisto interno",
@@ -3151,7 +3151,7 @@
    "tx": "0x66dc2ee81c2a866d251940190addfb799ffda4b4fc58fc26d1e9bef12b877eea"
   },
   {
-   "at": 1797609052983,
+   "at": 1797609052204,
    "who": "0x199fDD19454e0d27DEcf151e88eA05f382712aE1",
    "label": "NextBlock High Yield 0x199f…2aE1",
    "what": "acquisto interno",
@@ -3160,7 +3160,7 @@
    "tx": "0xb82a8bb20a2a595d22a00efe4c60c9a891fa9b435ae17dac6feab4eef8769733"
   },
   {
-   "at": 1797609054783,
+   "at": 1797609054004,
    "who": "0x199fDD19454e0d27DEcf151e88eA05f382712aE1",
    "label": "NextBlock High Yield 0x199f…2aE1",
    "what": "acquisto interno",
@@ -3169,7 +3169,7 @@
    "tx": "0xce2de1393faf7f1b2509748e100c477a9dc41f78fe7e9ad1a8f07b05cd14f708"
   },
   {
-   "at": 1797609056183,
+   "at": 1797609055404,
    "who": "0x199fDD19454e0d27DEcf151e88eA05f382712aE1",
    "label": "NextBlock High Yield 0x199f…2aE1",
    "what": "acquisto interno",
@@ -3178,7 +3178,7 @@
    "tx": "0x9be804896db57567093f306f32851dd2b3358566eb60b0f133643c826f568bf4"
   },
   {
-   "at": 1797609057783,
+   "at": 1797609057004,
    "who": "0x199fDD19454e0d27DEcf151e88eA05f382712aE1",
    "label": "NextBlock High Yield 0x199f…2aE1",
    "what": "acquisto interno",
@@ -3187,7 +3187,7 @@
    "tx": "0x830dca13b4226f501e5fc558b175a75302f3ce7f5f17262fca40428630948785"
   },
   {
-   "at": 1797609069783,
+   "at": 1797609069004,
    "who": "0x271dD3Ab2D6d3Fd05e7E81291CE2F151bbBc6bDF",
    "label": "lp-levered 0x271d…6bDF",
    "what": "deposito",
@@ -3196,7 +3196,7 @@
    "tx": "0x3584de5b2f03bb43869fe3ec50a5b6e3a84ebb5fe2240ced09cd1f262a1a8e23"
   },
   {
-   "at": 1797609073183,
+   "at": 1797609072404,
    "who": "0x85B8f09D69Df44Bd4f4803eAF6D741990A38353e",
    "label": "lp-smart-owner-1 0x85B8…353e",
    "what": "deposito",
@@ -3205,7 +3205,7 @@
    "tx": "0x422c12cd3bf1f05f2ea7374d70003ab08feef8be8dd3e89c6224ec33eb3ab242"
   },
   {
-   "at": 1797609076383,
+   "at": 1797609075604,
    "who": "0x9B5b5F63d2580CA723A395Cf4eF251F30a4d356f",
    "label": "lp-smart-owner-2 0x9B5b…356f",
    "what": "deposito",
@@ -3214,7 +3214,7 @@
    "tx": "0x8721d445ffbbabb975c5c460cf6f7fb444f661e9c1c930a3e9f86a2a6f7acc57"
   },
   {
-   "at": 1797609079183,
+   "at": 1797609078404,
    "who": "0xcfBD656190c23ef4Aa4CB2430DEBDB4291f39d3f",
    "label": "NextBlock Prudent 0xcfBD…9d3f",
    "what": "acquisto interno",
@@ -3223,7 +3223,7 @@
    "tx": "0x0d0f33f529536af56705f63a974fb04c5442b5b5594a5f60c2090facf99636b1"
   },
   {
-   "at": 1797609080983,
+   "at": 1797609080204,
    "who": "0xcfBD656190c23ef4Aa4CB2430DEBDB4291f39d3f",
    "label": "NextBlock Prudent 0xcfBD…9d3f",
    "what": "acquisto interno",
@@ -3232,7 +3232,7 @@
    "tx": "0x662165719617674f703a96282e5fc322146bc54c2503281d033908df248ad377"
   },
   {
-   "at": 1797609082783,
+   "at": 1797609082004,
    "who": "0xcfBD656190c23ef4Aa4CB2430DEBDB4291f39d3f",
    "label": "NextBlock Prudent 0xcfBD…9d3f",
    "what": "acquisto interno",
@@ -3241,7 +3241,7 @@
    "tx": "0x19ddc80c9f9109c37f228939c5101ac2bf144d4ef252bb96ea4b74cc645bbfcd"
   },
   {
-   "at": 1797609084382,
+   "at": 1797609083604,
    "who": "0xcfBD656190c23ef4Aa4CB2430DEBDB4291f39d3f",
    "label": "NextBlock Prudent 0xcfBD…9d3f",
    "what": "acquisto interno",
@@ -3250,7 +3250,7 @@
    "tx": "0x16b765f13e2207fac7d30282408bae5c68103c124f3cede8ceb5b2d0edb261d9"
   },
   {
-   "at": 1797609086182,
+   "at": 1797609085404,
    "who": "0xcfBD656190c23ef4Aa4CB2430DEBDB4291f39d3f",
    "label": "NextBlock Prudent 0xcfBD…9d3f",
    "what": "acquisto interno",
@@ -3259,7 +3259,7 @@
    "tx": "0x2904e02e73b543f9a942ef5e7310990d616bcc15f548cf399a1a7cd976636ef8"
   },
   {
-   "at": 1797609163980,
+   "at": 1797609163205,
    "who": "0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D",
    "label": "investitore balena 0x41c6…1D5D",
    "what": "deposito",
@@ -3268,7 +3268,7 @@
    "tx": "0x771788188c915b14c323e195fac16fd3a2c5855ed6f5b5d36429fe52be3298db"
   },
   {
-   "at": 1797609170780,
+   "at": 1797609170005,
    "who": "0x498902186037Ca10283bcE3e141369FC703C9aD4",
    "label": "investitore compratore senior 0x4989…9aD4",
    "what": "deposito",
@@ -3277,7 +3277,7 @@
    "tx": "0x51bb26347fad3b60ee184b01896ef12904cc98f47bcd313ac9762af10c2dc9b7"
   },
   {
-   "at": 1797609178180,
+   "at": 1797609177405,
    "who": "0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585",
    "label": "investitore investitore in strategie 0x1a0A…a585",
    "what": "deposito",
@@ -3286,7 +3286,7 @@
    "tx": "0x4903a5ee1d7561626b49d3ea989eac2af194c7b2b5351b3358d80be620f4d951"
   },
   {
-   "at": 1797609211779,
+   "at": 1797609211005,
    "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
    "label": "investitore risparmiatore 0x9335…E46a",
    "what": "deposito",
@@ -3295,7 +3295,7 @@
    "tx": "0x660764a0b45c2c0e31201240347168c13cc352fef1b7cdd05c7e733b88fd8251"
   },
   {
-   "at": 1797609219578,
+   "at": 1797609218805,
    "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
    "label": "investitore cacciatore di rendimento 0xDA85…8a91",
    "what": "deposito",
@@ -3304,7 +3304,7 @@
    "tx": "0x9bccdbb83dae7712433ed82ac473d690dbcdfbab52cdd463f80eed1b03c44af8"
   },
   {
-   "at": 1797609227978,
+   "at": 1797609227205,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "deposito",
@@ -3313,7 +3313,7 @@
    "tx": "0x8fbd2afd17312ac18eac68d8308ee45c6752fe9fc704d94dff8d53268aaad12b"
   },
   {
-   "at": 1797609235178,
+   "at": 1797609234406,
    "who": "0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B",
    "label": "investitore compratore senior 0x5246…492B",
    "what": "deposito",
@@ -3322,7 +3322,7 @@
    "tx": "0x362c95296ecc446ad8513e5a50f6a4f3d6ee55c5cdc8ff8f021b82577c4d20f2"
   },
   {
-   "at": 1797609264177,
+   "at": 1797609263406,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "deposito",
@@ -3331,7 +3331,7 @@
    "tx": "0x66122842df725b0d775942fb731b53a6d64a41a256036e05036262173508c66b"
   },
   {
-   "at": 1797609271977,
+   "at": 1797609271206,
    "who": "0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF",
    "label": "investitore risparmiatore 0x11F8…1FAF",
    "what": "deposito",
@@ -3340,7 +3340,7 @@
    "tx": "0xcf3988d57e4ca31c6f2feb76c186488866f9930c92823682f7de610ff68b1aae"
   },
   {
-   "at": 1797609279177,
+   "at": 1797609278406,
    "who": "0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A",
    "label": "investitore risparmiatore 0xcF02…ab8A",
    "what": "deposito",
@@ -3349,7 +3349,7 @@
    "tx": "0xb61783ccd52e8c4c31124a5426f0b442e72f707319af8ab7a213f055f62dd9b8"
   },
   {
-   "at": 1797609287176,
+   "at": 1797609286406,
    "who": "0x38f1D52F97cc05aF034320eA2448b090b3680d10",
    "label": "investitore trader 0x38f1…0d10",
    "what": "deposito",
@@ -3358,7 +3358,7 @@
    "tx": "0x0e1a999143e7abce5fafd8b0749385dcd0882fd57167d65d954c999223df2e23"
   },
   {
-   "at": 1797609316975,
+   "at": 1797609316206,
    "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
    "label": "investitore cacciatore di rendimento 0xDA85…8a91",
    "what": "deposito",
@@ -3367,7 +3367,7 @@
    "tx": "0x8ac289e245b04dbcea986fca0a0c0b0e5a176004dae119aae802f7bb3f21429d"
   },
   {
-   "at": 1797609321575,
+   "at": 1797609320806,
    "who": "0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D",
    "label": "investitore balena 0x41c6…1D5D",
    "what": "deposito",
@@ -3376,7 +3376,7 @@
    "tx": "0x3c3aeaab211a71b9d3f0fe71e083d7f0d5f401990d6645ff7a20fd76fc8f86ce"
   },
   {
-   "at": 1797609328775,
+   "at": 1797609328006,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "deposito",
@@ -3385,7 +3385,7 @@
    "tx": "0x9ea85d0eb1a66c34c247779dcee15a0a9b25f1bc2b6732b7349b48c5e109090d"
   },
   {
-   "at": 1797609337175,
+   "at": 1797609336406,
    "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
    "label": "investitore compratore senior 0x546E…1885",
    "what": "deposito",
@@ -3394,7 +3394,7 @@
    "tx": "0x1ba069f307f754abb2b8fad89511a265b255141e78fc35fa01879e205f4e66db"
   },
   {
-   "at": 1797609397773,
+   "at": 1797609397007,
    "who": "0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E",
    "label": "investitore compratore junior 0x0c28…0d0E",
    "what": "deposito",
@@ -3403,7 +3403,7 @@
    "tx": "0x6067d6877f30faf16fe930fccc3bd91308fade2c91af6bfc246c8891425064f4"
   },
   {
-   "at": 1797609405373,
+   "at": 1797609404607,
    "who": "0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d",
    "label": "investitore investitore in strategie 0x1754…2D6d",
    "what": "deposito",
@@ -3412,7 +3412,7 @@
    "tx": "0x701be94bd56aef0bc0a01208012959688214fac220f9ce6130578a96dbf11037"
   },
   {
-   "at": 1797609413372,
+   "at": 1797609412607,
    "who": "0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F",
    "label": "investitore balena 0x22E5…831F",
    "what": "deposito",
@@ -3421,7 +3421,7 @@
    "tx": "0x64a267ddf61cae20c3eafe5195c9fd850dccb3f881b894714546590b953be286"
   },
   {
-   "at": 1797609422772,
+   "at": 1797609422007,
    "who": "0x56E9a49615BA4aE5D10B8e7630333eaBe671b910",
    "label": "attaccante 0x56E9…b910",
    "what": "deposito",
@@ -3430,7 +3430,7 @@
    "tx": "0xc4535070bbf9c6d71b9665c846adabd9ab291cb9f8fd2a7b36dab3ad1bef3ab2"
   },
   {
-   "at": 1797609434372,
+   "at": 1797609433607,
    "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
    "label": "investitore emotivo 0xAd20…8A58",
    "what": "deposito",
@@ -3439,7 +3439,7 @@
    "tx": "0x52d6686bd6594b9de76fe77dfcbac99512e688ff9397c03143127c09ae656c62"
   },
   {
-   "at": 1797609459171,
+   "at": 1797609458407,
    "who": "0xC7e6A3A2a5cCa242d616E936AE9175737dba803B",
    "label": "0xC7e6…803B 0xC7e6…803B",
    "what": "acquisto interno",
@@ -3448,7 +3448,7 @@
    "tx": "0xf55e02622780af84a6c65b651e0520cd995a2fb6c24f30d5c45a7ae5673b9c5c"
   },
   {
-   "at": 1797609460971,
+   "at": 1797609460207,
    "who": "0xBFE221Eb3Fa9b9cF7F8CA3EaC224E18CF62897Cd",
    "label": "0xBFE2…97Cd 0xBFE2…97Cd",
    "what": "acquisto interno",
@@ -3457,7 +3457,7 @@
    "tx": "0x84705747d65a2d9f67ac72223e3f507e7afa8b342cdbaacbc34b9a8a0190631e"
   },
   {
-   "at": 1797609473171,
+   "at": 1797609472407,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "deposito",
@@ -3466,7 +3466,7 @@
    "tx": "0x6f793f2f05b6431a5458b8b1da8e99d6921b3b0f9e496adf5c4727a7d3d36798"
   },
   {
-   "at": 1797609478570,
+   "at": 1797609477807,
    "who": "0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF",
    "label": "investitore risparmiatore 0x11F8…1FAF",
    "what": "deposito",
@@ -3475,7 +3475,7 @@
    "tx": "0xad6d126cc9ab1b484583284097837f2a797620352e0e88ffa5ad95b3c2493f43"
   },
   {
-   "at": 1797609507370,
+   "at": 1797609506608,
    "who": "0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E",
    "label": "investitore compratore junior 0x0c28…0d0E",
    "what": "deposito",
@@ -3484,7 +3484,7 @@
    "tx": "0xe60bf82d4ded46d9689865002ae448c9a6367dc512c4f9489ba52b86b573d753"
   },
   {
-   "at": 1797609545768,
+   "at": 1797609545008,
    "who": "0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F",
    "label": "investitore balena 0x22E5…831F",
    "what": "richiesta di uscita (quote)",
@@ -3493,7 +3493,7 @@
    "tx": "0xc0aae2790e30b948e86a762721214fe6500a6fdd3354e428f7e3f85a6110924e"
   },
   {
-   "at": 1797609554168,
+   "at": 1797609553408,
    "who": "0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c",
    "label": "investitore compratore junior 0x334F…C42c",
    "what": "deposito",
@@ -3502,7 +3502,7 @@
    "tx": "0x7c0876340054d0784d0402ea7a99413ce580223305589ed1f6290057d50ca3cc"
   },
   {
-   "at": 1797609562368,
+   "at": 1797609561608,
    "who": "0x895D30adB3197722bE98EEF42cf73553C6eCBd89",
    "label": "investitore compratore junior 0x895D…Bd89",
    "what": "deposito",
@@ -3511,7 +3511,7 @@
    "tx": "0x7ea34da2e74309fe0373e15f1eaac8559fd4b0301c34a084c8f08cdb1a6b238f"
   },
   {
-   "at": 1797609583367,
+   "at": 1797609582608,
    "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
    "label": "investitore compratore senior 0xAF6B…4aC1",
    "what": "deposito",
@@ -3520,7 +3520,7 @@
    "tx": "0x1bd0f9b2a4cac02714b831eb5616b4d647f9ab43563d63543bb848b74df2f1a6"
   },
   {
-   "at": 1797609600167,
+   "at": 1797609599408,
    "who": "0x895D30adB3197722bE98EEF42cf73553C6eCBd89",
    "label": "investitore compratore junior 0x895D…Bd89",
    "what": "deposito",
@@ -3529,7 +3529,7 @@
    "tx": "0x73abb456ae1ae008f3de8fdc0a4169bdac40686470fd2b51f8b8c1edb52cf1da"
   },
   {
-   "at": 1797609617166,
+   "at": 1797609616408,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "deposito",
@@ -3538,7 +3538,7 @@
    "tx": "0x66b04a838c9b57b3a96404009e3a9dfc357a65e99e0e714b118b4c98a2815af8"
   },
   {
-   "at": 1797609624966,
+   "at": 1797609624208,
    "who": "0x8c079d38b21B794974bdAe770b9b9Db69712d81B",
    "label": "investitore cacciatore di rendimento 0x8c07…d81B",
    "what": "deposito",
@@ -3547,7 +3547,7 @@
    "tx": "0xdb0ad86b61deb3217f703c2848442f30f927fe3c302fd97d182bfea1a34590e7"
   },
   {
-   "at": 1797609643965,
+   "at": 1797609643209,
    "who": "0xC7e6A3A2a5cCa242d616E936AE9175737dba803B",
    "label": "esterno 0xC7e6…803B",
    "what": "richiesta di uscita (quote)",
@@ -3556,7 +3556,7 @@
    "tx": "0x9f6e369fd086d872e6c83202575862835faca96cd58b1682d48aeac1dbd9a5a6"
   },
   {
-   "at": 1797609647365,
+   "at": 1797609646609,
    "who": "0xBFE221Eb3Fa9b9cF7F8CA3EaC224E18CF62897Cd",
    "label": "0xBFE2…97Cd 0xBFE2…97Cd",
    "what": "acquisto interno",
@@ -3565,7 +3565,7 @@
    "tx": "0xd45526278293d779e3f6ceb9d68195edc3adf06a249f66bd1d9d7e555bcdef4d"
   },
   {
-   "at": 1797609657765,
+   "at": 1797609657009,
    "who": "0x58d06C181CE08529170A3632c3A8eF84B6D46Db2",
    "label": "investitore investitore in strategie 0x58d0…6Db2",
    "what": "deposito",
@@ -3574,7 +3574,7 @@
    "tx": "0x13af1c9d5a804c48fbd0fffff2a7eb3e62f46a97ede1e74d1f7a01699969b0cb"
   },
   {
-   "at": 1797609663165,
+   "at": 1797609662409,
    "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
    "label": "investitore compratore senior 0x546E…1885",
    "what": "deposito",
@@ -3583,7 +3583,7 @@
    "tx": "0x7e05cc615bbcc54c01ca3d6847ec99cc9a99c71775ce2c88b39c7c59cae3baa1"
   },
   {
-   "at": 1797609678364,
+   "at": 1797609677609,
    "who": "0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d",
    "label": "investitore investitore in strategie 0x1754…2D6d",
    "what": "deposito",
@@ -3592,7 +3592,7 @@
    "tx": "0x5224ada5ea0fd7fe6c97905032341589074ca7cc6dd9330c71dbd329f8479a80"
   },
   {
-   "at": 1797609692764,
+   "at": 1797609692009,
    "who": "0xE2637f00FB106431C3cEEd1DA7E6604A012466ad",
    "label": "esterno 0xE263…66ad",
    "what": "richiesta di uscita (quote)",
@@ -3601,7 +3601,7 @@
    "tx": "0x95f9ed3a0b73dea8e6c7a4c0fcae634dfa4418f531b647d88ef22b1d8412773d"
   },
   {
-   "at": 1797609701964,
+   "at": 1797609701209,
    "who": "0x8c079d38b21B794974bdAe770b9b9Db69712d81B",
    "label": "investitore cacciatore di rendimento 0x8c07…d81B",
    "what": "deposito",
@@ -3610,7 +3610,7 @@
    "tx": "0x2e5f4149c35e66956b0fc96481608e09e2a338b2e6164d2ed75594ccfa1a9c77"
   },
   {
-   "at": 1797609706964,
+   "at": 1797609706209,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "deposito",
@@ -3619,7 +3619,7 @@
    "tx": "0x6ca7009c9baaaf6dd3f389a3438d459990631644ad9e07b3229836d590604c53"
   },
   {
-   "at": 1797609741962,
+   "at": 1797609741209,
    "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
    "label": "investitore emotivo 0x2bb6…fE32",
    "what": "deposito",
@@ -3628,7 +3628,7 @@
    "tx": "0x85cceefbd3281a33437e42753684d296a0559c243cca0bbb1aeff1d4d4eb68c7"
   },
   {
-   "at": 1797609772762,
+   "at": 1797609772010,
    "who": "0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF",
    "label": "investitore risparmiatore 0x11F8…1FAF",
    "what": "deposito",
@@ -3637,7 +3637,7 @@
    "tx": "0x17916f99cc40f75fc9cdb2ecf1716c8ce34b0a0efae6fbf3376df242a20f2cae"
   },
   {
-   "at": 1797609781361,
+   "at": 1797609780610,
    "who": "0xadfdCfdb3d8C59c96616b1E3c877633419A37aec",
    "label": "investitore emotivo 0xadfd…7aec",
    "what": "deposito",
@@ -3646,7 +3646,7 @@
    "tx": "0x9c2a6b06ff5cb14e2f6e184cf7f4b80b243f6bbf43b1f73c2202677b555ccf03"
   },
   {
-   "at": 1797609824360,
+   "at": 1797609823610,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "deposito",
@@ -3655,7 +3655,7 @@
    "tx": "0x502366e4d14a3b75e6a505658cf3831c3fa98a64eb4a9fd541e62ce09fd6256f"
   },
   {
-   "at": 1797609832160,
+   "at": 1797609831410,
    "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
    "label": "investitore balena 0x4Bc8…E9bD",
    "what": "deposito",
@@ -3664,7 +3664,7 @@
    "tx": "0x064510207181988a15fd3aa415061a11ef62c1ec325047976199b1775af446b1"
   },
   {
-   "at": 1797609839559,
+   "at": 1797609838810,
    "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
    "label": "investitore compratore junior 0x6226…bD13",
    "what": "deposito",
@@ -3673,7 +3673,7 @@
    "tx": "0x90839a32158329eafa8bd0bc2ef2ab80b58482b731f531bd321da327f4128666"
   },
   {
-   "at": 1797609874558,
+   "at": 1797609873810,
    "who": "0xC7e6A3A2a5cCa242d616E936AE9175737dba803B",
    "label": "0xC7e6…803B 0xC7e6…803B",
    "what": "acquisto interno",
@@ -3682,7 +3682,7 @@
    "tx": "0x8a6d28e1d491beb25546c51e0bd8a42f52fc725ebd25e806d495211833096882"
   },
   {
-   "at": 1797609876358,
+   "at": 1797609875610,
    "who": "0xBFE221Eb3Fa9b9cF7F8CA3EaC224E18CF62897Cd",
    "label": "0xBFE2…97Cd 0xBFE2…97Cd",
    "what": "acquisto interno",
@@ -3691,7 +3691,7 @@
    "tx": "0x86df79ca2cb9eebfe164a4143dc392be01ee3da251b5dfb88cde14282818b6c4"
   },
   {
-   "at": 1797613514048,
+   "at": 1797613513438,
    "who": "0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585",
    "label": "investitore investitore in strategie 0x1a0A…a585",
    "what": "prelievo",
@@ -3700,7 +3700,7 @@
    "tx": "0xc90ce096162ea932d2dc5dd667e659e782da44d1d531cdbab4e2fb298d1cb225"
   },
   {
-   "at": 1797613527447,
+   "at": 1797613526838,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "richiesta di uscita (quote)",
@@ -3709,7 +3709,7 @@
    "tx": "0x33cf0b449f4e939a7b2061cabaa1c05418870542a70cbb56a93e8eb150b2589e"
   },
   {
-   "at": 1797613537247,
+   "at": 1797613536638,
    "who": "0xC7e6A3A2a5cCa242d616E936AE9175737dba803B",
    "label": "0xC7e6…803B 0xC7e6…803B",
    "what": "acquisto interno",
@@ -3718,7 +3718,7 @@
    "tx": "0x46d733f17e9723343858a860e3b2a29c898295084344fb613a8796a3aa91adbb"
   },
   {
-   "at": 1797613549247,
+   "at": 1797613548638,
    "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
    "label": "investitore cacciatore di rendimento 0xDA85…8a91",
    "what": "deposito",
@@ -3727,7 +3727,7 @@
    "tx": "0x48279e0257d17293db2f6075d217224d05772a1505ffe952ccefa5b1b163802c"
   },
   {
-   "at": 1797613571246,
+   "at": 1797613570639,
    "who": "0x498902186037Ca10283bcE3e141369FC703C9aD4",
    "label": "investitore compratore senior 0x4989…9aD4",
    "what": "richiesta di uscita (quote)",
@@ -3736,7 +3736,7 @@
    "tx": "0x56b5d0d515dd6f633fc7ebfe215e82ca4f4472273e4287f400227bb7f941b65b"
   },
   {
-   "at": 1797613581246,
+   "at": 1797613580639,
    "who": "0x895D30adB3197722bE98EEF42cf73553C6eCBd89",
    "label": "investitore compratore junior 0x895D…Bd89",
    "what": "richiesta di uscita (quote)",
@@ -3745,7 +3745,7 @@
    "tx": "0xf99f3f286e295ca40fd7e7d89bb04d2354bdc527a773493554b604faeb17b8dd"
   },
   {
-   "at": 1797613585645,
+   "at": 1797613585039,
    "who": "0x2bb64678C7efb005ce74F64851EdFc625ABDfE32",
    "label": "investitore emotivo 0x2bb6…fE32",
    "what": "deposito",
@@ -3754,7 +3754,7 @@
    "tx": "0xec641cd605f83ef7fceac19b7d4c223a920af2453b0055ed751ba01c674a55e6"
   },
   {
-   "at": 1797613588645,
+   "at": 1797613588039,
    "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
    "label": "investitore compratore junior 0x6226…bD13",
    "what": "deposito",
@@ -3763,7 +3763,7 @@
    "tx": "0x0423480c8ec1961bf5399cf8034578db023e37b1fd02ea3b8f25a4c0dda256c7"
   },
   {
-   "at": 1797613612645,
+   "at": 1797613612039,
    "who": "0xC7e6A3A2a5cCa242d616E936AE9175737dba803B",
    "label": "0xC7e6…803B 0xC7e6…803B",
    "what": "acquisto interno",
@@ -3772,7 +3772,7 @@
    "tx": "0x8e7aaf56e6d7ab08153534bacc7781d0a6a07845665f174021279ec686a6a751"
   },
   {
-   "at": 1797613613845,
+   "at": 1797613613239,
    "who": "0xBFE221Eb3Fa9b9cF7F8CA3EaC224E18CF62897Cd",
    "label": "esterno 0xBFE2…97Cd",
    "what": "richiesta di uscita (quote)",
@@ -3781,7 +3781,7 @@
    "tx": "0x1462982031c666fc3731b8a51369f27756aa7bfeccfc8075e0b8c981e8733ab3"
   },
   {
-   "at": 1797613653843,
+   "at": 1797613653239,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "richiesta di uscita (quote)",
@@ -3790,7 +3790,7 @@
    "tx": "0x74b032ceb788cbe1702dab73563a2d6fe4877e10ad0eb9b6ada8cb6e5b7ddfe8"
   },
   {
-   "at": 1797613704442,
+   "at": 1797613703840,
    "who": "0x30f716657739E97c86d725e2543f93EfA099aC13",
    "label": "investitore cacciatore di rendimento 0x30f7…aC13",
    "what": "deposito",
@@ -3799,7 +3799,7 @@
    "tx": "0xf1deb69693d2dfa589c40bdba05dc3ddbb171a02e5def5a0f0cef53e935dfa93"
   },
   {
-   "at": 1797613718441,
+   "at": 1797613717840,
    "who": "0x30f716657739E97c86d725e2543f93EfA099aC13",
    "label": "investitore cacciatore di rendimento 0x30f7…aC13",
    "what": "richiesta di uscita (quote)",
@@ -3808,7 +3808,7 @@
    "tx": "0x61db0c1df4e44a56caccd20ec868bac66aa18e2c4ec9747152bed62c667232fb"
   },
   {
-   "at": 1797613725241,
+   "at": 1797613724640,
    "who": "0xEF054C946ef540bb29E11707337325eDb702992F",
    "label": "attaccante 0xEF05…992F",
    "what": "deposito",
@@ -3817,7 +3817,7 @@
    "tx": "0xf5956fc81cd6cde3b7e71ead8341131f452dc80b449f120668d480d472b3e44b"
   },
   {
-   "at": 1797613744841,
+   "at": 1797613744240,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "richiesta di uscita (quote)",
@@ -3826,7 +3826,7 @@
    "tx": "0x5a49eea8308e96523f01731633c905bdd508d335a62bba740b16d365c9d8c660"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3835,7 +3835,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3844,7 +3844,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3853,7 +3853,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3862,7 +3862,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3871,7 +3871,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3880,7 +3880,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3889,7 +3889,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3898,7 +3898,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3907,7 +3907,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3916,7 +3916,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3925,7 +3925,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613749840,
+   "at": 1797613749240,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -3934,7 +3934,7 @@
    "tx": "0x3f3c9aa3cb2212650a56a7870c41754704165105ea8f40888a19563181287a92"
   },
   {
-   "at": 1797613753840,
+   "at": 1797613753240,
    "who": "0x8c079d38b21B794974bdAe770b9b9Db69712d81B",
    "label": "investitore cacciatore di rendimento 0x8c07…d81B",
    "what": "richiesta di uscita (quote)",
@@ -3943,7 +3943,7 @@
    "tx": "0x2e38400e733f28d0403705251951fd0c8d065f917126cbfb7f4a1c13d6476565"
   },
   {
-   "at": 1797615719381,
+   "at": 1797615718855,
    "who": "0x30f716657739E97c86d725e2543f93EfA099aC13",
    "label": "investitore cacciatore di rendimento 0x30f7…aC13",
    "what": "richiesta di uscita (quote)",
@@ -3952,7 +3952,7 @@
    "tx": "0x7420ee7a847ebb941f6f3b555fc5e40aded56d692e0caec3dbed0032d76b5ea1"
   },
   {
-   "at": 1797615724380,
+   "at": 1797615723855,
    "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
    "label": "investitore balena 0x4Bc8…E9bD",
    "what": "richiesta di uscita (quote)",
@@ -3961,7 +3961,7 @@
    "tx": "0x2326c6a61d6fe609c05ee3e608ee0f695cda935938f28a7940b38ebc5561d2bf"
   },
   {
-   "at": 1797615732980,
+   "at": 1797615732455,
    "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
    "label": "investitore compratore senior 0x546E…1885",
    "what": "richiesta di uscita (quote)",
@@ -3970,7 +3970,7 @@
    "tx": "0x952a9765fe5d785b653de19197e7fd591bbfda20d4710d6626e84e1fdd7c6cba"
   },
   {
-   "at": 1797615780979,
+   "at": 1797615780455,
    "who": "0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B",
    "label": "investitore compratore senior 0x5246…492B",
    "what": "prelievo",
@@ -3979,7 +3979,7 @@
    "tx": "0xf49962c0b06c328aa6e404d568816377ffdcbd55fa00e6f5d9cc1069858167a0"
   },
   {
-   "at": 1797615785579,
+   "at": 1797615785055,
    "who": "0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E",
    "label": "investitore compratore junior 0x0c28…0d0E",
    "what": "deposito",
@@ -3988,7 +3988,7 @@
    "tx": "0x69a78150d94bb52f98e090ef7d1f823049560678cf928b950b5012e46ef6ae2c"
   },
   {
-   "at": 1797615797778,
+   "at": 1797615797255,
    "who": "0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A",
    "label": "investitore risparmiatore 0xcF02…ab8A",
    "what": "richiesta di uscita (quote)",
@@ -3997,7 +3997,7 @@
    "tx": "0xae29518b2cd28a4299db16d1a79d3459c258592f31428d339e62f286d5e8964a"
   },
   {
-   "at": 1797615803778,
+   "at": 1797615803255,
    "who": "0xAB3B6E5bC3c2D29854c2c63Ffb87CBEE40b38D23",
    "label": "attaccante 0xAB3B…8D23",
    "what": "deposito",
@@ -4006,7 +4006,7 @@
    "tx": "0x69c5460ad1639bd28d48350770bb6a468bdc2bbd9b5791438a15cd4e0d1e0f1e"
   },
   {
-   "at": 1797615835177,
+   "at": 1797615834656,
    "who": "0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D",
    "label": "investitore balena 0x41c6…1D5D",
    "what": "richiesta di uscita (quote)",
@@ -4015,7 +4015,7 @@
    "tx": "0x0b4fb0956a5ff7332320958eabe55cee6b4fc3022879deb2a320f2601f9beeb4"
   },
   {
-   "at": 1797615839977,
+   "at": 1797615839456,
    "who": "0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B",
    "label": "investitore compratore senior 0x5246…492B",
    "what": "richiesta di uscita (quote)",
@@ -4024,7 +4024,7 @@
    "tx": "0xc953c1ada719d25c13dfafcecccb69ec7c5f6dc72465cd80c97b42542d7a0cb0"
   },
   {
-   "at": 1797615856776,
+   "at": 1797615856256,
    "who": "0x58d06C181CE08529170A3632c3A8eF84B6D46Db2",
    "label": "investitore investitore in strategie 0x58d0…6Db2",
    "what": "richiesta di uscita (quote)",
@@ -4033,7 +4033,7 @@
    "tx": "0x30c067f8475eaa4c34bf3db9722e13e4127d614889ae2f46e825ff2ffde248fd"
   },
   {
-   "at": 1797617851916,
+   "at": 1797617851471,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "richiesta di uscita (quote)",
@@ -4042,7 +4042,7 @@
    "tx": "0xe9f6bf9a57ffe353a7f24cae8d86b7142e4464890d1ab9ff5b18c3643e274775"
   },
   {
-   "at": 1797617868115,
+   "at": 1797617867671,
    "who": "0x56E9a49615BA4aE5D10B8e7630333eaBe671b910",
    "label": "attaccante 0x56E9…b910",
    "what": "richiesta di uscita (quote)",
@@ -4051,7 +4051,7 @@
    "tx": "0x50da550b4aad94cfa9c04dc7de4cc1daa87ded1d5e45491ee1610bd8f734da9a"
   },
   {
-   "at": 1797617875115,
+   "at": 1797617874671,
    "who": "0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B",
    "label": "investitore compratore senior 0x5246…492B",
    "what": "richiesta di uscita (quote)",
@@ -4060,7 +4060,7 @@
    "tx": "0xbdae38a78470efd740be2d3df393d1bc1cfa4d39397e00668d612f6d678339a9"
   },
   {
-   "at": 1797617882715,
+   "at": 1797617882271,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "richiesta di uscita (quote)",
@@ -4069,7 +4069,7 @@
    "tx": "0x0c8007209d48091764f6c9f11d8f21225c01ead1be8671248df7cd0f8581ba95"
   },
   {
-   "at": 1797617884715,
+   "at": 1797617884271,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "richiesta di uscita (quote)",
@@ -4078,7 +4078,7 @@
    "tx": "0x75e32d8b5ac85d551fc6b0f892a2ad4150c18838850cbe25730d29473afde1da"
   },
   {
-   "at": 1797617890115,
+   "at": 1797617889671,
    "who": "0x30f716657739E97c86d725e2543f93EfA099aC13",
    "label": "investitore cacciatore di rendimento 0x30f7…aC13",
    "what": "richiesta di uscita (quote)",
@@ -4087,7 +4087,7 @@
    "tx": "0x55fef213bc21283d709d23b223297c43ecd26e70fbbee70b7b216b187c652faf"
   },
   {
-   "at": 1797617894914,
+   "at": 1797617894471,
    "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
    "label": "investitore compratore senior 0xAF6B…4aC1",
    "what": "richiesta di uscita (quote)",
@@ -4096,7 +4096,7 @@
    "tx": "0xed74cda80e423f2e6a3a5b3818801a2031add920c0b88c68e1049e45bba1f0b3"
   },
   {
-   "at": 1797617898314,
+   "at": 1797617897871,
    "who": "0x56E9a49615BA4aE5D10B8e7630333eaBe671b910",
    "label": "attaccante 0x56E9…b910",
    "what": "richiesta di uscita (quote)",
@@ -4105,7 +4105,7 @@
    "tx": "0xe2836ccc8f5e177053b585624f7594b36e0aae1c505f10c73a6d68b0299fed5a"
   },
   {
-   "at": 1797617955113,
+   "at": 1797617954672,
    "who": "0x30f716657739E97c86d725e2543f93EfA099aC13",
    "label": "investitore cacciatore di rendimento 0x30f7…aC13",
    "what": "richiesta di uscita (quote)",
@@ -4114,7 +4114,7 @@
    "tx": "0x4efd1707ab03777e2fb62eb29674f2aba2d6704fc632adb8b97862409acb0165"
   },
   {
-   "at": 1797619929452,
+   "at": 1797619929087,
    "who": "0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E",
    "label": "investitore compratore junior 0x0c28…0d0E",
    "what": "richiesta di uscita (quote)",
@@ -4123,7 +4123,7 @@
    "tx": "0xa82e9d4ee3ca2e3b3ebdb34cf3f3986f94f29384cdb98580bdea8e4a1afe0cd0"
   },
   {
-   "at": 1797619965651,
+   "at": 1797619965287,
    "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
    "label": "investitore compratore senior 0x546E…1885",
    "what": "richiesta di uscita (quote)",
@@ -4132,7 +4132,7 @@
    "tx": "0x67cf24f3fbc2d90e3b8ff4d6b33826f119bc43a39d074aed7af8b287e2df1ec4"
   },
   {
-   "at": 1797619971451,
+   "at": 1797619971087,
    "who": "0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3",
    "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
    "what": "deposito",
@@ -4141,7 +4141,7 @@
    "tx": "0x2553ff9fb05694d8afa4d67e6e55f7288b029eae45dce982d43b4dba8bda3368"
   },
   {
-   "at": 1797620014450,
+   "at": 1797620014088,
    "who": "0x58d06C181CE08529170A3632c3A8eF84B6D46Db2",
    "label": "investitore investitore in strategie 0x58d0…6Db2",
    "what": "richiesta di uscita (quote)",
@@ -4150,7 +4150,7 @@
    "tx": "0x4e4a0e8a8dcde8f09052ea249b2b1629c48fc37e7b67b518fc511345fefe7969"
   },
   {
-   "at": 1797620018250,
+   "at": 1797620017888,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "richiesta di uscita (quote)",
@@ -4159,7 +4159,7 @@
    "tx": "0x00490deef53cc4c4179d1f7e6d11a96edc3c268b1e95d11a5512c4a7489b8528"
   },
   {
-   "at": 1797620027249,
+   "at": 1797620026888,
    "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
    "label": "investitore balena 0x4Bc8…E9bD",
    "what": "richiesta di uscita (quote)",
@@ -4168,7 +4168,7 @@
    "tx": "0x5bb9d166f45d99fcf669a4ad08e89e609b7100b01da284b468bd872bc00c8fec"
   },
   {
-   "at": 1797620033449,
+   "at": 1797620033088,
    "who": "0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A",
    "label": "investitore risparmiatore 0xcF02…ab8A",
    "what": "richiesta di uscita (quote)",
@@ -4177,7 +4177,7 @@
    "tx": "0x08ba1d022a215e4ff5ed0f4a8d17a1ab95036a8946cfd96b2c5b2d9c204680b6"
   },
   {
-   "at": 1797620068848,
+   "at": 1797620068488,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "richiesta di uscita (quote)",
@@ -4186,7 +4186,7 @@
    "tx": "0x3028ee252d72d6ef93f2ec0f89308d18c189b69037c6a84e5c20b1a4a6146b3b"
   },
   {
-   "at": 1797620119447,
+   "at": 1797620119088,
    "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
    "label": "investitore emotivo 0xAd20…8A58",
    "what": "deposito",
@@ -4195,7 +4195,7 @@
    "tx": "0xc8eed1d448e187f502ab2c17a89b7e62b1eec2c3b332719926b7e97a10ddc0bd"
   },
   {
-   "at": 1797620133246,
+   "at": 1797620132888,
    "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
    "label": "investitore compratore junior 0x6226…bD13",
    "what": "richiesta di uscita (quote)",
@@ -4204,7 +4204,7 @@
    "tx": "0x92cd97dc30ef9b91e05b10ef0a078cd6302ac1b668a78169c46da238db9039d7"
   },
   {
-   "at": 1797620198044,
+   "at": 1797620197689,
    "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
    "label": "investitore risparmiatore 0x9335…E46a",
    "what": "richiesta di uscita (quote)",
@@ -4213,7 +4213,7 @@
    "tx": "0x6f24e4da3114dac6a545ecf26d8042824e28b89fde23b536d781b59e0909287c"
   },
   {
-   "at": 1797620203444,
+   "at": 1797620203089,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "deposito",
@@ -4222,7 +4222,7 @@
    "tx": "0xf37ac5e9f597dad7fd1030e60748f1384ca16ec0741ed3f8654f7ca632fcfecd"
   },
   {
-   "at": 1797620213044,
+   "at": 1797620212689,
    "who": "0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F",
    "label": "investitore balena 0x22E5…831F",
    "what": "richiesta di uscita (quote)",
@@ -4231,7 +4231,7 @@
    "tx": "0xd426788f2adcf2719f87bd821c0aaed23673411ccc6f6e081841c30c9cf6eecb"
   },
   {
-   "at": 1797622246582,
+   "at": 1797622246305,
    "who": "0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E",
    "label": "investitore compratore junior 0x0c28…0d0E",
    "what": "deposito",
@@ -4240,7 +4240,7 @@
    "tx": "0x87fc41c77841a433899167f7f14c42d4738e4c8b02360a8f3901dba1498a5b2a"
   },
   {
-   "at": 1797622278381,
+   "at": 1797622278105,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "deposito",
@@ -4249,7 +4249,7 @@
    "tx": "0x1cd8a31a537639462f04e0592e9c328e5309050d2fdecb6b1599fa54846e240f"
   },
   {
-   "at": 1797622316580,
+   "at": 1797622316305,
    "who": "0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c",
    "label": "investitore compratore junior 0x334F…C42c",
    "what": "deposito",
@@ -4258,7 +4258,7 @@
    "tx": "0xa934248a350542bb9ddcbdcec60a3028ce37c3971ab625a93de7d8d2ff1c542b"
   },
   {
-   "at": 1797622334579,
+   "at": 1797622334305,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "richiesta di uscita (quote)",
@@ -4267,7 +4267,7 @@
    "tx": "0x3a9ac991b7cfb63467a46243722d33bb5af4095115e126e260f3d08a929026cd"
   },
   {
-   "at": 1797622378978,
+   "at": 1797622378706,
    "who": "0x56E9a49615BA4aE5D10B8e7630333eaBe671b910",
    "label": "attaccante 0x56E9…b910",
    "what": "richiesta di uscita (quote)",
@@ -4276,7 +4276,7 @@
    "tx": "0xda59a4ef7001c2a9f58e78bb22a797ab157e62174b66dd5e6dc965846db4fe97"
   },
   {
-   "at": 1797622431776,
+   "at": 1797622431506,
    "who": "0x58d06C181CE08529170A3632c3A8eF84B6D46Db2",
    "label": "investitore investitore in strategie 0x58d0…6Db2",
    "what": "richiesta di uscita (quote)",
@@ -4285,7 +4285,7 @@
    "tx": "0x71d4fae606909d3b0521ef11e1045c32850fbc6e26f22e6190e784fbdb39aba4"
   },
   {
-   "at": 1797624405116,
+   "at": 1797624404921,
    "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
    "label": "investitore compratore senior 0xAF6B…4aC1",
    "what": "richiesta di uscita (quote)",
@@ -4294,7 +4294,7 @@
    "tx": "0x5897086c2529f43f94e53081858182bc9ff5129815575ff46226398a159b9a60"
   },
   {
-   "at": 1797624412316,
+   "at": 1797624412121,
    "who": "0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d",
    "label": "investitore investitore in strategie 0x1754…2D6d",
    "what": "richiesta di uscita (quote)",
@@ -4303,7 +4303,7 @@
    "tx": "0x217f8f8b2d984dd0d7d541f731574c8d44449f2a4061fcb8c91848f6d736e2fa"
   },
   {
-   "at": 1797624419916,
+   "at": 1797624419721,
    "who": "0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585",
    "label": "investitore investitore in strategie 0x1a0A…a585",
    "what": "deposito",
@@ -4312,7 +4312,7 @@
    "tx": "0x9bc8332c3ce619fc567566a15f416bdaa1a2cb6dcd9ddbdab705974b1b2ef052"
   },
   {
-   "at": 1797624428116,
+   "at": 1797624427921,
    "who": "0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c",
    "label": "investitore compratore junior 0x334F…C42c",
    "what": "deposito",
@@ -4321,7 +4321,7 @@
    "tx": "0x30377a23c5bb73671bcfd0b011eab89631db6813a389cf0de8b21e82acb54d35"
   },
   {
-   "at": 1797624444315,
+   "at": 1797624444121,
    "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
    "label": "investitore balena 0x4Bc8…E9bD",
    "what": "richiesta di uscita (quote)",
@@ -4330,7 +4330,7 @@
    "tx": "0x6d9013912ae2e3978210d40920ecd9e0d773144f57e6e905f3870566d90389b5"
   },
   {
-   "at": 1797624453315,
+   "at": 1797624453121,
    "who": "0x38f1D52F97cc05aF034320eA2448b090b3680d10",
    "label": "investitore trader 0x38f1…0d10",
    "what": "richiesta di uscita (quote)",
@@ -4339,7 +4339,7 @@
    "tx": "0x46aa0379435fabcc4cbc8f93551f7df2f318517470707818eb5f3660befb01fb"
   },
   {
-   "at": 1797624544112,
+   "at": 1797624543922,
    "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
    "label": "investitore risparmiatore 0x9335…E46a",
    "what": "richiesta di uscita (quote)",
@@ -4348,7 +4348,7 @@
    "tx": "0x1cd4ee354b3d7e9290586b095304b8029b1b2c533338776a132198b48e1b39a9"
   },
   {
-   "at": 1797624548712,
+   "at": 1797624548522,
    "who": "0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B",
    "label": "investitore compratore senior 0x5246…492B",
    "what": "richiesta di uscita (quote)",
@@ -4357,7 +4357,7 @@
    "tx": "0xebb1b94da353870c5b69b8aef7709b21f53e486f4ff0d0955102ddbe5046fd4e"
   },
   {
-   "at": 1797624736906,
+   "at": 1797624736723,
    "who": "0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa",
    "label": "investitore investitore in strategie 0x2086…5FBa",
    "what": "deposito",
@@ -4366,7 +4366,7 @@
    "tx": "0x550a60f13db10490d060b9aef52b6c50c79177900c03fa250cf5fd2d24b85d03"
   },
   {
-   "at": 1797624748106,
+   "at": 1797624747924,
    "who": "0x8c079d38b21B794974bdAe770b9b9Db69712d81B",
    "label": "investitore cacciatore di rendimento 0x8c07…d81B",
    "what": "richiesta di uscita (quote)",
@@ -4375,7 +4375,7 @@
    "tx": "0x061dbfa64ba90064ce55c4dc8fb3f076e3f3d8738cebc204bed5e1bbeab879bd"
   },
   {
-   "at": 1797626709446,
+   "at": 1797626709338,
    "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
    "label": "investitore compratore senior 0x546E…1885",
    "what": "richiesta di uscita (quote)",
@@ -4384,7 +4384,7 @@
    "tx": "0x174a7df258f0e6f68e292059ca1d1e47237a35fb4fc8aeaf0d5d9d2303cea1ee"
   },
   {
-   "at": 1797626713646,
+   "at": 1797626713538,
    "who": "0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c",
    "label": "investitore compratore junior 0x334F…C42c",
    "what": "deposito",
@@ -4393,7 +4393,7 @@
    "tx": "0x6c6e59da2274be60bec81fb5c3c4c17cfa678fb883abf16ea3f0f0f6182f7677"
   },
   {
-   "at": 1797626722446,
+   "at": 1797626722339,
    "who": "0xDB79171c522fF8db232EA205c1cD24c8413fB03B",
    "label": "investitore investitore in strategie 0xDB79…B03B",
    "what": "deposito",
@@ -4402,7 +4402,7 @@
    "tx": "0x84b8674e6d010c37bd261aed7840bc1fcc900f6495467785203a4900f8080bc0"
   },
   {
-   "at": 1797626732045,
+   "at": 1797626731939,
    "who": "0x4Bc8852923CA5E07f932c284674c02dC554fE9bD",
    "label": "investitore balena 0x4Bc8…E9bD",
    "what": "richiesta di uscita (quote)",
@@ -4411,7 +4411,7 @@
    "tx": "0x830581b0a41436ecd6a22ae3a7bd8a3d633bcb1c13b648d962f8cdf2fc26d2bc"
   },
   {
-   "at": 1797626793044,
+   "at": 1797626792939,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "richiesta di uscita (quote)",
@@ -4420,7 +4420,7 @@
    "tx": "0xe0170adad3c5c319cf16dbbe6af15dbb14a9bc4ca9c10da522b12450a2cde1fb"
   },
   {
-   "at": 1797626795244,
+   "at": 1797626795139,
    "who": "0x498902186037Ca10283bcE3e141369FC703C9aD4",
    "label": "investitore compratore senior 0x4989…9aD4",
    "what": "richiesta di uscita (quote)",
@@ -4429,7 +4429,7 @@
    "tx": "0xa6cb86b07d01b73564e5d9f76d585d21580199d4debd1ca0871487ea5de2c910"
   },
   {
-   "at": 1797626798443,
+   "at": 1797626798339,
    "who": "0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3",
    "label": "investitore trader 0xfEAa…f2E3",
    "what": "deposito",
@@ -4438,7 +4438,7 @@
    "tx": "0x066e8035c3cdc676fb3935913189813facc3abf1eb7f45d572afcfbbdf91478e"
   },
   {
-   "at": 1797626834042,
+   "at": 1797626833939,
    "who": "0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91",
    "label": "investitore cacciatore di rendimento 0xDA85…8a91",
    "what": "richiesta di uscita (quote)",
@@ -4447,7 +4447,7 @@
    "tx": "0xfdb4a325bd4c05e668adadef13bb6cd547b2c922143d7caf88fa36207283617c"
   },
   {
-   "at": 1797628879780,
+   "at": 1797628879755,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "richiesta di uscita (quote)",
@@ -4456,7 +4456,7 @@
    "tx": "0x3c25a82102c594e90b35d83d4ab4d72cb7b9599c8ea6f5b2c297f1df8a4e2929"
   },
   {
-   "at": 1797628897580,
+   "at": 1797628897555,
    "who": "0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31",
    "label": "investitore emotivo 0x1e9A…1e31",
    "what": "richiesta di uscita (quote)",
@@ -4465,7 +4465,7 @@
    "tx": "0xb3c450ba2d664d018b8fb74ae8ccb466724b9b78f2bff7e1b1dd2d131534ff36"
   },
   {
-   "at": 1797628909579,
+   "at": 1797628909555,
    "who": "0x895D30adB3197722bE98EEF42cf73553C6eCBd89",
    "label": "investitore compratore junior 0x895D…Bd89",
    "what": "richiesta di uscita (quote)",
@@ -4474,7 +4474,7 @@
    "tx": "0xa4818c650654cf589f5fdf71714b87cc434e6747f46f64a53ce99d368ebf5bbd"
   },
   {
-   "at": 1797628916379,
+   "at": 1797628916355,
    "who": "0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3",
    "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
    "what": "richiesta di uscita (quote)",
@@ -4483,7 +4483,7 @@
    "tx": "0x86a0aa5d8d145e589d7fc973b0952b55289ec16a98971669a92cde9d2e67b2ec"
   },
   {
-   "at": 1797628930779,
+   "at": 1797628930755,
    "who": "0x98E1bB081E2C759731f26718a3845EF9cEA5801E",
    "label": "investitore trader 0x98E1…801E",
    "what": "richiesta di uscita (quote)",
@@ -4492,7 +4492,7 @@
    "tx": "0xa9ca5d217a1a3f422c4d39e4d0f5fd0840bd65d5fa65dcb90520e4b846a6931c"
   },
   {
-   "at": 1797628938778,
+   "at": 1797628938755,
    "who": "0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3",
    "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
    "what": "richiesta di uscita (quote)",
@@ -4501,7 +4501,7 @@
    "tx": "0x349b6c63e6924df0484393019b29fde499783baca37838855e87ce842770dcfc"
   },
   {
-   "at": 1797628979377,
+   "at": 1797628979356,
    "who": "0x58d06C181CE08529170A3632c3A8eF84B6D46Db2",
    "label": "investitore investitore in strategie 0x58d0…6Db2",
    "what": "richiesta di uscita (quote)",
@@ -4510,7 +4510,7 @@
    "tx": "0x293f2c5ec32a97ce08a77588fef06e709b361442576b495301bac110b5e8563c"
   },
   {
-   "at": 1797629021176,
+   "at": 1797629021156,
    "who": "0x895D30adB3197722bE98EEF42cf73553C6eCBd89",
    "label": "investitore compratore junior 0x895D…Bd89",
    "what": "richiesta di uscita (quote)",
@@ -4519,7 +4519,7 @@
    "tx": "0x39f6667e7ffbd99896d9683443f1652f64aabc858affc4b3725fa7e024671fad"
   },
   {
-   "at": 1797629024576,
+   "at": 1797629024556,
    "who": "0x30f716657739E97c86d725e2543f93EfA099aC13",
    "label": "investitore cacciatore di rendimento 0x30f7…aC13",
    "what": "richiesta di uscita (quote)",
@@ -4528,7 +4528,7 @@
    "tx": "0xa0aa4db71e4ccf98d04b76615002aa43b79b3684f70dced28ae4b0c3c07084a7"
   },
   {
-   "at": 1797629062775,
+   "at": 1797629062756,
    "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
    "label": "investitore emotivo 0xAd20…8A58",
    "what": "richiesta di uscita (quote)",
@@ -4537,7 +4537,7 @@
    "tx": "0x256d097ba13b617b8d768b7ddeab236a4f230a439aa5037b3cd655d09040bcf9"
   },
   {
-   "at": 1797629068174,
+   "at": 1797629068156,
    "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
    "label": "investitore compratore junior 0x6226…bD13",
    "what": "richiesta di uscita (quote)",
@@ -4546,7 +4546,7 @@
    "tx": "0x59d1671ee95907d2026df1a44bf08fa3f2b6bfa1ce769fc1e6509842ce197327"
   },
   {
-   "at": 1797633142250,
+   "at": 1797633142387,
    "who": "0x546EfC451F7218582dCAac8b479ee6a58ea31885",
    "label": "investitore compratore senior 0x546E…1885",
    "what": "richiesta di uscita (quote)",
@@ -4555,7 +4555,7 @@
    "tx": "0x41c1f1ce88fb966df6425fff544996e3ac62f6f73b10799d0980601f9ef43d81"
   },
   {
-   "at": 1797633147450,
+   "at": 1797633147587,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "deposito",
@@ -4564,7 +4564,7 @@
    "tx": "0xba0be2b6c36c57a3ce7fea9982f82437ceae53d99de682d87412ba0c59a1c5eb"
   },
   {
-   "at": 1797633151250,
+   "at": 1797633151387,
    "who": "0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A",
    "label": "investitore trader 0x6f4d…862A",
    "what": "richiesta di uscita (quote)",
@@ -4573,7 +4573,7 @@
    "tx": "0xa370f2dd1a74731769d3195465fd478a17c28e89460385bc9d895fbf1c9f35a3"
   },
   {
-   "at": 1797633168850,
+   "at": 1797633168988,
    "who": "0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3",
    "label": "investitore cacciatore di rendimento 0x20fe…3ef3",
    "what": "richiesta di uscita (quote)",
@@ -4582,7 +4582,7 @@
    "tx": "0x2204d2c4edccb7105b8dae3449844db58d93f110956971822cc71bfc93689df7"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4591,7 +4591,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4600,7 +4600,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4609,7 +4609,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4618,7 +4618,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4627,7 +4627,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4636,7 +4636,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4645,7 +4645,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4654,7 +4654,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4663,7 +4663,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4672,7 +4672,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4681,7 +4681,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633170650,
+   "at": 1797633170788,
    "who": "0x15ceb83CE497E9920DE696B9D9576fD36177a3b6",
    "label": "esterno 0x15ce…a3b6",
    "what": "deposito",
@@ -4690,7 +4690,7 @@
    "tx": "0x2f79df8ab74caacb2917f564087a6f59159252fa648b77732951a747047b7ae2"
   },
   {
-   "at": 1797633177449,
+   "at": 1797633177588,
    "who": "0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A",
    "label": "investitore risparmiatore 0xcF02…ab8A",
    "what": "richiesta di uscita (quote)",
@@ -4699,7 +4699,7 @@
    "tx": "0xcda001d2b69599da454ff7e8527e38d95daca7a938b7259f423468b63cc362c7"
   },
   {
-   "at": 1797633178849,
+   "at": 1797633178988,
    "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
    "label": "investitore risparmiatore 0x9335…E46a",
    "what": "richiesta di uscita (quote)",
@@ -4708,7 +4708,7 @@
    "tx": "0x07e6bea6cdf48b1bbe05ba27325f48a06a51efc39547d7515d6e4a8024eb14f2"
   },
   {
-   "at": 1797633209848,
+   "at": 1797633209988,
    "who": "0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1",
    "label": "investitore compratore senior 0xAF6B…4aC1",
    "what": "deposito",
@@ -4717,7 +4717,7 @@
    "tx": "0xe4f9312950d1736c9feabe9de1ae73ebf6f5fa9044fe882e94a58a71afd143d5"
   },
   {
-   "at": 1797633216648,
+   "at": 1797633216788,
    "who": "0x6226e0Efd0709A945a667340E041015D4572bD13",
    "label": "investitore compratore junior 0x6226…bD13",
    "what": "richiesta di uscita (quote)",
@@ -4726,7 +4726,7 @@
    "tx": "0xd6b1775e64eda4d828a119b66733d28261dff66f4b45329ecbb079f722ac238e"
   },
   {
-   "at": 1797633222648,
+   "at": 1797633222788,
    "who": "0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58",
    "label": "investitore emotivo 0xAd20…8A58",
    "what": "richiesta di uscita (quote)",
@@ -4735,7 +4735,7 @@
    "tx": "0x228ed01649f31a2ac04f67b81360b99cb47e64ed589924af4cdf07e5c2c2316e"
   },
   {
-   "at": 1797633308445,
+   "at": 1797633308589,
    "who": "0x9335b4e69E811883201F6C0e8A98Dfb32368E46a",
    "label": "investitore risparmiatore 0x9335…E46a",
    "what": "richiesta di uscita (quote)",
