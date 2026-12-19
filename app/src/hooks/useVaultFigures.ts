@@ -43,7 +43,7 @@ export interface VaultFigures {
     investableBase: bigint;
   } | null;
   /** Running totals from the subgraph; null without the indexer. */
-  indexed: { premiumsRecorded: bigint; claimsPaid: bigint; claimsReserved: bigint } | null;
+  indexed: { premiumsRecorded: bigint; claimsPaid: bigint; claimsReserved: bigint; feesCollected: bigint } | null;
   /** Times of the NAV attestations published for the vault (seconds). */
   attestations: number[];
 }
@@ -131,6 +131,7 @@ export function useVaultFigures(vault: `0x${string}`): VaultFigures {
           premiumsRecorded: indexed.data.row.premiumsRecorded,
           claimsPaid: indexed.data.row.claimsPaid,
           claimsReserved: indexed.data.row.claimsReserved,
+          feesCollected: indexed.data.row.feesCollected,
         }
       : null,
     attestations: (indexed.data?.navs ?? []).map((n) => n.timestamp),
