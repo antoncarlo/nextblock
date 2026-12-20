@@ -90,11 +90,17 @@ const IntroExperience = ({ onReveal, onComplete }: IntroExperienceProps) => {
       finish();
       return;
     }
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Private mode: the opening simply plays again on the next visit.
-    }
+    // Remember the opening only once it has played to the end. Writing the flag
+    // up front made a re-run of this effect (React StrictMode, fast refresh)
+    // skip the animation it had just started.
+    const finishAndRemember = () => {
+      try {
+        window.sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {
+        // Private mode: the opening simply plays again on the next visit.
+      }
+      finish();
+    };
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -117,7 +123,7 @@ const IntroExperience = ({ onReveal, onComplete }: IntroExperienceProps) => {
       () => callbacks.current.onReveal?.(),
       (FADE_IN + HOLD + REVEAL_AT) * 1000,
     );
-    const doneTimer = window.setTimeout(finish, (FADE_IN + HOLD + ZOOM) * 1000 + 40);
+    const doneTimer = window.setTimeout(finishAndRemember, (FADE_IN + HOLD + ZOOM) * 1000 + 40);
 
     return () => {
       controls.forEach((control) => control.stop());
