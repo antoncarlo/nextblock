@@ -998,30 +998,43 @@ async function fileClaim(severity: [number, number], fraud: number) {
   await act(b.cedant, 'claim-file', dep.claimManager, A.claims, 'submitClaim', [b.vault, b.pid, amount, parametric ? 1 : 0, keccak256(toHex(`swarm-claim:${b.pid}:${world.now}:${code}`)), world.now - 120n], `${fmt(amount)} on book ${b.pid} (${code === 1n ? 'false' : 'true'} loss)`);
 }
 async function advanceClaims() {
+  type Claim = { status: number; frozen: boolean; requestedAmount: bigint; challengeDeadline: bigint; claimType: number };
   const n = Number(await read<bigint>(dep.claimManager, A.claims, 'getClaimCount'));
-  for (let i = Math.max(0, n - 40); i < n; i++) {
-    if (Date.now() > DEADLINE) return;
+  // Every claim still open, oldest first, not only the latest ones: a true claim can be
+  // approved only once its challenge window (days) is over, and by then many newer
+  // claims have been filed. The reads go out together (the client batches them).
+  const all = await Promise.all(Array.from({ length: n }, (_, i) => read<Claim>(dep.claimManager, A.claims, 'getClaim', [BigInt(i)])));
+  // A bounded number of claims acted on per pass, so a backlog does not take the whole run.
+  let budget = 25;
+  for (let i = 0; i < n; i++) {
+    if (Date.now() > DEADLINE || budget <= 0) return;
     const id = BigInt(i);
-    const c = await read<{ status: number; frozen: boolean; requestedAmount: bigint; challengeDeadline: bigint; claimType: number }>(dep.claimManager, A.claims, 'getClaim', [id]);
+    const c = all[i]!;
     const code = c.requestedAmount % 1_000n;
     if (code < 1n || code > 3n) continue; // not one of the swarm's
     if (c.status >= 4) continue;
+    // A true claim inside its challenge window, already assessed, has nothing to do yet.
+    if (code !== 1n && c.status === 1 && world.now <= c.challengeDeadline) continue;
     const fraud = code === 1n;
     if (c.status === 0 && c.claimType === 0 && !(await read<boolean>(dep.aiAssessor, A.ai, 'hasAssessment', [id]))) {
       const amount = fraud ? 0n : code === 3n ? c.requestedAmount / 2n : c.requestedAmount;
+      budget--;
       await act(ID.oracle, 'claim-assess', dep.aiAssessor, A.ai, 'publishAssessment', [id, fraud ? 1_500 : 8_000, fraud ? 9_200 : 400, 8_500, fraud ? 2 : 1, amount, keccak256(toHex(`swarm-assessment:${id}`))], `claim ${id}: ${fraud ? 'reject' : 'approve'}`);
       await act(ID.oracle, 'claim-assess', dep.claimManager, A.claims, 'attachAssessment', [id], `claim ${id}`);
       continue;
     }
     if (fraud) {
+      budget--;
       if (c.status <= 1) await act(ID.sentinel, 'claim-dispute', dep.claimManager, A.claims, 'disputeClaim', [id, 'the event did not reach the trigger'], `claim ${id}`);
       else if (c.status === 2) await act(ID.committee, 'claim-reject', dep.claimManager, A.claims, 'resolveDispute', [id, true], `claim ${id}`);
       continue;
     }
     if (c.status <= 1 && world.now > c.challengeDeadline) {
       const approve = code === 3n ? c.requestedAmount / 2n : c.requestedAmount;
+      budget--;
       await act(ID.committee, 'claim-approve', dep.claimManager, A.claims, 'approveClaim', [id, approve], `claim ${id}: ${fmt(approve)}`);
     } else if (c.status === 3) {
+      budget--;
       await act(ID.committee, 'claim-pay', dep.claimManager, A.claims, 'executeClaim', [id], `claim ${id}`);
     }
   }
