@@ -105,6 +105,7 @@ jobs:
           node --experimental-strip-types app/scripts/returns-smoke.ts
           node --experimental-strip-types app/scripts/watchlist-smoke.ts
           node --experimental-strip-types app/scripts/strategy-draft-smoke.ts
+          node --experimental-strip-types app/scripts/order-draft-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build

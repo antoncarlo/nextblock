@@ -12,8 +12,10 @@ import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
 import { useWalletActivity } from '@/hooks/useWalletActivity';
 import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
 import { getRedemptionQueueAddress, REDEMPTION_QUEUE_ABI } from '@/config/redemption';
-import { INSURANCE_VAULT_ABI } from '@/config/contracts';
-import { estimatedFill, requestStatus, requestsEmptyMessage, type RequestStatus } from '@/lib/portfolio/figures';
+import { INSURANCE_VAULT_ABI, NAV_ORACLE_ABI } from '@/config/contracts';
+import { useAddresses } from '@/hooks/useAddresses';
+import { useNowSeconds } from '@/hooks/useNowSeconds';
+import { averageSettlementWait, estimatedFill, requestStatus, requestsEmptyMessage, waitText, type RequestStatus } from '@/lib/portfolio/figures';
 import { formatUSDC } from '@/lib/formatting';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
 
@@ -41,13 +43,13 @@ interface RequestRow {
   fromChainOnly: boolean;
 }
 
-type Epoch = { totalSharesRequested: bigint; settledShares: bigint; settled: boolean };
+type Epoch = { totalSharesRequested: bigint; settledShares: bigint; settledAt: number; settled: boolean };
 type Read = { status: 'success' | 'failure'; result?: unknown } | undefined;
 
 function asEpoch(r: Read): Epoch | null {
   if (r?.status !== 'success' || !Array.isArray(r.result)) return null;
   const t = r.result as unknown[];
-  return { totalSharesRequested: t[0] as bigint, settledShares: t[1] as bigint, settled: t[4] as boolean };
+  return { totalSharesRequested: t[0] as bigint, settledShares: t[1] as bigint, settledAt: Number(t[3] as bigint), settled: t[4] as boolean };
 }
 
 /** I-7: the investor's redemption requests, the state of the queue, and the way to ask for more. */
@@ -58,6 +60,17 @@ export function RedemptionsTab() {
   const summary = usePortfolioSummary();
   const vault = q.vault ?? ZERO;
   const hold = useExitHold(q.vault);
+  const { navOracle } = useAddresses();
+  const now = Number(useNowSeconds());
+  // The price the oracle attests for the vault: it prices collateral, not this queue.
+  const nav = useReadContracts({
+    allowFailure: true,
+    contracts: [
+      { address: navOracle, abi: NAV_ORACLE_ABI, functionName: 'getNav' as const, args: [vault] as const },
+      { address: navOracle, abi: NAV_ORACLE_ABI, functionName: 'maxStaleness' as const },
+    ],
+    query: { enabled: vault !== ZERO, refetchInterval: 60_000 },
+  });
 
   const requested = activity.items.filter((i) => i.kind === 'request');
   const epochIds = useMemo(() => {
@@ -153,6 +166,13 @@ export function RedemptionsTab() {
       ? null
       : recent.reduce((s, e) => s + Number(e.settledShares) / Number(e.totalSharesRequested), 0) / recent.length;
 
+  // Request to settlement of its epoch, over this wallet's own requests.
+  const wait = averageSettlementWait(
+    rows.map((r) => ({ requestedAt: r.timestamp, settledAt: epochs.get(r.epochId)?.settled ? (epochs.get(r.epochId)?.settledAt ?? 0) : 0 })),
+  );
+  const attested = nav.data?.[0]?.status === 'success' ? Number((nav.data[0].result as readonly [bigint, number, bigint])[2]) : null;
+  const staleness = nav.data?.[1]?.status === 'success' ? Number(nav.data[1].result as bigint) : null;
+
   if (!q.available) {
     return (
       <div className="space-y-6">
@@ -235,6 +255,18 @@ export function RedemptionsTab() {
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Fill, last {LAST_EPOCHS} epochs</dt>
                 <dd className="mt-1">{fillRate === null ? 'No settled epoch with requests yet' : `${(fillRate * 100).toFixed(0)}%`}</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Avg settlement, your requests</dt>
+                <dd className="mt-1" title="From each request to the settlement of its epoch">{wait === null ? 'No settled request yet' : waitText(wait)}</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Vault price attested</dt>
+                <dd className="mt-1">
+                  {attested === null
+                    ? 'No valid attestation'
+                    : `${now > attested ? waitText(now - attested) : 'just now'} ago${staleness !== null ? `, valid until ${new Date((attested + staleness) * 1000).toLocaleString()}` : ''}`}
+                </dd>
               </div>
             </dl>
             <div className="mt-4 empty:hidden">

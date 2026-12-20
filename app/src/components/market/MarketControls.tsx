@@ -2,7 +2,16 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useSelectedTab, type PageTab } from '@/components/ui/PageTabs';
-import { STATUS_ORDER, type MarketFilter, type MarketSort, type MarketStatus } from '@/lib/market/figures';
+import {
+  STATUS_ORDER,
+  VERIFICATION_LABEL,
+  YIELD_BANDS,
+  type MarketFilter,
+  type MarketSort,
+  type MarketStatus,
+  type MarketVerification,
+  type YieldBand,
+} from '@/lib/market/figures';
 import { STATUS_LABEL } from './MarketTable';
 
 export const MARKET_VIEWS: readonly PageTab[] = [
@@ -72,7 +81,7 @@ function Select({
   );
 }
 
-/** Filters common to the vault list: line of business, jurisdiction, status. */
+/** Filters of the vault list: line of business, jurisdiction, how claims are decided, expected yield, status. */
 export function MarketFilters({
   filter,
   onChange,
@@ -84,7 +93,7 @@ export function MarketFilters({
   lines: string[];
   jurisdictions: string[];
 }) {
-  const active = Boolean(filter.line || filter.jurisdiction || filter.status || filter.q);
+  const active = Boolean(filter.line || filter.jurisdiction || filter.status || filter.verification || filter.yield || filter.q);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <input
@@ -121,6 +130,18 @@ export function MarketFilters({
         value={filter.jurisdiction ?? ''}
         options={jurisdictions.map((j) => ({ value: j, label: j }))}
         onChange={(v) => onChange({ ...filter, jurisdiction: v || undefined })}
+      />
+      <Select
+        label="Claims"
+        value={filter.verification ?? ''}
+        options={(Object.keys(VERIFICATION_LABEL) as MarketVerification[]).map((v) => ({ value: v, label: VERIFICATION_LABEL[v] }))}
+        onChange={(v) => onChange({ ...filter, verification: (v || undefined) as MarketVerification | undefined })}
+      />
+      <Select
+        label="Expected yield"
+        value={filter.yield ?? ''}
+        options={YIELD_BANDS.map((b) => ({ value: b.id, label: b.label }))}
+        onChange={(v) => onChange({ ...filter, yield: (v || undefined) as YieldBand | undefined })}
       />
       <Select
         label="Status"

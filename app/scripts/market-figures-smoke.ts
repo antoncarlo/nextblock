@@ -35,6 +35,8 @@ const row = (o: Partial<MarketRow>): MarketRow => ({
   portfolios: 0,
   manager: '0x0000000000000000000000000000000000000000',
   dedicatedCedant: '0x0000000000000000000000000000000000000000',
+  expectedYield: null,
+  verification: null,
   ...o,
 });
 
@@ -205,7 +207,7 @@ assert.equal(whitelistedLabel(1000, 1000), '1000+');
 // Search, sort and "held by".
 {
   const mk = (name: string, address: string, tvl: bigint | null, freeBuffer: bigint | null) =>
-    ({ address, name, status: 'live', tvl, entry: null, cap: null, freeBuffer, bufferBps: null, lines: [], jurisdictions: [], portfolios: 0, manager: null, dedicatedCedant: null }) as MarketRow;
+    ({ address, name, status: 'live', tvl, entry: null, cap: null, freeBuffer, bufferBps: null, lines: [], jurisdictions: [], portfolios: 0, manager: null, dedicatedCedant: null, expectedYield: null, verification: null }) as MarketRow;
   const rs = [mk('Beta', '0xb', 5n, 9n), mk('Alpha', '0xa', null, 1n), mk('Gamma', '0xc', 7n, null)];
   assert.deepEqual(filterMarket(rs, {}).map((r) => r.name), ['Gamma', 'Beta', 'Alpha'], 'TVL first, unread last');
   assert.deepEqual(filterMarket(rs, { sort: 'name' }).map((r) => r.name), ['Alpha', 'Beta', 'Gamma']);
@@ -215,6 +217,52 @@ assert.equal(whitelistedLabel(1000, 1000), '1000+');
   const hb = heldByCount([{ heldVaults: ['0xA', '0xb'] }, { heldVaults: ['0xa'] }, { heldVaults: null }]);
   assert.equal(hb.get('0xa'), 2);
   assert.equal(hb.get('0xb'), 1);
+}
+
+// expected yield and how claims are decided, from the market's own reads
+{
+  const V = '0x00000000000000000000000000000000000000aa' as const;
+  const M = '0x00000000000000000000000000000000000000bb' as const;
+  const NOW = 1_800_000_000;
+  const YEAR = 365 * 86_400;
+  const reads = {
+    address: V,
+    info: ['Core', M, U(1000), U(1000), 1n, 2000n, 0n, U(20), U(0), 2n] as readonly unknown[],
+    // 50 of unearned premium on 1000 of capital, half a year left: 10% a year
+    accounting: [U(1000), U(50), 0n, 0n, U(0), U(20), U(80), U(500)] as readonly bigint[],
+    entry: U(1000),
+    awaitingCuration: false,
+    dedicatedCedant: '0x0000000000000000000000000000000000000000' as const,
+    paused: false,
+    allocated: [1n, 2n] as readonly bigint[],
+    lineAmounts: new Map<bigint, bigint | null>([[1n, U(400)], [2n, 0n]]),
+    premiums: new Map<bigint, bigint | null>([[1n, U(100)], [2n, 0n]]),
+    parametric: new Map<bigint, boolean | null>([[1n, true], [2n, false]]),
+    now: NOW,
+    portfolios: new Map([
+      [1n, { lineOfBusiness: 'Property', jurisdiction: 'US', inception: NOW - YEAR / 2, expiry: NOW + YEAR / 2 }],
+      [2n, { lineOfBusiness: 'Marine', jurisdiction: 'DE', inception: NOW, expiry: NOW + YEAR }],
+    ]),
+  };
+  const row = decodeMarketRow(reads);
+  assert.ok(row.expectedYield !== null && Math.abs(row.expectedYield - 0.1) < 1e-6, `expected 10%, got ${row.expectedYield}`);
+  assert.deepEqual(row.verification, ['parametric'], 'only portfolios with a line count');
+  assert.deepEqual(filterMarket([row], { yield: '10to20' }).length, 1);
+  assert.deepEqual(filterMarket([row], { yield: '5to10' }).length, 0, 'the upper bound is exclusive');
+  assert.deepEqual(filterMarket([row], { verification: 'parametric' }).length, 1);
+  assert.deepEqual(filterMarket([row], { verification: 'assessed' }).length, 0);
+
+  // a read that failed leaves the figure unread, and an unread figure matches no band
+  const noPremium = decodeMarketRow({ ...reads, premiums: new Map<bigint, bigint | null>([[1n, null], [2n, 0n]]) });
+  assert.equal(noPremium.expectedYield, null);
+  assert.equal(filterMarket([noPremium], { yield: 'lt5' }).length, 0);
+  assert.equal(decodeMarketRow({ ...reads, parametric: new Map<bigint, boolean | null>([[1n, null]]) }).verification, null);
+  const bare = decodeMarketRow({ ...reads, premiums: undefined, parametric: undefined });
+  assert.equal(bare.expectedYield, null);
+  assert.equal(bare.verification, null);
+  // both kinds, and no premium at all is a yield of zero, not unread
+  assert.deepEqual(decodeMarketRow({ ...reads, lineAmounts: new Map<bigint, bigint | null>([[1n, U(400)], [2n, U(1)]]) }).verification, ['assessed', 'parametric']);
+  assert.equal(decodeMarketRow({ ...reads, premiums: new Map<bigint, bigint | null>([[1n, 0n], [2n, 0n]]), accounting: [U(1000), 0n, 0n, 0n, U(0), U(20), U(80), U(500)] }).expectedYield, 0);
 }
 
 console.log('market-figures smoke: ok');
