@@ -26,9 +26,9 @@ dataSources:
     name: RedemptionQueue
     network: base-sepolia
     source:
-      address: "0x6A9734A43e2040B34Fb319e4DcdEf9f938ACf31b"
+      address: "0xa30d9449c61d46413b4DB9307c394Af91751F99C"
       abi: RedemptionQueue
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -57,9 +57,9 @@ dataSources:
     name: VaultFactory
     network: base-sepolia
     source:
-      address: "0x333f76E7d7c704C9eB8b25ee60835fE7138f304C"
+      address: "0xC924454a0c057932C8F513f26D3126BD2f9B62cb"
       abi: VaultFactory
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -81,9 +81,9 @@ dataSources:
     name: PortfolioRegistry
     network: base-sepolia
     source:
-      address: "0xB0df906aef3afE08f7bc8918d91da824CB251a79"
+      address: "0x015a73c1bc8F8a4F8400e8722EaE29315b78bD88"
       abi: PortfolioRegistry
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -119,9 +119,9 @@ dataSources:
     name: ClaimManager
     network: base-sepolia
     source:
-      address: "0xfa26d9D2eAF8bfa551a684E58040a8BA4573FC77"
+      address: "0xF13013AAA17D0f679F3e7221Db372Bf348c275E3"
       abi: ClaimManager
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -161,9 +161,9 @@ dataSources:
     name: ComplianceRegistry
     network: base-sepolia
     source:
-      address: "0xa6ca1747A0A35176Bc046Bc756bEe81755483Af7"
+      address: "0xfC9A3FFB997Cda154C30a7e0dA9922aa8CdEBF97"
       abi: ComplianceRegistry
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -193,9 +193,9 @@ dataSources:
     name: PremiumDistributor
     network: base-sepolia
     source:
-      address: "0x9d8Df6d30097120cF3b91e917bcE3392f549C913"
+      address: "0xE890C8c037dC51152FEbDBaA82235FF0FE346Ee9"
       abi: PremiumDistributor
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -232,9 +232,9 @@ dataSources:
     name: NavOracle
     network: base-sepolia
     source:
-      address: "0xd2Bade4B21eBC0F1FC305b27edf7a68B5a79Aa43"
+      address: "0xf2cb71c4B7774aaba5E0119aa0DA293D86e0544a"
       abi: NavOracle
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -264,9 +264,9 @@ dataSources:
     name: BordereauOracle
     network: base-sepolia
     source:
-      address: "0xDa3Af26B542a5E04F012DC3e437a2fA0a8cd8d17"
+      address: "0xB749387e1f03FF08a442fCdA3B60Bbe4A4F6789E"
       abi: BordereauOracle
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -302,9 +302,9 @@ dataSources:
     name: VaultAllocator
     network: base-sepolia
     source:
-      address: "0x97870B737A999831A529bbd3479E7FE012b169FD"
+      address: "0xeB07eA7a629b23526E03540D18Abe8a79dAc12D3"
       abi: VaultAllocator
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -334,9 +334,9 @@ dataSources:
     name: AIAssessor
     network: base-sepolia
     source:
-      address: "0x78CB13Be6382C7957E7dFb90E137F1427caF1973"
+      address: "0x3D7f9bCFa893f38630A33b6Dd6c69B5Ea7B39865"
       abi: AIAssessor
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -356,9 +356,9 @@ dataSources:
     name: AdapterRegistry
     network: base-sepolia
     source:
-      address: "0xB95827d7BD8E5Ceb9a3B0B6cc41ba1f95c7CACA8"
+      address: "0xB3BAd7fAA1FE0402bd7c941c2B9d358d3DE3f896"
       abi: AdapterRegistry
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -389,9 +389,9 @@ dataSources:
     name: ProtocolRoles
     network: base-sepolia
     source:
-      address: "0x2F11282F923D9494E7C6f8386C4D58EF17F9Be5c"
+      address: "0x9A08851f0354A085700EFA97beb69A9566e42F11"
       abi: ProtocolRoles
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -411,9 +411,9 @@ dataSources:
     name: PastPremiumPool
     network: base-sepolia
     source:
-      address: "0xf75172e1A0258abBFaa9C1179E8c110aFa7b6dc0"
+      address: "0x367dEd0982Cbdb7f05A00acbF9B34B335FD18E41"
       abi: PastPremiumPool
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -436,9 +436,9 @@ dataSources:
     name: StrategyFactory
     network: base-sepolia
     source:
-      address: "0x832d42dfeE354f7aFd25d205E82e555946e9bAA6"
+      address: "0x81EF9653498bEF11eF0045Bc44D1bd6fB461eeaF"
       abi: StrategyFactory
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -474,9 +474,9 @@ dataSources:
     name: PoolListing
     network: base-sepolia
     source:
-      address: "0x08014f364181A139978ec8C4440A6982Dd89047F"
+      address: "0x8A07B67284ca1F7C8a769CB501F8a45398949845"
       abi: PoolListing
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -502,9 +502,9 @@ dataSources:
     name: TrancheFactory
     network: base-sepolia
     source:
-      address: "0x7687Bd2684dDB1afaBe7e3bFbCd2417F9Df1B800"
+      address: "0x0C13728e8dF9Cc2D4D785C3bf09c5ca3ECae50e2"
       abi: TrancheFactory
-      startBlock: 73433267
+      startBlock: 74425806
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
