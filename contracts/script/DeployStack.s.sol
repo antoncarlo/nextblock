@@ -72,12 +72,17 @@ contract DeployStack is Script, ProtocolRoleConstants {
     /// @notice Yearly hurdle of the performance fee (business plan: 6%).
     uint256 public constant DEFAULT_HURDLE_BPS = 600;
 
+    /// @notice Fee the cedant pays on a claim paid (business plan: 0.3% of claims settled).
+    uint256 public constant DEFAULT_CLAIMS_FEE_BPS = 30;
+
     /// @notice The fees the factory is given at deployment: the defaults above.
     uint256 public managementFeeBps = DEFAULT_MANAGEMENT_FEE_BPS;
     /// @notice See managementFeeBps.
     uint256 public performanceFeeBps = DEFAULT_PERFORMANCE_FEE_BPS;
     /// @notice See managementFeeBps.
     uint256 public hurdleBps = DEFAULT_HURDLE_BPS;
+    /// @notice The claims fee the ClaimManager is given at deployment.
+    uint256 public claimsFeeBps = DEFAULT_CLAIMS_FEE_BPS;
 
     /// @notice Makes the stack about to be deployed one whose vaults charge no fee.
     /// @dev For tests whose figures are about something else (a queue, a premium, a loan)
@@ -87,6 +92,7 @@ contract DeployStack is Script, ProtocolRoleConstants {
         managementFeeBps = 0;
         performanceFeeBps = 0;
         hurdleBps = 0;
+        claimsFeeBps = 0;
     }
 
     error DeployStack__UnexpectedChain(uint256 chainId);
@@ -405,6 +411,9 @@ contract DeployStack is Script, ProtocolRoleConstants {
         // the two contracts name each other, and neither acts for anyone else.
         distributor.setClaimManager(address(claimManager));
         claimManager.setPremiumDistributor(address(distributor));
+        // The claims fee of the business plan: 0.3% of every claim paid, out of what the
+        // cedant receives.
+        claimManager.setClaimsFee(claimsFeeBps);
         // The factory binds the claim manager into every vault it creates. This grant
         // must land BEFORE the first createVault, not in the later wiring phase,
         // or the vault is born with no claim path — exactly the state this

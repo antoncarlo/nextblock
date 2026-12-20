@@ -518,7 +518,8 @@ contract DedicatedVaultTest is Test, ProtocolRoleConstants {
 
         uint256 before = usdc.balanceOf(company);
         claims.executeClaim(claimId);
-        assertEq(usdc.balanceOf(company) - before, loss, "the company is paid its claim");
+        // The stack charges the claims fee: 0.3% of the claim goes to the treasury, out of the company's payment.
+        assertEq(usdc.balanceOf(company) - before, loss - (loss * 30 + 9_999) / 10_000, "the company is paid its claim");
         assertEq(v.portfolioAllocation(pid), lineAmount - loss, "the claim consumed the line");
     }
 

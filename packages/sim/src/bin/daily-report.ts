@@ -369,6 +369,8 @@ async function main() {
     generation?: string;
     /** Management fees the vaults have sent to the treasury. */
     vaultFeesPaid?: number;
+    /** Claims fees the cedants have paid to the treasury. */
+    claimsFeesPaid?: number;
   };
   // Yesterday's ledger is carried only within the same generation: money put into an
   // earlier generation is not in this one's vaults, and counting it would show a loss.
@@ -378,6 +380,7 @@ async function main() {
   const ledger: Ledger = prevLedger ?? { toBlock: '0', coverage: {}, investors: {}, lenders: {}, cedants: {}, exitsOpen: {}, exitWaits: [], depositsOpen: {}, depositWaits: [] };
   ledger.generation = generation;
   ledger.vaultFeesPaid ??= 0;
+  ledger.claimsFeesPaid ??= 0;
   const kindOf = new Map<string, string>();
   for (const v of vaults) kindOf.set(v.toLowerCase(), 'InsuranceVault');
   for (const s of strategies) kindOf.set(s.toLowerCase(), 'StrategyVault');
@@ -425,6 +428,7 @@ async function main() {
     if (kind === 'LendingMarket' && l.eventName === 'Withdraw') add(ledger.lenders, String(a.lender), 'out', usd(a.assets as bigint));
     if (kind === 'PremiumDistributor' && l.eventName === 'PremiumReceived') (ledger.cedants[String(a.from).toLowerCase()] ??= { premium: 0, claims: 0 }).premium += usd(a.grossAmount as bigint);
     if (kind === 'InsuranceVault' && l.eventName === 'FeesCollected') ledger.vaultFeesPaid! += usd(a.amount as bigint);
+    if (kind === 'ClaimManager' && l.eventName === 'ClaimsFeeCharged') ledger.claimsFeesPaid! += usd(a.fee as bigint);
     if (kind === 'ClaimManager' && l.eventName === 'ClaimPaid') (ledger.cedants[String(a.to).toLowerCase()] ??= { premium: 0, claims: 0 }).claims += usd(a.amount as bigint);
   }
   ledger.toBlock = toBlock.toString();
@@ -483,7 +487,7 @@ async function main() {
     return { strategy: nameOf(s), recipient: fr, value: sh > 0n ? usd(await read<bigint>(s, A.vault, 'convertToAssets', [sh])) : 0 };
   }));
   const economics = {
-    platform: { premiumFees: usd(protoAccrued + protoPaid), lendingFees, vaultManagementFees: (ledger.vaultFeesPaid ?? 0) + vaultFees.reduce((x, y) => x + usd(y), 0) },
+    platform: { premiumFees: usd(protoAccrued + protoPaid), lendingFees, vaultManagementFees: (ledger.vaultFeesPaid ?? 0) + vaultFees.reduce((x, y) => x + usd(y), 0), claimsFees: ledger.claimsFeesPaid ?? 0 },
     syndicates: { underwritingFees: usd(uwAccrued + uwPaid), bySyndicate, strategyFees },
   };
 
@@ -561,7 +565,8 @@ async function main() {
   md.push(`- Commissione di protocollo sui premi: ${money(P.premiumFees)}${dayOf(P.premiumFees, prevEco?.platform.premiumFees)}`);
   md.push(`- Quota di protocollo sugli interessi dei prestiti: ${money(P.lendingFees)}${dayOf(P.lendingFees, prevEco?.platform.lendingFees)}`);
   md.push(`- Commissioni di gestione e di performance dei vault: ${money(P.vaultManagementFees)}${dayOf(P.vaultManagementFees, prevEco?.platform.vaultManagementFees)}`);
-  md.push(`- **Totale: ${money(P.premiumFees + P.lendingFees + P.vaultManagementFees)}**`, '');
+  md.push(`- Commissione sui sinistri pagati, a carico delle compagnie: ${money(P.claimsFees ?? 0)}${dayOf(P.claimsFees ?? 0, prevEco?.platform.claimsFees ?? 0)}`);
+  md.push(`- **Totale: ${money(P.premiumFees + P.lendingFees + P.vaultManagementFees + (P.claimsFees ?? 0))}**`, '');
   md.push(`**Sindacati**: commissione di sottoscrizione sui premi ${money(economics.syndicates.underwritingFees)}${dayOf(economics.syndicates.underwritingFees, prevEco?.syndicates.underwritingFees)}.`);
   for (const [s, v] of Object.entries(economics.syndicates.bySyndicate)) md.push(`- ${label(s)}: ${money(v)}`);
   for (const f of economics.syndicates.strategyFees) md.push(`- Commissioni della strategia ${f.strategy} (a ${label(f.recipient)}): ${money(f.value)}`);

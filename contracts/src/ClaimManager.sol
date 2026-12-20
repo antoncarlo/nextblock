@@ -39,6 +39,11 @@ interface IPremiumOffset {
 ///         flow of funds goes through the vault's gated claim path.
 contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     // --- Constants (documented; no magic numbers) ---
+    /// @notice Basis points denominator.
+    uint256 public constant BASIS_POINTS = 10_000;
+    /// @notice Ceiling of the claims fee: 1% of the cash paid to the cedant.
+    uint256 public constant MAX_CLAIMS_FEE_BPS = 100;
+
     /// @notice Default dispute window for non-parametric claims: 3 days.
     uint64 public constant DEFAULT_DISPUTE_WINDOW = 3 days;
 
@@ -115,6 +120,8 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Where premium a cedant still owes is taken out of its claims. Set
     ///         by OWNER_ROLE. Until it is set a claim is paid whole.
     IPremiumOffset public premiumDistributor;
+    /// @notice Fee the protocol takes from the cedant on a claim paid, in bps of the cash paid.
+    uint256 public claimsFeeBps;
 
     /// @notice Monotonic id of the next claim.
     uint256 public nextClaimId;
@@ -188,6 +195,11 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
     /// @notice Emitted when a claim is paid to a cedant that still owed premium:
     ///         `offset` went to the premium, `paid` to the cedant.
     event ClaimOffsetAgainstPremium(uint256 indexed claimId, uint256 indexed portfolioId, uint256 offset, uint256 paid);
+    /// @notice Emitted when governance sets the fee charged to the cedant on a claim paid.
+    event ClaimsFeeSet(uint256 claimsFeeBps);
+    /// @notice Emitted when the claims fee is taken out of a payment: `fee` went to the
+    ///         treasury, the cedant received the rest of what was due to it in cash.
+    event ClaimsFeeCharged(uint256 indexed claimId, address indexed treasury, uint256 fee);
     /// @notice Emitted when a portfolio is enabled for, or barred from, parametric claims.
     event ParametricEligibilitySet(uint256 indexed portfolioId, address indexed by, bool eligible);
 
@@ -273,6 +285,17 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
         if (premiumDistributor_ == address(0)) revert ClaimManager__InvalidParams();
         premiumDistributor = IPremiumOffset(premiumDistributor_);
         emit PremiumDistributorSet(premiumDistributor_);
+    }
+
+    /// @notice Set the fee the protocol takes from the cedant on every claim paid: a share
+    ///         of what reaches the cedant in cash, sent to the protocol treasury.
+    /// @dev Only OWNER_ROLE, at most MAX_CLAIMS_FEE_BPS. It applies to claims executed from
+    ///      now on, whenever they were filed.
+    /// @param claimsFeeBps_ The fee, in basis points of the cash paid
+    function setClaimsFee(uint256 claimsFeeBps_) external onlyProtocolRole(OWNER_ROLE) {
+        if (claimsFeeBps_ > MAX_CLAIMS_FEE_BPS) revert ClaimManager__InvalidParams();
+        claimsFeeBps = claimsFeeBps_;
+        emit ClaimsFeeSet(claimsFeeBps_);
     }
 
     // --- Owner: which portfolios may claim on an objective trigger ---
@@ -600,7 +623,22 @@ contract ClaimManager is ProtocolRoleConstants, ReentrancyGuard {
             address(distributor) == address(0) ? 0 : distributor.claimOffset(c.portfolioId, c.approvedAmount);
         if (offset > c.approvedAmount) offset = c.approvedAmount;
         if (offset < c.approvedAmount) {
-            InsuranceVault(c.vault).payPortfolioClaim(claimId, c.portfolioId, c.claimant, c.approvedAmount - offset);
+            uint256 cash = c.approvedAmount - offset;
+            // The claims fee is the cedant's to pay: it comes out of what the cedant would
+            // receive, never out of the vault on top. Rounded up, as a fee. A treasury that
+            // cannot receive must not stop a claim: the cedant is then paid in full.
+            address treasury = protocolRoles.treasury();
+            uint256 fee = treasury == address(0) ? 0 : (cash * claimsFeeBps + BASIS_POINTS - 1) / BASIS_POINTS;
+            if (fee != 0) {
+                try InsuranceVault(c.vault).payPortfolioClaim(claimId, c.portfolioId, treasury, fee) {
+                    emit ClaimsFeeCharged(claimId, treasury, fee);
+                } catch {
+                    fee = 0;
+                }
+            }
+            if (cash != fee) {
+                InsuranceVault(c.vault).payPortfolioClaim(claimId, c.portfolioId, c.claimant, cash - fee);
+            }
         }
         if (offset != 0) {
             emit ClaimOffsetAgainstPremium(claimId, c.portfolioId, offset, c.approvedAmount - offset);

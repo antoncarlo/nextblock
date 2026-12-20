@@ -568,4 +568,101 @@ contract ClaimManagerTest is Test {
         (,, uint256 pendingClaims,,,,,) = vault.getVaultAccounting();
         assertEq(pendingClaims, 0);
     }
+
+    // =========== CLAIMS FEE ===========
+
+    address internal treasury = makeAddr("protocolTreasury");
+
+    function _withClaimsFee(uint256 bps) internal {
+        vm.startPrank(admin);
+        protocolRoles.setTreasury(treasury);
+        claimManager.setClaimsFee(bps);
+        vm.stopPrank();
+    }
+
+    function test_claimsFee_comesOutOfWhatTheCedantReceives() public {
+        _withClaimsFee(30);
+        uint256 claimId = _toApproved(CLAIM_50K);
+        uint256 vaultBefore = usdc.balanceOf(address(vault));
+        uint256 cedantBefore = usdc.balanceOf(cedant);
+
+        vm.expectEmit(true, true, false, true, address(claimManager));
+        emit ClaimManager.ClaimsFeeCharged(claimId, treasury, 150e6);
+        claimManager.executeClaim(claimId);
+
+        assertEq(usdc.balanceOf(treasury), 150e6, "0.3% of 50,000");
+        assertEq(usdc.balanceOf(cedant) - cedantBefore, CLAIM_50K - 150e6, "the cedant pays the fee");
+        assertEq(vaultBefore - usdc.balanceOf(address(vault)), CLAIM_50K, "the vault pays the claim and nothing on top");
+        assertEq(vault.totalPendingClaims(), 0, "the whole reserve is used");
+    }
+
+    function test_claimsFee_isRoundedUp() public {
+        _withClaimsFee(30);
+        uint256 amount = 10_000e6 + 1; // 0.3% is 30,000,000.003 units
+        uint256 claimId = _toApproved(amount);
+        uint256 cedantBefore = usdc.balanceOf(cedant);
+        claimManager.executeClaim(claimId);
+        assertEq(usdc.balanceOf(treasury), 30e6 + 1);
+        assertEq(usdc.balanceOf(cedant) - cedantBefore, amount - 30e6 - 1);
+    }
+
+    function test_claimsFee_noneWithoutATreasury() public {
+        vm.prank(admin);
+        claimManager.setClaimsFee(30);
+        uint256 claimId = _toApproved(CLAIM_50K);
+        uint256 cedantBefore = usdc.balanceOf(cedant);
+        claimManager.executeClaim(claimId);
+        assertEq(
+            usdc.balanceOf(cedant) - cedantBefore, CLAIM_50K, "nobody to pay the fee to: the cedant is paid in full"
+        );
+    }
+
+    function test_claimsFee_aTreasuryThatCannotReceiveDoesNotStopTheClaim() public {
+        _withClaimsFee(30);
+        uint256 claimId = _toApproved(CLAIM_50K);
+        uint256 cedantBefore = usdc.balanceOf(cedant);
+        vm.mockCallRevert(
+            address(usdc), abi.encodeWithSignature("transfer(address,uint256)", treasury, 150e6), "blocked"
+        );
+        claimManager.executeClaim(claimId);
+        assertEq(usdc.balanceOf(cedant) - cedantBefore, CLAIM_50K, "paid in full");
+        assertEq(usdc.balanceOf(treasury), 0);
+        assertEq(vault.totalPendingClaims(), 0);
+        assertEq(uint8(claimManager.getClaim(claimId).status), uint8(ClaimManager.ClaimStatus.PAID));
+    }
+
+    function test_setClaimsFee_onlyGovernanceAndUnderTheCeiling() public {
+        bytes32 ownerRole = protocolRoles.OWNER_ROLE();
+        vm.expectRevert(
+            abi.encodeWithSelector(ClaimManager.ClaimManager__UnauthorizedRole.selector, attacker, ownerRole)
+        );
+        vm.prank(attacker);
+        claimManager.setClaimsFee(30);
+
+        vm.startPrank(admin);
+        vm.expectRevert(ClaimManager.ClaimManager__InvalidParams.selector);
+        claimManager.setClaimsFee(101);
+        vm.expectEmit();
+        emit ClaimManager.ClaimsFeeSet(100);
+        claimManager.setClaimsFee(100);
+        vm.stopPrank();
+        assertEq(claimManager.claimsFeeBps(), 100);
+    }
+
+    /// @dev Whatever the fee and the claim: the vault pays the approved amount, not a unit
+    ///      more, and it is split between the cedant and the treasury with the fee rounded up.
+    function testFuzz_claimsFee_splitsTheApprovedAmount(uint256 amount, uint256 bps) public {
+        amount = bound(amount, 1, COVERAGE_150K);
+        bps = bound(bps, 0, 100);
+        _withClaimsFee(bps);
+        uint256 claimId = _toApproved(amount);
+        uint256 vaultBefore = usdc.balanceOf(address(vault));
+        uint256 cedantBefore = usdc.balanceOf(cedant);
+        claimManager.executeClaim(claimId);
+
+        uint256 fee = (amount * bps + 9_999) / 10_000;
+        assertEq(usdc.balanceOf(treasury), fee);
+        assertEq(usdc.balanceOf(cedant) - cedantBefore, amount - fee);
+        assertEq(vaultBefore - usdc.balanceOf(address(vault)), amount);
+    }
 }

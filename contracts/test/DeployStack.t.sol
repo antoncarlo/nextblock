@@ -92,6 +92,7 @@ contract DeployStackTest is Test {
         assertEq(deploy.vault().performanceFeeBps(), 1_500, "15% of the gain above the hurdle");
         assertEq(deploy.vault().hurdleBps(), 600, "a 6% yearly hurdle");
         assertGt(deploy.vault().managementFeeBps(), 0, "a management fee, the creator's or the default");
+        assertEq(deploy.claimManager().claimsFeeBps(), 30, "0.3% of every claim paid, from the cedant");
     }
 
     /// @dev The switch a test of something else uses, checked here so it stays what it says.
@@ -100,6 +101,7 @@ contract DeployStackTest is Test {
         deploy.runWithConfig(ANVIL_PK, false, address(0));
         assertEq(deploy.vault().performanceFeeBps(), 0);
         assertEq(deploy.factory().defaultManagementFeeBps(), 0);
+        assertEq(deploy.claimManager().claimsFeeBps(), 0);
     }
 
     function test_run_rejectsUnexpectedChain() public {
