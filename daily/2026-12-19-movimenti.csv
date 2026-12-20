@@ -1,8 +1,8 @@
 ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
-19/12/2026, 00:07:55;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);Balanced Core;0.00;0x6d693475f3e5f7a7d693c87cc28319b1704a8577f8e9b91bd6bcba98439296a9
-19/12/2026, 00:07:58;investitore trader;0x489f1752B224557287B6A8E62Fb41F0040C16837;deposito;Balanced Core;1395429.00;0xb8da65923e6544e9a8d6cd35a4fdb2c99f7421f02791655f6864c8f106283e04
+19/12/2026, 00:07:56;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);Balanced Core;0.00;0x6d693475f3e5f7a7d693c87cc28319b1704a8577f8e9b91bd6bcba98439296a9
+19/12/2026, 00:07:59;investitore trader;0x489f1752B224557287B6A8E62Fb41F0040C16837;deposito;Balanced Core;1395429.00;0xb8da65923e6544e9a8d6cd35a4fdb2c99f7421f02791655f6864c8f106283e04
 19/12/2026, 00:08:20;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0xfb90532533d4345444909a6c3115fc8ff90ebd6b8487cb14acbd29be5b1ffbb3
-19/12/2026, 00:08:29;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x7a566569fcb73fb5a6720c305ec63baa919d266c6e97a18ca49846eb0b7cc9eb
+19/12/2026, 00:08:30;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x7a566569fcb73fb5a6720c305ec63baa919d266c6e97a18ca49846eb0b7cc9eb
 19/12/2026, 00:09:06;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x9ff2a960cfd4fc7b2ac8d99cd19d9cee7079d7e114c8f1676b8e57f7a3df3cc9
 19/12/2026, 00:09:36;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;Marine, Baltimore bridge 2024, tranche B;2774464.00;0x74748cc2163304c16ecec6b8a5ea9edf48d2397120d8dd611cce34f2f0399536
 19/12/2026, 00:09:41;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x50a1a17202070cc13b144f5b019dc1cf702e6fd574b9de46ed820b57a9ad5492
@@ -22,16 +22,16 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 00:10:23;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x99a221fd5215802d127c41cc179a12bb22128ddef1d10ebf640b798f06764888
 19/12/2026, 00:11:07;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Surety 2016, excess of loss 8M xs 2M;3884859.00;0x0d9315b7186fa53fa25181298f25793b37028eca6c8b8bf1924f86315298d123
 19/12/2026, 00:12:18;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;Balanced Core;509778.00;0xe50d9553dd6f739182693f998a576ac4d4361359e2e88bce6eb2b4d0f3040909
-19/12/2026, 00:12:29;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xa3868af741bed106a97e40c023783b7390bb0f2d870ac0ae16435217dc972a86
-19/12/2026, 00:12:31;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;Balanced Core;1165475.00;0xa0c1dc79e9d728a174de9bf9dd7a80fa646c969ce993766b84e70e971def8b35
-19/12/2026, 00:45:17;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock High Yield;0.00;0xc8e3084bbdc7ecc0f90919adde9d8c4f0e8a60fda47106d68f2fb0f61a09be92
+19/12/2026, 00:12:30;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xa3868af741bed106a97e40c023783b7390bb0f2d870ac0ae16435217dc972a86
+19/12/2026, 00:12:32;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;Balanced Core;1165475.00;0xa0c1dc79e9d728a174de9bf9dd7a80fa646c969ce993766b84e70e971def8b35
+19/12/2026, 00:45:18;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock High Yield;0.00;0xc8e3084bbdc7ecc0f90919adde9d8c4f0e8a60fda47106d68f2fb0f61a09be92
 19/12/2026, 00:45:26;investitore compratore senior;0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B;richiesta di uscita (quote);5-Day Term #1;0.00;0xe434d092ca1607aea4a9c43aef402d8f9e258e4b943eadf0b0c66abf8a799ac5
-19/12/2026, 00:45:34;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xee8defc78d549e4b1e79e4cdcd1a50a6e9fa429ad01b832901a50ca056b1a787
-19/12/2026, 00:45:36;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0x9d896e7ace3cbe3a531a43c26e1e497dbf18831e0d57ee6d4e9af0a18efccf3c
+19/12/2026, 00:45:35;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xee8defc78d549e4b1e79e4cdcd1a50a6e9fa429ad01b832901a50ca056b1a787
+19/12/2026, 00:45:37;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0x9d896e7ace3cbe3a531a43c26e1e497dbf18831e0d57ee6d4e9af0a18efccf3c
 19/12/2026, 00:45:39;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0xe4641534d6a6d7990ba76d3925368ab89d4a5df39cae0445a85d63fb81dcb01d
 19/12/2026, 00:46:15;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Balanced Core;1395944.00;0x3b65ad9ea9215c970513c278ae851aad36d6eaa1a735ff1fc23ffd678c7197e5
-19/12/2026, 00:46:41;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Marine, Baltimore bridge 2024, tranche B;813005.00;0xeda264f29c55271dbd4850271db0e665a5054a22b8cd944c7160d9ddd3d1c663
-19/12/2026, 00:47:38;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x71a44cc2b32caf5257077b66b6fcb50fd8c85fde628e11b743be826dd8ac9ff8
+19/12/2026, 00:46:42;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Marine, Baltimore bridge 2024, tranche B;813005.00;0xeda264f29c55271dbd4850271db0e665a5054a22b8cd944c7160d9ddd3d1c663
+19/12/2026, 00:47:39;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x71a44cc2b32caf5257077b66b6fcb50fd8c85fde628e11b743be826dd8ac9ff8
 19/12/2026, 00:47:54;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock Prudent;0.00;0x80f4cc18ab3ce61614918d6d634f2a165a4073a693bc5cf8223f56e4ad549594
 19/12/2026, 00:47:58;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);NextBlock Prudent;0.00;0x951338f99a2eb39c56ea76b47002ea794082506e7f8cf3d8a11b1da28a9fd008
 19/12/2026, 01:20:53;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0x2901e892d68e6ba7b9d8e9092dfdda8f8c5e551c09fd1c70a7447772b6770346
@@ -42,21 +42,21 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 01:21:49;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x81de380544945cab826aeaa370a580ae37d21b6e7b6c262ca49ed6a58221a33a
 19/12/2026, 01:21:59;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Flight cancellations 2018 to 2022, tranche B;573640.00;0xc31a8a975d2f6caa6b6529a0b6b29b06ffb6ecc4eac1c55a475a2f185277f0e8
 19/12/2026, 01:22:10;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;richiesta di uscita (quote);3-Day Term #1;0.00;0xd28773c44d928f857b3134ad35ef36f07378ff118f76d8b2636594910e43f520
-19/12/2026, 01:22:12;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x896f48bb3676bd99365234dbc201376ed8c8a05c36483bab7e65e49f1fd5ac6d
-19/12/2026, 01:22:16;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x5bf171a7e068c06eb6f9a4b3883e3896c6b807a1f30a7257e7b2c26461349369
-19/12/2026, 01:22:24;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x7bb88ed9aefaa3cf43f22cfd7f0e3ac49f64f33885673e28d6a8dbee66c5a378
+19/12/2026, 01:22:13;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x896f48bb3676bd99365234dbc201376ed8c8a05c36483bab7e65e49f1fd5ac6d
+19/12/2026, 01:22:17;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x5bf171a7e068c06eb6f9a4b3883e3896c6b807a1f30a7257e7b2c26461349369
+19/12/2026, 01:22:25;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x7bb88ed9aefaa3cf43f22cfd7f0e3ac49f64f33885673e28d6a8dbee66c5a378
 19/12/2026, 01:22:53;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock High Yield;0.00;0x31c2df0a8b32b8b34e07e4419a449d8789935ee9ffe14edbd10ff9a8afb32b23
-19/12/2026, 01:56:09;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xfaec43ce934ef2e75bea9f8c4191ba675da00c1e25c102f8d81a221a043b1e94
+19/12/2026, 01:56:10;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xfaec43ce934ef2e75bea9f8c4191ba675da00c1e25c102f8d81a221a043b1e94
 19/12/2026, 01:56:13;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;richiesta di uscita (quote);10-Day Term #1;0.00;0x40ceb92335f696c58414a510fca5f945e972a55787cf2f0ad602b41cf712ef71
 19/12/2026, 01:56:16;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x5f974d5cbd959a250db1d2b920d9f7a41f855fa2deeffa1c75cd29b510ff2bca
-19/12/2026, 01:56:28;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xefe0ff7dd0a1afedc42f36675839a5ac9aa812c024b9af73600977f81b92f978
+19/12/2026, 01:56:29;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xefe0ff7dd0a1afedc42f36675839a5ac9aa812c024b9af73600977f81b92f978
 19/12/2026, 01:56:32;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x627838ad66a39198806b5b67cb8f07ce67bb077e2017bb3fff2e043c59ae1af3
 19/12/2026, 01:57:09;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;richiesta di uscita (quote);10-Day Term #1;0.00;0xdd565186b0ff534995cdd99cc4a09a81c375cef913241539a7d079f3b2daf8db
 19/12/2026, 01:58:07;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x2f87205c45be6819d09d53bfab2dda290981bc4d86e473c5c88fd5587b801da2
 19/12/2026, 01:58:10;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xa1d77646134c249439953b299534911b01454165efdb01ee9cf60835dcedf5df
 19/12/2026, 01:58:21;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x05ee57dd749ae34355bef682c0154f1946c819ee4202fa8ae9dd1e149d01cd5f
 19/12/2026, 01:58:25;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x8360e6ec25daa8fdff1597d27d24cc535691b1825b064f466b1613b701e169bd
-19/12/2026, 01:58:28;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0xea89fb6be1d8d9657b12d6e5d04829c6fe47d4708edf903f32d1858e3244081e
+19/12/2026, 01:58:29;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0xea89fb6be1d8d9657b12d6e5d04829c6fe47d4708edf903f32d1858e3244081e
 19/12/2026, 01:58:33;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x3e4dc1a97022be76e822262a2d1d5fbb17db0d3723ec23a1db8a191d3792a218
 19/12/2026, 01:58:42;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Balanced Core;1293420.00;0xf99ad9420e74d17c1581808c2c38cd2cda05f4b777c1f7d3a9a6de5b8b32c8d1
 19/12/2026, 01:59:45;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0xe2c4d0059d0ad70f7a7a806c8c9eb105219155b8ba1c20843cb7adc91d93e340
@@ -68,129 +68,129 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 02:34:06;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x68a1c8c90b8e1a63e70e66589a0c991cfad46b31a9330d27a808d9890d930640
 19/12/2026, 02:34:08;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;richiesta di uscita (quote);3-Day Term #1;0.00;0xf6b371b3f9be8da4956162064a68af4c9d22c34f0ea3f9df13fae75a608700e0
 19/12/2026, 02:34:51;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);10-Day Term #1;0.00;0x7efa169e45a4240e44a0499af7076bfde9530c9043ae1965a3322cb16f574aa3
-19/12/2026, 02:34:52;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x75232762289b84a5252890f64e929d64400ed5407a34bdb2977e5a13c176328a
+19/12/2026, 02:34:53;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x75232762289b84a5252890f64e929d64400ed5407a34bdb2977e5a13c176328a
 19/12/2026, 02:35:05;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x56b6ff3bc3cee2a28c91962f2f8164a2c3674bb5ddf4e07ef1ecbaefcacd6666
 19/12/2026, 02:35:06;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x5587e728bee044fbcee1343992bd5b03a24e293fae5ff6de5ee6881333d184fe
 19/12/2026, 02:35:09;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;5-Day Term #1;88807.98;0xf57a37205f37ce7e93ce3b428d1e4693f28b1b256bba1a815366e70b5f9271bd
-19/12/2026, 02:35:14;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0x8b78f103484e8ca818d46395181fe8b3f972a83dae60eca2819a7ee6accb13e8
+19/12/2026, 02:35:15;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0x8b78f103484e8ca818d46395181fe8b3f972a83dae60eca2819a7ee6accb13e8
 19/12/2026, 02:35:16;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xadd8791ed29da4b212a8a74700674aeda725bd961bf8378195b051f97cada77e
-19/12/2026, 02:35:17;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xc28f6029664ca6ef72282960752409a54564fafe9bc564c3412f87b0660d9ae9
+19/12/2026, 02:35:18;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xc28f6029664ca6ef72282960752409a54564fafe9bc564c3412f87b0660d9ae9
 19/12/2026, 02:35:25;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock Prudent;0.00;0x027d515b72ca67d44d73a941f4cd031eeac5ab58d7cf896ea865284a3316ad63
-19/12/2026, 02:36:21;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x37731c86096ce5ae45bb4cd1c51cdcfe71911ee49275086b966f8712ded907c4
+19/12/2026, 02:36:22;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x37731c86096ce5ae45bb4cd1c51cdcfe71911ee49275086b966f8712ded907c4
 19/12/2026, 02:36:38;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;richiesta di uscita (quote);NextBlock High Yield;0.00;0xe6da714a365faefb5c999675ba11f7baf2f9986fda881f07761b7b6f28eb2d60
 19/12/2026, 02:36:41;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;0.66;0xd2e060757db91089bf59c14f6297a77dbb3af5e370d09bfc9397b752a1cf35ac
 19/12/2026, 02:36:42;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;30000.06;0xc85cb9c2584ca927839feaeb9e64dbced46993fd6875b3dff7985e28355890da
 19/12/2026, 02:36:43;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;30000.97;0xf997321e1dc4083be0b03daa8ddee9c97ee7c962a1bc35b29c4ac578eea75e2f
-19/12/2026, 02:36:43;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;0.38;0x82bbfa6e774a1291073ebf15def12bd460ab74da7072c30fb72464206e5f526a
+19/12/2026, 02:36:44;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;0.38;0x82bbfa6e774a1291073ebf15def12bd460ab74da7072c30fb72464206e5f526a
 19/12/2026, 02:36:45;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;30000.13;0x571efb6611a1eca5003583d6045a51ea695921a9e12cb037ace8a937b1f99bff
 19/12/2026, 02:36:46;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;0.42;0xce2b3d80ef6bde238da4d0fdd086ebe034653726de0a571e1203f9579309706f
 19/12/2026, 02:36:47;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;20000.73;0xf941e034bed8bae0392fc72ffa07f7705efb67267fb8f9c97b74ea5a673cab79
-19/12/2026, 02:36:47;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;0.02;0x8c627da406f778ba9a51f1a58caf172bff4cc566e59d5fec95325777c0c279ff
-19/12/2026, 02:36:48;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;10000.23;0x12184534ed3c600b5d29e6c149168a905756394f21191c39224f52581f214125
+19/12/2026, 02:36:48;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;0.02;0x8c627da406f778ba9a51f1a58caf172bff4cc566e59d5fec95325777c0c279ff
+19/12/2026, 02:36:49;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;10000.23;0x12184534ed3c600b5d29e6c149168a905756394f21191c39224f52581f214125
 19/12/2026, 02:36:50;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;30000.16;0x05b350f55b592b9c953cb867c6b1c5e6cd41ee3671bb66ee678c53c565734f45
 19/12/2026, 02:36:51;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;30000.65;0xf3b1e6755a2803e5268dbf23947521342eab3ed327be70bdfd0e40094880c21d
 19/12/2026, 02:36:52;attaccante;0x81EDce9578c62b2DBe47D5924945D42874194501;deposito;15-Day Term #1;30000.39;0xd0fe4e3d42c4507dd032bbf71ba4526934649b237ffee8df7168101960305614
 19/12/2026, 02:36:55;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0x177f87ae5984745eaf78c6a6489a4ba516d2af20489a5ab607132ba87de39807
-19/12/2026, 03:09:29;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0xd7bca0d196f45044f77ebf746b18a35995eefb3ed7e310d388cde094c93c4002
+19/12/2026, 03:09:30;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0xd7bca0d196f45044f77ebf746b18a35995eefb3ed7e310d388cde094c93c4002
 19/12/2026, 03:09:33;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;richiesta di uscita (quote);15-Day Term #1;0.00;0xb82e3ecb56d2bb5f8b3c3b11cba47c9cce19b7057d4bd0d6ec2993d81ef2a563
 19/12/2026, 03:09:35;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);10-Day Term #1;0.00;0xdd9427c53cd650fd8c4e87ecf8f19b3125ce362e770ce4356f4d038175694e6a
 19/12/2026, 03:10:04;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;richiesta di uscita (quote);15-Day Term #1;0.00;0x20a81f3e577ff1e0d5d2e4d9e362f7a4ae78ff07a2e210d50334b65e4589149a
-19/12/2026, 03:10:06;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xb2b276e78116239fe43c546131034519debc001561ff01fd7eddd6396511141e
+19/12/2026, 03:10:07;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xb2b276e78116239fe43c546131034519debc001561ff01fd7eddd6396511141e
 19/12/2026, 03:10:11;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;0.10;0x33313c32ad0d4925db52ce5f3b280fe42a84ab92daf5286c4ad659e84e77c904
 19/12/2026, 03:10:12;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;30000.32;0xb94a71cdc73651d181609b7494e115675cc096e6ee260e615c1d8b5724097839
 19/12/2026, 03:10:14;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;20000.50;0xcd7c1bc9cfa86f517d2c5c444a2b43ce22c7203994a4b23bffa47bc7a343a331
 19/12/2026, 03:10:15;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;10000.57;0x0ccc1c26d05d5ecb93a712ffc1dd25682c05c73a9f48cbee2799c37d3ebb1406
-19/12/2026, 03:10:16;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;30000.26;0x43467af607dcd4158fe70117417f95811751a96a60244c3f2cca9caeb3ca0304
+19/12/2026, 03:10:17;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;30000.26;0x43467af607dcd4158fe70117417f95811751a96a60244c3f2cca9caeb3ca0304
 19/12/2026, 03:10:18;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;10000.28;0xaad4daac25655a8a998e0c6b21d49893aa7a0d86ff668acdda23e731d4fcf439
-19/12/2026, 03:10:19;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;10000.26;0x1e6677ff5e2374dd27ab13a7811a561c766f5612573b3f829e523bab443b63c4
+19/12/2026, 03:10:20;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;10000.26;0x1e6677ff5e2374dd27ab13a7811a561c766f5612573b3f829e523bab443b63c4
 19/12/2026, 03:10:20;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;0.61;0x51657dbfeaf9020f33b00ed1696fd85677639188ec6217b12973ca4a90e0c429
-19/12/2026, 03:10:21;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;30000.68;0x175640503e195aa6571a1d0a69f2df2e4b698f68ddd374b50152da0bec60e14a
+19/12/2026, 03:10:22;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;30000.68;0x175640503e195aa6571a1d0a69f2df2e4b698f68ddd374b50152da0bec60e14a
 19/12/2026, 03:10:22;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;0.50;0x8684bf5a5f178e7946e36f52ebe48f8881c80a03af61d59d011aa1fb51d9b574
-19/12/2026, 03:10:23;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;20000.49;0xe51bd269154c2ac8872c0425d32959f1a92d2aecb6ba03c94b4813a1db7a2c19
+19/12/2026, 03:10:24;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;20000.49;0xe51bd269154c2ac8872c0425d32959f1a92d2aecb6ba03c94b4813a1db7a2c19
 19/12/2026, 03:10:25;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Marine, Baltimore bridge 2024, tranche B;30000.56;0xaeca0dc50927360f7cbda8d47a955810092a3a3a0c88e2cefc3b090955dc318e
 19/12/2026, 03:10:32;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);NextBlock Prudent;0.00;0xe8c16f4444fe73c86b3a81d08c02984e65fb1b48dc2d7600929262cd324397e8
-19/12/2026, 03:10:34;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);NextBlock Prudent;0.00;0xa3734c021e252d07a9afe882153a30ec989a7d9f3ddaafd43253449b1c009efd
+19/12/2026, 03:10:35;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);NextBlock Prudent;0.00;0xa3734c021e252d07a9afe882153a30ec989a7d9f3ddaafd43253449b1c009efd
 19/12/2026, 03:10:36;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xc8fef6ba57cbd667c569fc1459c463bcda36b4db77a87bf010590b90623e3e2d
-19/12/2026, 03:10:44;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);5-Day Term #1;0.00;0x39284f0689ea84e9ce85d97c77b088d0d2a243cf07b2e0819f555789bce3f3c7
+19/12/2026, 03:10:45;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);5-Day Term #1;0.00;0x39284f0689ea84e9ce85d97c77b088d0d2a243cf07b2e0819f555789bce3f3c7
 19/12/2026, 03:10:57;attaccante;0x56E9a49615BA4aE5D10B8e7630333eaBe671b910;deposito;15-Day Term #1;2000000.00;0x826e844bf2ee918cb1ffd2f692cd6ee9cd59b74f0914611933a335ae32063028
 19/12/2026, 03:11:02;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0xa5173a3a0e1e542cb71a2d52ad9ce1a43c6bdf8bc2c83fa287c1b01f86d075e1
-19/12/2026, 03:11:04;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;richiesta di uscita (quote);3-Day Term #1;0.00;0xdf4726c1a43dd84c2662b57bb423a98586ea9dca683d27510f4b9618912ce054
+19/12/2026, 03:11:05;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;richiesta di uscita (quote);3-Day Term #1;0.00;0xdf4726c1a43dd84c2662b57bb423a98586ea9dca683d27510f4b9618912ce054
 19/12/2026, 03:11:06;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0x3b220b1cab12478865b33f3c9dc16630d47eef9ba6038db892bed7e6af9a5f56
 19/12/2026, 03:11:08;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x9a1755cfca50f43775f4668b1d263e7e0a18dce1577cb8a0f62cea1eac12f7da
 19/12/2026, 03:11:37;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xfcc3aad68dca242e36cf1a81eaf1dedf5fd6bd5063ec8dd79b487bd05b6b8bd1
-19/12/2026, 03:12:13;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;richiesta di uscita (quote);3-Day Term #1;0.00;0xdeede14d0b0e133d061736bd3d1b2054f94ac0081155c8c77b96f04c8b6a2469
+19/12/2026, 03:12:14;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;richiesta di uscita (quote);3-Day Term #1;0.00;0xdeede14d0b0e133d061736bd3d1b2054f94ac0081155c8c77b96f04c8b6a2469
 19/12/2026, 03:12:47;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Balanced Core;915435.00;0xf1d0425122cb4b8a40db2f28d4fa06a0086c17ed074455ac1227cf20e4e8f4d1
 19/12/2026, 03:12:52;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;richiesta di uscita (quote);10-Day Term #1;0.00;0xbd70ba05525fe13ba562f3b29dedb58a23f436805953c58622edc64f05659bb9
-19/12/2026, 03:45:35;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x26555fa01361e826e718ba39390561e859208d2f1d8da06cfee9d5bca4756118
-19/12/2026, 03:45:43;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0xdf05dd7f71314bd2f45a978e35e28f997a0ae77bed239e5093ecdc7643240d1c
-19/12/2026, 03:45:46;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x894cc8fc9b040b6a90f9a229e2e98a258751dfc1f6222fe2600aa00f00d624a2
+19/12/2026, 03:45:36;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x26555fa01361e826e718ba39390561e859208d2f1d8da06cfee9d5bca4756118
+19/12/2026, 03:45:44;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0xdf05dd7f71314bd2f45a978e35e28f997a0ae77bed239e5093ecdc7643240d1c
+19/12/2026, 03:45:47;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x894cc8fc9b040b6a90f9a229e2e98a258751dfc1f6222fe2600aa00f00d624a2
 19/12/2026, 03:45:51;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xac5d776a0a5ef7c2f61ba592de196d2fd0702d12e19f6d9a89c7a4d0724ea335
-19/12/2026, 03:46:29;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Italy catastrophe 2023, tranche B;1049055.00;0x0a82f94de26d34d581523a849645442391a223f575386c77e0a216a43ca7e3c2
-19/12/2026, 03:46:35;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x2502fe957087842adb5321164903e8e7048eeae898faa6f18c2a4d4f5e4b6cb1
-19/12/2026, 03:46:38;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0x3f26a5b6d99ef5b7e9ab968266274bfc9e93eae8440c45aeaebbaefd64c6a59a
-19/12/2026, 03:46:54;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xb7bb6d7e3b96c21f9a61a6d0cddc3dd37e1b08ed9118d4ce36100d632c946d51
-19/12/2026, 03:46:58;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x78f06deeb57371bc7e868cac56b292a7dd091fc5c199ad6513b4154bd7094b26
+19/12/2026, 03:46:30;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Italy catastrophe 2023, tranche B;1049055.00;0x0a82f94de26d34d581523a849645442391a223f575386c77e0a216a43ca7e3c2
+19/12/2026, 03:46:36;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x2502fe957087842adb5321164903e8e7048eeae898faa6f18c2a4d4f5e4b6cb1
+19/12/2026, 03:46:39;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0x3f26a5b6d99ef5b7e9ab968266274bfc9e93eae8440c45aeaebbaefd64c6a59a
+19/12/2026, 03:46:55;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xb7bb6d7e3b96c21f9a61a6d0cddc3dd37e1b08ed9118d4ce36100d632c946d51
+19/12/2026, 03:46:59;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x78f06deeb57371bc7e868cac56b292a7dd091fc5c199ad6513b4154bd7094b26
 19/12/2026, 03:47:02;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);NextBlock Prudent;0.00;0xd87f8e7f4fc0c6c646baf99f31cd535846acd70a576b8d39fe40ab9bcb4595a2
 19/12/2026, 03:47:05;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x50d334f1faae145e18e939983c4ca94c99923c25d88c272884889e04cf664703
-19/12/2026, 03:47:25;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x9eb155a6595e69f0b555927aa8c79e9601a7c174246ce254346500f163c2b66e
-19/12/2026, 03:47:29;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;richiesta di uscita (quote);Balanced Core;0.00;0x04b2c07ee9f569d00d0193a5668cc89416785a49a0704299eb55cca0ff4e733d
-19/12/2026, 03:47:32;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x6168a3c5f1a6ab4cfc0bf11b742b42b34c5ab4bc5d0ef49d9604b79041c187ec
+19/12/2026, 03:47:26;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x9eb155a6595e69f0b555927aa8c79e9601a7c174246ce254346500f163c2b66e
+19/12/2026, 03:47:30;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;richiesta di uscita (quote);Balanced Core;0.00;0x04b2c07ee9f569d00d0193a5668cc89416785a49a0704299eb55cca0ff4e733d
+19/12/2026, 03:47:33;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x6168a3c5f1a6ab4cfc0bf11b742b42b34c5ab4bc5d0ef49d9604b79041c187ec
 19/12/2026, 03:47:42;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;richiesta di uscita (quote);3-Day Term #1;0.00;0xf242bb30e22082bf4b286c79d777b1e7a9367927c54cfd23132aa015e90e27d2
 19/12/2026, 03:48:49;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);10-Day Term #1;0.00;0x0f79aedf8f74338ae9259a9ace618d220f147b809e8be64190b1a7a9362aa652
 19/12/2026, 03:48:58;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;deposito;Flight cancellations 2018 to 2022, tranche B;696284.00;0xb6f110ef7b8c01ef1715efb836e8431f65651ae5d42d35cbbd574ced76fc409f
-19/12/2026, 03:49:36;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x3be57c2d3befb54c1e9c2359eeabfb75f52adf9428816dbb06e51d22fcfc0716
-19/12/2026, 03:49:45;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x5440e3c600768728e53772224275389afd98977c68362258a4681daf037b22fa
+19/12/2026, 03:49:37;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x3be57c2d3befb54c1e9c2359eeabfb75f52adf9428816dbb06e51d22fcfc0716
+19/12/2026, 03:49:46;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x5440e3c600768728e53772224275389afd98977c68362258a4681daf037b22fa
 19/12/2026, 03:49:55;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x4285ec5299537d6dcf59b5cb9808b9ab9e4789d7f88c8b8c46ff50390f778f18
-19/12/2026, 03:50:00;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xfd5993b3c3f40e0e7d989c438998e52077cbc2b3b68a94013a91eb99628f3bfe
+19/12/2026, 03:50:01;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xfd5993b3c3f40e0e7d989c438998e52077cbc2b3b68a94013a91eb99628f3bfe
 19/12/2026, 03:50:04;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0xb0f75e16eb59d6051f7bfa6ddadd533b624b3548b0642d5af7083abe3b6ce0eb
 19/12/2026, 04:24:04;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x2d6e163dfcef6e300bc2250fb2ba86d498bb674877d5bab851ab304cf5e3920c
 19/12/2026, 04:24:36;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0xeef3cbf9055bea53143b7c73a2573c0e89de1eaa7a72224bd4aaab0c6f8f1ee5
-19/12/2026, 04:24:38;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x5926220bc69529d1cc39ef87c9c828c639873e78d8a1575fbd83d1a4a5d8fcfe
-19/12/2026, 04:25:06;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xa81c6904cb705786d0e3ca87ae0aab2ecfe5e89cfbc9fc98cc33cdc525ecc6e1
-19/12/2026, 04:25:14;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xa8b9287f528fab1eafce64b81820d263c76cc559add2fd919dcd2e0ed2c35263
+19/12/2026, 04:24:39;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x5926220bc69529d1cc39ef87c9c828c639873e78d8a1575fbd83d1a4a5d8fcfe
+19/12/2026, 04:25:07;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xa81c6904cb705786d0e3ca87ae0aab2ecfe5e89cfbc9fc98cc33cdc525ecc6e1
+19/12/2026, 04:25:15;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xa8b9287f528fab1eafce64b81820d263c76cc559add2fd919dcd2e0ed2c35263
 19/12/2026, 04:25:20;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xc2c04bc7ccca17d61146a0d7ebc93cd903269cb874db11634b44bc90766e43b0
 19/12/2026, 04:25:26;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;richiesta di uscita (quote);NextBlock High Yield;0.00;0xc24486e1997266f46767c5dc4d87c80e46c7250f0e853920ac7133482db9da84
-19/12/2026, 04:25:29;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xa486fb6195fff16e0b7280e518dcb649042092d4317f6fb494397f58d9ea94b5
+19/12/2026, 04:25:30;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xa486fb6195fff16e0b7280e518dcb649042092d4317f6fb494397f58d9ea94b5
 19/12/2026, 04:26:24;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x2f09fe975135006080cf178be7bf3aa213e7429db07e11c0ec2cf36b69b948ab
 19/12/2026, 04:26:26;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xc8ef18494af950d5e9a27759cd791c14ccfe545316f9c8d08ab309479c364a9f
-19/12/2026, 04:26:28;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);5-Day Term #1;0.00;0xfed58ae4d72d3ea3c40cbe58a88f9bf795050685ad346b6bc497cb4f3ddcf360
+19/12/2026, 04:26:29;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);5-Day Term #1;0.00;0xfed58ae4d72d3ea3c40cbe58a88f9bf795050685ad346b6bc497cb4f3ddcf360
 19/12/2026, 04:26:39;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;richiesta di uscita (quote);NextBlock High Yield;0.00;0xfc39704d5f0ddc324281e0037da62fa307834a51d630aa338d07a9d868615d7a
-19/12/2026, 04:26:41;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Surety 2016, excess of loss 8M xs 2M;356742.00;0x5837bd79b5f1bc7923e7b40d63a4ff0e19f621c1870f39ad3dc179eb45690f6d
+19/12/2026, 04:26:42;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Surety 2016, excess of loss 8M xs 2M;356742.00;0x5837bd79b5f1bc7923e7b40d63a4ff0e19f621c1870f39ad3dc179eb45690f6d
 19/12/2026, 04:26:44;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x0ee780c378ffd51001412d85a92393bba0bbe1813b98671591f5e194193bd169
 19/12/2026, 04:59:57;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;richiesta di uscita (quote);15-Day Term #1;0.00;0x46e28ebf11324e67883f362153cc4b68f756dedaedb481b89231b10b799bb8ec
-19/12/2026, 05:00:00;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);Balanced Core;0.00;0x1ee6f742af115f4ad4a79aaf8789108ff678391b55f4397290eacad2d6f217bc
-19/12/2026, 05:00:04;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xbab668f9c253d2aaeb079b37b99ceaef9bd1abf40563c7046f05857ca3525de5
+19/12/2026, 05:00:01;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);Balanced Core;0.00;0x1ee6f742af115f4ad4a79aaf8789108ff678391b55f4397290eacad2d6f217bc
+19/12/2026, 05:00:05;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xbab668f9c253d2aaeb079b37b99ceaef9bd1abf40563c7046f05857ca3525de5
 19/12/2026, 05:01:10;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x57f6773cb6362245a8cb1ebec7c63ce1fca177306c49b077d655c919ad2e835e
-19/12/2026, 05:01:12;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0xe9998e7bb08be588b615b18472dc6ee12a3a0eae9cff2b692937b9f495a4e2d5
+19/12/2026, 05:01:13;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0xe9998e7bb08be588b615b18472dc6ee12a3a0eae9cff2b692937b9f495a4e2d5
 19/12/2026, 05:01:15;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0xba34915dd6b848ab374c86ff8236f449bcab91e51db992dccebfc5c8b7f45c13
 19/12/2026, 05:01:32;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Balanced Core;979871.00;0xed42b72efcc7c73bfb6c984b4f8912405b20c8e9831fbc78e802cdec440fcde8
-19/12/2026, 05:01:37;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock High Yield;0.00;0xd9b8c87ce3ba200d7e242ba3775b6a178e2b81ac443f5324ee58a3fdba9f3f14
+19/12/2026, 05:01:38;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock High Yield;0.00;0xd9b8c87ce3ba200d7e242ba3775b6a178e2b81ac443f5324ee58a3fdba9f3f14
 19/12/2026, 05:01:40;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x52550d1e19f84f464efcb73e9ccd855240e0d6f3b9652f0df4cdec8bdf5f96b2
-19/12/2026, 05:02:59;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xb6207a908f6c2ac81fbfafc1f956e5f005cf9024b7fa4cf470cac70df1befc32
-19/12/2026, 05:03:04;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0xd31c40d0f51b9da07f21de3cbacd32573b933e4a78a30d114146e88be304d8cd
-19/12/2026, 05:03:38;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0xafa9bca9694d40184a27ec0bb5891370763e20b8a8bb08b307a6e7dd9762dac7
-19/12/2026, 05:03:40;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock High Yield;0.00;0x2ae89a30b34b9812a77b6c6adb7b2174b802f5fca529c31f9e3a8e46a16533b8
+19/12/2026, 05:03:00;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xb6207a908f6c2ac81fbfafc1f956e5f005cf9024b7fa4cf470cac70df1befc32
+19/12/2026, 05:03:05;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0xd31c40d0f51b9da07f21de3cbacd32573b933e4a78a30d114146e88be304d8cd
+19/12/2026, 05:03:39;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0xafa9bca9694d40184a27ec0bb5891370763e20b8a8bb08b307a6e7dd9762dac7
+19/12/2026, 05:03:41;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock High Yield;0.00;0x2ae89a30b34b9812a77b6c6adb7b2174b802f5fca529c31f9e3a8e46a16533b8
 19/12/2026, 05:03:43;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;richiesta di uscita (quote);3-Day Term #1;0.00;0x74291c1b44998b406570822eeb25ed286afa9089da1b1555b1a491c662862f3c
 19/12/2026, 05:03:45;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x038a9d23986dd37cd42d68f05fc3a7332e8a3657220986bb6a3186bb89def773
-19/12/2026, 05:36:20;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xe82437bd82f37180a8b25d6d857410d3e383068fdd1ecfd28c3274d67e495931
-19/12/2026, 05:36:23;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;richiesta di uscita (quote);10-Day Term #1;0.00;0x6c6db8a82ffeb23a7d3d5087c81c3bf5ba4a09a548ec364c4bdaa1f7d49a23ba
+19/12/2026, 05:36:21;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xe82437bd82f37180a8b25d6d857410d3e383068fdd1ecfd28c3274d67e495931
+19/12/2026, 05:36:24;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;richiesta di uscita (quote);10-Day Term #1;0.00;0x6c6db8a82ffeb23a7d3d5087c81c3bf5ba4a09a548ec364c4bdaa1f7d49a23ba
 19/12/2026, 05:36:33;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);5-Day Term #1;0.00;0x8f7a3d8bf874b4e255645097e18f31120a5ec349ea7224c86a34bbb79df07338
 19/12/2026, 05:36:43;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock Prudent;0.00;0x8adee6c07347e45c4f15f384b55880798552124f8206751ba467d460991737b9
 19/12/2026, 05:36:51;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);10-Day Term #1;0.00;0x1ea2536ec090a8ddb1e55d2fb564285fcf3e64c94b6d891c567b1b78bfa3d8db
-19/12/2026, 05:37:02;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;richiesta di uscita (quote);3-Day Term #1;0.00;0x0a47ac32563b525677194e29d7feeb1fd1b6202e8688aaba6d3030ecab3fa3a7
-19/12/2026, 05:37:35;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);10-Day Term #1;0.00;0x1b21d1fc08198e78d1b040d881bb41978011b5b1d9a0b7d810962e09ad6bc164
-19/12/2026, 05:37:37;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x6ec08a777868a623b064c846b0e6f9f77d2326722f90c02cae3a6f92c356ebb7
+19/12/2026, 05:37:03;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;richiesta di uscita (quote);3-Day Term #1;0.00;0x0a47ac32563b525677194e29d7feeb1fd1b6202e8688aaba6d3030ecab3fa3a7
+19/12/2026, 05:37:36;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);10-Day Term #1;0.00;0x1b21d1fc08198e78d1b040d881bb41978011b5b1d9a0b7d810962e09ad6bc164
+19/12/2026, 05:37:38;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x6ec08a777868a623b064c846b0e6f9f77d2326722f90c02cae3a6f92c356ebb7
 19/12/2026, 05:37:55;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);5-Day Term #1;0.00;0xb120a5554140bf844a85902bd5976dadc8558d063232308ba17dd4e0f11533fd
-19/12/2026, 05:37:57;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x8c7039cc940deb71c768e9f88d38d0837893a17201b8ddd8488935518ffc5a3f
-19/12/2026, 05:37:59;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);Balanced Core;0.00;0xc536aea37a3eeb9d5aad6c29ac27165f8250b1561edc8b61c69e4f81e9350f5a
-19/12/2026, 05:38:01;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0x2d7649ddd5aee8f479bc0673d6ea88f4ad9cbe718d242a5f37683e7664e6b988
-19/12/2026, 05:38:04;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);NextBlock Yield;0.00;0x212ed7a231da62a780ec688fc693caaf1cb3b2f29775f506e5c7fee89ca9b155
+19/12/2026, 05:37:58;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x8c7039cc940deb71c768e9f88d38d0837893a17201b8ddd8488935518ffc5a3f
+19/12/2026, 05:38:00;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);Balanced Core;0.00;0xc536aea37a3eeb9d5aad6c29ac27165f8250b1561edc8b61c69e4f81e9350f5a
+19/12/2026, 05:38:02;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0x2d7649ddd5aee8f479bc0673d6ea88f4ad9cbe718d242a5f37683e7664e6b988
+19/12/2026, 05:38:05;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);NextBlock Yield;0.00;0x212ed7a231da62a780ec688fc693caaf1cb3b2f29775f506e5c7fee89ca9b155
 19/12/2026, 05:38:11;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x6603f19e978fafcbe3561dc56ec31c7c00ac8cb8b2e274810031a4c4ea9ed140
 19/12/2026, 05:38:13;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;richiesta di uscita (quote);3-Day Term #1;0.00;0xe17d0514e9fe3ce365fa00148ca8e64e0d995db1baa7468af83088e78e0d5eb8
 19/12/2026, 05:38:15;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x6a0cf3da47a57003ae1d2d3ce960b03aa1b5bb1a0befff6f831a30f506e62cc5
-19/12/2026, 05:39:12;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x1ccedd1f60161e5b266b2573a8b565041b7916233bc5f70d9923fb5734ce74ec
+19/12/2026, 05:39:13;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x1ccedd1f60161e5b266b2573a8b565041b7916233bc5f70d9923fb5734ce74ec
 19/12/2026, 06:11:50;investitore compratore senior;0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B;richiesta di uscita (quote);5-Day Term #1;0.00;0x5d6ca697a6ba6c983fda2a103c8404dc7bcbfdc9254a9f6b630f1c31241ae600
-19/12/2026, 06:11:53;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0x4d85231ee90fdc1c2db03f6f28a28a5a5cfc8b7b2c1259bceb97eda244495f5e
+19/12/2026, 06:11:54;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;richiesta di uscita (quote);10-Day Term #1;0.00;0x4d85231ee90fdc1c2db03f6f28a28a5a5cfc8b7b2c1259bceb97eda244495f5e
 19/12/2026, 06:12:27;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;richiesta di uscita (quote);15-Day Term #1;0.00;0xb59e000241d565cf83b2d30511bae485004e7f9b4bb3b5d85552032d651b5be6
 19/12/2026, 06:13:02;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;Surety 2016, excess of loss 8M xs 2M;662026.00;0x8abbdd8ef827d8e5eaa753a24903bd23d9749e55803b5d83dbd6819f1b8658bf
 19/12/2026, 06:13:03;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;richiesta di uscita (quote);3-Day Term #1;0.00;0xff6b86d99517113c42e62d75cc8c21b50f01248c68c2f3a4db7d759f254759da
@@ -200,9 +200,9 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 06:13:31;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xef0ff42c147072ff90573d9aea1490e74d5bc0ca44a6742bdb437b7126ccf8fb
 19/12/2026, 06:13:33;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x56533bf4ae9d747b2f99177834826d2f2358555faf329e03d83e8f1de0f5eb0f
 19/12/2026, 06:13:37;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;richiesta di uscita (quote);10-Day Term #1;0.00;0x2872a9a2d45ccb63de7b7de687a36648c191541f298912b7345877eb7619fca1
-19/12/2026, 06:13:42;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;richiesta di uscita (quote);3-Day Term #1;0.00;0x10aba1c83dfbd6a1d26ce47f62f8f198640bf5df433cc8eacedd4de54c243a06
+19/12/2026, 06:13:43;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;richiesta di uscita (quote);3-Day Term #1;0.00;0x10aba1c83dfbd6a1d26ce47f62f8f198640bf5df433cc8eacedd4de54c243a06
 19/12/2026, 06:13:46;attaccante;0x56E9a49615BA4aE5D10B8e7630333eaBe671b910;richiesta di uscita (quote);15-Day Term #1;0.00;0x69f8914cd97c314d3d4c8a662aac7265161cfd8ad41a788e89221faef9164b20
-19/12/2026, 06:13:46;attaccante;0x56E9a49615BA4aE5D10B8e7630333eaBe671b910;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xc61caf91cb8e470fa117f45099dc7d9a39515d25c9072420f2606d8e8d332ce3
+19/12/2026, 06:13:47;attaccante;0x56E9a49615BA4aE5D10B8e7630333eaBe671b910;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xc61caf91cb8e470fa117f45099dc7d9a39515d25c9072420f2606d8e8d332ce3
 19/12/2026, 06:14:13;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0xb441a5eec82d5e76e8cf44ee7547d092fee2e2289c73b93e020a092f199894c7
 19/12/2026, 06:14:30;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;richiesta di uscita (quote);15-Day Term #1;0.00;0x6a3ff2adb1afcab7c2ac859179f05d36084f504fe2d2730caa4784d29aef8b78
 19/12/2026, 06:14:56;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0xa05131f38fc55c7d15a088feb7ef4708e0c5ebf58515502c7fe97e04f0a91c94
@@ -216,15 +216,15 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 06:50:31;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x59c61c6b088b36f408f66c7e402c897cea07d4b8018e55833dec120824aef346
 19/12/2026, 06:50:37;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xe780df7fbdb0473fb263c2e5129ba70d30999d0520e9355ff5502eae4b8987fe
 19/12/2026, 06:50:41;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x0fae50af9cd7ae621dec8438d1178913862533b281e2e53c50014b5b4d7bbe00
-19/12/2026, 06:50:59;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x9a49d673a16b492d8ad8fcaae2916c7fef776c8ebbfdf7ab70bc1a5d6adc3bf8
-19/12/2026, 06:51:01;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);NextBlock Yield;0.00;0xdbdfd15f9c91515064ffbd1a447cc20f36a78bdb4b47281e56954d629203b2a3
+19/12/2026, 06:51:00;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x9a49d673a16b492d8ad8fcaae2916c7fef776c8ebbfdf7ab70bc1a5d6adc3bf8
+19/12/2026, 06:51:02;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);NextBlock Yield;0.00;0xdbdfd15f9c91515064ffbd1a447cc20f36a78bdb4b47281e56954d629203b2a3
 19/12/2026, 06:51:30;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);Balanced Core;0.00;0xe3ea0baba4b167f3afb77e4e4ae7cad2927f93d40a93768e5e4a1e9fc28a2d24
 19/12/2026, 06:51:37;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0xc4cfa683c2d8ff1dffd1d9537623a9a00cf78c7aba7c4480bf539c5f86502d31
 19/12/2026, 06:51:53;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;richiesta di uscita (quote);3-Day Term #1;0.00;0xd0ea334bf614e6d933f6b14a0927444080dd79c8774a42b8af5267411cdc2b82
-19/12/2026, 06:51:56;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);15-Day Term #1;0.00;0xbb4d4ad334850e13121c03c7e507eeb3060e0598e0903b07409a8dc55c50ab71
-19/12/2026, 06:51:58;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);Balanced Core;0.00;0x5766d449ee5f4fba1d57f4d4c7b58a6b04290551ef0319fc24b4856aedcb090d
+19/12/2026, 06:51:57;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);15-Day Term #1;0.00;0xbb4d4ad334850e13121c03c7e507eeb3060e0598e0903b07409a8dc55c50ab71
+19/12/2026, 06:51:59;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);Balanced Core;0.00;0x5766d449ee5f4fba1d57f4d4c7b58a6b04290551ef0319fc24b4856aedcb090d
 19/12/2026, 06:52:12;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0xdfd3a5b18c16274e56222c12572a710664ef73f587d077fce6eff88b33d8ae79
-19/12/2026, 07:25:42;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x1db4adffc5fe7a8095551d29d14ef041f29f4655525ca325b2605bfb6e68714a
+19/12/2026, 07:25:43;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x1db4adffc5fe7a8095551d29d14ef041f29f4655525ca325b2605bfb6e68714a
 19/12/2026, 07:25:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;244136.66;0x56bcdfe292af600a06df30069b03207278af947983a4dc4f8e8b68ed0f64d451
 19/12/2026, 07:25:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;121993.57;0x56bcdfe292af600a06df30069b03207278af947983a4dc4f8e8b68ed0f64d451
 19/12/2026, 07:25:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;60996.78;0x56bcdfe292af600a06df30069b03207278af947983a4dc4f8e8b68ed0f64d451
@@ -239,69 +239,69 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 07:25:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;119.13;0x56bcdfe292af600a06df30069b03207278af947983a4dc4f8e8b68ed0f64d451
 19/12/2026, 07:27:00;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Flight cancellations 2018 to 2022, tranche B;2923162.00;0x9bd05d272c0b8ac88a8005638555e0208143c211391688a2d52329b5ae473655
 19/12/2026, 07:27:02;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;Agriculture book 16;151228.00;0xdfce5abc8c6376ef62aa2638f11b218283971f8b1b343adf512f2ba49ee7b7f2
-19/12/2026, 07:27:05;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Balanced Core;5532308.00;0xec980e66ef7add4abe30c51aa7f98c66bc0595a410e664b9a20d04e166f34e8b
-19/12/2026, 07:27:14;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0xa3b431606e76333f92ad91eda334649b1fadc541351fb84d53ffb8c9fae34a6b
-19/12/2026, 07:27:23;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Surety 2016, excess of loss 8M xs 2M;172199.00;0xcabe21c7b0c04887424e714422f51365a05cdd0f71980fec4b09576888ab61a4
+19/12/2026, 07:27:06;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Balanced Core;5532308.00;0xec980e66ef7add4abe30c51aa7f98c66bc0595a410e664b9a20d04e166f34e8b
+19/12/2026, 07:27:15;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0xa3b431606e76333f92ad91eda334649b1fadc541351fb84d53ffb8c9fae34a6b
+19/12/2026, 07:27:24;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Surety 2016, excess of loss 8M xs 2M;172199.00;0xcabe21c7b0c04887424e714422f51365a05cdd0f71980fec4b09576888ab61a4
 19/12/2026, 07:27:27;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;US catastrophe 2022, Hurricane Ian, tranche B;797834.00;0xccb66677832e5e355ffba85f7a338de1aa6a55a1d45415a051981a7d7e15a39c
 19/12/2026, 07:28:04;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Agriculture book 16;284703.00;0xe6ec290e1b77baedb0313320ac8ed72034578c270b319cc80e45021778334919
-19/12/2026, 07:28:59;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);Balanced Core;0.00;0x1a087fe9b406cea840e0bf470efb02d9171992d43ac64ce3d026c8cacf05cd67
+19/12/2026, 07:29:00;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);Balanced Core;0.00;0x1a087fe9b406cea840e0bf470efb02d9171992d43ac64ce3d026c8cacf05cd67
 19/12/2026, 07:29:02;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;US catastrophe 2022, Hurricane Ian, tranche B;40620.28;0xf1b0434d2995e97d329b731694638a92e0fb3cd8c57700c0bc2f41ced20c2ac2
 19/12/2026, 07:31:16;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Surety 2016, excess of loss 8M xs 2M;1267893.00;0x8ddbb5baed1a0a2a0c082a5c09cd2b1ba7147b5b5416a7f95be5b325e652abe4
 19/12/2026, 08:04:58;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0xfe0bb37bbf4246081778de98a0d363be83589937b51103d5dc66f359e265f1ba
-19/12/2026, 08:05:01;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Italy catastrophe 2023, tranche B;1671582.00;0xa680e7a6808bc37d1541d69d41cbd78f1889cf5791e88594b34d18b9f6c9cdc9
-19/12/2026, 08:05:53;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Italy catastrophe 2023, tranche B;875163.00;0xef3bb2af7954af16499a786a57dac3e34b927324300eae445d9a2041bd4f911f
-19/12/2026, 08:07:00;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Marine, Baltimore bridge 2024, tranche A;431302.00;0x7d8a140e9c2f8c5706cba030c2e8721f6fc7daeb7ba565b1c398c28c8fabf3f8
-19/12/2026, 08:07:03;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Marine, Baltimore bridge 2024, tranche B;827225.00;0xce09413186e2b4226180112ae42e298b8e1cf787bdb23768e4d48ace1d163493
-19/12/2026, 08:07:12;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Agriculture book 16;697724.00;0x01ec42a67d5b185ed843a9f528e360f55901f3dadecf71639c2221b9a2c6ee11
-19/12/2026, 08:07:15;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;deposito;Italy catastrophe 2023, tranche B;217730.00;0x84ba523528a52e8025333cb74ab9eceb842cb74b27863363d5fc96c2d5e15c11
+19/12/2026, 08:05:02;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Italy catastrophe 2023, tranche B;1671582.00;0xa680e7a6808bc37d1541d69d41cbd78f1889cf5791e88594b34d18b9f6c9cdc9
+19/12/2026, 08:05:54;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Italy catastrophe 2023, tranche B;875163.00;0xef3bb2af7954af16499a786a57dac3e34b927324300eae445d9a2041bd4f911f
+19/12/2026, 08:07:01;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Marine, Baltimore bridge 2024, tranche A;431302.00;0x7d8a140e9c2f8c5706cba030c2e8721f6fc7daeb7ba565b1c398c28c8fabf3f8
+19/12/2026, 08:07:04;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Marine, Baltimore bridge 2024, tranche B;827225.00;0xce09413186e2b4226180112ae42e298b8e1cf787bdb23768e4d48ace1d163493
+19/12/2026, 08:07:13;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Agriculture book 16;697724.00;0x01ec42a67d5b185ed843a9f528e360f55901f3dadecf71639c2221b9a2c6ee11
+19/12/2026, 08:07:16;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;deposito;Italy catastrophe 2023, tranche B;217730.00;0x84ba523528a52e8025333cb74ab9eceb842cb74b27863363d5fc96c2d5e15c11
 19/12/2026, 08:07:24;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;Surety 2016, excess of loss 8M xs 2M;132260.00;0xb26d3e5ba8f31f5864f8ce04f4cc7bc808825201920662a902035c83ced31893
-19/12/2026, 08:07:27;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Surety 2016, excess of loss 8M xs 2M;299311.00;0xedab0d3e68ce38fb86c2da071d1192704aa2199239189a34bfbbe9e2a9e29f18
-19/12/2026, 08:07:36;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;Balanced Core;97769.00;0x38d949a1f9e92839a8a19fab0d94edc96f43c136f4181080b4ebdfa4b0535752
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1111065.57;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;555528.35;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;277764.10;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;138882.02;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;69440.99;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;34720.49;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;17360.24;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;8680.12;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;4340.06;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;2170.03;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1085.01;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
-19/12/2026, 08:07:38;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;542.51;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:28;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Surety 2016, excess of loss 8M xs 2M;299311.00;0xedab0d3e68ce38fb86c2da071d1192704aa2199239189a34bfbbe9e2a9e29f18
+19/12/2026, 08:07:37;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;Balanced Core;97769.00;0x38d949a1f9e92839a8a19fab0d94edc96f43c136f4181080b4ebdfa4b0535752
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1111065.57;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;555528.35;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;277764.10;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;138882.02;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;69440.99;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;34720.49;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;17360.24;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;8680.12;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;4340.06;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;2170.03;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1085.01;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
+19/12/2026, 08:07:39;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;542.51;0x1bba133afb7b3cd8c8a927d19da1ce59c4ac3c5e7c63c0798241a7db235cb687
 19/12/2026, 08:07:42;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;richiesta di uscita (quote);Balanced Core;0.00;0x1fbd21390de3a5f92a927ebb4b53515ce022a26d0e6263431449466c48a77cff
 19/12/2026, 08:07:44;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Balanced Core;702653.00;0xa941070fe1da64818067ed85066e6f7663fa32222a705a1035c768d3f2683c60
-19/12/2026, 08:08:17;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;Marine, Baltimore bridge 2024, tranche A;205861.03;0x3c1f615fc57f0e1e984759ff2b1ef463dcc4833a1de50833dcc0268666056b6b
+19/12/2026, 08:08:18;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;Marine, Baltimore bridge 2024, tranche A;205861.03;0x3c1f615fc57f0e1e984759ff2b1ef463dcc4833a1de50833dcc0268666056b6b
 19/12/2026, 08:08:55;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xd871932038d10b8f61c58e7670d89c4a5837c90942af0dafac6c4a60da0af841
-19/12/2026, 08:09:13;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;deposito;Marine, Baltimore bridge 2024, tranche B;313233.00;0xc87ac7d4688bc6a02d9bd6c246cb8afd33bd73f103ef13ad15151e02de265b4f
-19/12/2026, 08:09:24;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Surety book 17;185206.00;0xcf109863329df91d19c337c01b91dbaa9717da22958a006ccc6c9594b4cc411d
+19/12/2026, 08:09:14;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;deposito;Marine, Baltimore bridge 2024, tranche B;313233.00;0xc87ac7d4688bc6a02d9bd6c246cb8afd33bd73f103ef13ad15151e02de265b4f
+19/12/2026, 08:09:25;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Surety book 17;185206.00;0xcf109863329df91d19c337c01b91dbaa9717da22958a006ccc6c9594b4cc411d
 19/12/2026, 08:09:54;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;Flight cancellations 2018 to 2022, tranche B;648021.00;0x4c254fa4503b2abb90a6cc6eac847e825236451b4d65e2773ec2819152461acc
-19/12/2026, 08:43:04;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Agriculture book 16;233620.00;0xc6209fe9471ed8deb9c2619155c6113e695bc350f093ade2baa6bc95822cb092
-19/12/2026, 08:43:06;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;Italy catastrophe 2023, tranche B;1236889.00;0x0e1f2db3d5537569ffe182bce1f7b5a9f40d6c0ea87f2f699bf49665febe3bfb
+19/12/2026, 08:43:05;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Agriculture book 16;233620.00;0xc6209fe9471ed8deb9c2619155c6113e695bc350f093ade2baa6bc95822cb092
+19/12/2026, 08:43:07;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;Italy catastrophe 2023, tranche B;1236889.00;0x0e1f2db3d5537569ffe182bce1f7b5a9f40d6c0ea87f2f699bf49665febe3bfb
 19/12/2026, 08:43:09;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Balanced Core;1078099.00;0x4db12a668dce197960aa2622ffbacbe44f43f9fca13934eb222cfbbba485c183
-19/12/2026, 08:44:27;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Balanced Core;383555.00;0x298e2c8fcf2160767eee2503efa8c63e8931d804faf3c58fc49e12a2c3255b80
+19/12/2026, 08:44:28;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Balanced Core;383555.00;0x298e2c8fcf2160767eee2503efa8c63e8931d804faf3c58fc49e12a2c3255b80
 19/12/2026, 08:45:18;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Marine, Baltimore bridge 2024, tranche B;1214370.00;0x57416a202ce761f8f3d0923d45a3bb20ad301db319362710cf5f7b1db6c71a2a
-19/12/2026, 08:45:41;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;Italy catastrophe 2023, tranche B;537394.00;0x1aa9b98b86e8f10fd967ae137e6c8a9eb371a7f456184c9575c0316126fe83a8
-19/12/2026, 08:45:47;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;Surety book 17;5355503.00;0xbcfc1349832097076f83bf3a79ab99ac0969e037310ed540dd07c36dd4572ffb
+19/12/2026, 08:45:42;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;Italy catastrophe 2023, tranche B;537394.00;0x1aa9b98b86e8f10fd967ae137e6c8a9eb371a7f456184c9575c0316126fe83a8
+19/12/2026, 08:45:48;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;Surety book 17;5355503.00;0xbcfc1349832097076f83bf3a79ab99ac0969e037310ed540dd07c36dd4572ffb
 19/12/2026, 08:46:07;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;Balanced Core;1125270.00;0xe777b1b94b661fa28dbbc58bb86191f48d18542dd1d14819f56b348e7fc7b4e4
-19/12/2026, 08:46:15;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Italy catastrophe 2023, tranche B;1092701.00;0x847b7b468392a019f25a29d9a68fd9f559fec16b81f2b8dff2a0d4344b09fc5b
-19/12/2026, 08:46:52;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0xecc61009c8dd30298ba64c92b390599ffbcc49729d25c8c14bb6c565ac168cb7
-19/12/2026, 08:46:58;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Surety book 17;824244.00;0xe797576fa075c48d74d7f66f6fdb027f5a67ae938abe556a57c8404688d02932
+19/12/2026, 08:46:16;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Italy catastrophe 2023, tranche B;1092701.00;0x847b7b468392a019f25a29d9a68fd9f559fec16b81f2b8dff2a0d4344b09fc5b
+19/12/2026, 08:46:53;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;richiesta di uscita (quote);senior di 0xC7e6…803B;0.00;0xecc61009c8dd30298ba64c92b390599ffbcc49729d25c8c14bb6c565ac168cb7
+19/12/2026, 08:46:59;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Surety book 17;824244.00;0xe797576fa075c48d74d7f66f6fdb027f5a67ae938abe556a57c8404688d02932
 19/12/2026, 08:47:06;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Surety 2016, excess of loss 8M xs 2M;1351919.00;0x12a114cd6616f61ab1f672c2168d7066d7116707d1e0ae7f1ecbe1736aa2e4b0
-19/12/2026, 09:21:53;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;deposito;Agriculture book 16;1463484.00;0x2f99ee04bcdb9df8348f2badec0579357cd419e93aea56f72a34f6edab456b06
-19/12/2026, 09:22:16;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;deposito;Marine, Baltimore bridge 2024, tranche B;273465.00;0x94d85bc1593fa9da8b9d629d95ec369cd4a62cd943293112716feb046c4a0e41
-19/12/2026, 09:22:24;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;US catastrophe 2022, Hurricane Ian, tranche A;740273.00;0x7c5223a8743be75146634f3051f66c096c30db82340b1e3ce5f2678ba9699d5a
+19/12/2026, 09:21:54;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;deposito;Agriculture book 16;1463484.00;0x2f99ee04bcdb9df8348f2badec0579357cd419e93aea56f72a34f6edab456b06
+19/12/2026, 09:22:17;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;deposito;Marine, Baltimore bridge 2024, tranche B;273465.00;0x94d85bc1593fa9da8b9d629d95ec369cd4a62cd943293112716feb046c4a0e41
+19/12/2026, 09:22:25;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;US catastrophe 2022, Hurricane Ian, tranche A;740273.00;0x7c5223a8743be75146634f3051f66c096c30db82340b1e3ce5f2678ba9699d5a
 19/12/2026, 09:22:48;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Property cat book 18;4218031.00;0xd3e8e5655af82a910f39b2d652343fac06582cc0391ad877d83c14a60078c9d3
 19/12/2026, 09:23:28;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;Flight cancellations 2018 to 2022, tranche B;156301.00;0x6fa3fb5defa2073446d0253e6b4bd287884a2febde5f267375a882b407856750
 19/12/2026, 09:23:32;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xc61a923f82a70e0d14bcf6f0bedfe6ebe4f48b84d78a14366ef079cf0b3da95c
 19/12/2026, 09:24:33;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Agriculture book 16;36408.63;0x2bdc845339576e4eee0ead72e01ec1413941b3d6c0c8b571c67e838a7bfe565f
 19/12/2026, 09:24:36;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;US catastrophe 2022, Hurricane Ian, tranche A;252544.00;0x2028622fd50aa01449953523594c4a6e78e94959ddc643e379d9a6127a81ac9a
-19/12/2026, 09:24:39;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x4f59fa8e6ae3654d92fc0210125287de00cebf22bff592e3792d58840b6270e7
+19/12/2026, 09:24:40;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x4f59fa8e6ae3654d92fc0210125287de00cebf22bff592e3792d58840b6270e7
 19/12/2026, 09:25:58;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Marine, Baltimore bridge 2024, tranche B;1365063.00;0xd5866d97b6742f58c66ce63c5e60c51f175e944040a06b6d10a8739b677713d7
-19/12/2026, 09:59:52;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;US catastrophe 2022, Hurricane Ian, tranche A;550326.00;0x30b87cee52bb46457dbb73cf73f10a233afe9ae5dd682f81ea6a8d2ea9ab5497
+19/12/2026, 09:59:53;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;US catastrophe 2022, Hurricane Ian, tranche A;550326.00;0x30b87cee52bb46457dbb73cf73f10a233afe9ae5dd682f81ea6a8d2ea9ab5497
 19/12/2026, 10:00:03;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;richiesta di uscita (quote);3-Day Term #1;0.00;0x75fe63d0a1cdcefdb2b3ade6a57f754149a53152871de8d99238389282505cac
 19/12/2026, 10:00:16;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;Italy catastrophe 2023, tranche B;121197.00;0xb7a8ebb86ebfb60484d8238d1327e9bbd02f07288b50f748326e73bd3392d84e
-19/12/2026, 10:01:26;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Property cat book 18;1046606.00;0x8c29f780ece6e7c9341ee919ef10d40bcbf0fa7015c6782cbc3c2cb5ae317807
+19/12/2026, 10:01:27;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Property cat book 18;1046606.00;0x8c29f780ece6e7c9341ee919ef10d40bcbf0fa7015c6782cbc3c2cb5ae317807
 19/12/2026, 10:01:33;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;154507.25;0x2537c546321370173f5e5df1e45518f2676cbf819d9d4749a87f8f34eeb2ace4
 19/12/2026, 10:01:33;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;77234.12;0x2537c546321370173f5e5df1e45518f2676cbf819d9d4749a87f8f34eeb2ace4
 19/12/2026, 10:01:33;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;38617.05;0x2537c546321370173f5e5df1e45518f2676cbf819d9d4749a87f8f34eeb2ace4
@@ -314,10 +314,10 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 10:01:33;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;301.70;0x2537c546321370173f5e5df1e45518f2676cbf819d9d4749a87f8f34eeb2ace4
 19/12/2026, 10:01:33;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;150.85;0x2537c546321370173f5e5df1e45518f2676cbf819d9d4749a87f8f34eeb2ace4
 19/12/2026, 10:01:33;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;75.42;0x2537c546321370173f5e5df1e45518f2676cbf819d9d4749a87f8f34eeb2ace4
-19/12/2026, 10:02:00;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;Surety 2016, excess of loss 8M xs 2M;1271513.00;0xbd219d04d6653e9d79503efaee6e9734e4048002f8044b77000f5862f2f1cfe9
-19/12/2026, 10:02:17;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Balanced Core;973918.93;0x43db01b9e102b23357a911ff988fb20aaae6507ba3ecf4d2380b1b343c250c03
+19/12/2026, 10:02:01;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;Surety 2016, excess of loss 8M xs 2M;1271513.00;0xbd219d04d6653e9d79503efaee6e9734e4048002f8044b77000f5862f2f1cfe9
+19/12/2026, 10:02:18;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Balanced Core;973918.93;0x43db01b9e102b23357a911ff988fb20aaae6507ba3ecf4d2380b1b343c250c03
 19/12/2026, 10:02:49;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Italy catastrophe 2023, tranche A;1189327.00;0xe204143b460d4f43b34ad946d78d985cc21d365db9ccd5d8bbadde8fcb049caa
-19/12/2026, 10:02:56;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Property cat book 18;764465.00;0x489c8db8c69fdd12126a5c174ecdc20c239acc0b18a510cc433ff897406541cb
+19/12/2026, 10:02:57;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Property cat book 18;764465.00;0x489c8db8c69fdd12126a5c174ecdc20c239acc0b18a510cc433ff897406541cb
 19/12/2026, 10:03:13;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1225153.00;0xae7fd3a6804ff4828d560be4aa62c49bc2d5a0a138f86e5b41841790a6115306
 19/12/2026, 10:03:15;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Surety 2016, excess of loss 8M xs 2M;544568.00;0x162a165013f7cfdcac19a1aebda69aa9e6be6d313a43cc0f14cd244d94c8c100
 19/12/2026, 10:36:06;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;352107.71;0x3142780cf1c5f1a20b38f64314746cd1f7e93ad3a4de64a841acf36108388fbb
@@ -332,38 +332,38 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 10:36:06;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;687.69;0x3142780cf1c5f1a20b38f64314746cd1f7e93ad3a4de64a841acf36108388fbb
 19/12/2026, 10:36:06;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;343.85;0x3142780cf1c5f1a20b38f64314746cd1f7e93ad3a4de64a841acf36108388fbb
 19/12/2026, 10:36:06;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;171.92;0x3142780cf1c5f1a20b38f64314746cd1f7e93ad3a4de64a841acf36108388fbb
-19/12/2026, 10:36:20;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);Balanced Core;0.00;0xc8de97046234fcb90ad1177b970bb567f5d33d873772d0b0e3a693258d4d8d0d
+19/12/2026, 10:36:21;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);Balanced Core;0.00;0xc8de97046234fcb90ad1177b970bb567f5d33d873772d0b0e3a693258d4d8d0d
 19/12/2026, 10:36:49;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x368f30adc033dad8492fe6d75035e3746085fb8f7583d81071c3754b6379e647
-19/12/2026, 10:37:25;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Marine, Baltimore bridge 2024, tranche B;466030.00;0xde52364a6f2dba196af09abf04d245d9e9080d2c7b49c4238d4f503b60b2e00f
+19/12/2026, 10:37:26;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Marine, Baltimore bridge 2024, tranche B;466030.00;0xde52364a6f2dba196af09abf04d245d9e9080d2c7b49c4238d4f503b60b2e00f
 19/12/2026, 10:37:37;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Surety book 17;605688.00;0x94c5296ba91254bc5093b18c0069004ffcf4e71f2a445dbd1df2a5f723af6109
 19/12/2026, 10:38:04;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Cyber book 19;1148840.00;0xec170ec5a27923afe43d1614cb17f396fe8420c0f63c7a8d7e7613d6bb9ef9b4
 19/12/2026, 10:38:06;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;Italy catastrophe 2023, tranche A;426741.00;0x09b99bb80321dc1eef2608c2f92ddfad84ee6ce65bc0a85d0a0b45adf817875e
 19/12/2026, 10:38:46;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Cyber book 19;1408315.00;0xc8a09db1d07e7b8c0d362fd1f84457b47cea992107582be399edbbcbcf794ea2
-19/12/2026, 10:39:33;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Italy catastrophe 2023, tranche A;242742.00;0xec8c06d6c813fe2ac229c34cd559ccbb953c36edff02076f12fbc027d32b66c8
-19/12/2026, 11:13:11;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Surety 2016, excess of loss 8M xs 2M;284857.00;0x5938647f9c3c5103b8a4930a9a2d56f683971e0fd3574cbeac2611fc93e03b0a
-19/12/2026, 11:13:13;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Italy catastrophe 2023, tranche B;596700.00;0xeab4aa66cf88e443309b7fc9e3ceb52fd1a295085c1f1738d79e1894a9839c16
+19/12/2026, 10:39:34;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Italy catastrophe 2023, tranche A;242742.00;0xec8c06d6c813fe2ac229c34cd559ccbb953c36edff02076f12fbc027d32b66c8
+19/12/2026, 11:13:12;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Surety 2016, excess of loss 8M xs 2M;284857.00;0x5938647f9c3c5103b8a4930a9a2d56f683971e0fd3574cbeac2611fc93e03b0a
+19/12/2026, 11:13:14;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Italy catastrophe 2023, tranche B;596700.00;0xeab4aa66cf88e443309b7fc9e3ceb52fd1a295085c1f1738d79e1894a9839c16
 19/12/2026, 11:13:15;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Flight cancellations 2018 to 2022, tranche B;600393.00;0x9f0ad384b7a723c016893ce1748822aa50d8361cb811257c54c55a5a38044ce4
-19/12/2026, 11:13:45;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Italy catastrophe 2023, tranche A;1201391.00;0xc341a4055606011c0c9925e7d6168ccedb0be8ad7e0271e7fb2e64785fdac050
-19/12/2026, 11:13:47;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Italy catastrophe 2023, tranche A;873888.05;0x97d34a6a8ababa47ffae28cc359390679f07c1e28a2f0075710aaf6ab57292a9
-19/12/2026, 11:14:23;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Surety 2016, excess of loss 8M xs 2M;1200720.00;0xb84467a8432d25ec2fee45825602e76e1d652982495d94a86175638d399bf887
+19/12/2026, 11:13:46;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Italy catastrophe 2023, tranche A;1201391.00;0xc341a4055606011c0c9925e7d6168ccedb0be8ad7e0271e7fb2e64785fdac050
+19/12/2026, 11:13:48;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Italy catastrophe 2023, tranche A;873888.05;0x97d34a6a8ababa47ffae28cc359390679f07c1e28a2f0075710aaf6ab57292a9
+19/12/2026, 11:14:24;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Surety 2016, excess of loss 8M xs 2M;1200720.00;0xb84467a8432d25ec2fee45825602e76e1d652982495d94a86175638d399bf887
 19/12/2026, 11:14:33;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;US catastrophe 2022, Hurricane Ian, tranche A;75926.00;0x201298836dcb5505f9246b5507bb4606e862cabbd9aa4878cedc3cdc19bfde89
 19/12/2026, 11:14:49;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x7215c74320163e898b8c07c69e6ad7e53b141e07b1568e71efb601a5acf37807
-19/12/2026, 11:15:18;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0x9f1ac874444575db085f4b988c3ca5e6284517e4bfa76dc0314fa8acd6be682b
+19/12/2026, 11:15:19;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0x9f1ac874444575db085f4b988c3ca5e6284517e4bfa76dc0314fa8acd6be682b
 19/12/2026, 11:15:26;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Property cat book 18;322175.00;0xf486120c51b5eb8509bb077cb4add16257c70a80a2b28bad4805595e898a5b8f
 19/12/2026, 11:15:33;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;deposito;Marine, Baltimore bridge 2024, tranche B;1430258.00;0x8f696b3da45e7e240f8bc62d9b178c00e60501197d15b4b1eba81f763734c22f
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;101471.96;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;50728.77;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;25364.38;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;12682.19;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;6341.09;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;3170.55;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1585.27;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;792.64;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;396.32;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;198.16;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;99.08;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:01;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;49.54;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
-19/12/2026, 11:16:12;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Marine, Baltimore bridge 2024, tranche B;190120.00;0xe5fe1aa0ace414b33d112f9faff3871809305ad06ce00da34c1fbd3328565fc6
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;101471.96;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;50728.77;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;25364.38;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;12682.19;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;6341.09;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;3170.55;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1585.27;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;792.64;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;396.32;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;198.16;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;99.08;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:02;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;49.54;0xd9e58caf95247053f222dc7f0747bd5f64b47fdb6ab6220c28f47c552ff06f12
+19/12/2026, 11:16:13;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Marine, Baltimore bridge 2024, tranche B;190120.00;0xe5fe1aa0ace414b33d112f9faff3871809305ad06ce00da34c1fbd3328565fc6
 19/12/2026, 11:16:36;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Property cat book 18;529065.00;0x6ec9e8790408e426127eede9aded3cbf646ea653cc50889ef15586f703e02503
 19/12/2026, 11:49:07;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;deposito;US catastrophe 2022, Hurricane Ian, tranche A;193185.00;0x6ba8e004583cf9d2ca7aecd7bb072bb56f3eea91f3b1aa1b8acbf54c28c9b677
 19/12/2026, 11:49:09;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Flight cancellations 2018 to 2022, tranche B;371621.00;0x8064d03f1dd15e7fe3e4261521fbdb868da2ade1af34e2adb46355c585320283
@@ -387,104 +387,104 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 12:26:44;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;US catastrophe 2022, Hurricane Ian, tranche A;493033.00;0x42da44f75771efb91e08996c64be68cca1ff19df1e988de45e4e34c732a229f1
 19/12/2026, 12:26:47;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Property cat book 18;1397723.00;0xe88f9c31be5f9e0b5e244cccd1bab9ec100bc450c5bb0489d83e757a2eaaa9c4
 19/12/2026, 12:26:59;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;deposito;Flight cancellations 2018 to 2022, tranche B;1215125.00;0x260b20facc79cf389f242732bdda40bf98b4810f84c7e9dffbf6aefe7a99778e
-19/12/2026, 12:27:00;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;Flight cancellations 2018 to 2022, tranche B;1060401.00;0x8068c7afa39e399aab47a104803aeec28d37d135eb33a6cf619ac51255b4004b
+19/12/2026, 12:27:01;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;Flight cancellations 2018 to 2022, tranche B;1060401.00;0x8068c7afa39e399aab47a104803aeec28d37d135eb33a6cf619ac51255b4004b
 19/12/2026, 12:27:03;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Surety book 23;1121190.00;0x8577aae4686999c9370a84acca16fdd9594991e0c0851eca32dbb1f639179aa5
-19/12/2026, 12:27:10;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;Balanced Core;1484361.00;0x10b13dbd7c3fadec5785d613d85785741ac32ffbebb1f56105d5e97acd1d8c4a
+19/12/2026, 12:27:11;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;Balanced Core;1484361.00;0x10b13dbd7c3fadec5785d613d85785741ac32ffbebb1f56105d5e97acd1d8c4a
 19/12/2026, 12:27:16;attaccante;0xAB3B6E5bC3c2D29854c2c63Ffb87CBEE40b38D23;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x164ed4ef80bfbe8832d64bab88ead9cff15a2886d0a2d67058f1ae6b8559d799
 19/12/2026, 12:27:23;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Cyber book 19;1877001.00;0x90b38bb9d0e33ae703632111732156be9d538063389477f1c0f46454e5e63203
 19/12/2026, 12:28:54;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Surety book 23;287199.00;0xb5664afea6eb9852f79168d1945945cbf60c41b162f942b594bdcf1cb0effc10
 19/12/2026, 12:28:56;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Property cat book 18;117647.00;0xe615580f548e7401d65b761afa328c00906eba4a6f99913341295519c8c3de1f
 19/12/2026, 12:29:30;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Marine, Baltimore bridge 2024, tranche B;3601958.96;0xbf967c2e18e4a54dc075a168f95dc79d488403d8f9a3c8c06eeba5cf2b9f13c0
-19/12/2026, 12:29:31;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Surety book 23;1310777.00;0x13a5b3f064ce55dbcbdd5e1a1fa8cf92da965b6d889fe73781a33fbcd5918b3e
+19/12/2026, 12:29:32;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Surety book 23;1310777.00;0x13a5b3f064ce55dbcbdd5e1a1fa8cf92da965b6d889fe73781a33fbcd5918b3e
 19/12/2026, 12:29:34;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;deposito;Cyber book 19;318635.00;0xb809b92c5c63a210ad75eb3d0bc287c699e724adb45c351d65bb322e3310bff3
-19/12/2026, 13:04:02;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;Property cat book 18;982611.00;0xe23f8e9f004ce2b92d7acb7e4ea0817f944284d20aa03e8df6104844f91de5f3
+19/12/2026, 13:04:03;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;Property cat book 18;982611.00;0xe23f8e9f004ce2b92d7acb7e4ea0817f944284d20aa03e8df6104844f91de5f3
 19/12/2026, 13:04:45;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;richiesta di uscita (quote);Balanced Core;0.00;0xc46b366546fcd3707bad25e8dfbef8cef385b09c286de8d3306d09df1de4b3f6
 19/12/2026, 13:05:10;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;prelievo;Surety book 23;157917.00;0x396ebff84474a33c1370dbe6c463e5d8b092f28e5dfe1366735fde673e267c37
 19/12/2026, 13:05:40;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche A;0.00;0x219f76e3cbc1deb01678c4a78272b273cc42e43c8f495f9512ebcbf47d97f3e6
 19/12/2026, 13:05:43;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;Surety book 17;302108.00;0xdb5bb049f1fff8b9fe180f938446fde7abf13a1e012f722ab5244e5c82d871c5
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;635454.43;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;317714.70;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;158857.32;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;79428.64;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;39714.31;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;19857.15;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;9928.58;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;4964.29;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;2482.14;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1241.07;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;620.54;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
-19/12/2026, 13:05:46;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;310.27;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;635454.43;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;317714.70;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;158857.32;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;79428.64;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;39714.31;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;19857.15;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;9928.58;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;4964.29;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;2482.14;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1241.07;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;620.54;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
+19/12/2026, 13:05:47;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;310.27;0xef11234be3035f86304fb56803c31c1c16f2694c6771acfc922bacb87a4ca744
 19/12/2026, 13:07:02;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Property cat book 18;5141030.00;0xc300762173b53b4368e2e51eed94a3348bd7824248ce157f2e2ed6b1b5498766
 19/12/2026, 13:08:00;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Property cat book 18;690632.00;0x2293eacaf5e4085417173f327dbbcf4e95091a03ead6239d60fbf81bed9805b3
 19/12/2026, 13:08:05;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;Flight cancellations 2018 to 2022, tranche B;1269890.00;0x27e5ce4ba016da3653352fff73ebe25127e6a3ef20e794c14fdae96db5c690f0
 19/12/2026, 13:08:15;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;deposito;US catastrophe 2022, Hurricane Ian, tranche A;606107.00;0x5c9da7c5cafc80182ce2f3b2bbb6ef8ad0c2c50e9dea654c08a3fb43659fa882
 19/12/2026, 13:08:25;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Flight cancellations 2018 to 2022, tranche B;645801.00;0xf25e8d8f41d51ca0e6083a6c48eb9adbbda153b89b9d89411060b9a72433d903
 19/12/2026, 13:09:31;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;richiesta di uscita (quote);NextBlock High Yield;0.00;0xd7d43dc40b177ea674344dc5ba3e2fb83ccaca0cf170172beb4b895bc5c81f47
-19/12/2026, 13:42:49;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Surety book 23;338593.00;0xbc5dbdde6a2834ed76fc89c4063b7b7cb2540428734a024138ea8b58d6d67cf0
-19/12/2026, 13:42:51;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Cyber book 19;1291640.00;0x5100ebffccbdefb6f9834344b9eddbe0bde8cf231afe49608249d59eddd1e51a
+19/12/2026, 13:42:50;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Surety book 23;338593.00;0xbc5dbdde6a2834ed76fc89c4063b7b7cb2540428734a024138ea8b58d6d67cf0
+19/12/2026, 13:42:52;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;deposito;Cyber book 19;1291640.00;0x5100ebffccbdefb6f9834344b9eddbe0bde8cf231afe49608249d59eddd1e51a
 19/12/2026, 13:42:57;attaccante;0xEF054C946ef540bb29E11707337325eDb702992F;deposito;US catastrophe 2022, Hurricane Ian, tranche B;2000000.00;0x72c492dce3c64fd4911bbf1605286bc43cc6d1e911f25b7e095ed29f69e3b868
-19/12/2026, 13:43:10;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;richiesta di uscita (quote);NextBlock High Yield;0.00;0x14ff81a59600f692aeefe83342c96168abb85c20bca051b52fe97e3f1378e884
+19/12/2026, 13:43:11;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;richiesta di uscita (quote);NextBlock High Yield;0.00;0x14ff81a59600f692aeefe83342c96168abb85c20bca051b52fe97e3f1378e884
 19/12/2026, 13:43:18;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Surety 2016, excess of loss 8M xs 2M;247511.00;0x94ffeb5a9ba881747bfa513d0ae34c91fc3cd2c698b679ca280cd4ad8e93f2e9
-19/12/2026, 13:43:20;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;richiesta di uscita (quote);Surety book 23;0.00;0xf891dc9502d31638060084aede0b8b46bbce78b2172257432a89d3715a42b2a2
-19/12/2026, 13:43:30;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Surety 2016, excess of loss 8M xs 2M;1063172.00;0x95a6344534cb2c884422c135920c6fbfc24ac9981c623167774c900bc0f5697f
-19/12/2026, 13:43:42;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;prelievo;Agriculture book 16;573464.42;0x921f232a64dc649f33626df43e408064df9ab9960d30e5da26bc8d61c88082a4
-19/12/2026, 13:43:56;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x408f07cf0e15d4fb498718759b2440246d3fea6ae12d895072b370b111e8708a
-19/12/2026, 13:44:09;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;richiesta di uscita (quote);Surety book 23;0.00;0x5e94aa724e90badf6df37f5c5fbfc3eb6b4efc60a1e1665da65a6e9549f28dae
-19/12/2026, 13:44:40;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Italy catastrophe 2023, tranche A;779483.00;0x4e9c1f064bde4a41979c305274fc40ddc99f4fbacb089c0d6fcdc993969ebe87
-19/12/2026, 13:45:31;investitore compratore senior;0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B;richiesta di uscita (quote);5-Day Term #1;0.00;0x6c7456e86a1c01a861512c5f0c9d44a7a6deee3fa15f4436cc3b3eaf8711b8ea
-19/12/2026, 13:45:50;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;US catastrophe 2022, Hurricane Ian, tranche A;856339.00;0x49f2d89fc1de31b9f63bbf47ab0bb42ba35ee52e228deb46dcdfeff9beb9bcc6
+19/12/2026, 13:43:21;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;richiesta di uscita (quote);Surety book 23;0.00;0xf891dc9502d31638060084aede0b8b46bbce78b2172257432a89d3715a42b2a2
+19/12/2026, 13:43:31;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Surety 2016, excess of loss 8M xs 2M;1063172.00;0x95a6344534cb2c884422c135920c6fbfc24ac9981c623167774c900bc0f5697f
+19/12/2026, 13:43:43;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;prelievo;Agriculture book 16;573464.42;0x921f232a64dc649f33626df43e408064df9ab9960d30e5da26bc8d61c88082a4
+19/12/2026, 13:43:57;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);junior di 0xC7e6…803B;0.00;0x408f07cf0e15d4fb498718759b2440246d3fea6ae12d895072b370b111e8708a
+19/12/2026, 13:44:10;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;richiesta di uscita (quote);Surety book 23;0.00;0x5e94aa724e90badf6df37f5c5fbfc3eb6b4efc60a1e1665da65a6e9549f28dae
+19/12/2026, 13:44:41;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Italy catastrophe 2023, tranche A;779483.00;0x4e9c1f064bde4a41979c305274fc40ddc99f4fbacb089c0d6fcdc993969ebe87
+19/12/2026, 13:45:32;investitore compratore senior;0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B;richiesta di uscita (quote);5-Day Term #1;0.00;0x6c7456e86a1c01a861512c5f0c9d44a7a6deee3fa15f4436cc3b3eaf8711b8ea
+19/12/2026, 13:45:51;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;US catastrophe 2022, Hurricane Ian, tranche A;856339.00;0x49f2d89fc1de31b9f63bbf47ab0bb42ba35ee52e228deb46dcdfeff9beb9bcc6
 19/12/2026, 14:19:30;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;US catastrophe 2022, Hurricane Ian, tranche B;1282652.00;0x97212a799b49138281c3f28fa92d783f2cfe578becb6ee8036b60944440603e4
-19/12/2026, 14:19:33;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;20000.51;0xe9d2344b9e698c439af692a87b2ac1c1746ed1ecdbf74b182efac146bef9cce7
+19/12/2026, 14:19:34;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;20000.51;0xe9d2344b9e698c439af692a87b2ac1c1746ed1ecdbf74b182efac146bef9cce7
 19/12/2026, 14:19:34;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;0.83;0xfa993c63c98c2d0aacdd2704f9a7391c251ef37031549b2e0243d26d9150386f
 19/12/2026, 14:19:35;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;20000.91;0x6ce3619fda2df31ae46d8bb99df4581bb1b4fae9e472003f1e7e23e7536af09a
-19/12/2026, 14:19:36;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.76;0x46c67d6fd9de9fac259512ada79d704c56ff277d1dea52e4044f4bf490f0e399
+19/12/2026, 14:19:37;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.76;0x46c67d6fd9de9fac259512ada79d704c56ff277d1dea52e4044f4bf490f0e399
 19/12/2026, 14:19:37;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;0.22;0xd136182adb70b698fa953549b3dfebdb8bfb8e15fa02d040253cd568661ac3a7
-19/12/2026, 14:19:38;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;10000.02;0x73d732a7925b3936175c9f9952544922c8c40675b11ea43c391c51bcd1c0239f
-19/12/2026, 14:19:39;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.18;0xf4766c65865c19682d83c2ff4852871d1e1861c1426f09fcfba802c604192702
+19/12/2026, 14:19:39;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;10000.02;0x73d732a7925b3936175c9f9952544922c8c40675b11ea43c391c51bcd1c0239f
+19/12/2026, 14:19:40;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.18;0xf4766c65865c19682d83c2ff4852871d1e1861c1426f09fcfba802c604192702
 19/12/2026, 14:19:40;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;0.69;0x3566e3d296ab953a5c54c01b66e25b6efc9bdeca6f0e0c09aa0bdba47b6f4ad6
 19/12/2026, 14:19:41;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.73;0x3f90c539463e56ae61db7861a14da4fe36621d4552a76d9865a9213ee5f8eb8d
-19/12/2026, 14:19:42;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.40;0xed4a8e2c48349708a094b5514e423391c3a302a8e4fc83926ed72e7751c9d7b8
-19/12/2026, 14:19:43;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.76;0x916ce66edd6cc3593a055500b8240280b7eeb49f20ddf998604e3bad888c6263
+19/12/2026, 14:19:43;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.40;0xed4a8e2c48349708a094b5514e423391c3a302a8e4fc83926ed72e7751c9d7b8
+19/12/2026, 14:19:44;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;30000.76;0x916ce66edd6cc3593a055500b8240280b7eeb49f20ddf998604e3bad888c6263
 19/12/2026, 14:19:45;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;deposito;Surety book 23;20000.74;0x6a3f7e527a374d40233bfe5cd40af843b454ff0d0424ff11c2b68e3b159ea59c
 19/12/2026, 14:19:46;attaccante;0xa2B0e0F8572032270472B81029455965bf7B89Bd;prelievo;Surety book 23;16972.03;0x03b13585a699ea28ca841b9f8a5b5d43b4c6013ffe191282a5f8af0f121a5980
 19/12/2026, 14:19:56;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x24c2f967fbaeec0a8c3dc27be6e8402b65be7ca875d715725965a05dd5a79916
 19/12/2026, 14:20:18;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Surety book 23;1811469.00;0x8ec46d9cb07ab19c8e989d47f7660ab37091be47a2c8ce72f2a7ccb9e98e4139
 19/12/2026, 14:21:18;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Surety book 23;1453926.00;0xa304662eddc8b5c42f4dca5ec36cd4302ffbd0fb0fdc121bc9357c69230aecb9
-19/12/2026, 14:21:38;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Surety book 17;5802897.00;0xf1084c9238322780245da2f4392c08f3aac82c39cb0d19b51126682ef7cddaa1
+19/12/2026, 14:21:39;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Surety book 17;5802897.00;0xf1084c9238322780245da2f4392c08f3aac82c39cb0d19b51126682ef7cddaa1
 19/12/2026, 14:21:42;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche B;0.00;0x1f77b8df3060b43bc3ca9b0871708c6ad0ffc075736c3483403efe33c3c1d6d4
-19/12/2026, 14:21:45;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;Agriculture book 16;573431.17;0xf8c705496abbed9854b84697d2670a7bac9565d37ae28e0b69ef338116a70292
+19/12/2026, 14:21:46;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;deposito;Agriculture book 16;573431.17;0xf8c705496abbed9854b84697d2670a7bac9565d37ae28e0b69ef338116a70292
 19/12/2026, 14:21:55;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;Surety book 23;181533.00;0x6afd2145cc77f5f3defa54de7313cc6bf17ab5862c7f6f33015e2fd52d65effa
 19/12/2026, 14:22:14;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Surety book 17;212040.47;0x2627822622025af7ba381ca2bebdb7279fdfd5d3f64dae960c4734566214874a
 19/12/2026, 14:22:16;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;deposito;Cyber book 19;464863.00;0xffd58fd56cd228d3d99abcfda12d17292c775786efa37c17960ab0c91b152508
-19/12/2026, 14:22:25;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x47e64ea53881bf66ae8deefb97ecfe6330872352f354ef71c02ae3d947223782
+19/12/2026, 14:22:26;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x47e64ea53881bf66ae8deefb97ecfe6330872352f354ef71c02ae3d947223782
 19/12/2026, 14:22:37;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Surety book 23;1408751.00;0x431c6a32fd27a9de137625d63e38eaea256442f834656880af04b1718c1f5eaa
 19/12/2026, 14:22:38;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;US catastrophe 2022, Hurricane Ian, tranche B;1937798.00;0xcbb01aa72454eb8f2ce479af4cfaa2944e0cd07f0764b029b5192b56246b94fc
 19/12/2026, 14:23:01;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;Surety book 23;290613.00;0x4474e1e038bcb57e968086728952f5fcb8b373f33ff0fcae9eb76364606cfab0
 19/12/2026, 14:23:03;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Italy catastrophe 2023, tranche A;77367.00;0x53af95a37458f20b87d975be0abd0379a0f7d03d0333096e3b4244534d655a7f
 19/12/2026, 14:56:52;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);15-Day Term #1;0.00;0xea65fe3c86a1092d948f2ac8f9470a75f99b5cbdcfdb084d5256b907770ccb7c
-19/12/2026, 14:56:54;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;Cyber book 19;337089.00;0x2b8e9cbd18cccc61332215c1b1e7974fa6b4f86876c8521e00b8d27a1b413e82
+19/12/2026, 14:56:55;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;Cyber book 19;337089.00;0x2b8e9cbd18cccc61332215c1b1e7974fa6b4f86876c8521e00b8d27a1b413e82
 19/12/2026, 14:57:05;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;deposito;Property cat book 18;771667.00;0xea368d82bf3aa07fd25cf2d217e679e4b578fbcec80d1467d498e03253fb9198
 19/12/2026, 14:57:11;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x82d0a6b50a4f3b69cea260f2c17f017200ab3de45fa5f22b07c9d2988d51e0c6
-19/12/2026, 14:57:15;attaccante;0xEF054C946ef540bb29E11707337325eDb702992F;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche B;0.00;0xa94936cc45f7d0e675286b9c620f2a79e9b25545267e4cf6ee8b5a56723984bb
+19/12/2026, 14:57:16;attaccante;0xEF054C946ef540bb29E11707337325eDb702992F;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche B;0.00;0xa94936cc45f7d0e675286b9c620f2a79e9b25545267e4cf6ee8b5a56723984bb
 19/12/2026, 14:57:17;attaccante;0xEF054C946ef540bb29E11707337325eDb702992F;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0x2f9f025067bcbb6e67acedcbc7f1175ef813028f0a6b7a0ccad3811db859be26
 19/12/2026, 14:57:28;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;20000.84;0x26fc78432993d3c9fc68253b4deee0300ebee692f00066aeb256895105801e44
-19/12/2026, 14:57:29;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;20000.88;0xd8cbfff6b6dac06c420fdbcd3bce6cd5ca30ef2adf6517bea8298c0521d5aa38
+19/12/2026, 14:57:30;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;20000.88;0xd8cbfff6b6dac06c420fdbcd3bce6cd5ca30ef2adf6517bea8298c0521d5aa38
 19/12/2026, 14:57:30;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;0.32;0x09447ebfe454af7071415dd16e2417bec82c722367478390d9523ef382c76577
 19/12/2026, 14:57:31;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;0.29;0x93dcdd7efe4dbfb811f0ca8494fefb8bb9fd16b442e07a30e8e0f0fc70c46dee
 19/12/2026, 14:57:32;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;20000.75;0x211d946a685b30d79e1bcd6a673867b977dae3d3b14f3b7534431462dc2c7d3e
-19/12/2026, 14:57:33;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;20000.44;0x6142fd850a359aaa3ac021f6f975a11255d41344729ac9ccd70e8edeeb6e8c9e
+19/12/2026, 14:57:34;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;20000.44;0x6142fd850a359aaa3ac021f6f975a11255d41344729ac9ccd70e8edeeb6e8c9e
 19/12/2026, 14:57:34;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;0.20;0xe4544a577b00c3d3e6f2185bf18f9898a60e29e8fef685d98f995b524610f1a7
 19/12/2026, 14:57:35;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;10000.88;0xb1f5d1d21cde474aa37550d75bebe443007d237e6f57f180c5e18736222d14d9
-19/12/2026, 14:57:36;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;30000.75;0xf1a2963200ea27833f65387d738d910f016f8e3ab77593b7f1148a57f7ebc305
+19/12/2026, 14:57:37;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;30000.75;0xf1a2963200ea27833f65387d738d910f016f8e3ab77593b7f1148a57f7ebc305
 19/12/2026, 14:57:38;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;30000.26;0x831cfc8ab84f4e06f15467b7464e0e31fc21c8b7c3a460758a1428ebc3d7e55d
 19/12/2026, 14:57:39;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;0.17;0xd862ff92f686c245e0d82487839b3bfd0203f019b87dea15ee9e24124f906498
 19/12/2026, 14:57:39;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;deposito;US catastrophe 2022, Hurricane Ian, tranche B;0.10;0x557e2ccf05ef8816baff2953d8545f3c460b1162dd76e2c5817eb7c21304a1b7
 19/12/2026, 14:57:44;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;richiesta di uscita (quote);15-Day Term #1;0.00;0x8c38e7b58ec6d6ed2eadb3ccc1d4fba36ad40836c94e1f83f3d5c28b5c650bb7
-19/12/2026, 14:57:46;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1483417.00;0x4a9d82c675caa612183621af1f519128a1af2b7f3377a0bed3f835385547529f
+19/12/2026, 14:57:47;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1483417.00;0x4a9d82c675caa612183621af1f519128a1af2b7f3377a0bed3f835385547529f
 19/12/2026, 14:58:01;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Cyber book 19;1297914.00;0x0ca70c1ca9054aa584e5c75f94e19b943fa5fad5ab756002b756111c3a590231
-19/12/2026, 14:58:23;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Italy catastrophe 2023, tranche A;674760.00;0xc2bdab1a15c8e051c7b995ad7c598f33546f6022eee53fccbc2e7c67f22c302a
+19/12/2026, 14:58:24;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Italy catastrophe 2023, tranche A;674760.00;0xc2bdab1a15c8e051c7b995ad7c598f33546f6022eee53fccbc2e7c67f22c302a
 19/12/2026, 14:58:26;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;richiesta di uscita (quote);Agriculture book 16;0.00;0x5754bad784057fdaba9895a956fc3dc1dea69ed2c26a858c38e6fb494b10a63c
-19/12/2026, 14:58:27;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;prelievo;Cyber book 19;109793.73;0x7678190f8c3e025ba809c7bc86d42d816ac587ecd36a8c68ca5bd50552922473
+19/12/2026, 14:58:28;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;prelievo;Cyber book 19;109793.73;0x7678190f8c3e025ba809c7bc86d42d816ac587ecd36a8c68ca5bd50552922473
 19/12/2026, 14:58:47;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;Cyber book 19;179767.00;0x1b085ce05f75f5f2cd350ad485b273e36753623b5d0d574e32fab75031c41023
 19/12/2026, 14:58:55;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;US catastrophe 2022, Hurricane Ian, tranche B;244063.00;0x03cb5f2f63c350cee49ce233414b7b52de2fa036fbe7382699ecf777f2e69eb6
 19/12/2026, 14:59:15;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Flight cancellations 2018 to 2022, tranche B;713421.00;0x5c83c14c1f3c41f15c22a4551a8c97c48960ea131a1d06e330042fdf0b4c4fdf
@@ -496,30 +496,30 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 15:33:11;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;Flight cancellations 2018 to 2022, tranche B;1061338.00;0xc0158fab35655d2dcc084955dc2f3b7ac0097145429d5b63462efd8fd0595a93
 19/12/2026, 15:33:37;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Property cat book 18;1160354.00;0x82e358032e01fca4322763fe2aaef9c80b78ce10e6e1863a5f80cfaa5872ed0f
 19/12/2026, 15:33:42;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x2d6ad9f8691b49251a9ce5a18358cd33ed864712bedf3ac016bdffca876f5313
-19/12/2026, 15:33:47;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;Flight cancellations 2018 to 2022, tranche B;145994.00;0x5f9e17e7462c13faf6bd2c21bbe89803aa4f17668fb7d7950456b2725772b023
+19/12/2026, 15:33:48;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;Flight cancellations 2018 to 2022, tranche B;145994.00;0x5f9e17e7462c13faf6bd2c21bbe89803aa4f17668fb7d7950456b2725772b023
 19/12/2026, 15:33:51;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;prelievo;Surety book 23;546306.22;0x448f5d0424f98240c4ed4adae7dd87ef259789ec0f69d7967bf28f6eedee078e
 19/12/2026, 15:34:27;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Italy catastrophe 2023, tranche A;3707625.00;0x035291de811d93044f155bed04efd8b72cc24109426e440c44369ff4957314af
-19/12/2026, 15:34:35;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x396363c7c565937113c1266e1c8ddc207b1b481ea725da7f5ddd4654590c1b8d
+19/12/2026, 15:34:36;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Surety 2016, excess of loss 8M xs 2M;0.00;0x396363c7c565937113c1266e1c8ddc207b1b481ea725da7f5ddd4654590c1b8d
 19/12/2026, 15:34:38;investitore compratore senior;0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B;richiesta di uscita (quote);5-Day Term #1;0.00;0x67d19ff0c5fc741efd33aec158ee8328c280010cf7d7cfdfe2b5aa0bf235f683
 19/12/2026, 15:34:57;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Italy catastrophe 2023, tranche A;726036.00;0xc5bc5674d082319892eddef65d9e06de7efe38e9c380e200fb76a38ade416e8e
 19/12/2026, 15:36:34;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Marine book 24;879947.00;0xa889e2cc0aff2cb4a5ed9b5f0e75d0dd878927a7e91a3ed101521147e02ede81
-19/12/2026, 15:37:08;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Marine book 24;385670.00;0xe6c06ab4c20f581a4ebe5a278597d805c49c41cd9332fd8b52950eee1ae2b6f5
+19/12/2026, 15:37:09;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Marine book 24;385670.00;0xe6c06ab4c20f581a4ebe5a278597d805c49c41cd9332fd8b52950eee1ae2b6f5
 19/12/2026, 15:37:11;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche A;0.00;0x34a04638b3a69a553633c345c15d7ca55eef3a2e9078b1fc11e62b5f3a21f030
 19/12/2026, 15:37:49;investitore investitore in strategie;0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa;deposito;US catastrophe 2022, Hurricane Ian, tranche A;110211.00;0xdbe50469860b06cde60357cfcc8016845e5266a6e98f40fc0e3d511b4fc394a4
 19/12/2026, 15:37:51;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;Surety 2016, excess of loss 8M xs 2M;335967.00;0x5578f3c376f4cb82274d4c3baabd0a45caa565be66d2900d27b8ae624a4ce187
 19/12/2026, 15:37:58;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;deposito;Cyber book 19;111565.00;0x909d67a179478b7e25854025b008dee12dea39f60d693db08411d9d56f300f52
-19/12/2026, 16:11:43;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Italy catastrophe 2023, tranche A;995472.09;0x545d48809da5c39c431aa84aaa8e1385e854736b387758b3d7e91584dc7ebf6f
+19/12/2026, 16:11:44;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Italy catastrophe 2023, tranche A;995472.09;0x545d48809da5c39c431aa84aaa8e1385e854736b387758b3d7e91584dc7ebf6f
 19/12/2026, 16:12:49;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Property cat book 18;1058705.00;0x1413f602328983ada13b5dee97b86ac1f8b967619d42e9961d14f96155f679f2
-19/12/2026, 16:13:16;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Cyber book 19;1005155.00;0xa34721660641eb561abbf06d766a67360cb66d2f224db8075ed3f6ee4d6acde1
-19/12/2026, 16:14:37;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;US catastrophe 2022, Hurricane Ian, tranche B;271655.00;0xb04ecf533a7eb4f9b870e282091a88e4088b84b7938b47a7a24641b614e5aa08
+19/12/2026, 16:13:17;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Cyber book 19;1005155.00;0xa34721660641eb561abbf06d766a67360cb66d2f224db8075ed3f6ee4d6acde1
+19/12/2026, 16:14:38;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;US catastrophe 2022, Hurricane Ian, tranche B;271655.00;0xb04ecf533a7eb4f9b870e282091a88e4088b84b7938b47a7a24641b614e5aa08
 19/12/2026, 16:15:36;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xf0d27f6f70febd424cae26c8825188aec963f006790ebde69cee0b855de1370d
 19/12/2026, 16:15:37;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Property cat book 18;199179.00;0x3c4f2ca1eae98554c556181f328a63b499b48ef3b056339c5f7bfb5b67903898
-19/12/2026, 16:16:46;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Cyber book 19;135447.00;0x47cdb1ecca259ef0f55c62c7baef63a465a692e35cb511ed094738f6c6dcf671
+19/12/2026, 16:16:47;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Cyber book 19;135447.00;0x47cdb1ecca259ef0f55c62c7baef63a465a692e35cb511ed094738f6c6dcf671
 19/12/2026, 16:16:49;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;richiesta di uscita (quote);NextBlock Prudent;0.00;0x846038b138aed7280185ab30bc19fb322990d2c1cc3bae4d18935a9aebf0cab8
 19/12/2026, 16:50:09;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Cyber book 19;1399085.00;0x5d53130999b9531305e8b830f737b8018d746337776bd707760ce547e0d47c33
 19/12/2026, 16:50:13;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Flight cancellations 2018 to 2022, tranche B;540470.00;0x654dc12f8c566adca7709a7d634f5cccfb2b1a8c90f465bb321958bad75a6021
 19/12/2026, 16:50:15;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Italy catastrophe 2023, tranche C;1660000.72;0x238bda51f1bffdfd14673ccbe61eca97a5b6d6ac8bf011ca017efc90466415cb
-19/12/2026, 16:50:16;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Property cat book 18;455388.00;0xf31a353269f55b96b1b6b1c1fb24b267962c9efd399bc0ea24b761a9896526fa
+19/12/2026, 16:50:17;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Property cat book 18;455388.00;0xf31a353269f55b96b1b6b1c1fb24b267962c9efd399bc0ea24b761a9896526fa
 19/12/2026, 16:50:23;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;Italy catastrophe 2023, tranche B;895187.00;0x262d8246a7a82eff28ec29b93bc22a4779ef7b4e6114bf69976ce997aed237d4
 19/12/2026, 16:50:57;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;richiesta di uscita (quote);Italy catastrophe 2023, tranche A;0.00;0xf427fe26e94d9b9f9cb96e416c2e3bef27f1a9d31ac39b5b107ba37efd921a09
 19/12/2026, 16:51:05;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;US catastrophe 2022, Hurricane Ian, tranche A;174563.00;0x70e8cd3b1b60fb550f5d3b188de16850787c8e81bd0fd5d232cf9583c23a3252
@@ -528,64 +528,64 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 16:51:22;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Italy catastrophe 2023, tranche B;359831.00;0xb4a309fef74ee8c461ea0f30efbb5d71a8b8ad1b5903a7a5674cc748231a0b6b
 19/12/2026, 16:51:24;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Italy catastrophe 2023, tranche B;742089.00;0x090c03fb747191167a50aaf73212762a0540a5f9fcb9f2fe1e07342c865c2f81
 19/12/2026, 16:51:27;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;richiesta di uscita (quote);junior di 0xBFE2…97Cd;0.00;0xc912bb13dbf58bb50e98408ca29ae3823751104fbbee0c1b0bb1bb621e6557b0
-19/12/2026, 16:54:28;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;prelievo;Marine book 24;294369.16;0x16b3e4a561af0cef74170389f0ebf7275fe53646ef8426c373d9a0e1f1015464
+19/12/2026, 16:54:29;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;prelievo;Marine book 24;294369.16;0x16b3e4a561af0cef74170389f0ebf7275fe53646ef8426c373d9a0e1f1015464
 19/12/2026, 16:54:41;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0x95e08735bacbed94355fc95f62630193615451869b2579a4a4bbf3e8c4628487
-19/12/2026, 16:54:45;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;US catastrophe 2022, Hurricane Ian, tranche B;5667787.00;0x6b847f4cc4f72dd7980a4102152d0763529b402be576eea1216a72aea7fc303e
-19/12/2026, 16:55:23;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;US catastrophe 2022, Hurricane Ian, tranche A;362435.00;0x65976971d4a6a15d8a4202aaf85af0740c8516239ed67133923c88be2024948a
+19/12/2026, 16:54:46;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;US catastrophe 2022, Hurricane Ian, tranche B;5667787.00;0x6b847f4cc4f72dd7980a4102152d0763529b402be576eea1216a72aea7fc303e
+19/12/2026, 16:55:24;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;US catastrophe 2022, Hurricane Ian, tranche A;362435.00;0x65976971d4a6a15d8a4202aaf85af0740c8516239ed67133923c88be2024948a
 19/12/2026, 16:55:28;attaccante;0x6eD9fF132D9CCb0bBb493Dc65c6aBCe548ABA4E3;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche B;0.00;0x513355abbdba6f6d5ce719426333ac4d401bb1363e3b41b396082eccf2f87d69
 19/12/2026, 16:57:29;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche B;0.00;0x9b151b53c349cd10aa4094d147c9d16659d60a703a75dc80fad1da8b7c366b95
 19/12/2026, 16:57:39;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;Cyber book 21;680146.00;0x3e488f2d675d531f65c7f6359a9591ed5b83fb333b2b146913e2569d4e205547
 19/12/2026, 17:32:31;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;US catastrophe 2022, Hurricane Ian, tranche B;325263.00;0x0d162ab2d023a6b2b19bce20c73146aaf6cd398a412959c50361ea6044d9026a
-19/12/2026, 17:32:38;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;richiesta di uscita (quote);Marine book 24;0.00;0xb1cc57680f66f3933dfa78ea32946ac69c3d5714ea294c106d5fa61c139623bf
-19/12/2026, 17:32:48;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;richiesta di uscita (quote);Property cat book 18;0.00;0xb3a9abdee23c92e779bedafaa1c2af559144a61ca09e7354891255efbe695b38
-19/12/2026, 17:34:41;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);15-Day Term #1;0.00;0xd0edddc5c14c9b5a3cb5458f7d5bcc668469b61674d27c9f2c561b52c9f39ed6
-19/12/2026, 17:34:47;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0xa42dec40f68f3e533787423b4d42708cfbb83d577389df6aa5402f06900fb435
-19/12/2026, 17:34:59;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Cyber book 21;758187.00;0x4c2718550616ed90839b4a644e7fa8d13dc74e6157d98ebec530c7deba0bd5a3
-19/12/2026, 17:35:06;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Marine book 24;743547.00;0xfe1d44cb8fd37a42984102d55244f0055612d879533b7c2e614cf822803aa46a
-19/12/2026, 17:35:08;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;prelievo;Surety book 17;186743.69;0xf304d557bd90077b65a7b609a2efd28e097d72636ce281115f48ea253c08acac
+19/12/2026, 17:32:39;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;richiesta di uscita (quote);Marine book 24;0.00;0xb1cc57680f66f3933dfa78ea32946ac69c3d5714ea294c106d5fa61c139623bf
+19/12/2026, 17:32:49;investitore cacciatore di rendimento;0x42b8C39A4D18d84C0F6042d48610AFaFBFCC1460;richiesta di uscita (quote);Property cat book 18;0.00;0xb3a9abdee23c92e779bedafaa1c2af559144a61ca09e7354891255efbe695b38
+19/12/2026, 17:34:42;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;richiesta di uscita (quote);15-Day Term #1;0.00;0xd0edddc5c14c9b5a3cb5458f7d5bcc668469b61674d27c9f2c561b52c9f39ed6
+19/12/2026, 17:34:48;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0xa42dec40f68f3e533787423b4d42708cfbb83d577389df6aa5402f06900fb435
+19/12/2026, 17:35:00;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Cyber book 21;758187.00;0x4c2718550616ed90839b4a644e7fa8d13dc74e6157d98ebec530c7deba0bd5a3
+19/12/2026, 17:35:07;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Marine book 24;743547.00;0xfe1d44cb8fd37a42984102d55244f0055612d879533b7c2e614cf822803aa46a
+19/12/2026, 17:35:09;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;prelievo;Surety book 17;186743.69;0xf304d557bd90077b65a7b609a2efd28e097d72636ce281115f48ea253c08acac
 19/12/2026, 17:35:15;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;prelievo;Cyber book 19;534963.95;0x1cf9c462c8a6e96ec3aecb4697259f6a62b7ff014b50171b572ddb657a9f255a
 19/12/2026, 17:35:16;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Property cat book 18;4268300.00;0xd80bbe5dcae8d2cbdb5905243d16138a1e7f42cb7b9cfcd8294a7c2078ab1eac
-19/12/2026, 17:35:19;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Italy catastrophe 2023, tranche B;641387.00;0x7629dd68974f6c40ab9b505c1d8ae67fe2ee764c019d53c8e9cc8555fcc3484a
+19/12/2026, 17:35:20;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Italy catastrophe 2023, tranche B;641387.00;0x7629dd68974f6c40ab9b505c1d8ae67fe2ee764c019d53c8e9cc8555fcc3484a
 19/12/2026, 17:35:21;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Flight delays 2018 to 2022, tranche C;1201187.00;0x04ff1da59a68feddd29a97703e6fb83bc7aa530c2fd13b34e26771db190b9c0a
 19/12/2026, 17:35:27;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0xb81f8e7a2d1b6a6d6cbe4ec00b519ba9da16fee3faf834d5d07401a6e6689a02
 19/12/2026, 17:35:29;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;US catastrophe 2022, Hurricane Ian, tranche B;709250.00;0x3ddc7d280d030ca267c6a62b297234fea9066c210637aad3f8e1b446e3363ea9
 19/12/2026, 17:35:31;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;richiesta di uscita (quote);Balanced Core;0.00;0xe52d3e1042a99840af42fc0b9b935a34ba62bbe2bd9d879cee30e89d79bc300d
-19/12/2026, 17:35:35;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;Flight cancellations 2018 to 2022, tranche B;822247.00;0x8201822cf3c2460c8fba48ce9ee39c4f1dcc3506d78407bd5f0e2c187e15b882
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;418037.13;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;208982.88;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;104491.41;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;52245.69;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;26122.84;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;13061.42;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;6530.71;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;3265.35;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1632.68;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;816.34;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;408.17;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:36:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;204.08;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
-19/12/2026, 17:38:05;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xb6297de67191a306fbbb1a536ab71b06cb98862fb40d583cc7c1addb9f8161e7
-19/12/2026, 18:13:27;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;US catastrophe 2022, Hurricane Ian, tranche A;4542138.00;0x3728eb8ddf98b7400d909144ef01a4c5c7bc8e84e9928411270d4b7663b8fb96
-19/12/2026, 18:13:31;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0x5984c4b7fe3dde173bcd115c39ccd678a843a0d9ef7d9401a408179cf1425159
+19/12/2026, 17:35:36;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;deposito;Flight cancellations 2018 to 2022, tranche B;822247.00;0x8201822cf3c2460c8fba48ce9ee39c4f1dcc3506d78407bd5f0e2c187e15b882
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;418037.13;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;208982.88;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;104491.41;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;52245.69;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;26122.84;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;13061.42;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;6530.71;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;3265.35;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1632.68;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;816.34;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;408.17;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:36:21;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;204.08;0x7f0f1328925972f1442521c1378ffe2656e36db45df77d752e791b61ccdf6573
+19/12/2026, 17:38:06;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche B;0.00;0xb6297de67191a306fbbb1a536ab71b06cb98862fb40d583cc7c1addb9f8161e7
+19/12/2026, 18:13:28;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;US catastrophe 2022, Hurricane Ian, tranche A;4542138.00;0x3728eb8ddf98b7400d909144ef01a4c5c7bc8e84e9928411270d4b7663b8fb96
+19/12/2026, 18:13:32;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;richiesta di uscita (quote);Balanced Core;0.00;0x5984c4b7fe3dde173bcd115c39ccd678a843a0d9ef7d9401a408179cf1425159
 19/12/2026, 18:13:35;investitore risparmiatore;0x34afD6A02418F67CaEf9F0056cAbb1A1fBd513E0;deposito;Aviation book 25;1254807.00;0x3fd9efc6fb6853c828f3fffc53f901c247bc8df100cad6c5f1037f2f97883a1c
 19/12/2026, 18:13:38;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;deposito;Cyber book 21;31349.00;0xa310419060c5be8b753fb1ce63b17be0085a34797c948c8c4c53683b27bf2046
 19/12/2026, 18:15:47;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;richiesta di uscita (quote);Flight cancellations 2018 to 2022, tranche B;0.00;0x2dffd7c347c830b0f2f1d49ad06c60f839dd3bb3eedf583c6df126542bd1c88e
-19/12/2026, 18:15:50;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;US catastrophe 2022, Hurricane Ian, tranche A;109987.00;0xe074f87f254ac7ca3abeb330ee6303ff92a14b203227cd21d40a6f60cbacbe14
+19/12/2026, 18:15:51;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;US catastrophe 2022, Hurricane Ian, tranche A;109987.00;0xe074f87f254ac7ca3abeb330ee6303ff92a14b203227cd21d40a6f60cbacbe14
 19/12/2026, 18:16:11;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;prelievo;Agriculture book 16;203314.41;0xfd202f7065a2a69899ef6977346051f83ba56e75b9f69d6afde981197e734683
 19/12/2026, 18:16:39;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Cyber book 19;1063173.00;0xb65f181ed279ce613daed924180aebf6570adbb4d4197b25cf373b44fbadef68
-19/12/2026, 18:19:02;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Flight cancellations 2018 to 2022, tranche B;600020.00;0x29f56b00337e6b5a394f5b2042db8736d271591a792a199cf4e01d2a34883b7a
+19/12/2026, 18:19:03;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Flight cancellations 2018 to 2022, tranche B;600020.00;0x29f56b00337e6b5a394f5b2042db8736d271591a792a199cf4e01d2a34883b7a
 19/12/2026, 18:19:06;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Flight cancellations 2018 to 2022, tranche B;4973731.00;0x583fb4222e1b4bec8f87c1531b9b1490545679e7b35f717e1ca2be8c9a701ae5
 19/12/2026, 18:19:17;investitore investitore in strategie;0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche A;0.00;0x8d36b0a95139ad476ffbaa6e635d14e8771adfe44c5d4b60b9fba962aaef8dd4
-19/12/2026, 18:19:43;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Property cat book 18;504952.00;0x009f80989332e4d514433a35341bb043510b260f1fb4a41faca03f385eafa045
-19/12/2026, 18:20:01;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Cyber book 19;284285.00;0xc2cf0d5cfe904ac5e711e09ce2554ca3513da54c92037e486b1ac45fe174e23b
-19/12/2026, 18:20:05;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1115096.00;0x983db72d46b575e02899e9d6e490e2538a2b377318939a8947d06fb06f36f696
+19/12/2026, 18:19:44;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Property cat book 18;504952.00;0x009f80989332e4d514433a35341bb043510b260f1fb4a41faca03f385eafa045
+19/12/2026, 18:20:02;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Cyber book 19;284285.00;0xc2cf0d5cfe904ac5e711e09ce2554ca3513da54c92037e486b1ac45fe174e23b
+19/12/2026, 18:20:06;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1115096.00;0x983db72d46b575e02899e9d6e490e2538a2b377318939a8947d06fb06f36f696
 19/12/2026, 18:20:09;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Cyber book 21;1038763.00;0xe892f9eeebe78bf766a2c9ae4979f1105ea7505961c7ce61ca8b8d4b04b19161
 19/12/2026, 18:20:12;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;deposito;Italy catastrophe 2023, tranche B;275751.00;0x937d852a721d6579c70eb7a3899e820807e4a3442b16875a3ac3c47eeae68f65
 19/12/2026, 18:20:32;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;richiesta di uscita (quote);Property cat book 18;0.00;0x6659d3cf81a84e046f2a69fd860028a2a30d97feb83cf27227c8b627ac7601bc
-19/12/2026, 18:20:47;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche A;0.00;0x5b1ca65b1751508c0e309d91b6de50b1ec836d3a082e5904a682d01ecf84dd54
-19/12/2026, 18:56:53;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Surety 2016, excess of loss 8M xs 2M;1871908.00;0x975df7965cebfb9b6cf1a3b706b7f5415df8ef09d72c253d124d98f07ed8a5a7
+19/12/2026, 18:20:48;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;richiesta di uscita (quote);US catastrophe 2022, Hurricane Ian, tranche A;0.00;0x5b1ca65b1751508c0e309d91b6de50b1ec836d3a082e5904a682d01ecf84dd54
+19/12/2026, 18:56:54;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Surety 2016, excess of loss 8M xs 2M;1871908.00;0x975df7965cebfb9b6cf1a3b706b7f5415df8ef09d72c253d124d98f07ed8a5a7
 19/12/2026, 18:56:56;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Flight delays 2018 to 2022, tranche C;55343.84;0x9f8a8632a820403fa1542f48a9ae4b80b09585294c7a16125e43d37138e09285
 19/12/2026, 18:57:07;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Surety book 17;186509.74;0xc48b9a776fd4ae6e71b2bf9bef03a805c28c6320fb59b4204e2ea115e6d7073a
-19/12/2026, 18:59:10;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;Cyber book 21;211237.00;0x7e17bac504553b0742d360fe36d29c47694263e1bd3f9793d6aa6716fb92c2f8
+19/12/2026, 18:59:11;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;Cyber book 21;211237.00;0x7e17bac504553b0742d360fe36d29c47694263e1bd3f9793d6aa6716fb92c2f8
 19/12/2026, 18:59:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;938066.04;0x38d616e9a2fdc9b213e0ada51680b4ae8a5c07a7c13c858d74aff4d1c2ae279e
 19/12/2026, 18:59:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;469025.94;0x38d616e9a2fdc9b213e0ada51680b4ae8a5c07a7c13c858d74aff4d1c2ae279e
 19/12/2026, 18:59:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;234512.91;0x38d616e9a2fdc9b213e0ada51680b4ae8a5c07a7c13c858d74aff4d1c2ae279e
@@ -599,24 +599,24 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 18:59:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;916.06;0x38d616e9a2fdc9b213e0ada51680b4ae8a5c07a7c13c858d74aff4d1c2ae279e
 19/12/2026, 18:59:20;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;458.03;0x38d616e9a2fdc9b213e0ada51680b4ae8a5c07a7c13c858d74aff4d1c2ae279e
 19/12/2026, 18:59:23;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;deposito;Surety 2016, excess of loss 8M xs 2M;205309.00;0x6edf8c237d3a39b0e5bf984f92106c6b47469d5623a76cb2a90917c41d0f0753
-19/12/2026, 18:59:27;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xb58e7b9686c6de2e4839140d5a79b46098f0c28406a0a454c25d33434dc54c2f
-19/12/2026, 18:59:29;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Surety 2016, excess of loss 8M xs 2M;2291226.00;0x61b721ed78f1d8707c26f4cd0ed843fa1425e88b35fb4397a71c9463a423df42
+19/12/2026, 18:59:28;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;richiesta di uscita (quote);Italy catastrophe 2023, tranche B;0.00;0xb58e7b9686c6de2e4839140d5a79b46098f0c28406a0a454c25d33434dc54c2f
+19/12/2026, 18:59:30;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Surety 2016, excess of loss 8M xs 2M;2291226.00;0x61b721ed78f1d8707c26f4cd0ed843fa1425e88b35fb4397a71c9463a423df42
 19/12/2026, 18:59:40;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Italy catastrophe 2023, tranche B;2065359.97;0x62e1ff1a48c3488e3178168f41fd51c3e633ee485e414bb4b998dede2d293a16
 19/12/2026, 18:59:53;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;Surety book 23;188231.00;0xc9aee0d4f017a5aa491d9c1c2065e741992c6f4e9ef937a872feb7bb223a0c47
-19/12/2026, 19:00:31;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;deposito;Marine book 24;637997.00;0x212b0dc2789605bb8400ceabccc80eade1d8540ddcbb993a147ef3576f20bae6
-19/12/2026, 19:00:34;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Surety book 23;934155.00;0x2a0ddc03f7780ee0427f026f7ba5d9f0cac695011aa265428c4ce66ede26365c
+19/12/2026, 19:00:32;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;deposito;Marine book 24;637997.00;0x212b0dc2789605bb8400ceabccc80eade1d8540ddcbb993a147ef3576f20bae6
+19/12/2026, 19:00:35;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Surety book 23;934155.00;0x2a0ddc03f7780ee0427f026f7ba5d9f0cac695011aa265428c4ce66ede26365c
 19/12/2026, 19:00:38;investitore risparmiatore;0x11F8af1513F5027335f01Fd55dDA5e55E1b91FAF;prelievo;Agriculture book 16;20646.30;0x76cf5c4864c99e9779f47386bf604515823675fbd1b34a03c884d299c591b856
 19/12/2026, 19:07:11;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;richiesta di uscita (quote);Marine, Baltimore bridge 2024, tranche A;0.00;0xb7b5077165cd08cc419978815b58665a6271b23044418b4c6c03e855cf7cfb09
 19/12/2026, 19:45:22;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Surety book 27;404784.00;0x916d6a5dd1b241ab56a86a7b4abec9ac51b808bca22cc73cad8695a922f6060b
-19/12/2026, 19:45:27;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Property cat book 18;0.00;0x8bd8dd8888f77181486875fbfe8665b435f6c8e14b54d178705c8cf7f2184dd3
-19/12/2026, 19:45:52;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Flight cancellations 2018 to 2022, tranche B;645945.00;0x17e075dcc70af3682b8f7c86dcb92829c871c93ab3df39c3bdea3a8125240e3a
+19/12/2026, 19:45:28;investitore emotivo;0xadfdCfdb3d8C59c96616b1E3c877633419A37aec;richiesta di uscita (quote);Property cat book 18;0.00;0x8bd8dd8888f77181486875fbfe8665b435f6c8e14b54d178705c8cf7f2184dd3
+19/12/2026, 19:45:53;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Flight cancellations 2018 to 2022, tranche B;645945.00;0x17e075dcc70af3682b8f7c86dcb92829c871c93ab3df39c3bdea3a8125240e3a
 19/12/2026, 19:46:03;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Cyber book 21;787555.00;0xe58085a7ff92f1285a9c940b7410caf5dd4509b7f0e65e6ee3e1f503a2dad355
-19/12/2026, 19:46:14;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;Aviation book 25;898848.00;0x8527f9e40f993c78516c1b5414a5b3056da26be2216f71297fdb9d68f20858e8
+19/12/2026, 19:46:15;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;Aviation book 25;898848.00;0x8527f9e40f993c78516c1b5414a5b3056da26be2216f71297fdb9d68f20858e8
 19/12/2026, 19:46:18;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;Property cat book 18;1110616.00;0xcccde7855556251aee10949e9ea35c8a8fe252a792894b6bcb5fa6529b49b059
-19/12/2026, 19:46:45;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Aviation book 25;207423.00;0xc231dda4f3fbee54f8fecc7d0aa98d48a64910c70e1642ccd186f66c663cc829
+19/12/2026, 19:46:46;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Aviation book 25;207423.00;0xc231dda4f3fbee54f8fecc7d0aa98d48a64910c70e1642ccd186f66c663cc829
 19/12/2026, 19:48:07;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1316229.00;0x6f6c06b7527c169390e22156c7e3bd1354132c1f7ed78b3be75cf4c2df6d0f98
 19/12/2026, 19:48:10;investitore compratore senior;0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B;deposito;Surety book 27;318764.00;0xbaef90675820948cd5f18dc0c33810dd7f0a4244dd9c43772702bc9852920ac4
-19/12/2026, 19:48:37;investitore investitore in strategie;0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1100446.00;0x70067ed98cdb5be54fd1ef7f6c17c97bb215c3864bc1ebe10ee2982f6b9b960f
+19/12/2026, 19:48:38;investitore investitore in strategie;0x2086C3C1329cB62e09B2A18F753eEa059dB75FBa;deposito;US catastrophe 2022, Hurricane Ian, tranche A;1100446.00;0x70067ed98cdb5be54fd1ef7f6c17c97bb215c3864bc1ebe10ee2982f6b9b960f
 19/12/2026, 19:48:40;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Agriculture book 16;223924.76;0xb4fea65ddde653869b430f645a84ea4edf232c7c3165551e9903864ce590b19d
 19/12/2026, 19:48:43;investitore trader;0xfEAab481a44B48B74b2DAb755F5FaC23e053f2E3;deposito;US catastrophe 2022, Hurricane Ian, tranche A;171963.00;0x184d8231add032da344f62a85e70fcd67883068e3392d10975d71035e97c351e
 19/12/2026, 19:48:51;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;Surety book 23;22603.00;0x8869670d2d493edf3063349eaf405fdcbf29a2c65f41a3f225a318ec390e60f8
@@ -624,95 +624,95 @@ ora_roma;chi;indirizzo;operazione;prodotto;importo;tx
 19/12/2026, 19:49:21;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Surety book 23;607862.00;0x2f3ab4da5bf1c9a92d71fb2b3925bef712b6b062ea94b41fa676f085a5ceb285
 19/12/2026, 19:49:26;investitore compratore junior;0x334Fdc80E3a301D41673F3Fa7d83B998b2B9C42c;richiesta di uscita (quote);Cyber book 19;0.00;0x78c818a2d558ab2193734b9292a3751aa71c947c5cb9afd616865a6166762c69
 19/12/2026, 20:26:30;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;Aviation book 26;88678.00;0x83ea123ba310963e63c16a56f5aa2c564c3d8c2e874bec36c996c2bc7d962e04
-19/12/2026, 20:26:39;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Cyber book 19;1057768.00;0x4d4f17c2a28f6f46057f328a5f40a0b1465d02c2f71b271fd6153b1c35f6fe44
-19/12/2026, 20:28:38;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Cyber book 19;625039.00;0x07501955ea7acff2cde1843d040e9c7961f0c60aeaed3349f8e40ac9161dda65
+19/12/2026, 20:26:40;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Cyber book 19;1057768.00;0x4d4f17c2a28f6f46057f328a5f40a0b1465d02c2f71b271fd6153b1c35f6fe44
+19/12/2026, 20:28:39;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Cyber book 19;625039.00;0x07501955ea7acff2cde1843d040e9c7961f0c60aeaed3349f8e40ac9161dda65
 19/12/2026, 20:28:44;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;richiesta di uscita (quote);Balanced Core;0.00;0x8e4c86fcc1bc966987082a841f0249d5d7f9600883d02b68c3f32a875fb5c92c
 19/12/2026, 20:32:57;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Surety book 23;2181923.00;0x98cafe3ea90af57c739c9588ea8d92465483e211ab60f68a49b7a66cea2f0a40
 19/12/2026, 20:33:13;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;US catastrophe 2022, Hurricane Ian, tranche A;562916.00;0x2644d766bd184d89ac89ab9fac39fd4650bbdee111e251bc4bccc461c8d9fd94
 19/12/2026, 20:33:28;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Cyber book 21;2642836.00;0x5442ff48ce36c474ca04d8d15fb6aac58c9003d3d2c80b9ef06423cf79152499
-19/12/2026, 20:34:25;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;US catastrophe 2022, Hurricane Ian, tranche A;51412.00;0x8c8b23dc95de69d4c7746d0e1378c5a132e9b88714c696b7b559e30353a0baa8
+19/12/2026, 20:34:26;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;US catastrophe 2022, Hurricane Ian, tranche A;51412.00;0x8c8b23dc95de69d4c7746d0e1378c5a132e9b88714c696b7b559e30353a0baa8
 19/12/2026, 20:34:56;investitore compratore senior;0x5246bf5698a66AD10406Ad89Dc02DF5399C3492B;deposito;Aviation book 26;815552.00;0xac8904084d8606368233464db1917daa4685e9cf835aa642bec2633e83d9fd4e
 19/12/2026, 20:35:40;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Cyber book 19;2272641.00;0xc6a481d3c851b8bba8dc56822b8db2f85082a920ed56bb7d794a85e3f0b774bb
-19/12/2026, 20:35:42;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;Cyber book 22;1323254.00;0xeef43ef720ef3bcd85208fa750acb4df97937eb8f37374aa1e957abf3ca24517
+19/12/2026, 20:35:43;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;Cyber book 22;1323254.00;0xeef43ef720ef3bcd85208fa750acb4df97937eb8f37374aa1e957abf3ca24517
 19/12/2026, 20:36:01;investitore compratore junior;0x0c289Ac3EBD8A14Ce55a9683ba989E8710130d0E;deposito;Surety book 23;108392.00;0xb262f68a4db43e3731a9494b7fa560449d6ae6b73b4b4248c1269a724f3cdf00
-19/12/2026, 20:36:04;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Surety book 23;1779661.00;0xb6bc608d38663060d6e698226074ac0b399994fb2babcea50e0937c9f5b58727
-19/12/2026, 21:12:29;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Surety book 23;1240637.00;0x8f607288318ce87de25d283d04b2aec1aa80336b359db44b101b241840a98c9b
-19/12/2026, 21:12:58;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Flight cancellations 2018 to 2022, tranche B;1327970.00;0xf51bf1abf999faf1de01ca8596b081e499b0775a19d4b0e958290eefaa805e5d
+19/12/2026, 20:36:05;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Surety book 23;1779661.00;0xb6bc608d38663060d6e698226074ac0b399994fb2babcea50e0937c9f5b58727
+19/12/2026, 21:12:30;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Surety book 23;1240637.00;0x8f607288318ce87de25d283d04b2aec1aa80336b359db44b101b241840a98c9b
+19/12/2026, 21:12:59;investitore compratore senior;0x498902186037Ca10283bcE3e141369FC703C9aD4;deposito;Flight cancellations 2018 to 2022, tranche B;1327970.00;0xf51bf1abf999faf1de01ca8596b081e499b0775a19d4b0e958290eefaa805e5d
 19/12/2026, 21:15:39;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Cyber book 21;213975.00;0x483413f461c5058970721714354a60778aae3e32e4738297fa649418a78824de
 19/12/2026, 21:15:53;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;Aviation book 26;1084385.00;0x6b4e7465c21e453bafdbc8cabedbe09b07e631d9fd6c9020469b9811212fd43c
-19/12/2026, 21:16:04;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;Marine book 24;1144435.00;0x134c076e2369dc44652ddf9f552358d4e9d996c6254250f38b377e03dd17d4c0
+19/12/2026, 21:16:05;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;Marine book 24;1144435.00;0x134c076e2369dc44652ddf9f552358d4e9d996c6254250f38b377e03dd17d4c0
 19/12/2026, 21:16:08;investitore emotivo;0x1e9A1d4a6333E9BD78bD034C60a4ba31d9B01e31;deposito;Surety book 27;366075.00;0xb6ab9c96403f7ff03129cc6ed04a1c28fa55fe4234eebb030cd5563d049365a7
-19/12/2026, 21:16:11;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;US catastrophe 2022, Hurricane Ian, tranche B;941648.00;0x175875a9f3e59f4c2bb1159a84c6bf94476a47f341a32fedd4cd9b0e11eda75f
+19/12/2026, 21:16:12;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;US catastrophe 2022, Hurricane Ian, tranche B;941648.00;0x175875a9f3e59f4c2bb1159a84c6bf94476a47f341a32fedd4cd9b0e11eda75f
 19/12/2026, 21:16:15;investitore cacciatore di rendimento;0x30f716657739E97c86d725e2543f93EfA099aC13;deposito;Aviation book 26;507723.00;0xabf05bec3044242196aadb992719feb1950895930166804f2b2d0399ac8ecf20
 19/12/2026, 21:16:41;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;deposito;Cyber book 19;589737.00;0xc51fd918947efcd91056d997a55ace5a8b67ecbbc1950d2e9f347a5d7c0b03fc
 19/12/2026, 21:17:13;investitore compratore senior;0x279b23e563D6Eece2313525710FEbC56e34bE5Aa;deposito;Italy catastrophe 2023, tranche C;1279905.00;0xbb6a0334ecae10565d37901643e13f36203d1852c4ee731e4d1e5a1a020aa458
 19/12/2026, 21:17:23;investitore investitore in strategie;0x1754c9B10f71B9Fb875799DE7510f5F0368D2D6d;deposito;Surety 2016, excess of loss 8M xs 2M;654857.00;0x4feba6a86ce2d68a4822c35343afe7d5f9000f2009fb8123da588e261296ac80
-19/12/2026, 21:20:39;investitore trader;0x489f1752B224557287B6A8E62Fb41F0040C16837;deposito;Flight delays 2018 to 2022, tranche C;71560.00;0x93dc72b3ca0403909d84b3ef3dc56d9893edc8caaa6c049f364f032e86e0f1a1
-19/12/2026, 21:21:13;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Flight cancellations 2018 to 2022, tranche B;436999.00;0x9340475c33c3301d3e590d3da440e8a6844549e6c5588ef3e124d83d9ecf21ad
+19/12/2026, 21:20:40;investitore trader;0x489f1752B224557287B6A8E62Fb41F0040C16837;deposito;Flight delays 2018 to 2022, tranche C;71560.00;0x93dc72b3ca0403909d84b3ef3dc56d9893edc8caaa6c049f364f032e86e0f1a1
+19/12/2026, 21:21:14;investitore compratore senior;0xAF6B59eBAc69c155439986D0e2dC799c21a74aC1;deposito;Flight cancellations 2018 to 2022, tranche B;436999.00;0x9340475c33c3301d3e590d3da440e8a6844549e6c5588ef3e124d83d9ecf21ad
 19/12/2026, 21:21:59;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;deposito;Flight delays 2018 to 2022, tranche C;72898.00;0xd8e4d542ebd83519d5446d9e5d977e06943a7d6ecdfb25fd9a6b5a1d30921cbc
-19/12/2026, 21:58:59;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;Property cat book 18;51876.00;0x283d78f5e5e9fda75103f8b5cb3f89d89aa2edc00647556762c951545fee7ccf
+19/12/2026, 21:59:00;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;Property cat book 18;51876.00;0x283d78f5e5e9fda75103f8b5cb3f89d89aa2edc00647556762c951545fee7ccf
 19/12/2026, 21:59:07;investitore balena;0x22E5ae50281C1c84E0FabC72E0A7ebb87764831F;deposito;Cyber book 21;3712762.00;0xf3f39b4ba38abbe065a6cf7616682117bbf5675a63c8729fb44db769c0d8b22f
-19/12/2026, 22:00:14;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;US catastrophe 2022, Hurricane Ian, tranche B;866426.00;0x7654e551c8ab5371d02fa5984e4dfc46d6008987a6cb5233719994885daeb216
-19/12/2026, 22:00:16;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Cyber book 21;289951.00;0x9cb562c1d8b24bc77b79dbf5e39c77d50942adfad8460986e3093321043e6e50
-19/12/2026, 22:02:36;investitore trader;0x489f1752B224557287B6A8E62Fb41F0040C16837;deposito;Flight cancellations 2018 to 2022, tranche B;34073.00;0xec6f21feb6af8e3c42817a6a02f8e7f215b81a6da0b6fbb012e1c09eb7519e84
+19/12/2026, 22:00:15;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;US catastrophe 2022, Hurricane Ian, tranche B;866426.00;0x7654e551c8ab5371d02fa5984e4dfc46d6008987a6cb5233719994885daeb216
+19/12/2026, 22:00:17;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Cyber book 21;289951.00;0x9cb562c1d8b24bc77b79dbf5e39c77d50942adfad8460986e3093321043e6e50
+19/12/2026, 22:02:37;investitore trader;0x489f1752B224557287B6A8E62Fb41F0040C16837;deposito;Flight cancellations 2018 to 2022, tranche B;34073.00;0xec6f21feb6af8e3c42817a6a02f8e7f215b81a6da0b6fbb012e1c09eb7519e84
 19/12/2026, 22:04:36;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Cyber book 19;90127.00;0xe98eaf68eb40a0d903209ef0302f156324ed5056841f95320b5b144cc16abf05
 19/12/2026, 22:04:38;investitore balena;0x4Bc8852923CA5E07f932c284674c02dC554fE9bD;deposito;Aviation book 25;1550624.00;0x8082dd635bd1f278e23bea7654174c11e0345496d1841306718e03507d47d728
-19/12/2026, 22:05:15;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Property cat book 18;1192246.00;0x69e4d5fbf2a60c1a2cb5dbd35adb6172c1c41efde45c870b07a52135619a439d
+19/12/2026, 22:05:16;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Property cat book 18;1192246.00;0x69e4d5fbf2a60c1a2cb5dbd35adb6172c1c41efde45c870b07a52135619a439d
 19/12/2026, 22:05:48;attaccante;0x1526a662639509263461846e2936e89dA8C25Be3;deposito;Flight delays 2018 to 2022, tranche C;2000000.00;0x7791c67b7ca9d615f37505e4af789a8d97d40511100d6491648904b54b2c70fd
 19/12/2026, 22:05:54;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Casualty book 29;781796.00;0x6800885b4eb4c4d1b4a0ef3acfdd983cb68597b283478a2d6718025056cf9b69
-19/12/2026, 22:06:00;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Property cat book 18;562727.00;0xfe55c847674b439af7b1459fccddfcf5b4f9667356ded621194486d9babbdd24
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;61361.02;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;30661.32;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;15330.65;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;7665.32;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;3832.66;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1916.33;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;958.16;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;479.08;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;239.54;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;119.77;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;59.89;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:06:10;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;29.94;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
-19/12/2026, 22:14:02;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Surety book 27;1434668.00;0x94063821f3cbd7aeaf34a35f6bd576b7eae50354589e4c955aa5e9163534db78
-19/12/2026, 22:40:20;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Italy catastrophe 2023, tranche C;477588.99;0x3e6acddb7d3e9d96ac71e41a54ce8cc372ce7af5a569a98f65d53642869266b8
+19/12/2026, 22:06:01;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Property cat book 18;562727.00;0xfe55c847674b439af7b1459fccddfcf5b4f9667356ded621194486d9babbdd24
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;61361.02;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;30661.32;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;15330.65;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;7665.32;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;3832.66;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1916.33;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;958.16;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;479.08;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;239.54;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;119.77;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;59.89;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:06:11;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;29.94;0x6232eb16cdf9295e09c4c6599531fc959eefe134b226a855c3fde695459a732d
+19/12/2026, 22:14:03;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Surety book 27;1434668.00;0x94063821f3cbd7aeaf34a35f6bd576b7eae50354589e4c955aa5e9163534db78
+19/12/2026, 22:40:21;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Italy catastrophe 2023, tranche C;477588.99;0x3e6acddb7d3e9d96ac71e41a54ce8cc372ce7af5a569a98f65d53642869266b8
 19/12/2026, 22:40:23;investitore trader;0x489f1752B224557287B6A8E62Fb41F0040C16837;deposito;US catastrophe 2022, Hurricane Ian, tranche A;290242.00;0x491b9edc92f2a4b2c016f65265eabba34a2c99fb90bad4c9ad7e88e64552c7f9
 19/12/2026, 22:40:27;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;Surety 2016, excess of loss 8M xs 2M;1074673.00;0x9290872a397da56ecc4db123694cca31b142611d6eb53f7e424551d1d630f58f
-19/12/2026, 22:40:42;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;US catastrophe 2022, Hurricane Ian, tranche B;258442.00;0xfe1d597dc0a2c4f785c9a65c4958f52c1610bdb8518b1994c73d5da4f80cd4eb
+19/12/2026, 22:40:43;investitore trader;0x98E1bB081E2C759731f26718a3845EF9cEA5801E;deposito;US catastrophe 2022, Hurricane Ian, tranche B;258442.00;0xfe1d597dc0a2c4f785c9a65c4958f52c1610bdb8518b1994c73d5da4f80cd4eb
 19/12/2026, 22:40:48;investitore risparmiatore;0x683786c40fE0473f1768324c86D4FE766cA14afc;deposito;Cyber book 21;548230.00;0xe7c0f503d43353dd0cda4805e13e3bfd2d3777ce98b8cc6da4f7bb456d7c71e7
-19/12/2026, 22:40:50;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;US catastrophe 2022, Hurricane Ian, tranche A;153853.00;0xc97c8288cf73509f9ab60474f54be624c80e1c6b9abc1dfed53f81ec0126d437
+19/12/2026, 22:40:51;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;US catastrophe 2022, Hurricane Ian, tranche A;153853.00;0xc97c8288cf73509f9ab60474f54be624c80e1c6b9abc1dfed53f81ec0126d437
 19/12/2026, 22:41:03;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Casualty book 29;366774.00;0x275d92f396a944b0d1aef0450a73f92e3049e11338f886f044b084e6789fb79a
 19/12/2026, 22:41:43;investitore risparmiatore;0x9335b4e69E811883201F6C0e8A98Dfb32368E46a;deposito;US catastrophe 2022, Hurricane Ian, tranche B;1249886.00;0x97d32561d6c369559e7e2bc6e4b5cbac714c64a4f7346e1b88e85c730ba9a695
 19/12/2026, 22:42:07;investitore emotivo;0xAd20d54346eA9698c03D1F37884e3Fe234fE8A58;deposito;Marine book 24;949808.00;0x1df758dc341c556d1db6cfd8d34316d8a69a9de70f2587605b41b7c199a5b131
 19/12/2026, 22:42:16;investitore investitore in strategie;0x58d06C181CE08529170A3632c3A8eF84B6D46Db2;deposito;Balanced Core;634236.00;0x935dc5e90e882a2ca4323399a59cf8f9ae4f12a32869cb668f3d0d6da088769a
-19/12/2026, 22:42:22;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;Cyber book 21;4105497.00;0xb4c294d7f94dcb8a78b86bc764fe03843eaf2859253ad86e4648570a07c1734a
-19/12/2026, 22:42:40;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;deposito;Cyber book 22;638338.00;0xf29aae14c12a556413c6eb12cd6d24701bd32bb3b7600036125e81c158b43452
+19/12/2026, 22:42:23;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;Cyber book 21;4105497.00;0xb4c294d7f94dcb8a78b86bc764fe03843eaf2859253ad86e4648570a07c1734a
+19/12/2026, 22:42:41;investitore cacciatore di rendimento;0x20fe5D8A4a5FD08CF709638C30728869dD5E3ef3;deposito;Cyber book 22;638338.00;0xf29aae14c12a556413c6eb12cd6d24701bd32bb3b7600036125e81c158b43452
 19/12/2026, 22:44:46;investitore emotivo;0x107F8083dFaA3228233C30B19e00cfbFdbdCF588;deposito;Flight cancellations 2018 to 2022, tranche B;218252.00;0x4347e79fc03156a6089571d53ad069ffceda1bad1487c0f0af24f4cbe75055d2
-19/12/2026, 22:44:48;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Aviation book 25;63341.00;0x21383bbc978c09a8987ac999953df576facc55f8da0e606df5c41d7087b9b443
+19/12/2026, 22:44:49;investitore risparmiatore;0xcF028DCC4E340a5A40e14f0a89bcfad82780ab8A;deposito;Aviation book 25;63341.00;0x21383bbc978c09a8987ac999953df576facc55f8da0e606df5c41d7087b9b443
 19/12/2026, 23:24:43;investitore investitore in strategie;0x1a0A7b9aF7f0FC3a40EC31bE25F69b1A3c9ea585;deposito;Flight delays 2018 to 2022, tranche C;82419.68;0x05a0b4a2d0a73fad7c1d85193f38c69a270a3483f1a022a714c4f1c7cce4b37e
-19/12/2026, 23:24:49;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;deposito;Surety book 30;806700.00;0xde60acb5f4b6e69a56062761dc69ccea68f9d4c316fb8a3eb0a09f2e7d55829d
+19/12/2026, 23:24:50;investitore compratore junior;0x6226e0Efd0709A945a667340E041015D4572bD13;deposito;Surety book 30;806700.00;0xde60acb5f4b6e69a56062761dc69ccea68f9d4c316fb8a3eb0a09f2e7d55829d
 19/12/2026, 23:24:57;investitore compratore junior;0x895D30adB3197722bE98EEF42cf73553C6eCBd89;deposito;Surety book 23;995432.00;0xd531e62c366cc9765903d21646f7257e6bdfd12aac5254ff436e09554af9b6d4
 19/12/2026, 23:27:24;investitore compratore senior;0x546EfC451F7218582dCAac8b479ee6a58ea31885;richiesta di uscita (quote);15-Day Term #1;0.00;0xc9939d896befa65cef4a6186b8fb116c09508ecbb265b4b25d8d5a4795c8cbd4
 19/12/2026, 23:28:10;investitore trader;0x6f4dE6780F5dF76Cc594eFa8aa14d3897900862A;deposito;US catastrophe 2022, Hurricane Ian, tranche B;228453.00;0xfcb51a429c250e84712d3179b524141fcb20c45951c736aa0d7ffa88498cb933
 19/12/2026, 23:28:12;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;US catastrophe 2022, Hurricane Ian, tranche B;3056163.00;0x9192c3ecd2bbdf6a5780aca15fd81f095efe696731c8b9a52a2f63e452cd32a0
-19/12/2026, 23:28:25;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;US catastrophe 2022, Hurricane Ian, tranche B;381307.00;0x0c5bfb8f91586e15ee8b70b02c8494cd393156ff05c4a49d3bc88dc5f8e2b652
+19/12/2026, 23:28:26;investitore emotivo;0x2bb64678C7efb005ce74F64851EdFc625ABDfE32;deposito;US catastrophe 2022, Hurricane Ian, tranche B;381307.00;0x0c5bfb8f91586e15ee8b70b02c8494cd393156ff05c4a49d3bc88dc5f8e2b652
 19/12/2026, 23:28:37;investitore cacciatore di rendimento;0x8c079d38b21B794974bdAe770b9b9Db69712d81B;deposito;Cyber book 21;824843.00;0x08421ad2c6002947a7f1245bc6924c11e16ba23ea707b533a97310bea0471370
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;20444.97;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;10216.35;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;5108.17;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;2554.09;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1277.04;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;638.52;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;319.26;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;159.63;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;79.82;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;39.91;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;19.95;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
-19/12/2026, 23:28:43;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;9.98;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;20444.97;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;10216.35;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;5108.17;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;2554.09;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;1277.04;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;638.52;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;319.26;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;159.63;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;79.82;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;39.91;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;19.95;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
+19/12/2026, 23:28:44;;0x15ceb83CE497E9920DE696B9D9576fD36177a3b6;deposito;Balanced Core;9.98;0xdfb5079e5aa1e85a1b55461df1008232a6220bfd6a7145ec9e002a39b6912111
 19/12/2026, 23:28:49;investitore compratore junior;0x961FDbF0DD933A28640e715A762B367E69cE516C;deposito;Surety book 30;329763.00;0x4ede1e55a382874293cb933ac71f7df5ccf12c12e1e4c82b196748d9d77c0254
 19/12/2026, 23:28:57;investitore balena;0x41c6a5ffA626F0280bA39C32dF00ea3A631C1D5D;deposito;Cyber book 19;3792953.00;0x84578e122d80c4e265dc9c8cd53ae609d2e33b16e5550ab0c1cd57a48c6903b5
 19/12/2026, 23:29:01;investitore trader;0x38f1D52F97cc05aF034320eA2448b090b3680d10;deposito;US catastrophe 2022, Hurricane Ian, tranche A;81879.00;0xa63ffbc9cef5a5dca526bf89a0e32b3b21b8ccb60ae1ec14efa8ed232f59d86c
 19/12/2026, 23:29:33;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;Flight cancellations 2018 to 2022, tranche B;1271685.00;0xaf8e672a9e298d6ef2192a45e1baa8cfed602a41cbda9a4bea82d82c9470b4b9
-19/12/2026, 23:30:08;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Property cat book 18;1481496.00;0x052a81a01fd87e02037b1df83bec136e8cf9b22765d6c60c5e6e002fe054c8c7
-19/12/2026, 23:30:10;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Surety book 30;1496177.00;0xb2a0e698f0ec1204c98b504cdb7d41a6301b5279f14d75c854844a79cef07e95
+19/12/2026, 23:30:09;investitore balena;0x114903344b2E137a1C865C8d02b160f624d4aa9B;deposito;Property cat book 18;1481496.00;0x052a81a01fd87e02037b1df83bec136e8cf9b22765d6c60c5e6e002fe054c8c7
+19/12/2026, 23:30:11;investitore cacciatore di rendimento;0xDA8527ADC27B18B7A4D93Be19b250493FD4A8a91;deposito;Surety book 30;1496177.00;0xb2a0e698f0ec1204c98b504cdb7d41a6301b5279f14d75c854844a79cef07e95
 19/12/2026, 23:30:13;investitore balena;0x0483E9BcB4f3C2b543E3391bAa12F8C22D187333;deposito;Cyber book 21;4086206.00;0xf6ff2c9c9ba43cf62d0a8b01fff4756b1a1e5d3df0ba02c35f96c9211c1a5c23
-19/12/2026, 23:30:14;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;US catastrophe 2022, Hurricane Ian, tranche A;727217.00;0xc46a9345f48ca6c0118ad5abfb70faed406b43bb98f433c2506060f670b74518
+19/12/2026, 23:30:15;investitore investitore in strategie;0xDB79171c522fF8db232EA205c1cD24c8413fB03B;deposito;US catastrophe 2022, Hurricane Ian, tranche A;727217.00;0xc46a9345f48ca6c0118ad5abfb70faed406b43bb98f433c2506060f670b74518
