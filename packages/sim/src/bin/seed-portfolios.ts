@@ -58,7 +58,7 @@ const A = {
   roles: parseAbi(['function hasRole(bytes32,address) view returns (bool)']),
   usdc: parseAbi(['function balanceOf(address) view returns (uint256)', 'function allowance(address,address) view returns (uint256)', 'function approve(address,uint256) returns (bool)', 'function mint(address,uint256)']),
   factory: parseAbi(['function createVault(string,string,string,address,uint256,uint256) returns (address)', 'function createDedicatedVault(string,string,string,address,uint256,uint256) returns (address)', 'function isVault(address) view returns (bool)', 'event VaultCreated(address indexed vault, string name, string symbol, string vaultName, address indexed vaultManager, uint256 bufferRatioBps, uint256 managementFeeBps)']),
-  vault: parseAbi(['function vaultAllocator() view returns (address)', 'function setVaultAllocator(address)', 'function vaultManager() view returns (address)', 'function assignSyndicate(address)', 'function deposit(uint256,address) returns (uint256)', 'function totalAssets() view returns (uint256)', 'function portfolioAllocation(uint256) view returns (uint256)']),
+  vault: parseAbi(['function underwritingCapacity() view returns (uint256)', 'function vaultAllocator() view returns (address)', 'function setVaultAllocator(address)', 'function vaultManager() view returns (address)', 'function assignSyndicate(address)', 'function deposit(uint256,address) returns (uint256)', 'function totalAssets() view returns (uint256)', 'function portfolioAllocation(uint256) view returns (uint256)']),
   portfolios: parseAbi(['function submitPortfolio((string,string,bytes32,string,string,uint8,uint256,uint256,uint64,uint64)) returns (uint256)', 'function startReview(uint256)', 'function approvePortfolio(uint256,uint16)', 'function activatePortfolio(uint256)', 'function getPortfolio(uint256) view returns ((uint256,address,string,string,bytes32,string,string,uint8,uint256,uint256,uint16,uint64,uint64,uint8,uint64,uint64))', 'event PortfolioSubmitted(uint256 indexed portfolioId, address indexed cedant, uint8 structureType, uint256 coverageLimit, uint256 cededPremium, uint64 inceptionTime, uint64 expiryTime)']),
   distributor: parseAbi(['function portfolioVault(uint256) view returns (address)', 'function setPortfolioVault(uint256,address)', 'function receivePremium(uint256,uint256)', 'function premiumOwed(uint256) view returns (uint256)']),
   allocator: parseAbi(['function proposeAllocation(address,uint256,uint256) returns (uint256)', 'function executeAllocation(uint256)']),
@@ -201,8 +201,13 @@ async function main() {
     const allocated = (await pub.readContract({ address: vault, abi: A.vault, functionName: 'portfolioAllocation', args: [pid] })) as bigint;
     let target = (CAPITAL * 9n) / 10n;
     if (target > coverage) target = coverage;
-    if (allocated < target) {
-      const { result } = await send(ID.allocator, dep.vaultAllocator, A.allocator, 'proposeAllocation', [vault, pid, target - allocated], `propose ${(target - allocated) / 1_000_000n} to ${b.id}`);
+    // The vault's fees accrue by the second and are not capital: what can be committed is
+    // what the vault says now, less a thousandth for the seconds until the line is written.
+    const capacity = (await pub.readContract({ address: vault, abi: A.vault, functionName: 'underwritingCapacity' })) as bigint;
+    const room = capacity - capacity / 1_000n;
+    const line = target - allocated < room ? target - allocated : room;
+    if (allocated < (target * 99n) / 100n && line > 0n) {
+      const { result } = await send(ID.allocator, dep.vaultAllocator, A.allocator, 'proposeAllocation', [vault, pid, line], `propose ${line / 1_000_000n} to ${b.id}`);
       await send(ID.allocator, dep.vaultAllocator, A.allocator, 'executeAllocation', [result as bigint], `allocate ${b.id}`);
     }
 
