@@ -14,18 +14,22 @@ import FloatingParallaxElements from "@/components/landing/FloatingParallaxEleme
 
 export default function HomePage() {
   const [showIntro, setShowIntro] = useState(true);
+  const [contentVisible, setContentVisible] = useState(false);
 
   return (
     <>
       <AnimatePresence>
         {showIntro && (
-          <IntroExperience onComplete={() => setShowIntro(false)} />
+          <IntroExperience
+            onReveal={() => setContentVisible(true)}
+            onComplete={() => setShowIntro(false)}
+          />
         )}
       </AnimatePresence>
       <motion.div
         className="app-backdrop"
         initial={{ opacity: 0 }}
-        animate={{ opacity: showIntro ? 0 : 1 }}
+        animate={{ opacity: contentVisible || !showIntro ? 1 : 0 }}
         transition={{ duration: 0.5 }}
       >
         <Header />
