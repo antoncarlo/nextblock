@@ -23,6 +23,7 @@ import {
 import { canBatchAtomically } from '../src/lib/portfolio/batch.ts';
 import { decodePositions } from '../src/lib/portfolio/positions.ts';
 import { historyUsable, portfolioTotal, requestsEmptyMessage } from '../src/lib/portfolio/figures.ts';
+import { averageSettlementWait, booksShare, holdingsValueSeries, waitText } from '../src/lib/portfolio/figures.ts';
 
 const U = (n: number) => BigInt(n) * 1_000_000n;
 const DAY = 86_400;
@@ -195,6 +196,46 @@ assert.deepEqual(healthFactor(U(100), U(40), 0n), { kind: 'unknown' }, 'an unrea
   // direct and indirect exposure to one vault add up
   const direct = [{ vault: 'V1', shares: 100n, totalSupply: 1_000n, lines }];
   assert.deepEqual(lookThrough([...direct, ...hs], 'lineOfBusiness'), [{ label: 'Marine', value: U(250) }]);
+}
+
+// time from a request to the settlement of its epoch
+{
+  assert.equal(averageSettlementWait([]), null, 'no figure rather than zero');
+  assert.equal(averageSettlementWait([{ requestedAt: T0, settledAt: 0 }]), null, 'an epoch not settled yet');
+  assert.equal(averageSettlementWait([{ requestedAt: 0, settledAt: T0 }]), null, 'a request not indexed yet');
+  assert.equal(averageSettlementWait([{ requestedAt: T0, settledAt: T0 + DAY }, { requestedAt: T0, settledAt: T0 + 3 * DAY }, { requestedAt: T0, settledAt: 0 }]), 2 * DAY);
+  assert.equal(waitText(90), '2 min');
+  assert.equal(waitText(5_400), '1.5 h');
+  assert.equal(waitText(3 * DAY), '3.0 days');
+}
+
+// the value of today's holdings over time
+{
+  const E18 = 10n ** 18n;
+  const a = { shares: 100n * E18, shareUnit: E18, points: [{ t: 10, price: 1 }, { t: 30, price: 1.1 }] };
+  const b = { shares: 50n * E18, shareUnit: E18, points: [{ t: 20, price: 2 }, { t: 40, price: 2.2 }] };
+  // starts where both have a price; each product at its last known price
+  assert.deepEqual(holdingsValueSeries([a, b]), [
+    { t: 20, v: 100 * 1 + 50 * 2 },
+    { t: 30, v: 100 * 1.1 + 50 * 2 },
+    { t: 40, v: 100 * 1.1 + 50 * 2.2 },
+  ]);
+  assert.deepEqual(holdingsValueSeries([a]), [{ t: 10, v: 100 }, { t: 30, v: 110.00000000000001 }]);
+  assert.deepEqual(holdingsValueSeries([]), []);
+  assert.deepEqual(holdingsValueSeries([a, { ...b, points: [] }]), [], 'a product with no price: no line rather than a partial sum');
+  assert.deepEqual(holdingsValueSeries([a, { ...b, shares: 0n, points: [] }]), holdingsValueSeries([a]), 'nothing held, nothing counted');
+}
+
+// the holder's share of the vaults' books
+{
+  const v = { shares: 250n, totalSupply: 1_000n, premiumReceived: U(100), unearned: U(40), pendingClaims: U(8), feesOwed: U(4) };
+  assert.deepEqual(booksShare([v]), { premiumEarned: U(15), premiumToEarn: U(10), reservedForClaims: U(2), feesOwed: U(1) });
+  assert.deepEqual(booksShare([v, v]), { premiumEarned: U(30), premiumToEarn: U(20), reservedForClaims: U(4), feesOwed: U(2) });
+  assert.deepEqual(booksShare([{ ...v, totalSupply: 0n }]), { premiumEarned: 0n, premiumToEarn: 0n, reservedForClaims: 0n, feesOwed: 0n });
+  // more unearned than received (a read between two updates): earned is zero, never negative
+  assert.equal(booksShare([{ ...v, unearned: U(120) }]).premiumEarned, 0n);
+  // rounded down, in favour of the vault
+  assert.equal(booksShare([{ ...v, shares: 1n, totalSupply: 3n, premiumReceived: 10n, unearned: 0n }]).premiumEarned, 3n);
 }
 
 console.log('portfolio-figures smoke: all checks passed');

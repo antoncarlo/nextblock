@@ -237,3 +237,95 @@ export function requestsEmptyMessage(state: 'idle' | 'loading' | 'ready' | 'unav
     ? 'The indexer is not answering, so earlier requests cannot be listed. A request in the current epoch is still shown from the chain.'
     : 'No redemption request yet. Requests above the free buffer appear here from the moment they are signed.';
 }
+
+/**
+ * Mean time, in seconds, between a redemption request and the settlement of its epoch, over
+ * the requests whose epoch has settled. Null when none has: no figure rather than zero.
+ * A request whose time is unknown (not indexed yet) or that reads as settled before it was
+ * made is left out.
+ */
+export function averageSettlementWait(requests: readonly { requestedAt: number; settledAt: number }[]): number | null {
+  const waits = requests.filter((r) => r.requestedAt > 0 && r.settledAt >= r.requestedAt).map((r) => r.settledAt - r.requestedAt);
+  return waits.length === 0 ? null : waits.reduce((s, w) => s + w, 0) / waits.length;
+}
+
+/** A duration for a reader: minutes under an hour, hours under two days, days beyond. */
+export function waitText(seconds: number): string {
+  if (seconds < 3_600) return `${Math.max(1, Math.round(seconds / 60))} min`;
+  if (seconds < 172_800) return `${(seconds / 3_600).toFixed(1)} h`;
+  return `${(seconds / 86_400).toFixed(1)} days`;
+}
+
+/** One product held today: how many shares, and the price of one share over time (USDC, 6 decimals as a number). */
+export interface HeldSeries {
+  shares: bigint;
+  /** 10 ** decimals of the share. */
+  shareUnit: bigint;
+  /** Ascending in time. */
+  points: readonly { t: number; price: number }[];
+}
+
+/**
+ * What today's holdings were worth at each moment a price of any of them was observed: the
+ * shares held now, each at the last price known at that moment. It answers "how has the value
+ * of what I hold moved", not "what was my balance then": deposits and withdrawals made along
+ * the way are not replayed. A product enters the sum from its first observed price, so the
+ * series starts where every product has one; empty when a product has no price at all.
+ */
+export function holdingsValueSeries(held: readonly HeldSeries[]): { t: number; v: number }[] {
+  const live = held.filter((h) => h.shares > 0n && h.shareUnit > 0n);
+  if (live.length === 0 || live.some((h) => h.points.length === 0)) return [];
+  const start = Math.max(...live.map((h) => h.points[0]!.t));
+  const times = [...new Set(live.flatMap((h) => h.points.map((p) => p.t)).filter((t) => t >= start))].sort((a, b) => a - b);
+  const qty = live.map((h) => Number(h.shares) / Number(h.shareUnit));
+  const cursor = live.map(() => 0);
+  return times.map((t) => {
+    let v = 0;
+    live.forEach((h, i) => {
+      while (cursor[i]! + 1 < h.points.length && h.points[cursor[i]! + 1]!.t <= t) cursor[i]! += 1;
+      v += qty[i]! * h.points[cursor[i]!]!.price;
+    });
+    return { t, v };
+  });
+}
+
+/** The books of one vault and the part of it a wallet holds. */
+export interface VaultBooks {
+  shares: bigint;
+  totalSupply: bigint;
+  /** LP-quota premium the vault has received since it started. */
+  premiumReceived: bigint;
+  /** The part of it not yet earned (UPR). */
+  unearned: bigint;
+  /** Reserved for claims approved or awaiting payment. */
+  pendingClaims: bigint;
+  /** Management fees booked and not yet sent to the protocol. */
+  feesOwed: bigint;
+}
+
+export interface BooksShare {
+  premiumEarned: bigint;
+  premiumToEarn: bigint;
+  reservedForClaims: bigint;
+  feesOwed: bigint;
+}
+
+/**
+ * The wallet's share today of the books of the vaults it holds: each figure of each vault
+ * times shares held over shares in issue, rounded down. It is the holder's part of the
+ * vault's books since the vault started, not the holder's own profit: who entered later
+ * owns the same share of an earlier premium through the share price it paid.
+ */
+export function booksShare(vaults: readonly VaultBooks[]): BooksShare {
+  const out = { premiumEarned: 0n, premiumToEarn: 0n, reservedForClaims: 0n, feesOwed: 0n };
+  for (const v of vaults) {
+    if (v.totalSupply <= 0n || v.shares <= 0n) continue;
+    const part = (x: bigint) => (x * v.shares) / v.totalSupply;
+    const earned = v.premiumReceived > v.unearned ? v.premiumReceived - v.unearned : 0n;
+    out.premiumEarned += part(earned);
+    out.premiumToEarn += part(v.unearned);
+    out.reservedForClaims += part(v.pendingClaims);
+    out.feesOwed += part(v.feesOwed);
+  }
+  return out;
+}

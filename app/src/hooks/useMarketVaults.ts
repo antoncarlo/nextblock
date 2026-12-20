@@ -2,7 +2,9 @@
 
 import { useMemo } from 'react';
 import { useReadContracts } from 'wagmi';
-import { COMPLIANCE_REGISTRY_ABI, INSURANCE_VAULT_ABI } from '@/config/contracts';
+import { CLAIM_MANAGER_ABI, COMPLIANCE_REGISTRY_ABI, INSURANCE_VAULT_ABI } from '@/config/contracts';
+import { useAddresses } from '@/hooks/useAddresses';
+import { useNowSeconds } from '@/hooks/useNowSeconds';
 import { useAllPortfolios } from '@/hooks/usePortfolioRegistry';
 import { decodeMarketRow, type MarketRow } from '@/lib/market/figures';
 
@@ -27,6 +29,8 @@ export function useMarketVaults(addresses: readonly `0x${string}`[] | undefined)
 } {
   const vaults = useMemo(() => addresses ?? [], [addresses]);
   const { portfolios } = useAllPortfolios();
+  const { claimManager } = useAddresses();
+  const now = Number(useNowSeconds());
 
   const first = useReadContracts({
     allowFailure: true,
@@ -71,6 +75,19 @@ export function useMarketVaults(addresses: readonly `0x${string}`[] | undefined)
         functionName: 'portfolioAllocation' as const,
         args: [l.id] as const,
       })),
+      // The premium each vault received for each portfolio, then how its claims are decided.
+      ...plan.lines.map((l) => ({
+        address: l.vault,
+        abi: INSURANCE_VAULT_ABI,
+        functionName: 'portfolioPremium' as const,
+        args: [l.id] as const,
+      })),
+      ...plan.lines.map((l) => ({
+        address: claimManager,
+        abi: CLAIM_MANAGER_ABI,
+        functionName: 'parametricEligible' as const,
+        args: [l.id] as const,
+      })),
     ],
     query: { enabled: first.isSuccess && plan.pauses.some((p) => p.registry !== null), refetchInterval: 30_000 },
   });
@@ -78,14 +95,24 @@ export function useMarketVaults(addresses: readonly `0x${string}`[] | undefined)
 
   const rows = useMemo<MarketRow[]>(() => {
     const descriptors = new Map(
-      portfolios.map((p) => [p.portfolioId, { lineOfBusiness: p.lineOfBusiness, jurisdiction: p.jurisdiction }]),
+      portfolios.map((p) => [
+        p.portfolioId,
+        { lineOfBusiness: p.lineOfBusiness, jurisdiction: p.jurisdiction, inception: Number(p.inceptionTime), expiry: Number(p.expiryTime) },
+      ]),
     );
     return vaults.map((v, i) => {
       const at = (k: number) => r1[i * PER_VAULT + k];
       const pause = plan.pauses[i]?.registry ? r2[i] : undefined;
       const lineAmounts = new Map<bigint, bigint | null>();
+      const premiums = new Map<bigint, bigint | null>();
+      const parametric = new Map<bigint, boolean | null>();
+      const n = plan.lines.length;
       plan.lines.forEach((l, j) => {
-        if (l.vault === v) lineAmounts.set(l.id, big(r2[plan.pauses.length + j]));
+        if (l.vault !== v) return;
+        lineAmounts.set(l.id, big(r2[plan.pauses.length + j]));
+        premiums.set(l.id, big(r2[plan.pauses.length + n + j]));
+        const flag = r2[plan.pauses.length + 2 * n + j];
+        parametric.set(l.id, ok(flag) ? flag!.result === true : null);
       });
       return decodeMarketRow({
         address: v,
@@ -97,10 +124,13 @@ export function useMarketVaults(addresses: readonly `0x${string}`[] | undefined)
         entry: big(at(6)),
         paused: ok(pause) ? pause!.result === true : null,
         lineAmounts,
+        premiums,
+        parametric,
+        now,
         portfolios: descriptors,
       });
     });
-  }, [vaults, r1, r2, plan, portfolios]);
+  }, [vaults, r1, r2, plan, portfolios, now]);
 
   return { rows, isLoading: vaults.length > 0 && (first.isLoading || (first.isSuccess && second.isLoading)) };
 }

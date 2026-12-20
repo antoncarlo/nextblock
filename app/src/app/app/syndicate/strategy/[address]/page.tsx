@@ -15,6 +15,8 @@ import { AmountInput } from "@/components/deposit/AmountInput";
 import { Facts, Panel, StatusPill, StrategyHero, TxNote, pct } from "@/components/strategy/StrategyUi";
 import { STRATEGY_FACTORY, useFactoryVaults, useStrategy, useStrategySheet, useStrategyWrite, type StrategyDetail } from "@/hooks/useStrategies";
 import { useAllPortfolios } from "@/hooks/usePortfolioRegistry";
+import { useOrderDrafts } from "@/hooks/useOrderDrafts";
+import { isEmptyOrder, orderDraftKey } from "@/lib/strategy/orderDraft";
 import { StrategyActivityPanel } from "@/components/strategy/StrategyActivityPanel";
 import {
   REFUSAL_TEXT,
@@ -463,6 +465,7 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
   const [amount, setAmount] = useState("");
   const [shares, setShares] = useState("");
   const [reason, setReason] = useState("");
+  const orders = useOrderDrafts();
   const inc = useStrategyWrite();
   const red = useStrategyWrite();
   const claim = useStrategyWrite();
@@ -496,7 +499,45 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
   } catch {
     nbrv = 0n;
   }
-  const done = () => d.refetch();
+  const draftKey = orderDraftKey(strategy, target);
+  const draft = orders.drafts[draftKey];
+  // An order that was sent is no longer a draft.
+  const done = () => {
+    orders.discard(draftKey);
+    d.refetch();
+  };
+  const loadDraft = () => {
+    if (!draft) return;
+    setSide(draft.side);
+    setAmount(draft.amount);
+    setShares(draft.shares);
+    setReason(draft.reason);
+  };
+  const draftControls = (
+    <div className="mt-3">
+      <button
+        type="button"
+        className="glass-btn glass-btn-secondary w-full"
+        disabled={isEmptyOrder({ side, amount, shares })}
+        onClick={() => orders.save(draftKey, { side, amount, shares, reason })}
+      >
+        Save as draft order
+      </button>
+      {draft && (
+        <p className="mt-2 text-xs text-gray-600">
+          Draft saved {new Date(draft.savedAt).toLocaleString()}: {draft.side === "increase" ? `Increase ${draft.amount} USDC` : `Reduce ${draft.shares} nbRV`}.{" "}
+          <button type="button" className="font-semibold underline" onClick={loadDraft}>
+            Load
+          </button>{" "}
+          ·{" "}
+          <button type="button" className="underline" onClick={() => orders.discard(draftKey)}>
+            Discard
+          </button>
+          <span className="block text-gray-500">Kept in this browser only; nothing is sent until you submit the order.</span>
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <Panel title="Order ticket" aside={<span className="text-xs text-gray-500">{pos?.name ?? shortenAddress(target)}</span>}>
@@ -537,6 +578,7 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
             Subscribe in the vault
           </button>
           <TxNote {...inc} done="Subscribed: the nbRV are held by the strategy." />
+          {draftControls}
         </>
       ) : (
         <>
@@ -577,6 +619,7 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
                 Request redemption
               </button>
               <TxNote {...red} done="Request lodged in the vault's queue." />
+              {draftControls}
             </>
           )}
         </>

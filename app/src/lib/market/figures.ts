@@ -9,7 +9,23 @@
  * Author: Anton Carlo Santoro
  */
 
+import { vaultYield } from '../vault/yield.ts';
+
 export type MarketStatus = 'live' | 'curation' | 'paused' | 'unknown';
+
+/** How a claim on a portfolio is decided: by a parametric trigger, or assessed and approved. */
+export type MarketVerification = 'parametric' | 'assessed';
+
+export const VERIFICATION_LABEL: Record<MarketVerification, string> = { parametric: 'Parametric', assessed: 'Assessed' };
+
+/** Bands of the expected yield filter; `max` is exclusive, null means no upper bound. */
+export const YIELD_BANDS = [
+  { id: 'lt5', label: 'under 5%', min: 0, max: 0.05 },
+  { id: '5to10', label: '5–10%', min: 0.05, max: 0.1 },
+  { id: '10to20', label: '10–20%', min: 0.1, max: 0.2 },
+  { id: 'gt20', label: 'over 20%', min: 0.2, max: null },
+] as const;
+export type YieldBand = (typeof YIELD_BANDS)[number]['id'];
 
 export const STATUS_ORDER: readonly MarketStatus[] = ['live', 'curation', 'paused', 'unknown'];
 
@@ -35,6 +51,14 @@ export interface MarketRow {
   /** The syndicate; the zero address when none curates the vault; null when not read. */
   manager: `0x${string}` | null;
   dedicatedCedant: `0x${string}` | null;
+  /**
+   * Yearly yield the premium already received gives on the vault's capital if no claim is
+   * paid: the vault page's expected figure, with each premium taken as paid at the start
+   * of its cover. Null when a read it needs failed.
+   */
+  expectedYield: number | null;
+  /** How claims are decided on the portfolios the vault holds a line on; null when not read. */
+  verification: MarketVerification[] | null;
 }
 
 /** What the chain answered for one vault; null where a read failed. */
@@ -53,7 +77,13 @@ export interface MarketReads {
   /** portfolioAllocation per allocated id; null where the read failed. */
   lineAmounts: Map<bigint, bigint | null>;
   /** Descriptors of the portfolios loaded from the registry. */
-  portfolios: Map<bigint, { lineOfBusiness: string; jurisdiction: string }>;
+  portfolios: Map<bigint, { lineOfBusiness: string; jurisdiction: string; inception?: number; expiry?: number }>;
+  /** portfolioPremium per allocated id; null where the read failed. Absent: not read at all. */
+  premiums?: Map<bigint, bigint | null>;
+  /** parametricEligible per allocated id; null where the read failed. Absent: not read at all. */
+  parametric?: Map<bigint, boolean | null>;
+  /** Seconds; needed for the expected yield. */
+  now?: number;
 }
 
 /**
@@ -84,6 +114,8 @@ export function decodeMarketRow(r: MarketReads): MarketRow {
     }
   }
   return {
+    expectedYield: expectedYield(r),
+    verification: verificationOf(r),
     address: r.address,
     name: r.info ? String(r.info[0]) : '',
     status: vaultStatus({ paused: r.paused, awaitingCuration: r.awaitingCuration }),
@@ -98,6 +130,37 @@ export function decodeMarketRow(r: MarketReads): MarketRow {
     manager: r.info ? (r.info[1] as `0x${string}`) : null,
     dedicatedCedant: r.dedicatedCedant,
   };
+}
+
+/** The expected yield of the vault page, from the market's own reads; null when one is missing. */
+function expectedYield(r: MarketReads): number | null {
+  if (!r.allocated || !r.premiums || !r.info || !r.accounting || !r.now) return null;
+  const lines = [];
+  for (const id of r.allocated) {
+    const line = r.lineAmounts.get(id);
+    const premium = r.premiums.get(id);
+    const p = r.portfolios.get(id);
+    if (line === null || line === undefined || premium === null || premium === undefined) return null;
+    if (premium === 0n) continue;
+    if (!p || p.inception === undefined || p.expiry === undefined) return null;
+    lines.push({ portfolioId: id, line, premiumReceived: premium, inception: p.inception, expiry: p.expiry, collections: null });
+  }
+  return vaultYield({ lines, unearnedOnChain: r.accounting[1]!, capital: r.info[2] as bigint, now: r.now }).expectedAnnualized;
+}
+
+/** Parametric, assessed or both, over the portfolios the vault holds a line on. */
+function verificationOf(r: MarketReads): MarketVerification[] | null {
+  if (!r.allocated || !r.parametric) return null;
+  const kinds = new Set<MarketVerification>();
+  for (const id of r.allocated) {
+    const line = r.lineAmounts.get(id);
+    if (line === null || line === undefined) return null;
+    if (line === 0n) continue;
+    const flag = r.parametric.get(id);
+    if (flag === null || flag === undefined) return null;
+    kinds.add(flag ? 'parametric' : 'assessed');
+  }
+  return [...kinds].sort();
 }
 
 /** Paused wins over everything; an unread flag makes the status unknown. */
@@ -184,6 +247,9 @@ export interface MarketFilter {
   line?: string;
   jurisdiction?: string;
   status?: MarketStatus;
+  verification?: MarketVerification;
+  /** Band of the expected yield; a vault whose yield was not read matches no band. */
+  yield?: YieldBand;
   /** Free text over the vault name, its address and its syndicate's address. */
   q?: string;
   sort?: MarketSort;
@@ -196,9 +262,16 @@ export function filterMarket(rows: readonly MarketRow[], f: MarketFilter): Marke
       (!f.line || (r.lines ?? []).includes(f.line)) &&
       (!f.jurisdiction || (r.jurisdictions ?? []).includes(f.jurisdiction)) &&
       (!f.status || r.status === f.status) &&
+      (!f.verification || (r.verification ?? []).includes(f.verification)) &&
+      (!f.yield || inBand(r.expectedYield, f.yield)) &&
       (!q || r.name.toLowerCase().includes(q) || r.address.toLowerCase().includes(q) || (r.manager ?? '').toLowerCase().includes(q)),
   );
   return sortMarket(kept, f.sort ?? 'tvl');
+}
+
+function inBand(y: number | null, band: YieldBand): boolean {
+  const b = YIELD_BANDS.find((x) => x.id === band);
+  return y !== null && !!b && y >= b.min && (b.max === null || y < b.max);
 }
 
 /** Largest first for amounts, alphabetical for names; an unread figure goes last. */

@@ -8,15 +8,16 @@ import { LineChart } from '@/components/ui/LineChart';
 import { OriginChip } from '@/components/ui/OriginChip';
 import { PastPremiumPanel } from '@/components/portfolio/PastPremiumPanel';
 import { useHoldings, type HeldVault } from '@/hooks/useHoldings';
-import { useVaultPriceSeries } from '@/hooks/useVaultPriceSeries';
+import { usePortfolioSeries } from '@/hooks/usePortfolioSeries';
 import { useBorrowCapacity } from '@/hooks/useBorrowCapacity';
 import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
 import { getRedemptionQueueAddress } from '@/config/redemption';
-import { lookThrough, type LookThroughDimension } from '@/lib/portfolio/figures';
+import { booksShare, lookThrough, type LookThroughDimension, type VaultBooks } from '@/lib/portfolio/figures';
+import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import { formatUSDC, formatUSDCCompact } from '@/lib/formatting';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
-import { useAccount } from 'wagmi';
+import { useAccount, useReadContracts } from 'wagmi';
 import { useStrategyHoldings, type StrategyHolding } from '@/hooks/useStrategies';
 import { useStrategyLookThrough } from '@/hooks/useStrategyLookThrough';
 
@@ -36,7 +37,6 @@ function shares(v: bigint, decimals: number): string {
 export function PositionsTab() {
   const { loading, vaults, holdings } = useHoldings();
   const [dim, setDim] = useState<LookThroughDimension>('lineOfBusiness');
-  const first = vaults[0];
   const { address: wallet } = useAccount();
   const viaStrategies = useStrategyLookThrough(wallet);
   const exposure = [...holdings, ...viaStrategies.holdings];
@@ -108,7 +108,7 @@ export function PositionsTab() {
           </p>
         </section>
 
-        {first && <PriceHistory vault={first} />}
+        <PortfolioValueHistory />
 
         <section className="glass p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -146,6 +146,7 @@ export function PositionsTab() {
       </div>
 
       <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <YieldAccrualCard vaults={vaults} />
         <PastPremiumPanel />
         <QueueCard />
         <BorrowCard />
@@ -154,32 +155,110 @@ export function PositionsTab() {
   );
 }
 
-function PriceHistory({ vault }: { vault: HeldVault }) {
-  const unit = vault.decimals > 0 ? 10n ** BigInt(vault.decimals) : 0n;
-  const series = useVaultPriceSeries(vault.position.address, vault.price, unit);
+/** I-6: one line for the whole portfolio, vaults and strategies together. */
+function PortfolioValueHistory() {
+  const series = usePortfolioSeries();
+  if (series.state === 'empty') return null;
   return (
     <section className="glass p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="section-label">Value per share · {vault.position.name}</p>
+          <p className="section-label">Portfolio value · {series.products === 1 ? '1 product' : `${series.products} products`}</p>
           <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
-            Share price over time
+            Today&apos;s holdings over time
           </h2>
         </div>
-        <OriginChip origin="COMPUTED" title="Assets over shares at each deposit and withdrawal, then today's price from the vault" />
+        <OriginChip origin="COMPUTED" title="The shares you hold today, each at the price its vault or strategy had at that moment" />
       </div>
       <div className="mt-4">
         {series.state === 'unavailable' ? (
           <p className="py-8 text-center text-sm text-gray-400">The indexer is not answering: no history is drawn.</p>
         ) : series.state === 'loading' ? (
           <div className="h-40 animate-pulse rounded-lg bg-gray-100" />
+        ) : series.points.length < 2 ? (
+          <p className="py-8 text-center text-sm text-gray-400">Not enough price history yet to draw a line.</p>
         ) : (
-          <LineChart series={[{ label: 'Value per share', points: series.points }]} ranges={['1M', '6M', '1Y', 'Max']} />
+          <LineChart series={[{ label: 'Value of today\'s holdings (USDC)', points: series.points }]} ranges={['1M', '6M', '1Y', 'Max']} />
         )}
       </div>
-      <p className="mt-3 text-xs text-gray-500">
-        Flat between deposits and withdrawals: the price is observed only when shares move. A benchmark line (ILS index) is
-        added once the data licence is in place.
+      <p className="mt-3 text-xs leading-relaxed text-gray-500">
+        The shares you hold today, valued at the price each vault or strategy had over time: it shows how the value of what you
+        hold has moved, not your past balance, since deposits and withdrawals made along the way are not replayed. A vault&apos;s
+        price is observed when its shares move, a strategy&apos;s every hour. A benchmark line (ILS index) is added once the data
+        licence is in place.
+      </p>
+    </section>
+  );
+}
+
+/**
+ * I-6 "Yield accrual": the holder's share today of the books of the vaults held directly.
+ */
+function YieldAccrualCard({ vaults }: { vaults: HeldVault[] }) {
+  const reads = useReadContracts({
+    allowFailure: true,
+    contracts: vaults.flatMap((v) => [
+      { address: v.position.address, abi: INSURANCE_VAULT_ABI, functionName: 'totalPremiumReceived' as const },
+      { address: v.position.address, abi: INSURANCE_VAULT_ABI, functionName: 'getVaultAccounting' as const },
+      { address: v.position.address, abi: INSURANCE_VAULT_ABI, functionName: 'accumulatedFees' as const },
+    ]),
+    query: { enabled: vaults.length > 0, refetchInterval: 60_000 },
+  });
+  if (vaults.length === 0) return null;
+  const books: VaultBooks[] = [];
+  let unread = 0;
+  vaults.forEach((v, i) => {
+    const premium = reads.data?.[i * 3];
+    const accounting = reads.data?.[i * 3 + 1];
+    const fees = reads.data?.[i * 3 + 2];
+    if (premium?.status !== 'success' || accounting?.status !== 'success' || fees?.status !== 'success' || v.totalSupply === 0n) {
+      unread += 1;
+      return;
+    }
+    const a = accounting.result as readonly bigint[];
+    books.push({
+      shares: v.position.shares,
+      totalSupply: v.totalSupply,
+      premiumReceived: premium.result as bigint,
+      unearned: a[1]!,
+      pendingClaims: a[2]!,
+      feesOwed: fees.result as bigint,
+    });
+  });
+  const s = booksShare(books);
+  const row = (label: string, value: string) => (
+    <div className="flex justify-between gap-3">
+      <dt className="text-gray-500">{label}</dt>
+      <dd className="font-mono">{value}</dd>
+    </div>
+  );
+  return (
+    <section className="glass p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="section-label">Yield accrual</p>
+        <OriginChip origin="COMPUTED" title="Each vault's books times your shares over the shares in issue" />
+      </div>
+      {reads.isLoading ? (
+        <div className="mt-3 h-24 animate-pulse rounded-lg bg-gray-100" />
+      ) : books.length === 0 ? (
+        <p className="mt-2 text-sm text-gray-500">The vaults&apos; books could not be read.</p>
+      ) : (
+        <>
+          <p className="mt-2 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24 }}>
+            {formatUSDC(s.premiumEarned)}
+          </p>
+          <p className="text-xs text-gray-500">Premium earned, your share</p>
+          <dl className="mt-3 space-y-2 text-sm">
+            {row('Premium still to earn (UPR)', formatUSDC(s.premiumToEarn))}
+            {row('Reserved for open claims', formatUSDC(s.reservedForClaims))}
+            {row('Management fees owed', formatUSDC(s.feesOwed))}
+          </dl>
+        </>
+      )}
+      <p className="mt-3 text-xs leading-relaxed text-gray-500">
+        Your share today of the books of the vaults you hold directly, since each vault started: it is not your own profit,
+        which is the gain at the top of this page. Strategies are not included here: their fees and results are in each
+        strategy&apos;s price.{unread > 0 ? ` ${unread === 1 ? '1 vault was' : `${unread} vaults were`} not read and left out.` : ''}
       </p>
     </section>
   );

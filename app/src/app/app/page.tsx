@@ -278,7 +278,7 @@ function MarketBody({ rows, loading, failed }: { rows: ReturnType<typeof useMark
   const { list } = useWatchlist();
   const shown = useMemo(() => filterMarket(watchedOnly ? watchedRows(rows, list) : rows, filter), [rows, filter, watchedOnly, list]);
   const totals = marketTotals(rows);
-  const filtered = Boolean(filter.line || filter.jurisdiction || filter.status || filter.q);
+  const filtered = Boolean(filter.line || filter.jurisdiction || filter.status || filter.verification || filter.yield || filter.q);
   const { rows: strategyRows } = useStrategies();
   // Counts what this view lists: a starred draft strategy is not shown to investors.
   const watched =

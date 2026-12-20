@@ -114,6 +114,22 @@ export function MarketTable({
       align: 'right',
       render: (r) => (r.portfolios === null ? <NotRead /> : <span className="tabular-nums">{r.portfolios}</span>),
     },
+    {
+      key: 'expected',
+      header: 'Exp. yield',
+      align: 'right',
+      render: (r) =>
+        r.expectedYield === null ? (
+          <NotRead />
+        ) : (
+          <span
+            className="tabular-nums text-gray-700"
+            title="Yearly, on the vault's capital, from the premium already received and still to earn, if no claim is paid. Each premium is taken as paid at the start of its cover."
+          >
+            {(r.expectedYield * 100).toFixed(2)}%
+          </span>
+        ),
+    },
     ...(showApy
       ? [
           {
