@@ -25,6 +25,8 @@ import { YieldTicker } from "@/components/vault/YieldTicker";
 import { VaultYieldPanel } from "@/components/vault/VaultYieldPanel";
 import { IdleCashNote } from "@/components/vault/IdleCashNote";
 import { useVaultYield } from "@/hooks/useVaultYield";
+import { useVaultPerformanceFee } from "@/hooks/useVaultPerformanceFee";
+import { performanceFeeNote, performanceFeeShort } from "@/lib/fees/performance";
 import { DepositSidebar } from "@/components/deposit/DepositSidebar";
 import { useEnsName } from "@/hooks/useEns";
 import {
@@ -88,6 +90,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
   const { data: maxWithdraw } = useMaxWithdraw(vaultAddress, userAddress);
   const { data: pendingClaimsData } = usePendingClaims(vaultAddress);
   const vaultYield = useVaultYield(vaultAddress);
+  const perfFee = useVaultPerformanceFee(vaultAddress as `0x${string}`);
 
   const managerAddr = vaultInfo ? ((vaultInfo as unknown as [string, `0x${string}`])[1]) : undefined;
   const { ensName: managerEns } = useEnsName(managerAddr);
@@ -250,11 +253,12 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
                     : `${(vaultYield.yield.expectedAnnualized * 100).toFixed(2)}% a year`,
               },
               { label: "Mgmt Fee", value: formatFeeBps(feeBps) },
+              { label: "Perf Fee", value: perfFee.isLoading ? "—" : performanceFeeShort(perfFee), title: perfFee.isLoading ? undefined : performanceFeeNote(perfFee) },
               { label: "Buffer Ratio", value: formatBufferRatio(bufferBps) },
               { label: "Portfolios", value: book.isUnavailable || book.isLoading ? "—" : String(book.held.length) },
               { label: "Syndicate", value: /^0x0{40}$/i.test(String(manager)) ? "Not assigned" : display.manager || managerEns || shortenAddress(manager) },
-            ].map((stat) => (
-              <div key={stat.label}>
+            ].map((stat: { label: string; value: string; title?: string }) => (
+              <div key={stat.label} title={stat.title}>
                 <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "3px" }}>{stat.label}</p>
                 <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#FFFFFF" }}>{stat.value}</p>
               </div>

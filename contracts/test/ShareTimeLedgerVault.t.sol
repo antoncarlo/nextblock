@@ -62,6 +62,8 @@ contract ShareTimeLedgerVaultTest is Test, ProtocolRoleConstants {
         vm.warp(1_800_000_000);
         governance = vm.addr(ANVIL_PK);
         deploy = new DeployRedemptionQueue();
+        // The figures below are about premium and queue, checked to the unit: no fee.
+        deploy.withoutFees();
         deploy.runWithRoles(
             ANVIL_PK,
             false,
@@ -126,6 +128,8 @@ contract ShareTimeLedgerVaultTest is Test, ProtocolRoleConstants {
             shareLedger: address(0),
             bufferRatioBps: 2_000,
             managementFeeBps: 0,
+            performanceFeeBps: 0,
+            hurdleBps: 0,
             protocolRoles: address(roles),
             complianceRegistry: address(compliance),
             portfolioRegistry: address(stack.portfolioRegistry())

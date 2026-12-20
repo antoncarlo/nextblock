@@ -285,6 +285,8 @@ contract VaultFactoryTest is Test {
             shareLedger: address(new ShareTimeLedger()),
             bufferRatioBps: 2000,
             managementFeeBps: 0,
+            performanceFeeBps: 0,
+            hurdleBps: 0,
             protocolRoles: address(protocolRoles),
             complianceRegistry: address(compliance),
             portfolioRegistry: address(portfolioRegistry)

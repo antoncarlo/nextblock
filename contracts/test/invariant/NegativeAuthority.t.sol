@@ -118,6 +118,8 @@ contract NegativeAuthorityTest is Test {
                 shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: 2_000,
                 managementFeeBps: 0,
+                performanceFeeBps: 0,
+                hurdleBps: 0,
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolios)

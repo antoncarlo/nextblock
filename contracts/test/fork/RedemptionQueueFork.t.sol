@@ -94,6 +94,8 @@ contract RedemptionQueueForkTest is Test {
                 shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: 2000,
                 managementFeeBps: 0, // fee=0 isolates queue accounting on the fork
+                performanceFeeBps: 0,
+                hurdleBps: 0,
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)

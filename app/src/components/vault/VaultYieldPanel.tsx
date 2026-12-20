@@ -37,7 +37,7 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
       origin: 'ESTIMATE',
       how:
         'Premium still to earn on each live line, over net assets, annualized over its own days of cover left and summed. ' +
-        `Before the management fee${fee === null ? '' : ` of ${pct(fee)} a year`} and before any claim.`,
+        `Before the management fee${fee === null ? '' : ` of ${pct(fee)} a year`}, before the performance fee where the vault has one, and before any claim.`,
     },
     {
       label: y && y.horizonDays > 0 ? `Premium to earn in the next ${days(y.horizonDays)}` : 'Premium still to earn',

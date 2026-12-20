@@ -156,7 +156,12 @@ contract FactoryVaultClaimGapTest is Test {
         claims.approveClaim(claimId, CLAIM);
         claims.executeClaim(claimId);
 
-        assertEq(usdc.balanceOf(cedant), CLAIM, "the cedant is paid by a vault the factory created");
+        // The stack charges the claims fee: 0.3% of the claim goes to the treasury, out of the cedant's payment.
+        assertEq(
+            usdc.balanceOf(cedant),
+            CLAIM - (CLAIM * 30 + 9_999) / 10_000,
+            "the cedant is paid by a vault the factory created"
+        );
     }
 
     /// @notice The factory can bootstrap an empty slot, never displace a choice.

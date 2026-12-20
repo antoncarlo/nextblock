@@ -71,6 +71,8 @@ contract RedemptionQueueTest is Test {
                 // balance, so an ample-buffer settle is exactly 1:1. Fee/UPR
                 // interaction with settlement is covered by the scarcity layer.
                 managementFeeBps: 0,
+                performanceFeeBps: 0,
+                hurdleBps: 0,
                 protocolRoles: address(roles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)

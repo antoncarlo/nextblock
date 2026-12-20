@@ -47,6 +47,17 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
     address[] public deployedVaults;
     /// @notice Factory-deployed vault flag.
     mapping(address => bool) public isVault;
+    /// @notice Yearly management fee of a new vault whose creator names none, in bps.
+    uint256 public defaultManagementFeeBps;
+    /// @notice Performance fee every new vault is created with: share of the gain above the hurdle, in bps.
+    uint256 public performanceFeeBps;
+    /// @notice Yearly hurdle every new vault is created with, in bps.
+    uint256 public hurdleBps;
+
+    /// @dev The vault's own ceilings (InsuranceVault), repeated so the setter refuses what no vault would take.
+    uint256 private constant MAX_MANAGEMENT_FEE_BPS = 1_000;
+    uint256 private constant MAX_PERFORMANCE_FEE_BPS = 3_000;
+    uint256 private constant MAX_HURDLE_BPS = 2_000;
 
     // --- Events ---
     /// @notice Emitted when a new vault is deployed.
@@ -62,6 +73,8 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
 
     /// @notice Emitted, after `VaultCreated`, when the new vault is dedicated to one company.
     event DedicatedVaultCreated(address indexed vault, address indexed cedant);
+    /// @notice Emitted when governance sets the fees every new vault is created with.
+    event FeeDefaultsSet(uint256 managementFeeBps, uint256 performanceFeeBps, uint256 hurdleBps);
 
     // --- Errors ---
     /// @notice Zero address/value or otherwise malformed parameters.
@@ -201,6 +214,8 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
     ) internal returns (address vault) {
         if (bufferRatioBps_ > BASIS_POINTS) revert VaultFactory__InvalidParams();
         if (managementFeeBps_ > BASIS_POINTS) revert VaultFactory__InvalidParams();
+        // The protocol's management fee applies when the creator names none.
+        if (managementFeeBps_ == 0) managementFeeBps_ = defaultManagementFeeBps;
 
         address newVault = vaultDeployer.deploy(
             InsuranceVault.VaultInitParams({
@@ -214,6 +229,8 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
                 shareLedger: shareLedger,
                 bufferRatioBps: bufferRatioBps_,
                 managementFeeBps: managementFeeBps_,
+                performanceFeeBps: performanceFeeBps,
+                hurdleBps: hurdleBps,
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: complianceRegistry,
                 portfolioRegistry: portfolioRegistry
@@ -233,6 +250,27 @@ contract VaultFactory is Ownable, ProtocolRoleConstants {
         InsuranceVault(vault).setClaimManager(claimManagerAddr);
 
         emit VaultCreated(vault, name, symbol, vaultName, vaultManager_, bufferRatioBps_, managementFeeBps_);
+    }
+
+    /// @notice Set the fees of the vaults created from now on. Vaults already created keep
+    ///         theirs: a vault's fees are fixed when it is created.
+    /// @dev Only OWNER_ROLE. The vault's own ceilings apply when a vault is created; they are
+    ///      checked here too, so a value no vault would accept cannot be set.
+    /// @param managementFeeBps_ Yearly management fee used when the creator names none, in bps
+    /// @param performanceFeeBps_ Share of the gain above the hurdle taken as performance fee, in bps
+    /// @param hurdleBps_ Yearly return below which no performance fee is due, in bps
+    function setFeeDefaults(uint256 managementFeeBps_, uint256 performanceFeeBps_, uint256 hurdleBps_)
+        external
+        onlyProtocolRole(OWNER_ROLE)
+    {
+        if (
+            managementFeeBps_ > MAX_MANAGEMENT_FEE_BPS || performanceFeeBps_ > MAX_PERFORMANCE_FEE_BPS
+                || hurdleBps_ > MAX_HURDLE_BPS
+        ) revert VaultFactory__InvalidParams();
+        defaultManagementFeeBps = managementFeeBps_;
+        performanceFeeBps = performanceFeeBps_;
+        hurdleBps = hurdleBps_;
+        emit FeeDefaultsSet(managementFeeBps_, performanceFeeBps_, hurdleBps_);
     }
 
     /// @notice Get all deployed vault addresses.

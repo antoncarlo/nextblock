@@ -92,4 +92,17 @@ for (const text of [
   assert.doesNotMatch(text, /\bsent to\b/, `"${text}" must not say a fee is sent`);
 }
 
+// the performance fee, in words
+{
+  const { performanceFeeShort, performanceFeeNote } = await import('../src/lib/fees/performance.ts');
+  assert.equal(performanceFeeShort({ feeBps: 1_500n, hurdleBps: 600n }), '15% over 6%');
+  assert.equal(performanceFeeShort({ feeBps: 1_250n, hurdleBps: 0n }), '12.50%');
+  assert.equal(performanceFeeShort({ feeBps: 0n, hurdleBps: 600n }), 'None');
+  assert.equal(performanceFeeShort({ feeBps: null, hurdleBps: null }), 'None', 'a vault from before the fee charges none');
+  assert.match(performanceFeeNote({ feeBps: 1_500n, hurdleBps: 600n }), /15% of the gain of a share above a 6% yearly return/);
+  assert.match(performanceFeeNote({ feeBps: 1_500n, hurdleBps: 600n }), /already in the share price/);
+  assert.match(performanceFeeNote({ feeBps: null, hurdleBps: null }), /created before the performance fee/);
+  assert.match(performanceFeeNote({ feeBps: 0n, hurdleBps: 0n }), /no performance fee/);
+}
+
 console.log('fee-destinations-smoke: OK');

@@ -143,7 +143,10 @@ contract PastPremiumPoolHandler is Test {
             uint256 kept = owed < amount ? owed : amount;
             uint256 before = usdc.balanceOf(cedant);
             claims.executeClaim(claimId);
-            if (usdc.balanceOf(cedant) - before != amount - kept) claimsMispaid++;
+            // What reaches the cedant in cash bears the claims fee; what is kept as premium does not.
+            uint256 cash = amount - kept;
+            uint256 fee = (cash * claims.claimsFeeBps() + 9_999) / 10_000;
+            if (usdc.balanceOf(cedant) - before != cash - fee) claimsMispaid++;
             if (distributor.premiumOwed(portfolioId) != owed - kept) offsetsNotBooked++;
             claimsPaid++;
             if (kept != 0) claimsWithSomethingKept++;
