@@ -560,7 +560,7 @@ async function main() {
   md.push('**Piattaforma (NextBlock)**, cumulato dalla nascita della generazione:', '');
   md.push(`- Commissione di protocollo sui premi: ${money(P.premiumFees)}${dayOf(P.premiumFees, prevEco?.platform.premiumFees)}`);
   md.push(`- Quota di protocollo sugli interessi dei prestiti: ${money(P.lendingFees)}${dayOf(P.lendingFees, prevEco?.platform.lendingFees)}`);
-  md.push(`- Commissioni di gestione dei vault maturate: ${money(P.vaultManagementFees)}${dayOf(P.vaultManagementFees, prevEco?.platform.vaultManagementFees)}`);
+  md.push(`- Commissioni di gestione e di performance dei vault: ${money(P.vaultManagementFees)}${dayOf(P.vaultManagementFees, prevEco?.platform.vaultManagementFees)}`);
   md.push(`- **Totale: ${money(P.premiumFees + P.lendingFees + P.vaultManagementFees)}**`, '');
   md.push(`**Sindacati**: commissione di sottoscrizione sui premi ${money(economics.syndicates.underwritingFees)}${dayOf(economics.syndicates.underwritingFees, prevEco?.syndicates.underwritingFees)}.`);
   for (const [s, v] of Object.entries(economics.syndicates.bySyndicate)) md.push(`- ${label(s)}: ${money(v)}`);

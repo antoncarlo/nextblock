@@ -334,6 +334,8 @@ contract ShareTimeLedgerInvariantTest is StdInvariant, Test {
         address kycOperator = makeAddr("kycOperator");
 
         DeployRedemptionQueue deploy = new DeployRedemptionQueue();
+        // The figures below are about premium and queue, checked to the unit: no fee.
+        deploy.withoutFees();
         deploy.runWithRoles(
             ANVIL_PK,
             false,

@@ -70,6 +70,8 @@ abstract contract IdleCashSetup is Test, ProtocolRoleConstants {
     function setUp() public virtual {
         governance = vm.addr(ANVIL_PK);
         deploy = new DeployStack();
+        // The figures below are about idle cash and leverage, checked to the unit: no fee.
+        deploy.withoutFees();
         deploy.runWithRoles(
             ANVIL_PK,
             false,

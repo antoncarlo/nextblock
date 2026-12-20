@@ -63,6 +63,8 @@ contract ClaimOffsetTest is Test, ProtocolRoleConstants {
         vm.warp(1_800_000_000);
         governance = vm.addr(ANVIL_PK);
         DeployRedemptionQueue deploy = new DeployRedemptionQueue();
+        // The figures below are about premium and queue, checked to the unit: no fee.
+        deploy.withoutFees();
         deploy.runWithRoles(
             ANVIL_PK,
             false,

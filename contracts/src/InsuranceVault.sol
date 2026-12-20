@@ -58,6 +58,17 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @notice Maximum annual management fee: 10%. Upper bound for vault creators.
     uint256 public constant MAX_MANAGEMENT_FEE_BPS = 1_000;
 
+    /// @notice Maximum performance fee: 30% of the gain above the hurdle.
+    uint256 public constant MAX_PERFORMANCE_FEE_BPS = 3_000;
+
+    /// @notice Maximum yearly hurdle: 20%.
+    uint256 public constant MAX_HURDLE_BPS = 2_000;
+
+    /// @dev Scale of the high-water mark: net assets per share, times 1e30, so that a share
+    ///      worth one unit of the asset reads 1e18. A coarser scale would round the mark
+    ///      below the price it was set at, and the difference would bear a fee again.
+    uint256 private constant PRICE_UNIT = 1e30;
+
     /// @notice depositCap value meaning "no cap configured".
     uint256 public constant UNCAPPED = 0;
 
@@ -79,6 +90,15 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     uint256 public accumulatedFees;
     /// @notice Timestamp of the last fee accrual.
     uint256 public lastFeeTimestamp;
+    /// @notice Share of the gain above the hurdle taken as performance fee, in bps. Fixed at creation.
+    uint256 public immutable performanceFeeBps;
+    /// @notice Yearly return the share price must exceed before any performance fee, in bps. Fixed at creation.
+    uint256 public immutable hurdleBps;
+    /// @notice Net assets per share left after the last performance fee (1e18 = one unit of the asset
+    ///         per share): no fee is due below it.
+    uint256 public highWaterMark;
+    /// @notice When the high-water mark was set: the hurdle grows from this moment.
+    uint256 public highWaterMarkTime;
     /// @notice Human-readable vault display name.
     string public vaultName;
     /// @notice Syndicate manager address (operational owner).
@@ -196,6 +216,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // --- Events ---
     /// @notice Emitted when accrued management fees are collected.
     event FeesCollected(address indexed recipient, uint256 amount);
+    /// @notice Emitted when the high-water mark is set: after a performance fee, or while the vault has no shares.
+    event HighWaterMarkSet(uint256 highWaterMark);
     /// @notice Emitted when accrued fees could not be sent to the treasury and stay in the vault.
     event FeeForwardFailed(address indexed treasury, uint256 amount);
     /// @notice Emitted when the deposit cap changes.
@@ -323,6 +345,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         address shareLedger;
         uint256 bufferRatioBps;
         uint256 managementFeeBps;
+        uint256 performanceFeeBps;
+        uint256 hurdleBps;
         address protocolRoles;
         address complianceRegistry;
         address portfolioRegistry;
@@ -345,17 +369,25 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             revert InsuranceVault__InvalidParams();
         }
         if (p.managementFeeBps > MAX_MANAGEMENT_FEE_BPS) revert InsuranceVault__InvalidParams();
+        if (p.performanceFeeBps > MAX_PERFORMANCE_FEE_BPS || p.hurdleBps > MAX_HURDLE_BPS) {
+            revert InsuranceVault__InvalidParams();
+        }
 
         vaultName = p.vaultName;
         vaultManager = p.vaultManager;
         bufferRatioBps = p.bufferRatioBps;
         managementFeeBps = p.managementFeeBps;
+        performanceFeeBps = p.performanceFeeBps;
+        hurdleBps = p.hurdleBps;
         protocolRoles = ProtocolRoles(p.protocolRoles);
         complianceRegistry = IComplianceRegistry(p.complianceRegistry);
         portfolioRegistry = PortfolioRegistry(p.portfolioRegistry);
 
         // Fees accrue from the vault's creation, not from the epoch.
         lastFeeTimestamp = block.timestamp;
+        // The mark starts at the price of the first share: one unit of the asset per share.
+        highWaterMark = PRICE_UNIT / 10 ** _decimalsOffset();
+        highWaterMarkTime = block.timestamp;
     }
 
     // --- ERC4626 Overrides ---
@@ -1099,7 +1131,8 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @param preFeeAssets Pre-fee asset value (balance - unearned - pending)
     /// @return Total accrued fees (accumulated + newly accrued)
     function _accruedFees(uint256 preFeeAssets) internal view returns (uint256) {
-        return accumulatedFees + _newFees(preFeeAssets);
+        (uint256 fees,) = _feesDue(preFeeAssets);
+        return accumulatedFees + fees;
     }
 
     /// @dev The fee accrued since the last accrual. It is charged on what the
@@ -1107,11 +1140,50 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     ///      protocol's, and bears no fee of its own. Charged on the whole cash,
     ///      a fee that could not be sent grew on itself, and the growth came
     ///      out of the providers.
+    ///
+    ///      The performance fee comes after the management fee, on what is then
+    ///      left to the providers. It is a share of the gain above the mark grown
+    ///      at the hurdle since the mark was set: nothing is due while the price
+    ///      of a share is below that level, so a loss must be recovered, and the
+    ///      hurdle earned on top, before a fee is taken again. Both fees are in
+    ///      every price the vault quotes, so a share never changes price when the
+    ///      fee is booked.
     /// @param preFeeAssets Pre-fee asset value (balance - unearned - pending)
-    function _newFees(uint256 preFeeAssets) internal view returns (uint256) {
+    /// @return fees Management and performance fee accrued since the last accrual
+    /// @return mark The high-water mark to set, or zero to leave it as it is
+    function _feesDue(uint256 preFeeAssets) internal view returns (uint256 fees, uint256 mark) {
         uint256 owed = accumulatedFees;
         uint256 basis = preFeeAssets > owed ? preFeeAssets - owed : 0;
-        return basis * managementFeeBps * (block.timestamp - lastFeeTimestamp) / (BASIS_POINTS * SECONDS_PER_YEAR);
+        fees = basis * managementFeeBps * (block.timestamp - lastFeeTimestamp) / (BASIS_POINTS * SECONDS_PER_YEAR);
+        if (performanceFeeBps == 0) return (fees, 0);
+
+        uint256 supply = totalSupply();
+        // A vault with no shares has no price to defend: the mark starts again.
+        if (supply == 0) return (fees, PRICE_UNIT / 10 ** _decimalsOffset());
+
+        // The price is the one shares are issued and redeemed at: net assets plus one over
+        // shares plus the virtual ones. Without them the few shares left when everybody
+        // has gone would read as an enormous price, and leave a mark nobody could reach.
+        uint256 nav = (basis > fees ? basis - fees : 0) + 1;
+        supply += 10 ** _decimalsOffset();
+        uint256 price = Math.mulDiv(nav, PRICE_UNIT, supply);
+        // The price a share must exceed before a fee is due: the mark, grown at the hurdle.
+        // Rounded up: the level is a liability of the fee, not of the providers.
+        uint256 year = BASIS_POINTS * SECONDS_PER_YEAR;
+        uint256 level = Math.mulDiv(
+            highWaterMark, year + hurdleBps * (block.timestamp - highWaterMarkTime), year, Math.Rounding.Ceil
+        );
+        if (price <= level) return (fees, 0);
+        // Compared as prices, not as amounts, so that the mark follows every rise above the
+        // level, also one worth less than a unit of the asset or too small to bear a fee.
+        // Left behind, the mark would be below the price the next provider enters at, and
+        // that provider's capital would be charged for a rise it never had. The fee is
+        // rounded down: at most one unit per booking stays with the providers.
+        uint256 performance = Math.mulDiv(price - level, supply * performanceFeeBps, PRICE_UNIT * BASIS_POINTS);
+        fees += performance;
+        mark = Math.mulDiv(nav - performance, PRICE_UNIT, supply);
+        // The division above rounds down: the mark never goes back.
+        if (mark < highWaterMark) mark = highWaterMark;
     }
 
     /// @dev Accrue fees to storage, then send them to the protocol treasury. Used
@@ -1135,8 +1207,16 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         uint256 pending = totalPendingClaims;
         uint256 preFeeAssets = balance > unearned + pending ? balance - unearned - pending : 0;
 
-        accumulatedFees += _newFees(preFeeAssets);
+        (uint256 fees, uint256 mark) = _feesDue(preFeeAssets);
+        accumulatedFees += fees;
         lastFeeTimestamp = block.timestamp;
+        if (mark != 0) {
+            highWaterMarkTime = block.timestamp;
+            if (mark != highWaterMark) {
+                highWaterMark = mark;
+                emit HighWaterMarkSet(mark);
+            }
+        }
 
         reserved = unearned + pending + totalPortfolioAllocated;
     }

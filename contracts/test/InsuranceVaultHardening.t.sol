@@ -81,6 +81,8 @@ contract InsuranceVaultHardeningTest is Test {
                 shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: BUFFER_2000,
                 managementFeeBps: FEE_50,
+                performanceFeeBps: 0,
+                hurdleBps: 0,
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)
@@ -529,6 +531,8 @@ contract InsuranceVaultHardeningTest is Test {
             shareLedger: address(new ShareTimeLedger()),
             bufferRatioBps: BUFFER_2000,
             managementFeeBps: FEE_50,
+            performanceFeeBps: 0,
+            hurdleBps: 0,
             protocolRoles: address(protocolRoles),
             complianceRegistry: address(compliance),
             portfolioRegistry: address(portfolioRegistry)

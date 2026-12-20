@@ -65,6 +65,30 @@ contract DeployStack is Script, ProtocolRoleConstants {
     /// @notice The bond a bordereau assertion posts unless BORDEREAU_BOND says otherwise: 10 USDC.
     uint256 public constant DEFAULT_BORDEREAU_BOND = 10e6;
 
+    /// @notice Yearly management fee of a vault whose creator names none (business plan: 1% on TVL).
+    uint256 public constant DEFAULT_MANAGEMENT_FEE_BPS = 100;
+    /// @notice Performance fee of every vault (business plan: 15% of the yield above the hurdle).
+    uint256 public constant DEFAULT_PERFORMANCE_FEE_BPS = 1_500;
+    /// @notice Yearly hurdle of the performance fee (business plan: 6%).
+    uint256 public constant DEFAULT_HURDLE_BPS = 600;
+
+    /// @notice The fees the factory is given at deployment: the defaults above.
+    uint256 public managementFeeBps = DEFAULT_MANAGEMENT_FEE_BPS;
+    /// @notice See managementFeeBps.
+    uint256 public performanceFeeBps = DEFAULT_PERFORMANCE_FEE_BPS;
+    /// @notice See managementFeeBps.
+    uint256 public hurdleBps = DEFAULT_HURDLE_BPS;
+
+    /// @notice Makes the stack about to be deployed one whose vaults charge no fee.
+    /// @dev For tests whose figures are about something else (a queue, a premium, a loan)
+    ///      and are checked to the unit. No deployment calls it: DeployStack.t.sol checks
+    ///      that a stack deployed as it is charges the defaults.
+    function withoutFees() external {
+        managementFeeBps = 0;
+        performanceFeeBps = 0;
+        hurdleBps = 0;
+    }
+
     error DeployStack__UnexpectedChain(uint256 chainId);
     error DeployStack__VerificationFailed(string check);
     /// @notice An operational role resolved to the deployer on a shared chain.
@@ -367,6 +391,10 @@ contract DeployStack is Script, ProtocolRoleConstants {
         );
         // Bind-once: only this factory can deploy vaults through the deployer.
         vaultDeployer.bindFactory(address(factory));
+        // The fees of the business plan, on every vault from the first: 1% a year of
+        // management where the creator names none, 15% of the gain above a 6% yearly
+        // hurdle. Set before any vault exists: a vault's fees are fixed when it is created.
+        factory.setFeeDefaults(managementFeeBps, performanceFeeBps, hurdleBps);
         // The distributor sends premium only to a vault this factory created.
         distributor.setVaultFactory(address(factory));
         // The premium of days already covered is set aside here and paid to who

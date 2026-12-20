@@ -29,6 +29,14 @@ import {ComplianceRegistry} from "../src/ComplianceRegistry.sol";
 ///         and cannot be repointed (immutable in its constructor).
 contract DeployRedemptionQueue is Script {
     DeployStack public stack;
+
+    /// @notice When set, the stack is deployed with vaults that charge no fee (see DeployStack.withoutFees).
+    bool public feeFree;
+
+    /// @notice For tests whose figures are checked to the unit and are not about fees. No deployment calls it.
+    function withoutFees() external {
+        feeFree = true;
+    }
     RedemptionQueue public queue;
 
     /// @notice Notice period for the redemption window. Env-overridable for
@@ -52,6 +60,7 @@ contract DeployRedemptionQueue is Script {
         // deploy: a second one just to read env would cost a full copy of every
         // creation code in the protocol.
         stack = new DeployStack();
+        if (feeFree) stack.withoutFees();
         _deploy(pk, writeJson, epochDuration_, stack.rolesFromEnv(vm.addr(pk)), stack.usdcFromEnv());
     }
 
@@ -60,6 +69,7 @@ contract DeployRedemptionQueue is Script {
         public
     {
         stack = new DeployStack();
+        if (feeFree) stack.withoutFees();
         _deploy(pk, writeJson, epochDuration_, roles, address(0));
     }
 
@@ -73,6 +83,7 @@ contract DeployRedemptionQueue is Script {
         address asset
     ) public {
         stack = new DeployStack();
+        if (feeFree) stack.withoutFees();
         _deploy(pk, writeJson, epochDuration_, roles, asset);
     }
 

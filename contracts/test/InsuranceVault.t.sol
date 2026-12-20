@@ -120,6 +120,8 @@ contract InsuranceVaultTest is Test {
                 shareLedger: address(new ShareTimeLedger()),
                 bufferRatioBps: 2000, // 20% buffer
                 managementFeeBps: 50, // 0.5% management fee
+                performanceFeeBps: 0,
+                hurdleBps: 0,
                 protocolRoles: address(protocolRoles),
                 complianceRegistry: address(compliance),
                 portfolioRegistry: address(portfolioRegistry)
