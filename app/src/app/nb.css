@@ -2154,6 +2154,157 @@
     transform: translateX(3px);
   }
 
+  /* Workspaces: a portfolio as one row, a vault as one line, the path to cover. */
+  .nb-pos--row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 16px 28px;
+  }
+
+  .nb-pos__name--sans {
+    font: 600 16px/1.35 var(--nb-sans);
+  }
+
+  .nb-pos__figs--pair {
+    grid-template-columns: repeat(2, auto);
+    gap: 24px;
+    text-align: right;
+  }
+
+  .nb-card--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .nb-vaultlines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nb-vaultlines li {
+    display: grid;
+    gap: 10px;
+    padding-block: 16px;
+    border-top: 1px solid var(--nb-line);
+  }
+
+  .nb-vaultlines li:last-child {
+    padding-bottom: 0;
+  }
+
+  .nb-vaultlines__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font: 600 15px/1.35 var(--nb-sans);
+  }
+
+  .nb-vaultlines__head a {
+    min-width: 0;
+    color: var(--nb-ink);
+    text-decoration: none;
+  }
+
+  .nb-vaultlines__head a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .nb-vaultlines .nb-hint {
+    margin: 0;
+  }
+
+  .nb-vaultlines .nb-hint[data-low] {
+    color: var(--nb-danger);
+  }
+
+  .nb-howto {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nb-howto li {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--nb-ground);
+    font: 600 15px/1.4 var(--nb-sans);
+    color: var(--nb-ink);
+  }
+
+  .nb-howto li > span {
+    font: 600 13px/1 var(--nb-sans);
+    color: #7a5c1c;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nb-docs {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nb-docs li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: var(--nb-ground);
+    font: 500 15px/1.35 var(--nb-sans);
+  }
+
+  .nb-uploads {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .nb-upload {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 28px 16px;
+    border: 1px dashed var(--nb-ink);
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 160ms var(--nb-ease);
+  }
+
+  .nb-upload:hover {
+    background: var(--nb-ground);
+  }
+
+  .nb-upload:focus-within {
+    outline: 2px solid var(--nb-ink);
+    outline-offset: 2px;
+  }
+
+  .nb-upload strong {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .nb-upload span {
+    font-size: 14px;
+    color: var(--nb-ink-muted);
+  }
+
   .nb-card__tools {
     display: flex;
     flex-wrap: wrap;
@@ -2649,6 +2800,22 @@
 }
 
 @media (max-width: 767px) {
+  .nb-pos--row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nb-pos__figs--pair {
+    text-align: left;
+  }
+
+  .nb-howto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nb-uploads {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nb-pos__figs {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -2838,6 +3005,68 @@
 }
 
 /* The narrowest phones: the wallet is a dot, its address stays in the accessible name. */
+/* A wallet with a workspace also carries the area selector: on a phone the chip gives it room. */
+@media (max-width: 767px) {
+  .nb-header__end:has(.nb-area) .nb-wallet-chip {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .nb-header__end:has(.nb-area) .nb-wallet-chip__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nb-header__end:has(.nb-area) .nb-wallet-chip__dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .nb-header__end:has(.nb-area) {
+    gap: 8px;
+  }
+
+  .nb-header__end:has(.nb-area) .nb-area__button {
+    padding: 0 12px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 479px) {
+  .nb-header:has(.nb-area) .nb-wordmark {
+    transform: scale(0.72);
+    transform-origin: left center;
+    margin-right: -37px;
+  }
+}
+
+@media (max-width: 379px) {
+  /* Too narrow for everything: the bell waits for a wider screen, the areas and the wallet stay. */
+  .nb-header__end:has(.nb-area) .nb-ondark-icon:not(.nb-menu-toggle) {
+    display: none;
+  }
+
+  .nb-header__end:has(.nb-area) .nb-area__button {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .nb-header__end:has(.nb-area) {
+    gap: 6px;
+  }
+
+  .nb-header:has(.nb-area) .nb-wordmark {
+    transform: scale(0.58);
+    margin-right: -55px;
+  }
+}
+
 @media (max-width: 379px) {
   .nb-wallet-chip {
     justify-content: center;

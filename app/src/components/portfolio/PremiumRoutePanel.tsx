@@ -193,7 +193,7 @@ function BindPortfolioToVault({
       <h3 className="text-sm font-semibold text-gray-900">Bind a portfolio to its vault</h3>
       <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
         The binding says which vault receives the providers&apos; share of a portfolio&apos;s premium. Only the
-        Syndicate of a vault binds a portfolio to it, and until it is set a cedant paying the premium is
+        Syndicate of a vault binds a portfolio to it, and until it is set a Reinsurer paying the premium is
         refused.
       </p>
 
@@ -286,7 +286,7 @@ function BindPortfolioToVault({
         className="mt-4 rounded-full px-5 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
         style={{ background: '#1B3A6B' }}
       >
-        {isPending ? 'Confirm in wallet…' : alreadyBound ? 'Move to this vault' : 'Bind to this vault'}
+        {isPending ? 'Confirm in your wallet' : alreadyBound ? 'Move to this vault' : 'Bind to this vault'}
       </button>
 
       {confirmed && <p className="mt-2 text-xs font-medium text-emerald-700">Binding recorded.</p>}
@@ -549,8 +549,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
       {ended && !notBound && <p className="mt-2 p-3 text-xs leading-5 glass-note">{PREMIUM_TEXT.afterTheEnd}</p>}
       {notBound && (
         <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
-          This portfolio is not bound to a vault yet, so the payment would revert with{' '}
-          <code>VaultNotSet</code>. The curator binds it first.
+          No vault carries this portfolio yet, so the payment would be refused. A Syndicate chooses the vault first.
         </p>
       )}
       {payerRefusal && (
@@ -569,7 +568,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
       {split && gross > 0n && (
         <div className="mt-4 p-3 text-xs glass-tile">
           <p className="mb-2 font-semibold text-gray-700">
-            How {formatUSDC(gross)} would be split — read from the contract, not estimated
+            How {formatUSDC(gross)} would be split, as the contract works it out
           </p>
           <dl className="space-y-1">
             {days ? (

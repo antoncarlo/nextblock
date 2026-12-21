@@ -58,7 +58,7 @@ export function CurationBook() {
       <section className="rounded-xl border border-gray-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Vaults you curate</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Vaults you manage</h3>
             <p className="mt-0.5 text-xs text-gray-500">
               You set the risk parameters and allocation strategy for these.
             </p>
@@ -73,18 +73,18 @@ export function CurationBook() {
 
         {mine.length === 0 ? (
           <div className="px-5 py-8 text-center">
-            <p className="text-sm text-gray-600">This wallet does not curate any vault yet.</p>
+            <p className="text-sm text-gray-600">This wallet manages no vault yet.</p>
             <p className="mx-auto mt-2 max-w-lg text-xs leading-5 text-gray-500">
               {awaiting.length > 0 ? (
                 <>
                   {awaiting.length} deployed vault{awaiting.length === 1 ? ' has' : 's have'} no
-                  syndicate yet — you can ask to take {awaiting.length === 1 ? 'it' : 'one'} on below,
-                  or have a new vault deployed under your curation.
+                  Syndicate yet. You can ask to take {awaiting.length === 1 ? 'it' : 'one'} on below,
+                  or create a new vault of your own.
                 </>
               ) : (
                 <>
-                  Every deployed vault already has a syndicate. To curate, a new vault must be
-                  deployed with your wallet as its syndicate — an incumbent is never displaced.
+                  Every deployed vault already has a syndicate. To manage one, a new vault must be
+                  created with your wallet as its Syndicate. A Syndicate in place is never replaced.
                 </>
               )}
             </p>
@@ -105,12 +105,11 @@ export function CurationBook() {
       {awaiting.length > 0 && (
         <section className="rounded-xl border border-gray-200 bg-white">
           <div className="border-b border-gray-100 px-5 py-3">
-            <h3 className="text-sm font-semibold text-gray-900">Vaults awaiting curation</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Vaults without a Syndicate</h3>
             <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
-              Deployed with no syndicate on record. Requesting one prepares the on-chain operation
-              and hands it to protocol governance — appointment is owner-gated and passes the
-              timelock, so no wallet can take a vault on its own authority. Once assigned, curation
-              cannot be transferred away by a single transaction.
+              Vaults with no Syndicate on record. Asking for one prepares the request and hands it to
+              protocol governance, which decides after a waiting period: no wallet can take a vault on its
+              own. Once assigned, a vault cannot be moved away with a single transaction.
             </p>
           </div>
           <div>
@@ -162,9 +161,9 @@ export function CurationBook() {
       {/* Everything else on the protocol, read-only */}
       <section className="rounded-xl border border-gray-200 bg-white">
         <div className="border-b border-gray-100 px-5 py-3">
-          <h3 className="text-sm font-semibold text-gray-900">Curated by other syndicates</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Managed by other Syndicates</h3>
           <p className="mt-0.5 text-xs text-gray-500">
-            The rest of the protocol — visible to everyone, editable by their own syndicate only.
+            The rest of the protocol. Everyone sees them; only their own Syndicate manages them.
           </p>
         </div>
         {others.length === 0 ? (

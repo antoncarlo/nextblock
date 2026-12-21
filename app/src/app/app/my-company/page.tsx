@@ -1,122 +1,135 @@
 'use client';
+
 import Link from 'next/link';
-import { useAccount } from 'wagmi';
-import { useWalletRole, useActiveRole } from '@/components/shared/WalletRoleIndicator';
-import { ClaimLifecyclePanel } from '@/components/claims/ClaimLifecyclePanel';
-import { PortfolioPanel } from '@/components/portfolio/PortfolioPanel';
-import { PremiumRoutePanel } from '@/components/portfolio/PremiumRoutePanel';
-import { CedantDedicatedVaults } from '@/components/portfolio/CedantDedicatedVaults';
-import { CedantPathSteps } from '@/components/shared/CedantPathSteps';
-// ─── Pagina principale ────────────────────────────────────────────────────────
-export default function MyCompanyPage() {
-  const { address, isConnected } = useAccount();
-  const { activeRole } = useActiveRole();
-  // On-chain role resolution (ProtocolRoles/ComplianceRegistry)
-  const { role: baseRole } = useWalletRole();
-  const role = activeRole ?? baseRole;
+import { Intro, Figures } from '@/components/nb/Intro';
+import { TableSkeleton } from '@/components/nb/Table';
+import { Empty } from '@/components/nb/ui';
+import { CLAIM_STATUS_LABEL } from '@/hooks/useClaimLifecycle';
+import { WorkspaceGate } from '@/components/workspace/Gate';
+import { COVER_STEPS, PortfolioTable } from '@/components/workspace/parts';
+import { useReinsurerBook } from '@/hooks/useWorkspace';
+import { formatDollars } from '@/lib/nb/format';
+import { formatUSDCCompact } from '@/lib/formatting';
 
-  if (!isConnected) {
-    return (
-      <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FAFAF8' }}>
-        <div style={{ textAlign: 'center', maxWidth: '400px', padding: '40px' }}>
-          <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '28px', fontWeight: 400, color: '#1B3A6B', marginBottom: '12px' }}>
-            Connect Your Wallet
-          </h2>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', color: '#6B7280', lineHeight: 1.6 }}>
-            Connect your authorized Cedant / Reinsurer wallet to access the cedant dashboard.
-          </p>
-        </div>
-      </div>
-    );
-  }
+const SHOWN = 5;
 
-  if (role !== 'insurance' && role !== 'admin') {
-    return (
-      <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FAFAF8' }}>
-        <div style={{ textAlign: 'center', maxWidth: '480px', padding: '40px' }}>
-          <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '28px', fontWeight: 400, color: '#1B3A6B', marginBottom: '12px' }}>
-            Cedant / Reinsurer Authorization Required
-          </h2>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', color: '#6B7280', lineHeight: 1.6, marginBottom: '28px' }}>
-            This section is reserved for approved Reinsurers. Apply to cede a reinsurance portfolio on NextBlock.
-          </p>
-          <Link className="glass-btn glass-btn-primary"
-            href="/app/apply"
-          >
-            Apply as Cedant / Reinsurer
-          </Link>
-        </div>
-      </div>
-    );
-  }
+export default function ReinsurerOverviewPage() {
+  return (
+    <WorkspaceGate area="reinsurer">
+      <Overview />
+    </WorkspaceGate>
+  );
+}
 
-  const displayName = 'Cedant / Reinsurer';
+function Overview() {
+  const book = useReinsurerBook();
+  const reading = book.loading && book.portfolios.length === 0;
 
   return (
-    <div data-track-section="company_overview" style={{ minHeight: '100vh', backgroundColor: '#FAFAF8' }}>
-      {/* Hero banner */}
-      <div
-        style={{
-          position: 'relative', overflow: 'hidden',
-          background: 'linear-gradient(135deg, #0F2444 0%, #1B3A6B 60%, #2C5282 100%)',
-          padding: '64px 40px',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute', inset: 0, opacity: 0.06,
-            backgroundImage: 'url(/ships-illustration.jpg)',
-            backgroundSize: 'cover', backgroundPosition: 'center',
-          }}
+    <>
+      <Intro image="reinsurer">
+        <h1 className="nb-title">Reinsurer workspace</h1>
+        <Figures
+          items={[
+            { label: 'Portfolios on cover', value: reading ? 'Reading' : String(book.onCover.length) },
+            { label: 'Cover in force', value: reading ? 'Reading' : formatUSDCCompact(book.coverInForce) },
+            { label: 'Premium paid', value: reading ? 'Reading' : book.premiumPaid === null ? (book.portfolios.length === 0 ? '$0' : 'Not read') : formatDollars(book.premiumPaid) },
+            { label: 'Open claims', value: book.claimsLoading ? 'Reading' : String(book.openClaims.length) },
+          ]}
         />
-        <div style={{ position: 'relative', maxWidth: '1200px', margin: '0 auto' }}>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, color: 'rgba(201,168,76,0.9)', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '12px' }}>
-            Cedant / Reinsurer Dashboard
-          </p>
-          <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '38px', fontWeight: 400, color: '#FFFFFF', marginBottom: '10px', lineHeight: 1.2 }}>
-            Welcome back, {displayName}
-          </h1>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '16px', color: 'rgba(255,255,255,0.7)', lineHeight: 1.6, maxWidth: '560px', marginBottom: '32px' }}>
-Submit a ceded portfolio, pay its premium once it is approved, and file claims against it.
-          </p>
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <Link href="/app/cedant/dashboard" style={{ padding: '12px 24px', borderRadius: '8px', background: '#C9A84C', color: '#1B3A6B', fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 700, textDecoration: 'none' }}>
-              Cedant dashboard
+      </Intro>
+
+      <div className="nb-wrap nb-body nb-cols" data-track-section="reinsurer_overview">
+        <div className="nb-stack">
+          <section className="nb-card" aria-labelledby="your-portfolios">
+            <div className="nb-card__head">
+              <h2 id="your-portfolios" className="nb-h2">
+                Your portfolios
+              </h2>
+            </div>
+            {reading ? (
+              <TableSkeleton rows={3} />
+            ) : book.portfolios.length === 0 ? (
+              <Empty title="No portfolio yet">
+                <Link href="/app/my-company/portfolios/new" className="nb-btn nb-btn--primary">
+                  New portfolio
+                </Link>
+              </Empty>
+            ) : (
+              <>
+                <PortfolioTable portfolios={book.portfolios.slice(0, SHOWN)} caption="Your portfolios, newest first" />
+                {book.portfolios.length > SHOWN && (
+                  <Link href="/app/my-company/portfolios" className="nb-link nb-card__more">
+                    {'Show all ' + book.portfolios.length + ' portfolios'}
+                  </Link>
+                )}
+              </>
+            )}
+          </section>
+
+          <section className="nb-card" aria-labelledby="how-cover">
+            <div className="nb-card__head">
+              <h2 id="how-cover" className="nb-h2">
+                How a portfolio gets on cover
+              </h2>
+            </div>
+            <ol className="nb-howto">
+              {COVER_STEPS.map((step, i) => (
+                <li key={step}>
+                  <span aria-hidden="true">{i + 1}</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <aside className="nb-stack">
+          <section className="nb-card" aria-labelledby="submit">
+            <h2 id="submit" className="nb-h2 nb-h2--side" style={{ marginBottom: 16 }}>
+              Submit a portfolio
+            </h2>
+            <Link href="/app/my-company/portfolios/new" className="nb-btn nb-btn--primary nb-btn--block">
+              New portfolio
             </Link>
-            <Link href="/app/apply" style={{ padding: '12px 24px', borderRadius: '8px', background: 'rgba(255,255,255,0.1)', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.2)', fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 500, textDecoration: 'none' }}>
-              Company Profile
+          </section>
+
+          <section className="nb-card" aria-labelledby="claims">
+            <h2 id="claims" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
+              Claims
+            </h2>
+            {book.openClaims.length > 0 ? (
+              <dl className="nb-rows">
+                {book.openClaims.slice(0, 3).map((c) => (
+                  <div key={c.claimId.toString()}>
+                    <dt className="nb-num">Claim #{c.claimId.toString()}</dt>
+                    <dd>{(CLAIM_STATUS_LABEL[c.status] ?? 'Not read') + ' ' + String.fromCharCode(183) + ' ' + formatDollars(c.requestedAmount)}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="nb-hint" style={{ margin: '0 0 4px' }}>
+                {book.claimsLoading ? 'Reading' : 'No open claim.'}
+              </p>
+            )}
+            <Link href="/app/my-company/claims" className="nb-btn nb-btn--secondary nb-btn--block" style={{ marginTop: 16 }}>
+              File a claim
             </Link>
-          </div>
-        </div>
+          </section>
+
+          <section className="nb-card" aria-labelledby="record">
+            <h2 id="record" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
+              Company record
+            </h2>
+            <p className="nb-hint" style={{ margin: '0 0 16px' }}>
+              Your application, its status and the bordereaux you sent.
+            </p>
+            <Link href="/app/cedant/dashboard" className="nb-link">
+              Open the company record
+            </Link>
+          </section>
+        </aside>
       </div>
-
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 32px 0' }}>
-        {/* Portfolio onboarding (cedant submit and tracking; role-aware) */}
-        <div data-track-section="portfolio_onboarding" style={{ paddingBottom: '32px' }}>
-          <div style={{ marginBottom: '12px' }}>
-            <CedantPathSteps active={3} />
-          </div>
-          <PortfolioPanel mode="cedant" />
-          <div className="mt-6 empty:hidden">
-            <CedantDedicatedVaults />
-          </div>
-          <div className="mt-6">
-            <PremiumRoutePanel mode="cedant" />
-          </div>
-        </div>
-
-        {/* Claim lifecycle (cedant submit and tracking; role-aware) */}
-        <div style={{ paddingBottom: '32px' }}>
-          <ClaimLifecyclePanel />
-        </div>
-
-        {/* Risk disclosures */}
-        <div style={{ borderTop: '1px solid #E8E4DC', paddingTop: '32px', paddingBottom: '48px' }}>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#9CA3AF', lineHeight: 1.7, maxWidth: '800px' }}>
-            <strong style={{ color: '#6B7280' }}>Risk Disclosure:</strong> Insurance vaults on NextBlock involve smart contract risk, liquidity risk, and underwriting risk. Past performance of insurance portfolios is not indicative of future results. All on-chain transactions are irreversible. Ensure you understand the protocol mechanics before deploying capital.
-          </p>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

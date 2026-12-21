@@ -40,7 +40,7 @@ export function ClaimLifecyclePanel() {
       <Card>
         <Header />
         <p className="mt-3 text-xs text-red-700">
-          NextBlockLens not deployed on this network. No claim data is shown by design.
+          Claims cannot be read on this network, so none is shown.
         </p>
       </Card>
     );
@@ -50,9 +50,9 @@ export function ClaimLifecyclePanel() {
     <Card>
       <Header />
       <p className="mb-4 text-xs text-gray-500">
-        Submitted to Paid follows the on-chain ClaimManager: AI assessment is advisory only,
-        the Sentinel may dispute or freeze, and the Claims Committee is the sole approval
-        authority. The vault is the only payout executor.
+        A claim goes from submitted to paid on chain. The automated assessment only advises, a claim
+        can be disputed or frozen while it is open, and it is paid only after it is approved. The vault
+        pays it.
       </p>
 
       {actions.isWrongChain && (
@@ -100,8 +100,8 @@ function Card({ children }: { children: React.ReactNode }) {
 function Header() {
   return (
     <div className="mb-1 flex items-center justify-between">
-      <h3 className="text-sm font-semibold text-gray-900">Claim Lifecycle</h3>
-      <DataSourceBadge source="onchain" title="Claims read from NextBlockLens" />
+      <h3 className="text-sm font-semibold text-gray-900">Claims, step by step</h3>
+      <DataSourceBadge source="onchain" title="Claims read from the chain" />
     </div>
   );
 }
@@ -194,7 +194,7 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
 
   return (
     <div className="mb-4 p-4 glass-tile">
-      <p className="mb-3 text-xs font-semibold text-gray-700">Submit a claim (Cedant)</p>
+      <p className="mb-3 text-xs font-semibold text-gray-700">File a claim</p>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         <input
           value={vault}
@@ -247,7 +247,7 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
         )}
       </div>
       {dated && (
-        <p className="mt-2 text-[11px] leading-snug text-gray-500">
+        <p className="mt-2 text-xs leading-snug text-gray-500">
           A claim is filed while the cover is in force, or in any case within {filingDays} days from the
           date of the loss. The loss must have happened during the cover.
           {coverDates && hasPortfolio

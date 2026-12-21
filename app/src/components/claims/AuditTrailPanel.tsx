@@ -111,7 +111,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
     return (
       <div className="rounded-lg border border-gray-100 p-3">
         <p className="mb-1 text-xs font-medium text-gray-700">Audit trail</p>
-        <p className="text-[11px] text-gray-400">Audit backend not configured on this deployment.</p>
+        <p className="text-xs text-gray-400">Audit backend not configured on this deployment.</p>
       </div>
     );
   }
@@ -119,7 +119,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
   return (
     <div className="rounded-lg border border-gray-100 p-3">
       <p className="mb-1 text-xs font-medium text-gray-700">Audit trail</p>
-      <p className="mb-2 text-[11px] text-gray-400">Immutable mirror of on-chain claim logs.</p>
+      <p className="mb-2 text-xs text-gray-400">Immutable mirror of on-chain claim logs.</p>
 
       {!isConnected ? (
         <p className="text-xs text-gray-500">Connect your wallet to view the audit trail.</p>
@@ -146,7 +146,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
               {phase.rows.map((r) => (
                 <li
                   key={r.id}
-                  className="p-2 text-[11px] glass-tile"
+                  className="p-2 text-xs glass-tile"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-gray-800">{r.event_name}</span>

@@ -143,13 +143,13 @@ export function EvidencePanel({ claimId, evidenceHash }: { claimId: bigint; evid
   }
 
   if (available === false) {
-    return <p className="text-[11px] text-gray-400">Evidence backend not configured on this deployment.</p>;
+    return <p className="text-xs text-gray-400">Evidence backend not configured on this deployment.</p>;
   }
 
   return (
     <div className="rounded-lg border border-gray-100 p-3">
       <p className="mb-1 text-xs font-medium text-gray-700">Evidence</p>
-      <p className="mb-2 break-all text-[11px] text-gray-400">on-chain hash: {evidenceHash}</p>
+      <p className="mb-2 break-all text-xs text-gray-400">on-chain hash: {evidenceHash}</p>
 
       {!isConnected ? (
         <p className="text-xs text-gray-500">Connect your wallet to view or upload evidence.</p>
@@ -198,7 +198,7 @@ export function EvidencePanel({ claimId, evidenceHash }: { claimId: bigint; evid
             <input
               type="file"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="text-[11px] text-gray-600"
+              className="text-xs text-gray-600"
             />
             <button
               type="button"

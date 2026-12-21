@@ -115,7 +115,7 @@ for (const page of ['../src/app/app/portfolio/page.tsx', '../src/components/port
   const src = read(page);
   assert.ok(!/usePremiumStanding\(|'premiumOwed'|'isUnsettled'|'claimOffset'/.test(src), page + ' says nothing of premium owed');
 }
-for (const src of [route, claims, read('../src/components/portfolio/PortfolioPanel.tsx')]) {
+for (const src of [route, claims, read('../src/app/app/syndicates/portfolios/[id]/page.tsx')]) {
   assert.ok(src.includes('mayKnowWhatIsOwed('), 'what is owed is shown only to who may know');
 }
 
