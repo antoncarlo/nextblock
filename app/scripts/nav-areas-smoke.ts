@@ -35,8 +35,13 @@ check('the strategy desk is the Syndicate workspace', areaForPath('/app/syndicat
 check('the company pages are the Reinsurer workspace', areaForPath('/app/my-company') === 'reinsurer' && areaForPath('/app/cedant/dashboard') === 'reinsurer');
 
 const market = investor[0];
+check(
+  'the Market panel offers vaults, strategies and the two leveraged products',
+  (market.children ?? []).map((c) => c.label).join(', ') === 'Vaults, Strategies, Multiply, Borrow',
+);
+check('a panel entry says what is there', investor.flatMap((i) => i.children ?? []).every((c) => c.hint.length > 10));
 check('Market is lit on a vault page, and not on Portfolio', isActive(market, '/app/vault/0xabc') && isActive(market, '/app') && !isActive(market, '/app/portfolio'));
-check('Portfolio is lit on borrowing, which moved into it', isActive(investor[1], '/app/borrow') && !isActive(investor[1], '/app/multiply'));
+check('Borrowing and Multiply are offered from the Market, not the Portfolio', !isActive(investor[1], '/app/borrow') && !isActive(investor[1], '/app/multiply'));
 check('Multiply belongs with the strategies, under Market', isActive(market, '/app/multiply') && isActive(market, '/app/strategies'));
 check('Docs is never lit: it is outside the application', !isActive(investor[3], '/docs'));
 
@@ -46,7 +51,8 @@ const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
 const exists = (href: string) =>
   existsSync(`${appDir}${href.slice(1)}/page.tsx`) || existsSync(`${publicDir}${href.slice(1)}/index.html`);
 for (const area of ['investor', 'syndicate', 'reinsurer'] as Area[]) {
-  const dead = [...menuFor(area).map((i) => i.href), AREA_HOME[area]].filter((href) => !exists(href));
+  const children = menuFor(area).flatMap((i) => (i.children ?? []).map((c) => c.href.split('?')[0]));
+  const dead = [...menuFor(area).map((i) => i.href), ...children, AREA_HOME[area]].filter((href) => !exists(href));
   check(`every ${area} entry leads to a page`, dead.length === 0, dead.join(' '));
 }
 

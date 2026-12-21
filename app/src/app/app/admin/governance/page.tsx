@@ -27,13 +27,6 @@ type OpKind = 'grant' | 'revoke' | 'raw';
 
 const SAFE_APP_URL = `https://app.safe.global/apps/open?safe=basesep:${NEXTBLOCK_ADDRESSES.safe}&appUrl=https%3A%2F%2Fapps-portal.safe.global%2Ftx-builder`;
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '10px 12px',
-  fontFamily: "'Inter', sans-serif",
-  fontSize: 14,
-  color: '#0F1218',
-};
 const labelStyle: React.CSSProperties = {
   display: 'block',
   fontFamily: "'Inter', sans-serif",
@@ -181,7 +174,7 @@ function GovernanceConsole() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
             <div>
               <label style={labelStyle} htmlFor="gov-kind">Operation</label>
-              <select id="gov-kind" style={inputStyle} value={kind} onChange={(e) => setKind(e.target.value as OpKind)}>
+              <select id="gov-kind" className="nb-input" value={kind} onChange={(e) => setKind(e.target.value as OpKind)}>
                 <option value="grant">Grant protocol role</option>
                 <option value="revoke">Revoke protocol role</option>
                 <option value="raw">Raw owner-gated call</option>
@@ -189,7 +182,7 @@ function GovernanceConsole() {
             </div>
             <div>
               <label style={labelStyle} htmlFor="gov-delay">Delay (hours, ≥ timelock minimum)</label>
-              <input id="gov-delay" style={inputStyle} type="number" min={1} step={1} value={delayHours} onChange={(e) => setDelayHours(e.target.value)} />
+              <input id="gov-delay" className="nb-input" type="number" min={1} step={1} value={delayHours} onChange={(e) => setDelayHours(e.target.value)} />
             </div>
           </div>
 
@@ -197,7 +190,7 @@ function GovernanceConsole() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <div>
                 <label style={labelStyle} htmlFor="gov-role">Role</label>
-                <select id="gov-role" style={inputStyle} value={role} onChange={(e) => setRole(e.target.value as ProtocolRoleName)}>
+                <select id="gov-role" className="nb-input" value={role} onChange={(e) => setRole(e.target.value as ProtocolRoleName)}>
                   {PROTOCOL_ROLES.map((r) => (
                     <option key={r} value={r}>{r}</option>
                   ))}
@@ -205,23 +198,23 @@ function GovernanceConsole() {
               </div>
               <div>
                 <label style={labelStyle} htmlFor="gov-account">Account</label>
-                <input id="gov-account" style={inputStyle} placeholder="0x…" value={account} onChange={(e) => setAccount(e.target.value)} />
+                <input id="gov-account" className="nb-input" placeholder="0x…" value={account} onChange={(e) => setAccount(e.target.value)} />
               </div>
             </div>
           ) : (
             <>
               <div>
                 <label style={labelStyle} htmlFor="gov-label">Label (drives the deterministic salt)</label>
-                <input id="gov-label" style={inputStyle} placeholder="e.g. set-deposit-cap-vault-A" value={rawLabel} onChange={(e) => setRawLabel(e.target.value)} />
+                <input id="gov-label" className="nb-input" placeholder="e.g. set-deposit-cap-vault-A" value={rawLabel} onChange={(e) => setRawLabel(e.target.value)} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                 <div>
                   <label style={labelStyle} htmlFor="gov-target">Target contract</label>
-                  <input id="gov-target" style={inputStyle} placeholder="0x…" value={rawTarget} onChange={(e) => setRawTarget(e.target.value)} />
+                  <input id="gov-target" className="nb-input" placeholder="0x…" value={rawTarget} onChange={(e) => setRawTarget(e.target.value)} />
                 </div>
                 <div>
                   <label style={labelStyle} htmlFor="gov-data">Calldata</label>
-                  <input id="gov-data" style={inputStyle} placeholder="0x… (selector + args)" value={rawData} onChange={(e) => setRawData(e.target.value)} />
+                  <input id="gov-data" className="nb-input" placeholder="0x… (selector + args)" value={rawData} onChange={(e) => setRawData(e.target.value)} />
                 </div>
               </div>
             </>

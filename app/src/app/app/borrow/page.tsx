@@ -1,5 +1,6 @@
 import { LendingMarketPanel } from '@/components/lending/LendingMarketPanel';
 import { Intro } from '@/components/nb/Intro';
+import { BackLink } from '@/components/nb/ui';
 import { getLendingMarketAddress } from '@/config/lending';
 
 export default function BorrowPage() {
@@ -7,6 +8,7 @@ export default function BorrowPage() {
   return (
     <>
       <Intro>
+        <BackLink href="/app">Back to Market</BackLink>
         <h1 className="nb-title">Borrow</h1>
         <p className="nb-lead">
           Post the shares of a vault as collateral and borrow USDC against them, in a market open only to verified

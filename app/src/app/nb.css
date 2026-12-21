@@ -671,15 +671,19 @@
   .nb-wordmark {
     display: block;
     flex: none;
-    width: 132px;
-    height: 19px;
-    overflow: hidden;
-    position: relative;
   }
 
   .nb-wordmark img {
-    position: absolute;
+    display: block;
+    width: auto;
+    height: 24px;
     max-width: none;
+  }
+
+  /* The initial alone, for a phone header that also carries the area selector. */
+  .nb-wordmark .nb-wordmark__mark {
+    display: none;
+    height: 26px;
   }
 
   .nb-nav {
@@ -3608,11 +3612,16 @@
   }
 }
 
+/* A phone header with a wallet in it has no room for the whole name: the initial stands for it. */
 @media (max-width: 479px) {
-  .nb-header:has(.nb-area) .nb-wordmark {
-    transform: scale(0.72);
-    transform-origin: left center;
-    margin-right: -37px;
+  .nb-header:has(.nb-area) .nb-wordmark__full,
+  .nb-header:has(.nb-wallet-chip) .nb-wordmark__full {
+    display: none;
+  }
+
+  .nb-header:has(.nb-area) .nb-wordmark .nb-wordmark__mark,
+  .nb-header:has(.nb-wallet-chip) .nb-wordmark .nb-wordmark__mark {
+    display: block;
   }
 }
 
@@ -3631,10 +3640,6 @@
     gap: 6px;
   }
 
-  .nb-header:has(.nb-area) .nb-wordmark {
-    transform: scale(0.58);
-    margin-right: -55px;
-  }
 }
 
 @media (max-width: 379px) {
@@ -3774,6 +3779,318 @@
   letter-spacing: 0;
   text-transform: none;
   color: var(--nb-ink-muted);
+}
+
+/* A select drawn as a pill, alone or inside one, shows that it opens. */
+.nb-app select.nb-control,
+.nb-app .nb-control select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231b2a4a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+}
+
+.nb-app select.nb-control {
+  padding-right: 38px;
+  background-position: right 14px center;
+}
+
+.nb-app .nb-control select {
+  box-sizing: content-box;
+  padding-right: 22px;
+  background-position: right 0 center;
+}
+
+/* ── The list a select opens: drawn like the rest of the application where the browser allows it.
+   Elsewhere the system list stays, with the same closed field. ── */
+@supports (appearance: base-select) {
+  .nb-app select:not([multiple], [size]),
+  .nb-app select:not([multiple], [size])::picker(select) {
+    appearance: base-select;
+  }
+
+  .nb-app select::picker-icon {
+    display: none;
+  }
+
+  /* The chosen value sits in the middle of the field, as it did. */
+  .nb-app select:not([multiple], [size]) {
+    align-items: center;
+  }
+
+  .nb-app select::picker(select) {
+    box-sizing: border-box;
+    min-width: 200px;
+    max-height: min(380px, 60vh);
+    margin-block: 6px;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid var(--nb-line);
+    border-radius: 10px;
+    background: var(--nb-surface);
+    box-shadow: var(--nb-shadow-window);
+    color: var(--nb-ink);
+    font: 400 15px/1.35 var(--nb-sans);
+    transition: opacity 140ms var(--nb-ease), translate 140ms var(--nb-ease);
+  }
+
+  @starting-style {
+    .nb-app select::picker(select):popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+
+  .nb-app select option {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--nb-ink);
+    font: 400 15px/1.35 var(--nb-sans);
+    white-space: normal;
+    cursor: pointer;
+  }
+
+  .nb-app select option:hover,
+  .nb-app select option:focus-visible {
+    background: var(--nb-ground);
+    outline: none;
+  }
+
+  .nb-app select option:checked {
+    background: var(--nb-lavender);
+    font-weight: 600;
+  }
+
+  .nb-app select option::checkmark {
+    display: none;
+  }
+
+  .nb-app select option:disabled {
+    color: var(--nb-ink-muted);
+    cursor: default;
+  }
+}
+
+/* ── The menu sits in the middle of the header; an entry with places inside opens a panel. ── */
+@media (min-width: 1024px) {
+  .nb-app .nb-header__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .nb-app .nb-header__row > .nb-wordmark {
+    justify-self: start;
+  }
+
+  .nb-app .nb-header__end {
+    justify-self: end;
+    margin-left: 0;
+  }
+
+  .nb-app .nb-nav {
+    grid-column: 2;
+  }
+}
+
+.nb-app .nb-navgroup {
+  position: relative;
+}
+
+.nb-app .nb-navgroup__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--nb-on-navy-muted);
+  font: 500 15px/1.5 var(--nb-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 6px;
+  outline-offset: 4px;
+  transition: color 120ms var(--nb-ease);
+}
+
+.nb-app .nb-navgroup__button:hover,
+.nb-app .nb-navgroup__button[aria-expanded='true'],
+.nb-app .nb-navgroup__button[data-current='true'] {
+  color: #ffffff;
+}
+
+.nb-app .nb-navgroup__button svg {
+  transition: transform 160ms var(--nb-ease);
+}
+
+.nb-app .nb-navgroup__button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.nb-app .nb-navgroup__button[data-current='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 24px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--nb-gold);
+}
+
+.nb-app .nb-navpanel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  z-index: 60;
+  width: min(560px, calc(100vw - 48px));
+  padding: 8px;
+  border: 1px solid var(--nb-line);
+  border-radius: 12px;
+  background: var(--nb-surface);
+  box-shadow: var(--nb-shadow-window);
+  color: var(--nb-ink);
+  transform: translateX(-50%);
+  animation: nb-navpanel-in 160ms var(--nb-ease);
+}
+
+.nb-app .nb-navpanel[hidden] {
+  display: none;
+}
+
+@keyframes nb-navpanel-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+.nb-app .nb-navpanel__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nb-app .nb-nav .nb-navpanel__item {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: var(--nb-ink);
+  font-size: 15px;
+  white-space: normal;
+  text-decoration: none;
+}
+
+.nb-app .nb-nav .nb-navpanel__item:hover,
+.nb-app .nb-nav .nb-navpanel__item:focus-visible {
+  background: var(--nb-ground);
+  color: var(--nb-ink);
+}
+
+.nb-app .nb-navpanel__title {
+  font-weight: 600;
+}
+
+.nb-app .nb-navpanel__hint {
+  color: var(--nb-ink-muted);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.nb-app .nb-nav .nb-navpanel__all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--nb-line);
+  border-radius: 0 0 8px 8px;
+  color: var(--nb-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nb-app .nb-nav .nb-navpanel__all:hover {
+  background: var(--nb-ground);
+  color: var(--nb-ink);
+}
+
+/* On a phone the menu is a list: a panel opens in place, under its entry. */
+@media (max-width: 1023px) {
+  .nb-app .nb-navgroup__button {
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 0;
+    font-size: 16px;
+  }
+
+  .nb-app .nb-navgroup__button[data-current='true']::after {
+    bottom: 8px;
+  }
+
+  .nb-app .nb-navpanel {
+    position: static;
+    width: auto;
+    margin: 0 0 8px;
+    padding: 4px;
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+    color: #ffffff;
+    transform: none;
+    animation: none;
+  }
+
+  .nb-app .nb-navpanel__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nb-app .nb-nav .nb-navpanel__item,
+  .nb-app .nb-nav .nb-navpanel__all {
+    color: #ffffff;
+  }
+
+  .nb-app .nb-navpanel__hint {
+    color: var(--nb-on-navy-muted);
+  }
+
+  .nb-app .nb-nav .nb-navpanel__item:hover,
+  .nb-app .nb-nav .nb-navpanel__item:focus-visible,
+  .nb-app .nb-nav .nb-navpanel__all:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+  }
+
+  .nb-app .nb-nav .nb-navpanel__all {
+    border-top-color: rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* The figures of a vault line: beside the name on a wide screen, wrapped under it on a phone. */
+.nb-app .nb-vline__figs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  text-align: right;
+}
+
+@media (max-width: 639px) {
+  .nb-app .nb-vline__figs {
+    width: 100%;
+    text-align: left;
+  }
 }
 
 /* Two cards side by side, one column on a phone. */

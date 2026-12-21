@@ -353,7 +353,7 @@ function GrantControls({
         <select
           value={roleKey}
           onChange={e => onRoleKey(e.target.value)}
-          className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs"
+          className="nb-input nb-input--sm"
         >
           <option value="">Select role…</option>
           {GRANTABLE_ROLES.map(r => (
