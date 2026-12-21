@@ -31,7 +31,7 @@ export type KybApplicantType = (typeof KYB_APPLICANT_TYPES)[number];
 export const KYB_APPLICANT_TYPE_LABELS: Record<KybApplicantType, string> = {
   cedant: 'Reinsurer (Cedant)',
   curator: 'Syndicate',
-  lp: 'Institutional Liquidity Provider',
+  lp: 'Institutional Investor',
 };
 
 /** Statuses that still await an operator action — used to surface a pending

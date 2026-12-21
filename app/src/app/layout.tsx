@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: 'NextBlock | Tokenized Reinsurance Vaults',
   description:
-    'Institutional protocol for tokenizing reinsurance portfolios on Base. Syndicate-managed USDC vaults for whitelisted Liquidity Providers.',
+    'Institutional protocol for tokenizing reinsurance portfolios on Base. Syndicate-managed USDC vaults for approved institutional Investors.',
   // Base App domain-ownership verification (renders as
   // <meta name="base:app_id" content="…"> in the homepage head).
   other: {

@@ -19,7 +19,7 @@ const Footer = () => {
     { label: "The Reinsurance Market", href: "/market" },
     { label: "For Reinsurers", href: "/reinsurers" },
     { label: "For Syndicates", href: "/syndicates" },
-    { label: "For Liquidity Providers", href: "/liquidity-providers" },
+    { label: "For Investors", href: "/liquidity-providers" },
   ];
 
   const resourceLinks = [

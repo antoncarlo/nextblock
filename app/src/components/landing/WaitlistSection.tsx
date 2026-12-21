@@ -35,7 +35,7 @@ const roleCards: RoleCardData[] = [
   },
   {
     id: "institutional lp",
-    label: "Institutional Liquidity Provider · LP",
+    label: "Institutional Investor",
     title: "Provide capital, earn reinsurance yield",
     content: "Deposit USDC into institutional vaults, hold restricted nbRV shares, and earn reinsurance-backed yield, driven by insured events rather than market direction.",
     icon: <AppIcon name="liquidityProvider" size={28} />,

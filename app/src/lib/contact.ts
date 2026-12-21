@@ -63,7 +63,7 @@ export const CONTACT_TOPICS: ContactTopic[] = [
   },
   {
     id: 'lp',
-    label: 'Invest as a Liquidity Provider',
+    label: 'Invest in a vault',
     audience: 'Institutional investors',
     include: [
       'Legal name, investor type and jurisdiction',

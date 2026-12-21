@@ -67,7 +67,7 @@ export function renderNotificationEmail(input: NotificationEmailInput): Rendered
 }
 
 export interface KybApplicationEmailInput {
-  /** Human-readable role, e.g. "Institutional Liquidity Provider". */
+  /** Human-readable role, e.g. "Institutional Investor". */
   applicantTypeLabel: string;
   companyName: string;
   jurisdiction: string;
