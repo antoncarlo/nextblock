@@ -11,6 +11,7 @@ import { usePortfolioActions } from '@/hooks/usePortfolioActions';
 import { usePortfolioDocument } from '@/hooks/usePortfolioDocument';
 import { STRUCTURE_LABEL, useAllPortfolios, type PortfolioView } from '@/hooks/usePortfolioRegistry';
 import { usePremiumStanding } from '@/hooks/usePremiumStanding';
+import { useReinsurerName } from '@/hooks/useReinsurerName';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { engravingForLine } from '@/lib/nb/engravings';
 import { formatDay, formatDollars, shortAddress } from '@/lib/nb/format';
@@ -67,6 +68,9 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
   const mayKnow = mayKnowWhatIsOwed({ viewer: address, cedant: p.cedant, isOwner: access.isOwner });
   const standing = usePremiumStanding(mayKnow ? [p.portfolioId] : []).standing.get(p.portfolioId.toString());
 
+  const mayReadName = access.isCurator || access.isOwner;
+  const company = useReinsurerName(mayReadName ? address : undefined, p.cedant);
+
   const lineArt = engravingForLine(p.lineOfBusiness);
   const busy = actions.isPending || actions.isConfirming;
   const canDecide = access.isCurator;
@@ -111,10 +115,23 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
               </div>
               <div>
                 <dt>Reinsurer</dt>
-                <dd>
+                <dd className="nb-reinsurer">
+                  {company.result.state === 'ready' && <span className="nb-reinsurer__name">{company.result.name}</span>}
                   <a className="nb-link nb-num" href={explorerAddress(chainId, p.cedant) ?? undefined} target="_blank" rel="noopener noreferrer">
                     {shortAddress(p.cedant)}
                   </a>
+                  {mayReadName && company.result.state === 'closed' && (
+                    <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={() => void company.show()} disabled={company.signing}>
+                      {company.signing ? 'Check your wallet' : 'Show the company name'}
+                    </button>
+                  )}
+                  {company.result.state === 'loading' && <span className="nb-sub">Reading the name</span>}
+                  {company.result.state === 'none' && <span className="nb-sub">No company name on record for this wallet</span>}
+                  {company.result.state === 'closed' && company.result.message && (
+                    <span role="alert" className="nb-sub nb-reinsurer__error">
+                      {company.result.message}
+                    </span>
+                  )}
                 </dd>
               </div>
               <div>

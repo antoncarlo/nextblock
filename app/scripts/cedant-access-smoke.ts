@@ -70,6 +70,27 @@ check(
   Object.keys(cedantProofHeaders(NOW, '0x00')).join() === 'x-wallet-timestamp,x-wallet-signature',
 );
 
+// --- a Reinsurer's company name is read only by a Syndicate that signs ------------------
+{
+  const { approvedName, readNameProof, reinsurerNameAction } = await import('../src/lib/cedant/names.ts');
+  check('the name request is bound to the wallet that asks', reinsurerNameAction('0xAbC') === 'reinsurer:name:read:0xabc');
+  check('no headers, no proof', readNameProof(new Headers({})) === null);
+  check('a malformed signature is no proof', readNameProof(new Headers(cedantProofHeaders(NOW, 'nope'))) === null);
+  check('a signed request carries its time', readNameProof(new Headers(cedantProofHeaders(NOW, '0xab')))?.timestamp === NOW);
+  check('no application, no name', approvedName([]) === null && approvedName(null) === null);
+  check('a blank name is no name', approvedName([{ company_name: '  ' }, { company_name: null }]) === null);
+  check('the name is returned trimmed', approvedName([{ company_name: ' Example Re ' }]) === 'Example Re');
+  const nameRoute = readFileSync(fileURLToPath(new URL('../src/app/api/cedant/name/route.ts', import.meta.url)), 'utf8');
+  check(
+    'the name route checks the Syndicate before it reads',
+    nameRoute.indexOf('verifyOfferingCurator(') > 0 && nameRoute.indexOf('verifyOfferingCurator(') < nameRoute.indexOf(".from('kyb_applications')"),
+  );
+  check('it reads approved applications only', nameRoute.includes(".eq('status', 'approved')"));
+  check('and returns the name alone', /\.select\('company_name'\)/.test(nameRoute));
+  const publicStatus = readFileSync(fileURLToPath(new URL('../src/app/api/kyb/applications/status/route.ts', import.meta.url)), 'utf8');
+  check('the public status answer still holds no company name', !publicStatus.includes('company_name'));
+}
+
 // --- both routes ask for it before they read anything ---------------------------------
 const source = (path: string) => readFileSync(fileURLToPath(new URL(`../src/${path}`, import.meta.url)), 'utf8');
 for (const [name, path] of [
