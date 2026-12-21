@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useAccount, useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
 import { keccak256Hex, hashesMatch } from '@/lib/evidence/hash';
+import { Status } from '@/components/nb/ui';
 
 interface EvidenceRow {
   id: string;
@@ -67,14 +68,14 @@ export function EvidencePanel({ claimId, evidenceHash }: { claimId: bigint; evid
     try {
       const a = await sign(`evidence:list:${claimId}`);
       if (!a) {
-        setError('Connect your wallet.');
+        setError('Sign in first.');
         return;
       }
       const qs = new URLSearchParams({ address: a.address, timestamp: String(a.timestamp), signature: a.signature });
       const r = await fetch(`/api/claims/evidence/${claimId}?${qs.toString()}`);
       const j = await r.json();
       if (!r.ok) {
-        setError(j.error ?? 'Failed to load evidence.');
+        setError(j.error ?? 'The documents could not be loaded.');
         return;
       }
       setRows(j.evidence ?? []);
@@ -98,7 +99,7 @@ export function EvidencePanel({ claimId, evidenceHash }: { claimId: bigint; evid
       });
       const j = await r.json();
       if (!r.ok) {
-        setError(j.error ?? 'Download failed.');
+        setError(j.error ?? 'The download did not start.');
         return;
       }
       window.open(j.url, '_blank', 'noopener,noreferrer');
@@ -118,7 +119,7 @@ export function EvidencePanel({ claimId, evidenceHash }: { claimId: bigint; evid
       const hash = keccak256Hex(bytes);
       const a = await sign(`evidence:upload:${claimId}:${hash}`);
       if (!a) {
-        setError('Connect your wallet.');
+        setError('Sign in first.');
         return;
       }
       const fd = new FormData();
@@ -130,7 +131,7 @@ export function EvidencePanel({ claimId, evidenceHash }: { claimId: bigint; evid
       const r = await fetch('/api/claims/evidence/upload', { method: 'POST', body: fd });
       const j = await r.json();
       if (!r.ok) {
-        setError(j.error ?? 'Upload failed.');
+        setError(j.error ?? 'The upload did not go through.');
         return;
       }
       setFile(null);
@@ -143,75 +144,63 @@ export function EvidencePanel({ claimId, evidenceHash }: { claimId: bigint; evid
   }
 
   if (available === false) {
-    return <p className="text-xs text-gray-400">Evidence backend not configured on this deployment.</p>;
+    return (
+      <div className="nb-claim__part">
+        <h4 className="nb-h4">Documents</h4>
+        <p className="nb-hint">Documents cannot be stored on this deployment.</p>
+      </div>
+    );
   }
 
   return (
-    <div className="rounded-lg border border-gray-100 p-3">
-      <p className="mb-1 text-xs font-medium text-gray-700">Evidence</p>
-      <p className="mb-2 break-all text-xs text-gray-400">on-chain hash: {evidenceHash}</p>
+    <div className="nb-claim__part">
+      <h4 className="nb-h4">Documents</h4>
+      <p className="nb-hint nb-break">Fingerprint recorded on chain: {evidenceHash}</p>
 
       {!isConnected ? (
-        <p className="text-xs text-gray-500">Connect your wallet to view or upload evidence.</p>
+        <p className="nb-hint">Sign in to see or add documents.</p>
       ) : (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={loadList}
-              disabled={busy}
-              className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800 hover:bg-gray-200 disabled:opacity-50"
-            >
-              {busy ? 'Signing…' : 'View evidence'}
+        <>
+          {rows === null && (
+            <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={loadList} disabled={busy}>
+              {busy ? 'Sign in your wallet' : 'Show documents'}
             </button>
-          </div>
-
-          {rows && rows.length === 0 && <p className="text-xs text-gray-400">No evidence uploaded yet.</p>}
+          )}
+          {rows && rows.length === 0 && <p className="nb-hint">No document has been added yet.</p>}
           {rows && rows.length > 0 && (
-            <ul className="space-y-1">
+            <ul className="nb-docs">
               {rows.map((row) => {
                 const match = hashesMatch(row.content_hash, evidenceHash);
                 return (
-                  <li key={row.id} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="min-w-0 truncate text-gray-700">{row.file_name}</span>
-                    <span className="flex flex-shrink-0 items-center gap-2">
-                      <span className={match ? 'text-emerald-600' : 'text-red-600'}>
-                        {match ? 'hash ✓' : 'hash ✗'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => download(row.id)}
-                        disabled={busy}
-                        className="glass-btn glass-btn-primary glass-btn-sm"
-                      >
-                        Download
-                      </button>
-                    </span>
+                  <li key={row.id}>
+                    <span className="nb-break">{row.file_name}</span>
+                    <Status tone={match ? 'positive' : 'danger'}>{match ? 'Matches the record' : 'Differs from the record'}</Status>
+                    <button type="button" className="nb-link nb-link--button" onClick={() => download(row.id)} disabled={busy}>
+                      Download
+                    </button>
                   </li>
                 );
               })}
             </ul>
           )}
 
-          {/* Upload (server enforces claimant-only) */}
-          <div className="flex items-center gap-2 border-t border-gray-100 pt-2">
-            <input
-              type="file"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="text-xs text-gray-600"
-            />
-            <button
-              type="button"
-              onClick={upload}
-              disabled={busy || !file}
-              className="text-xs glass-btn glass-btn-primary glass-btn-sm"
-            >
+          {/* Adding a document: the server takes it only from the wallet that filed the claim. */}
+          <div className="nb-attach">
+            <label className="nb-label" htmlFor={'evidence-' + claimId.toString()}>
+              Add a document
+            </label>
+            <input id={'evidence-' + claimId.toString()} type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={upload} disabled={busy || !file}>
               Upload
             </button>
           </div>
 
-          {error && <p className="text-xs text-red-600">{error}</p>}
-        </div>
+          {error && (
+            <p className="nb-error" role="alert">
+              {error}
+            </p>
+          )}
+        </>
       )}
     </div>
   );

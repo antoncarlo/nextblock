@@ -1,16 +1,19 @@
 'use client';
 
-import { useState, Fragment } from 'react';
+import { useState } from 'react';
+import Link from 'next/link';
 import { useReadContracts } from 'wagmi';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import {
   useAllClaims,
   CLAIM_STATUS_LABEL,
-  CLAIM_STATUS_COLOR,
   formatUsdc,
   type ClaimStatus,
 } from '@/hooks/useClaimLifecycle';
 import { filterClaims, isOverdue, claimAgeSeconds, severityOf } from '@/lib/claimsqueue';
+import { NbTable, TableSkeleton, type NbColumn } from '@/components/nb/Table';
+import { Empty, Status } from '@/components/nb/ui';
+import { usePaged } from '@/components/workspace/parts';
 import { ClaimTimeline } from './ClaimTimeline';
 import { EvidencePanel } from './EvidencePanel';
 import { AuditTrailPanel } from './AuditTrailPanel';
@@ -53,16 +56,62 @@ export function ClaimsControlRoom() {
     anomalyOnly,
   });
 
+  const { shown, more } = usePaged(rows, 15);
+  const open = expanded === null ? undefined : claims.find((c) => c.claimId.toString() === expanded);
+
+  const columns: NbColumn<(typeof rows)[number]>[] = [
+    { key: 'claim', label: 'Claim', cell: (c) => <span className="nb-num">#{c.claimId.toString()}</span> },
+    {
+      key: 'vault',
+      label: 'Vault',
+      cell: (c) => (
+        <Link href={'/app/vault/' + c.vault} className="nb-table__link">
+          {vaultLabel(c.vault)}
+        </Link>
+      ),
+    },
+    { key: 'amount', label: 'Amount', align: 'right', cell: (c) => formatUsdc(c.requestedAmount) + ' USDC' },
+    {
+      key: 'status',
+      label: 'Status',
+      cell: (c) => {
+        const word = CLAIM_STATUS_LABEL[c.status as ClaimStatus] ?? 'Not read';
+        return <Status tone={/reject|disput/i.test(word) ? 'danger' : /paid|approved/i.test(word) ? 'positive' : 'neutral'}>{word}</Status>;
+      },
+    },
+    {
+      key: 'age',
+      label: 'Waiting',
+      align: 'right',
+      cell: (c) => {
+        const days = Number(claimAgeSeconds(c, nowSec) / 86_400n);
+        return (days === 1 ? '1 day' : days + ' days') + (isOverdue(c, nowSec, SLA_THRESHOLD_SEC) ? ', over a week' : '');
+      },
+    },
+    { key: 'size', label: 'Size', cell: (c) => (severityOf(c) === 'high' ? 'Large' : 'Ordinary') },
+    {
+      key: 'open',
+      label: 'Detail',
+      align: 'right',
+      cell: (c) => {
+        const id = c.claimId.toString();
+        return (
+          <button type="button" className="nb-link nb-link--button" aria-expanded={expanded === id} onClick={() => setExpanded(expanded === id ? null : id)}>
+            {expanded === id ? 'Close' : 'Open'}
+          </button>
+        );
+      },
+    },
+  ];
+
   return (
-    <div className="glass">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
-        <h3 className="text-sm font-semibold text-gray-900">Claims Control Room</h3>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-            className="rounded-md border border-gray-200 px-2 py-1"
-          >
+    <section className="nb-card" aria-labelledby="claims-queue">
+      <div className="nb-card__head nb-card__head--wrap">
+        <h2 id="claims-queue" className="nb-h2">
+          All claims
+        </h2>
+        <div className="nb-card__tools">
+          <select className="nb-control" aria-label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}>
             <option value="all">All statuses</option>
             {STATUS_VALUES.map((s) => (
               <option key={s} value={s}>
@@ -70,11 +119,7 @@ export function ClaimsControlRoom() {
               </option>
             ))}
           </select>
-          <select
-            value={vaultFilter}
-            onChange={(e) => setVaultFilter(e.target.value)}
-            className="rounded-md border border-gray-200 px-2 py-1"
-          >
+          <select className="nb-control" aria-label="Vault" value={vaultFilter} onChange={(e) => setVaultFilter(e.target.value)}>
             <option value="all">All vaults</option>
             {vaults.map((v) => (
               <option key={v} value={v}>
@@ -82,96 +127,54 @@ export function ClaimsControlRoom() {
               </option>
             ))}
           </select>
-          <label className="flex items-center gap-1 text-gray-600">
+          <label className="nb-check">
             <input type="checkbox" checked={anomalyOnly} onChange={(e) => setAnomalyOnly(e.target.checked)} />
-            Anomaly only
+            Flagged only
           </label>
         </div>
       </div>
 
-      <div className="p-4">
-        {!lensDeployed ? (
-          <p className="py-8 text-center text-sm text-gray-500">Claims read model unavailable on this network.</p>
-        ) : isLoading ? (
-          <p className="py-8 text-center text-sm text-gray-400">Loading claims…</p>
-        ) : rows.length === 0 ? (
-          <p className="py-8 text-center text-sm text-gray-500">No claims match the current filters.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="text-gray-500">
-                <tr>
-                  <th className="py-1 pr-3">#</th>
-                  <th className="py-1 pr-3">Vault</th>
-                  <th className="py-1 pr-3">Amount</th>
-                  <th className="py-1 pr-3">Status</th>
-                  <th className="py-1 pr-3">Age</th>
-                  <th className="py-1 pr-3">Severity</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => {
-                  const overdue = isOverdue(c, nowSec, SLA_THRESHOLD_SEC);
-                  const ageDays = Number(claimAgeSeconds(c, nowSec) / 86_400n);
-                  const sev = severityOf(c);
-                  const color = CLAIM_STATUS_COLOR[c.status as ClaimStatus];
-                  const id = c.claimId.toString();
-                  return (
-                    <Fragment key={id}>
-                      <tr
-                        onClick={() => setExpanded(expanded === id ? null : id)}
-                        className="cursor-pointer border-t border-gray-100 hover:bg-gray-50"
-                      >
-                        <td className="py-2 pr-3 font-medium text-gray-900">{id}</td>
-                        <td className="py-2 pr-3 text-gray-600" title={c.vault}>{vaultLabel(c.vault)}</td>
-                        <td className="py-2 pr-3 text-gray-900">{formatUsdc(c.requestedAmount)} USDC</td>
-                        <td className="py-2 pr-3">
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[11px] font-medium"
-                            style={{ backgroundColor: color?.bg, color: color?.color }}
-                          >
-                            {CLAIM_STATUS_LABEL[c.status as ClaimStatus]}
-                          </span>
-                        </td>
-                        <td className="py-2 pr-3">
-                          <span className={overdue ? 'font-medium text-red-700' : 'text-gray-600'}>
-                            {ageDays}d{overdue ? ' • overdue' : ''}
-                          </span>
-                        </td>
-                        <td className="py-2 pr-3">
-                          <span className={sev === 'high' ? 'font-medium text-amber-700' : 'text-gray-500'}>
-                            {sev}
-                          </span>
-                        </td>
-                      </tr>
-                      {expanded === id && (
-                        <tr className="border-t border-gray-50 bg-gray-50/50">
-                          <td colSpan={6} className="px-3 py-3">
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                              <ClaimTimeline claim={c} />
-                              <EvidencePanel claimId={c.claimId} evidenceHash={c.evidenceHash} />
-                              <div className="sm:col-span-2">
-                                <AuditTrailPanel claimId={c.claimId} />
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {!lensDeployed ? (
+        <Empty title="Claims cannot be read on this network yet" />
+      ) : isLoading && claims.length === 0 ? (
+        <TableSkeleton rows={5} />
+      ) : rows.length === 0 ? (
+        <Empty title={claims.length === 0 ? 'No claim has been filed yet' : 'No claim matches these filters'}>
+          {claims.length > 0 && (
+            <button
+              type="button"
+              className="nb-btn nb-btn--secondary nb-btn--sm"
+              onClick={() => {
+                setStatusFilter('all');
+                setVaultFilter('all');
+                setAnomalyOnly(false);
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </Empty>
+      ) : (
+        <>
+          <NbTable columns={columns} rows={shown} rowKey={(c) => c.claimId.toString()} caption="All claims on record" />
+          {more}
+        </>
+      )}
 
-      <div className="border-t border-gray-100 px-4 py-2">
-        <p className="text-[11px] leading-snug text-gray-400">
-          The age of a claim is shown for information. Evidence is recorded on-chain as a hash of the
-          document.
-        </p>
-      </div>
-    </div>
+      {open && (
+        <div className="nb-claim" aria-label={'Claim ' + open.claimId.toString()}>
+          <h3 className="nb-h3">
+            Claim #{open.claimId.toString()} on {vaultLabel(open.vault)}
+          </h3>
+          <div className="nb-claim__grid">
+            <ClaimTimeline claim={open} />
+            <EvidencePanel claimId={open.claimId} evidenceHash={open.evidenceHash} />
+            <AuditTrailPanel claimId={open.claimId} />
+          </div>
+        </div>
+      )}
+
+      <p className="nb-sheet__note">How long a claim has waited is shown for information. A document is recorded on chain as its fingerprint, not as the file.</p>
+    </section>
   );
 }

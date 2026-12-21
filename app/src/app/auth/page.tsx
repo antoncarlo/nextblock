@@ -16,25 +16,6 @@ import { supabase } from '@/integrations/supabase/client';
  * ?redirect= (default /app).
  */
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '12px 14px',
-  fontFamily: "'Inter', sans-serif",
-  fontSize: 14,
-  color: '#0F1218',
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontFamily: "'Inter', sans-serif",
-  fontSize: 11,
-  fontWeight: 600,
-  letterSpacing: '0.08em',
-  textTransform: 'uppercase',
-  color: '#6B7280',
-  marginBottom: 6,
-};
-
 function AuthPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -54,7 +35,7 @@ function AuthPageInner() {
   async function handleSetPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (newPassword.length < 8) {
-      setPasswordError('La password deve avere almeno 8 caratteri.');
+      setPasswordError('The password needs at least 8 characters.');
       return;
     }
     setSavingPassword(true);
@@ -71,52 +52,36 @@ function AuthPageInner() {
 
   if (isEmailAuthenticated) {
     return (
-      <div className="app-backdrop" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
-        <div className="card-institutional" style={{ width: '100%', maxWidth: 440, padding: '36px 32px' }}>
-          <p className="section-label" style={{ marginBottom: 6 }}>NextBlock account</p>
-          <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
-            You are signed in
-          </h1>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#6B7280', lineHeight: 1.6, marginBottom: 20 }}>
-            {profile?.user.email ?? 'Email account active.'} — the email identity tracks applications
-            and notifications; on-chain actions still require an authorized wallet.
-          </p>
+      <section className="nb-card nb-authcard">
+        <h1 className="nb-dialog__title">You are signed in</h1>
+        <p className="nb-authcard__lead">
+          {profile?.user.email ?? 'Your e-mail account is active.'} The e-mail account follows your applications and
+          notices. Anything on chain still needs an authorized wallet.
+        </p>
 
-          <form onSubmit={handleSetPassword} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
-            <label style={labelStyle} htmlFor="auth-new-password">
-              {passwordSaved ? 'Password saved — you can now sign in with it' : 'Set a password (optional, skips the magic link next time)'}
+        <form onSubmit={handleSetPassword} className="nb-form">
+          <div className="nb-field">
+            <label className="nb-label" htmlFor="auth-new-password">
+              {passwordSaved ? 'Password saved. You can sign in with it from now on' : 'Set a password, to skip the link next time'}
             </label>
-            <input
-              id="auth-new-password"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="At least 8 characters"
-              style={inputStyle}
-              autoComplete="new-password"
-            />
+            <input id="auth-new-password" className="nb-input" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" aria-describedby="auth-new-password-hint" />
+            <p id="auth-new-password-hint" className="nb-hint">
+              At least 8 characters. Optional.
+            </p>
             {passwordError && (
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#991B1B', margin: 0 }}>{passwordError}</p>
+              <p className="nb-error" role="alert">
+                {passwordError}
+              </p>
             )}
-            <button
-              type="submit"
-              disabled={savingPassword || newPassword.length === 0}
-              data-busy={savingPassword}
-              className="glass-btn glass-btn-secondary"
-            >
-              {savingPassword ? 'Saving…' : passwordSaved ? 'Update password' : 'Save password'}
-            </button>
-          </form>
-
-          <button className="glass-btn glass-btn-primary"
-            type="button"
-            onClick={() => router.replace(redirect)}
-            style={{ width: '100%' }}
-          >
+          </div>
+          <button type="submit" className="nb-btn nb-btn--secondary nb-btn--block" disabled={savingPassword || newPassword.length === 0}>
+            {savingPassword ? 'Saving' : passwordSaved ? 'Update password' : 'Save password'}
+          </button>
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={() => router.replace(redirect)}>
             Continue to the app
           </button>
-        </div>
-      </div>
+        </form>
+      </section>
     );
   }
 
@@ -127,7 +92,7 @@ function AuthPageInner() {
     const result = await signInWithEmail(email, password);
     setSubmitting(false);
     if (!result.ok) {
-      setError(result.error ?? 'Sign-in failed. Try again.');
+      setError(result.error ?? 'We could not sign you in. Try again.');
       return;
     }
     if (result.mode === 'password') {
@@ -138,80 +103,61 @@ function AuthPageInner() {
   }
 
   return (
-    <div className="app-backdrop" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
-      <div className="card-institutional" style={{ width: '100%', maxWidth: 440, padding: '36px 32px' }}>
-        <p className="section-label" style={{ marginBottom: 6 }}>NextBlock account</p>
-        <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 26, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
-          Sign in or register
-        </h1>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#6B7280', lineHeight: 1.6, marginBottom: 24 }}>
-          Enter your email and we&rsquo;ll send you a secure sign-in link — a new address becomes an
-          account automatically. The email identity tracks your applications and notifications;
-          on-chain actions always require a connected, authorized wallet.
-        </p>
+    <section className="nb-card nb-authcard">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="nb-authcard__img" src="/nb/pages/sign-in.webp" alt="" aria-hidden="true" width={388} height={230} />
+      <h1 className="nb-dialog__title">Sign in or register</h1>
+      <p className="nb-authcard__lead">
+        Enter your e-mail and we send you a link to sign in. A new address becomes an account on its first link. The
+        e-mail account follows your applications and notices. Anything on chain needs a connected, authorized wallet.
+      </p>
 
-        {sentTo ? (
-          <div className="glass-note glass-note-ok" style={{ padding: '18px 18px' }}>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 14, color: '#166534', margin: 0, lineHeight: 1.6 }}>
-              <strong>Link sent to {sentTo}.</strong> Open it from this device to complete the
-              sign-in. Check the spam folder if it doesn&rsquo;t arrive within a minute.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSentTo(null)}
-              style={{ marginTop: 12, background: 'none', border: 'none', fontSize: 12, color: '#166534', textDecoration: 'underline', cursor: 'pointer', padding: 0 }}
-            >
-              Use a different address
-            </button>
+      {sentTo ? (
+        <div className="nb-notice nb-authcard__sent" role="status">
+          <p>
+            <strong>Link sent to {sentTo}.</strong> Open it on this device to finish signing in. Look in the spam folder
+            if it has not arrived within a minute.
+          </p>
+          <button type="button" className="nb-link nb-link--button" onClick={() => setSentTo(null)}>
+            Use a different address
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="nb-form">
+          <div className="nb-field">
+            <label className="nb-label" htmlFor="auth-email">
+              Email
+            </label>
+            <input id="auth-email" className="nb-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" autoComplete="email" />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div>
-              <label style={labelStyle} htmlFor="auth-email">Email</label>
-              <input
-                id="auth-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
-                style={inputStyle}
-                autoComplete="email"
-              />
-            </div>
-            <div>
-              <label style={labelStyle} htmlFor="auth-password">Password (only if you set one)</label>
-              <input
-                id="auth-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Leave empty for a magic link"
-                style={inputStyle}
-                autoComplete="current-password"
-              />
-            </div>
-            {error && (
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#991B1B', margin: 0 }}>{error}</p>
-            )}
-            <button
-              type="submit"
-              disabled={submitting}
-              data-busy={submitting}
-              className="glass-btn glass-btn-primary"
-            >
-              {submitting ? 'Sending…' : password ? 'Sign in' : 'Send sign-in link'}
-            </button>
-          </form>
-        )}
+          <div className="nb-field">
+            <label className="nb-label" htmlFor="auth-password">
+              Password, only if you set one
+            </label>
+            <input id="auth-password" className="nb-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" aria-describedby="auth-password-hint" />
+            <p id="auth-password-hint" className="nb-hint">
+              Leave it empty to receive a link.
+            </p>
+          </div>
+          {error && (
+            <p className="nb-notice nb-notice--danger" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="nb-btn nb-btn--primary nb-btn--block" disabled={submitting}>
+            {submitting ? 'Sending' : password ? 'Sign in' : 'Send sign-in link'}
+          </button>
+        </form>
+      )}
 
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#596072', marginTop: 20, lineHeight: 1.6 }}>
-          Prefer not to use e-mail?{' '}
-          <Link href="/app" style={{ color: '#1B3A6B', fontWeight: 600 }}>Enter with your wallet instead</Link>: open the
-          app and choose Connect Wallet. E-mail is only needed for applications and notifications.
-        </p>
-      </div>
-    </div>
+      <p className="nb-authcard__foot">
+        Prefer your wallet?{' '}
+        <Link href="/app" className="nb-link">
+          Open the app
+        </Link>{' '}
+        and choose Sign in. E-mail is only needed for applications and notices.
+      </p>
+    </section>
   );
 }
 

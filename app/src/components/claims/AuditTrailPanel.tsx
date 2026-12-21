@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAccount, useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
-import { AppIcon } from '@/components/shared/AppIcon';
+import { formatDay } from '@/lib/nb/format';
 
 /**
  * Append-only audit trail for one claim — every on-chain Claim* / Receipt*
@@ -70,7 +70,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
 
   async function loadTrail() {
     if (!isConnected || !address) {
-      setPhase({ kind: 'error', message: 'Connect your wallet.' });
+      setPhase({ kind: 'error', message: 'Sign in first.' });
       return;
     }
     if (available === false) {
@@ -84,7 +84,7 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
     try {
       signature = await signMessageAsync({ message: operatorAuthMessage(action, ts) });
     } catch {
-      setPhase({ kind: 'error', message: 'Signature declined.' });
+      setPhase({ kind: 'error', message: 'You did not sign. Nothing was shown.' });
       return;
     }
     setPhase({ kind: 'loading' });
@@ -109,67 +109,63 @@ export function AuditTrailPanel({ claimId }: { claimId: bigint }) {
 
   if (available === false) {
     return (
-      <div className="rounded-lg border border-gray-100 p-3">
-        <p className="mb-1 text-xs font-medium text-gray-700">Audit trail</p>
-        <p className="text-xs text-gray-400">Audit backend not configured on this deployment.</p>
+      <div className="nb-claim__part nb-claim__part--wide">
+        <h4 className="nb-h4">Record of events</h4>
+        <p className="nb-hint">The record of events is not kept on this deployment.</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-gray-100 p-3">
-      <p className="mb-1 text-xs font-medium text-gray-700">Audit trail</p>
-      <p className="mb-2 text-xs text-gray-400">Immutable mirror of on-chain claim logs.</p>
+    <div className="nb-claim__part nb-claim__part--wide">
+      <h4 className="nb-h4">Record of events</h4>
+      <p className="nb-hint">Every event of this claim as the chain logged it, kept unchanged.</p>
 
       {!isConnected ? (
-        <p className="text-xs text-gray-500">Connect your wallet to view the audit trail.</p>
+        <p className="nb-hint">Sign in to see the record.</p>
       ) : phase.kind === 'idle' || phase.kind === 'error' ? (
-        <button
-          type="button"
-          onClick={() => void loadTrail()}
-          className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800 hover:bg-gray-200"
-        >
-          View audit trail
+        <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={() => void loadTrail()}>
+          Show the record
         </button>
       ) : phase.kind === 'signing' ? (
-        <p className="text-xs text-gray-500">Sign in your wallet to view the audit trail…</p>
+        <p className="nb-hint" role="status">
+          Sign in your wallet to see the record.
+        </p>
       ) : phase.kind === 'loading' ? (
-        <p className="text-xs text-gray-500">Loading…</p>
+        <span className="nb-skel" style={{ height: 40 }} aria-hidden="true" />
       ) : phase.kind === 'unavailable' ? (
-        <p className="text-xs text-gray-400">Audit backend not configured on this deployment.</p>
+        <p className="nb-hint">The record of events is not kept on this deployment.</p>
+      ) : phase.rows.length === 0 ? (
+        <p className="nb-hint">No event recorded yet.</p>
       ) : (
-        <>
-          {phase.rows.length === 0 ? (
-            <p className="text-xs text-gray-400">No audit entries yet.</p>
-          ) : (
-            <ul className="space-y-1">
-              {phase.rows.map((r) => (
-                <li
-                  key={r.id}
-                  className="p-2 text-xs glass-tile"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-gray-800">{r.event_name}</span>
-                    <a
-                      href={blockExplorerTx(r.tx_hash)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#1B3A6B] hover:underline"
-                    >
-                      block {r.block_number} · log {r.log_index} <AppIcon name="externalLink" size={12} color="6D28D9" />
-                    </a>
-                  </div>
-                  <div className="mt-0.5 text-gray-500">
-                    actor {shortAddr(r.actor)} · {new Date(r.ts).toLocaleString()}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+        <dl className="nb-rows">
+          {phase.rows.map((r) => (
+            <div key={r.id}>
+              <dt>
+                {eventWords(r.event_name)}
+                <span className="nb-hint"> by {shortAddr(r.actor)}</span>
+              </dt>
+              <dd>
+                <a className="nb-link" href={blockExplorerTx(r.tx_hash)} target="_blank" rel="noopener noreferrer">
+                  {formatDay(BigInt(Math.floor(new Date(r.ts).getTime() / 1000)))}
+                </a>
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
 
-      {phase.kind === 'error' && <p className="mt-2 text-xs text-red-600">{phase.message}</p>}
+      {phase.kind === 'error' && (
+        <p className="nb-error" role="alert">
+          {phase.message}
+        </p>
+      )}
     </div>
   );
+}
+
+/** "ClaimSubmitted" as "Claim submitted". */
+function eventWords(name: string): string {
+  const words = name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

@@ -111,6 +111,251 @@
     max-width: 720px;
   }
 
+  /* A share of a whole, said in words above its bar. */
+  .nb-meter {
+    margin-bottom: 20px;
+  }
+
+  .nb-meter p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-meter strong {
+    font-weight: 600;
+    color: var(--nb-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nb-rows--split > div:last-child {
+    padding-bottom: 0;
+  }
+
+  .nb-chips--flush {
+    margin-bottom: 0;
+  }
+
+  .nb-h3 {
+    margin: 0;
+    font: 600 16px/1.4 var(--nb-sans);
+    color: var(--nb-ink);
+  }
+
+  .nb-h4 {
+    margin: 0;
+    font: 600 14px/1.4 var(--nb-sans);
+    color: var(--nb-ink);
+  }
+
+  .nb-break {
+    overflow-wrap: anywhere;
+  }
+
+  /* One claim opened under the list: its steps, its documents, its record. */
+  .nb-claim {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--nb-line);
+  }
+
+  .nb-claim__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 32px;
+    margin-top: 20px;
+  }
+
+  .nb-claim__part {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .nb-claim__part > .nb-tx,
+  .nb-claim__part > .nb-rows,
+  .nb-claim__part > .nb-docs,
+  .nb-claim__part > .nb-skel {
+    width: 100%;
+  }
+
+  .nb-claim__part--wide {
+    grid-column: 1 / -1;
+  }
+
+  .nb-attach {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid var(--nb-line);
+    font-size: 13px;
+  }
+
+  .nb-attach .nb-label {
+    flex-basis: 100%;
+  }
+
+  .nb-attach input[type='file'] {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-card__lead {
+    max-width: 72ch;
+    margin: -8px 0 20px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-card__head--flush {
+    margin-bottom: 0;
+  }
+
+  .nb-stack.nb-stack--tight {
+    gap: 16px;
+  }
+
+  /* A box inside a card: a form or one item of a list, on the ground colour. */
+  .nb-subcard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+    border-radius: 8px;
+    background: var(--nb-ground);
+    list-style: none;
+  }
+
+  .nb-claims {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Label over value, a few to a row. */
+  .nb-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+  }
+
+  .nb-facts-grid dt {
+    font-size: 13px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-facts-grid dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .nb-actions--flush {
+    margin-top: 0;
+  }
+
+  /* One field and the button that sends it. */
+  .nb-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .nb-inline-form .nb-field {
+    flex: 1 1 240px;
+  }
+
+  .nb-inline-form .nb-btn {
+    height: 46px;
+  }
+
+  select.nb-input {
+    appearance: auto;
+  }
+
+  /* The e-mail sign-in pages: one card in the middle of the ground. */
+  .nb-nav--plain {
+    margin-left: auto;
+  }
+
+  .nb-authpage {
+    display: grid;
+    place-items: start center;
+    padding: 56px var(--nb-pad-x, 20px) 72px;
+  }
+
+  .nb-authcard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    width: min(460px, 100%);
+    padding: 28px 36px 32px;
+  }
+
+  .nb-authcard__img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .nb-authcard__lead,
+  .nb-authcard__foot {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-authcard__lead {
+    margin-top: -8px;
+  }
+
+  .nb-authcard__sent {
+    display: grid;
+    justify-items: start;
+  }
+
+  .nb-authcard__sent p {
+    margin: 0;
+  }
+
+  /* Conditions and disclaimers under a page: small, never grey on grey. */
+  .nb-fineprint {
+    display: grid;
+    gap: 10px;
+    max-width: 72ch;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-cols > .nb-fineprint {
+    grid-column: 1 / -1;
+  }
+
+  .nb-fineprint p {
+    margin: 0;
+  }
+
   .nb-stack {
     display: grid;
     gap: 24px;
@@ -2804,6 +3049,18 @@
 }
 
 @media (max-width: 767px) {
+  .nb-authpage {
+    padding-top: 24px;
+  }
+
+  .nb-authcard {
+    padding: 24px 20px;
+  }
+
+  .nb-claim__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nb-pos--row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2948,6 +3205,22 @@
   .nb-nav a {
     padding-block: 14px;
     font-size: 16px;
+  }
+
+  /* The two links of the sign-in pages stay in the bar. */
+  .nb-nav.nb-nav--plain {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .nb-nav.nb-nav--plain a {
+    padding-block: 8px;
+    font-size: 15px;
   }
 
   .nb-nav a[aria-current='page']::after {
