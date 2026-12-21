@@ -140,7 +140,19 @@ export function Header() {
                     <ul className="nb-navpanel__list">
                       {item.children.map((child) => (
                         <li key={child.href}>
-                          <Link href={child.href} className="nb-navpanel__item">
+                          <Link
+                            href={child.href}
+                            className="nb-navpanel__item"
+                            onClick={(event) => {
+                              // Positions belong to a wallet: without one, the way in comes first.
+                              if (child.href === '/app/portfolio' && !isConnected) {
+                                event.preventDefault();
+                                setPanel(null);
+                                setMenuOpen(false);
+                                openSignIn();
+                              }
+                            }}
+                          >
                             <span className="nb-navpanel__title">{child.label}</span>
                             <span className="nb-navpanel__hint">{child.hint}</span>
                           </Link>

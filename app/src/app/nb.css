@@ -3781,6 +3781,46 @@
   color: var(--nb-ink-muted);
 }
 
+/* Under the deposit panel of the vault whose shares can be borrowed against. */
+.nb-app .nb-borrownote {
+  margin-top: 16px;
+  padding: 20px;
+}
+
+.nb-app .nb-borrownote p {
+  margin: 8px 0 12px;
+  color: var(--nb-ink-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* A leveraged vault wears the cover of the vault under it, with how many times it is held. */
+.nb-app .nb-vcard__cover[data-leveraged] {
+  background: #2b4fd6;
+}
+
+.nb-app .nb-vcard__cover[data-leveraged] img {
+  opacity: 0.32;
+  filter: saturate(0.6);
+}
+
+.nb-app .nb-vcard__multiple {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffd83a;
+  font: 700 96px/1 var(--nb-serif, 'Playfair Display', serif);
+  letter-spacing: -0.03em;
+}
+
+.nb-app .nb-vcard__note {
+  margin: 4px 0 0;
+  color: var(--nb-ink-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
 /* A select drawn as a pill, alone or inside one, shows that it opens. */
 .nb-app select.nb-control,
 .nb-app .nb-control select {

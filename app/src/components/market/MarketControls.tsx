@@ -18,7 +18,6 @@ export const MARKET_VIEWS = [
   { id: 'all', label: 'All' },
   { id: 'vaults', label: 'Vaults' },
   { id: 'strategies', label: 'Strategies' },
-  { id: 'leverage', label: 'Leverage' },
 ] as const;
 export type MarketView = (typeof MARKET_VIEWS)[number]['id'];
 export type MarketLayout = 'grid' | 'list';

@@ -13,7 +13,9 @@ const ZERO = '0x0000000000000000000000000000000000000000';
 export type CardTone = 'positive' | 'neutral' | 'danger';
 
 export interface MarketCard {
-  kind: 'vault' | 'strategy';
+  kind: 'vault' | 'strategy' | 'leverage';
+  /** for a leveraged vault: how many times the deposit the position aims to hold; null when not read */
+  leverage?: number | null;
   address: `0x${string}`;
   href: string;
   name: string;
@@ -96,6 +98,51 @@ export function strategyCard(s: StrategyRow, vaults: readonly MarketRow[]): Mark
     syndicate: s.syndicate === ZERO ? null : s.syndicate,
     premium: null,
     exit: free === null ? null : { free, floor: s.mandate ? s.mandate.bufferFloorBps / 10_000 : null },
+  };
+}
+
+/** What the page reads from the leveraged position of the deployment. */
+export interface LeveragedVault {
+  address: `0x${string}`;
+  /** the vault under the position */
+  vault: `0x${string}` | null;
+  totalAssets: bigint | null;
+  /** the loan-to-value the position is kept at, in basis points */
+  targetLtvBps: bigint | null;
+}
+
+/** A position kept at a loan-to-value of L holds 1 / (1 - L) times what was put in: 50% is 2x. */
+export function targetMultiple(targetLtvBps: bigint | null): number | null {
+  if (targetLtvBps === null || targetLtvBps <= 0n || targetLtvBps >= 10_000n) return null;
+  return Math.round((10_000 / (10_000 - Number(targetLtvBps))) * 10) / 10;
+}
+
+/** "2x", "2.5x" */
+export function multipleText(multiple: number): string {
+  return `${Number.isInteger(multiple) ? multiple : multiple.toFixed(1)}x`;
+}
+
+/**
+ * A leveraged vault: the same vault, held with borrowed money. Its lines and its Syndicate
+ * are those of the vault under it. No yield is stated: none is read for the position.
+ */
+export function leverageCard(m: LeveragedVault, vaults: readonly MarketRow[]): MarketCard {
+  const under = m.vault ? vaults.find((v) => v.address.toLowerCase() === m.vault!.toLowerCase()) : undefined;
+  const multiple = targetMultiple(m.targetLtvBps);
+  return {
+    kind: 'leverage',
+    address: m.address,
+    href: '/app/multiply',
+    name: under ? (multiple === null ? `${under.name}, leveraged` : `${under.name} ${multipleText(multiple)}`) : 'Leveraged vault',
+    lines: under ? under.lines : null,
+    holds: null,
+    status: under ? VAULT_STATUS[under.status] : VAULT_STATUS.unknown,
+    expectedYield: null,
+    tvl: m.totalAssets,
+    syndicate: !under || under.manager === null || under.manager === ZERO ? null : under.manager,
+    premium: null,
+    exit: null,
+    leverage: multiple,
   };
 }
 
