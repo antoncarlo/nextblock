@@ -68,7 +68,7 @@ export default function ManageVaultPage() {
     return (
       <Notice
         title="This page is for those who work on the vault"
-        body="The Syndicate of the vault, the Allocator and governance work here. The public page of the vault shows the same lines and figures."
+        body="The Syndicate of the vault, the wallet that places its capital and governance work here. The public page of the vault shows the same lines and figures."
       >
         {vaultManager && (
           <p className="mb-5 break-all text-xs text-gray-500">
@@ -112,7 +112,7 @@ export default function ManageVaultPage() {
           {isSyndicate
             ? ' You are the Syndicate of this vault.'
             : access.isAllocator
-              ? ' You hold the Allocator role.'
+              ? ' You place capital for this vault.'
               : ' You hold the governance role.'}
         </p>
       </header>

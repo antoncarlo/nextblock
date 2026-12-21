@@ -45,8 +45,8 @@ function withRevertName(err: unknown): unknown {
 }
 
 const REFUSALS: Record<string, string> = {
-  MultiplyVault__NotEligible: 'This wallet is not eligible in the compliance registry (whitelist and valid KYC).',
-  MultiplyVault__Paused: 'The Sentinel has paused Multiply: nothing enters or leaves until it is resumed.',
+  MultiplyVault__NotEligible: 'This wallet is not verified, or its verification has expired.',
+  MultiplyVault__Paused: 'Governance has paused Multiply: nothing enters or leaves until it is resumed.',
   MultiplyVault__NoPrice: 'There is no current NAV for the vault under the position: nothing enters or leaves until one is published.',
   MultiplyVault__ExitNotAvailable: 'The vault under the position cannot pay out that much now. Try a smaller part, or later.',
   ERC4626ExceededMaxDeposit: 'Entries are closed for this wallet now, or the amount is above what the vault takes.',

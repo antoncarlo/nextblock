@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAccount, useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
+import { Intro } from '@/components/nb/Intro';
 
 /**
  * Per-address user preferences page.
@@ -107,12 +108,16 @@ export default function MePage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-gray-900">My preferences</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Notification channels for the connected wallet. In-app is on by default; email is off until you
-        explicitly opt in. Email channel is best-effort — the in-app notification is the source of truth.
-      </p>
+    <>
+      <Intro>
+        <h1 className="nb-title">Preferences</h1>
+        <p className="nb-lead">
+          How this wallet is told about what happens. Notices inside the app are on from the start. E-mail stays off
+          until you turn it on, and a notice inside the app is always the one that counts.
+        </p>
+      </Intro>
+      <div className="nb-wrap nb-body">
+        <div className="nb-narrow">
 
       {phase.kind === 'idle' || phase.kind === 'error' ? (
         <div className="mt-6">
@@ -122,7 +127,7 @@ export default function MePage() {
             disabled={!isConnected}
             className="text-sm glass-btn glass-btn-primary glass-btn-sm"
           >
-            {isConnected ? 'Sign & load' : 'Connect wallet to load'}
+            {isConnected ? 'Sign and load' : 'Sign in to load'}
           </button>
           {phase.kind === 'error' && (
             <p className="mt-3 p-3 text-sm glass-note glass-note-error">
@@ -137,7 +142,9 @@ export default function MePage() {
       ) : (
         <PrefsForm prefs={phase.prefs} onSave={save} />
       )}
-    </div>
+        </div>
+      </div>
+    </>
   );
 }
 

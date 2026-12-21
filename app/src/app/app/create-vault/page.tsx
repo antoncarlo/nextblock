@@ -159,7 +159,7 @@ export default function CreateVaultPage() {
               <span style={{ color: 'rgba(255,255,255,0.9)', fontSize: '13px' }}>Create Vault</span>
             </div>
             <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '42px', fontWeight: 700, color: '#FFFFFF', margin: '0 0 12px' }}>Create a Vault</h1>
-            <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '16px', margin: 0 }}>Deploy an ERC-4626 reinsurance vault via the NextBlock VaultFactory.</p>
+            <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '16px', margin: 0 }}>Open a reinsurance vault on NextBlock.</p>
           </div>
         </div>
         <div style={{ maxWidth: '640px', margin: '64px auto', padding: '0 40px' }}>
@@ -167,9 +167,9 @@ export default function CreateVaultPage() {
             <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: '#FFF7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
               <Lock size={28} color="#C2410C" />
             </div>
-            <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '26px', fontWeight: 700, color: '#1B3A6B', marginBottom: '12px' }}>On-chain Authorization Required</h2>
+            <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '26px', fontWeight: 700, color: '#1B3A6B', marginBottom: '12px' }}>This wallet cannot open a vault yet</h2>
             <p style={{ fontSize: '14px', color: '#5A5A5A', lineHeight: '1.7', marginBottom: '8px' }}>
-              Vault creation on NextBlock is restricted to <strong>KYC-verified entities</strong> — licensed reinsurers, insurers, and asset managers who have completed the onboarding process.
+              Only <strong>verified companies</strong> open a vault on NextBlock: licensed reinsurers, insurers and asset managers that have completed their application.
             </p>
             <p style={{ fontSize: '13px', color: '#8A8A8A', marginBottom: '32px' }}>
               Connected wallet: <code style={{ backgroundColor: '#F5F5F5', padding: '2px 6px', borderRadius: '4px', fontSize: '12px' }}>{address?.slice(0, 6)}...{address?.slice(-4)}</code>
@@ -178,9 +178,9 @@ export default function CreateVaultPage() {
               <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#1B3A6B', marginBottom: '16px' }}>How to become a syndicate manager:</h3>
               {[
                 { step: '01', title: 'Submit Application', desc: 'Fill out the syndicate manager application form with your entity details, regulatory status, and proposed vault strategy.' },
-                { step: '02', title: 'KYC / KYB Verification', desc: 'Complete identity and business verification. NextBlock reviews your regulatory license and jurisdiction.' },
-                { step: '03', title: 'Whitelist Approval', desc: 'Once approved, your wallet address is added to the syndicate manager whitelist and you gain access to vault creation.' },
-                { step: '04', title: 'Deploy Your Vault', desc: 'Use this interface to deploy your ERC-4626 vault via VaultFactory with your chosen parameters.' },
+                { step: '02', title: 'Verification', desc: 'Complete identity and business verification. NextBlock reviews your regulatory license and jurisdiction.' },
+                { step: '03', title: 'Approval', desc: 'Once approved, your wallet is entitled to open vaults.' },
+                { step: '04', title: 'Deploy Your Vault', desc: 'Open your vault here, with the terms you choose.' },
               ].map(item => (
                 <div key={item.step} style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
                   <span style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '20px', fontWeight: 700, color: '#E8E4DC', minWidth: '32px' }}>{item.step}</span>
@@ -216,7 +216,7 @@ export default function CreateVaultPage() {
           <CheckCircle2 size={48} color="#047857" style={{ marginBottom: '20px' }} />
           <h2 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '28px', fontWeight: 700, color: '#1B3A6B', marginBottom: '12px' }}>Vault Deployed</h2>
           <p style={{ fontSize: '14px', color: '#5A5A5A', lineHeight: '1.7', marginBottom: '24px' }}>
-            Your vault <strong>{form.vaultName}</strong> has been successfully deployed on-chain via the NextBlock VaultFactory.
+            Your vault <strong>{form.vaultName}</strong> is open and recorded in the protocol.
           </p>
           <div style={{ backgroundColor: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '8px', padding: '16px', marginBottom: '24px' }}>
             <div style={{ fontSize: '11px', color: '#166534', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>Vault Address</div>
@@ -250,7 +250,7 @@ export default function CreateVaultPage() {
           </div>
           <h1 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '42px', fontWeight: 700, color: '#FFFFFF', margin: '0 0 12px' }}>Create a Vault</h1>
           <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '16px', margin: 0, maxWidth: '520px' }}>
-            Deploy an ERC-4626 reinsurance vault via the NextBlock VaultFactory. You will be set as its Syndicate.
+            Open a reinsurance vault on NextBlock. You will be its Syndicate.
           </p>
         </div>
       </div>
@@ -340,7 +340,7 @@ export default function CreateVaultPage() {
                   <div style={{ fontSize: '12px', color: '#8A8A8A', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '2px' }}>Syndicate (you)</div>
                   <code style={{ fontSize: '13px', color: '#1B3A6B' }}>{address}</code>
                 </div>
-                <span style={{ backgroundColor: '#F0FDF4', color: '#166534', fontSize: '11px', fontWeight: 600, padding: '3px 8px', borderRadius: '4px' }}>✓ KYC Verified</span>
+                <span style={{ backgroundColor: '#F0FDF4', color: '#166534', fontSize: '11px', fontWeight: 600, padding: '3px 8px', borderRadius: '4px' }}>Verified</span>
               </div>
             </div>
 
@@ -453,7 +453,7 @@ export default function CreateVaultPage() {
             <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
                 <h3 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontSize: '22px', fontWeight: 700, color: '#1B3A6B', margin: 0 }}>{form.vaultName}</h3>
-                <span style={{ backgroundColor: '#F5F0E8', color: '#6B5B3E', fontSize: '12px', fontWeight: 600, padding: '4px 12px', borderRadius: '20px' }}>ERC-4626 Vault</span>
+                <span style={{ backgroundColor: '#F5F0E8', color: '#6B5B3E', fontSize: '12px', fontWeight: 600, padding: '4px 12px', borderRadius: '20px' }}>Vault</span>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '16px', marginBottom: '24px' }}>
@@ -495,8 +495,8 @@ export default function CreateVaultPage() {
             <div style={{ backgroundColor: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: '8px', padding: '16px', marginBottom: '20px', display: 'flex', gap: '12px' }}>
               <Info size={16} color="#1D4ED8" style={{ flexShrink: 0, marginTop: '1px' }} />
               <div style={{ fontSize: '13px', color: '#1D4ED8', lineHeight: '1.6' }}>
-                This will call <code style={{ backgroundColor: 'rgba(29,78,216,0.1)', padding: '1px 5px', borderRadius: '3px' }}>VaultFactory.createVault()</code> on{' '}
-                <strong>Base Sepolia</strong>. The transaction will deploy a new ERC-4626 reinsurance vault and register it in the protocol. Gas fees apply.
+                This opens a new reinsurance vault on{' '}
+                <strong>Base Sepolia</strong> and records it in the protocol. Gas fees apply.
               </div>
             </div>
 

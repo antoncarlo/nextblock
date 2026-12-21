@@ -223,7 +223,7 @@ function Allocation({ positions, nav, maxWeight }: { positions: HeldPosition[]; 
       key: "queue",
       header: "Exit request",
       align: "right",
-      render: (p) => <span className="text-xs text-gray-600">{p.requestOpen ? `Queued, epoch ${p.epochId?.toString()}` : "None"}</span>,
+      render: (p) => <span className="text-xs text-gray-600">{p.requestOpen ? `Queued, window ${p.epochId?.toString()}` : "None"}</span>,
     },
     { key: "state", header: "Vault", align: "right", render: (p) => <span className="text-xs text-gray-600">{p.vaultHeld ? "Paused" : "Open"}</span> },
   ];
@@ -310,7 +310,7 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
         {room === 0n ? (
           <p className="text-sm text-gray-600">
             Deposits are closed for your wallet now: the strategy is not raising, it is full, it is paused, or your wallet is
-            not whitelisted.
+            not verified.
           </p>
         ) : (
           <>

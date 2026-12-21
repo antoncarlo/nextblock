@@ -107,6 +107,10 @@
     grid-template-columns: minmax(0, 420fr) minmax(0, 892fr);
   }
 
+  .nb-narrow {
+    max-width: 720px;
+  }
+
   .nb-stack {
     display: grid;
     gap: 24px;

@@ -7,7 +7,7 @@
  */
 
 const STEPS: { n: 1 | 2 | 3 | 4; label: string; href: string }[] = [
-  { n: 1, label: 'KYB application', href: '/app/apply' },
+  { n: 1, label: 'Application', href: '/app/apply' },
   { n: 2, label: 'Company profile', href: '/app/cedant/onboard' },
   { n: 3, label: 'Submit portfolio', href: '/app/my-company' },
   { n: 4, label: 'Pay ceded premium', href: '/app/cedant/dashboard' },

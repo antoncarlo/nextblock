@@ -1,19 +1,21 @@
 import { ClaimsControlRoom } from '@/components/claims/ClaimsControlRoom';
 import { ClaimLifecyclePanel } from '@/components/claims/ClaimLifecyclePanel';
+import { Intro } from '@/components/nb/Intro';
 
 export default function ClaimsPage() {
   return (
-    <div data-track-section="claims_room" className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-1 text-2xl font-semibold text-gray-900">Claims</h1>
-      <p className="mb-6 text-sm text-gray-500">
-        Institutional claims control room — queue, filters, SLA age and per-claim decision timeline,
-        read live from the on-chain model. Lifecycle actions (submit, assess, dispute, approve, pay)
-        are role-gated in the panel below.
-      </p>
-      <div className="space-y-6">
+    <>
+      <Intro>
+        <h1 className="nb-title">Claims</h1>
+        <p className="nb-lead">
+          Every claim on record: the queue, how long each has waited and the steps of its decision, read from the
+          chain. Filing, assessing, disputing, approving and paying are open only to the wallets entitled to each step.
+        </p>
+      </Intro>
+      <div className="nb-wrap nb-body nb-stack" data-track-section="claims_room">
         <ClaimsControlRoom />
         <ClaimLifecyclePanel />
       </div>
-    </div>
+    </>
   );
 }

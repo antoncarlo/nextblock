@@ -68,7 +68,7 @@ export default function CedantDashboardPage() {
   if (!isConnected) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <p className="text-sm text-gray-500">Connect your cedant wallet to view the dashboard.</p>
+        <p className="text-sm text-gray-500">Sign in with the company&apos;s wallet to see its record.</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ export default function CedantDashboardPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6 lg:px-8">
       <header>
-        <h1 className="text-2xl font-bold text-gray-900">Cedant dashboard</h1>
+        <h1 className="nb-title">Company record</h1>
         <p className="mt-1 text-sm text-gray-500">
           {a.companyName} · {a.jurisdiction}
         </p>
@@ -110,7 +110,7 @@ export default function CedantDashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card title="Status">
-          <StatusRow label="KYB" value={a.status} severity={a.status === 'approved' ? 'ok' : 'warn'} />
+          <StatusRow label="Company check" value={a.status} severity={a.status === 'approved' ? 'ok' : 'warn'} />
           <StatusRow
             label="Sanctions"
             value={payload.sanctions?.result_code ?? 'not run'}
@@ -146,7 +146,7 @@ export default function CedantDashboardPage() {
             </>
           ) : (
             <p className="text-xs text-gray-500">
-              Vault not yet provisioned. Once the Curator deploys it, the address appears here.
+              No vault opened yet. Once a Syndicate opens it, the address appears here.
             </p>
           )}
         </Card>
