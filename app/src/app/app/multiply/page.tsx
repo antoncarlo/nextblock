@@ -14,9 +14,7 @@ export default function MultiplyPage() {
         </p>
       </Intro>
       <div className="nb-wrap nb-body" data-track-section="multiply">
-        <div className="nb-narrow">
-          <MultiplyPanel address={getMultiplyAddress()} />
-        </div>
+        <MultiplyPanel address={getMultiplyAddress()} />
       </div>
     </>
   );

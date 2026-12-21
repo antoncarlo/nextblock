@@ -14,9 +14,7 @@ export default function BorrowPage() {
         </p>
       </Intro>
       <div className="nb-wrap nb-body" data-track-section="borrow_market">
-        <div className="nb-narrow">
-          <LendingMarketPanel marketAddress={market} />
-        </div>
+        <LendingMarketPanel marketAddress={market} />
       </div>
     </>
   );

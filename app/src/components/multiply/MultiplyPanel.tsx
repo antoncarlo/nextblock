@@ -2,9 +2,13 @@
 
 import { useState } from 'react';
 import { useAccount, useChainId, usePublicClient, useReadContracts, useWriteContract } from 'wagmi';
-import { decodeErrorResult, erc20Abi, type Hex } from 'viem';
+import { decodeErrorResult, erc20Abi, formatUnits, type Hex } from 'viem';
 import { MULTIPLY_ABI, MULTIPLY_CHAIN_ID, MULTIPLY_SHARE_DECIMALS } from '@/config/multiply';
 import { formatUSDC } from '@/lib/formatting';
+import { TxSteps, type TxStep } from '@/components/nb/TxSteps';
+import { Bar, Empty } from '@/components/nb/ui';
+import { useSignIn } from '@/components/nb/SignIn';
+import { explorerTx } from '@/lib/nb/tx';
 import { RECEIPT_TIMEOUT_MS, classifyFailure, failureMessage, parseAmount } from '@/lib/lending/flow';
 
 type Hash = `0x${string}`;
@@ -17,7 +21,7 @@ type Step =
   | { phase: 'action-sign' }
   | { phase: 'action-wait'; hash: Hash }
   | { phase: 'done'; hash: Hash }
-  | { phase: 'failed'; message: string; hash?: Hash };
+  | { phase: 'failed'; message: string; hash?: Hash; at: 'approval' | 'action' };
 
 type Mode = 'deposit' | 'withdraw';
 
@@ -75,6 +79,9 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
   const [amount, setAmount] = useState('');
   const [part, setPart] = useState<(typeof PARTS)[number]>(100);
   const [step, setStep] = useState<Step>({ phase: 'idle' });
+  // Whether this run started with an approval: the allowance changes once it is confirmed.
+  const [withApproval, setWithApproval] = useState(false);
+  const { openSignIn } = useSignIn();
 
   const mv = multiply ?? ZERO;
   const user = address ?? ZERO;
@@ -127,6 +134,8 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
   async function run() {
     if (!multiply || !address || !client || busy) return;
     let last: Hash | undefined;
+    let at: 'approval' | 'action' = mode === 'deposit' && willApprove ? 'approval' : 'action';
+    setWithApproval(at === 'approval');
     try {
       if (mode === 'deposit') {
         if (parsed <= 0n || !usdc) return;
@@ -137,10 +146,11 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
           setStep({ phase: 'approve-wait', hash: h });
           const r = await client.waitForTransactionReceipt({ hash: h, timeout: RECEIPT_TIMEOUT_MS });
           if (r.status !== 'success') {
-            setStep({ phase: 'failed', message: 'The approval was reverted on-chain.', hash: h });
+            setStep({ phase: 'failed', message: 'The approval was refused on chain. Nothing was deposited.', hash: h, at: 'approval' });
             return;
           }
         }
+        at = 'action';
         setStep({ phase: 'check' });
         try {
           await client.simulateContract({ account: address, address: multiply, abi: MULTIPLY_ABI, functionName: 'deposit', args: [parsed, address] });
@@ -153,7 +163,7 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
         setStep({ phase: 'action-wait', hash: h });
         const r = await client.waitForTransactionReceipt({ hash: h, timeout: RECEIPT_TIMEOUT_MS });
         if (r.status !== 'success') {
-          setStep({ phase: 'failed', message: 'The deposit was reverted on-chain.', hash: h });
+          setStep({ phase: 'failed', message: 'The deposit was refused on chain. Nothing was deposited.', hash: h, at: 'action' });
           return;
         }
         setStep({ phase: 'done', hash: h });
@@ -172,13 +182,13 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
         setStep({ phase: 'action-wait', hash: h });
         const r = await client.waitForTransactionReceipt({ hash: h, timeout: RECEIPT_TIMEOUT_MS });
         if (r.status !== 'success') {
-          setStep({ phase: 'failed', message: 'The withdrawal was reverted on-chain.', hash: h });
+          setStep({ phase: 'failed', message: 'The withdrawal was refused on chain. Nothing was taken out.', hash: h, at: 'action' });
           return;
         }
         setStep({ phase: 'done', hash: h });
       }
     } catch (err) {
-      setStep({ phase: 'failed', message: message(err), hash: last });
+      setStep({ phase: 'failed', message: message(err), hash: last, at });
     } finally {
       void refetch();
       void refetchWallet();
@@ -187,180 +197,209 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
 
   if (!multiply) {
     return (
-      <div className="glass px-4 py-8 text-center">
-        <p className="text-sm text-gray-500">Multiply is not deployed on the generation this site reads.</p>
-      </div>
+      <section className="nb-card nb-narrow">
+        <Empty title="Multiply is not open on this network yet" />
+      </section>
     );
   }
 
-  const pct = (bps?: bigint) => (bps === undefined ? '-' : `${(Number(bps) / 100).toFixed(1)}%`);
-  const lev = leverage === undefined || leverage === 0n ? '-' : `${(Number(leverage) / 10_000).toFixed(2)}x`;
+  const pct = (bps?: bigint) => (bps === undefined ? 'Not read' : `${(Number(bps) / 100).toFixed(1)}%`);
+  const lev = leverage === undefined || leverage === 0n ? 'Not read' : `${(Number(leverage) / 10_000).toFixed(2)}x`;
+  const blocked = wrongChain || busy || (mode === 'deposit' ? parsed <= 0n || closed : outShares <= 0n);
+  const label = mode === 'deposit' ? 'Deposit' : 'Withdraw';
 
   return (
-    <div className="glass">
-      <div className="border-b border-gray-200 px-4 py-3">
-        <h3 className="text-sm font-semibold text-gray-900">Multiply 2x</h3>
+    <div className="nb-cols">
+      <div className="nb-stack">
+        <section className="nb-card" aria-labelledby="mult-position">
+          <div className="nb-card__head">
+            <h2 id="mult-position" className="nb-h2">
+              The position
+            </h2>
+          </div>
+          {ltv !== undefined && max !== undefined && max > 0n && (
+            <div className="nb-meter">
+              <p>
+                <span>Borrowed against the shares</span>
+                <strong>
+                  {pct(ltv)}, target {pct(target)}, brought back above {pct(max)}
+                </strong>
+              </p>
+              <Bar
+                value={(Number(ltv) / Number(max)) * 100}
+                tone="gold"
+                mark={target === undefined ? undefined : (Number(target) / Number(max)) * 100}
+                grow
+              />
+            </div>
+          )}
+          <dl className="nb-rows nb-rows--split">
+            <div>
+              <dt>Value</dt>
+              <dd>{value === undefined ? 'Not read' : formatUSDC(value)}</dd>
+            </div>
+            <div>
+              <dt>Leverage</dt>
+              <dd>{lev}</dd>
+            </div>
+            <div>
+              <dt>Price of one share</dt>
+              <dd>{price === undefined ? 'Not read' : `${(Number(price) / 1e6).toFixed(6)} USDC`}</dd>
+            </div>
+            {isConnected && (
+              <div>
+                <dt>Yours is worth now</dt>
+                <dd>{mine === undefined ? 'Not read' : formatUSDC(mine)}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
       </div>
-      <div className="space-y-4 p-4">
-        <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-          <Metric label="Value" value={value === undefined ? '-' : `${formatUSDC(value)} USDC`} />
-          <Metric label="Leverage" value={lev} />
-          <Metric label="Share price" value={price === undefined ? '-' : (Number(price) / 1e6).toFixed(6)} />
-          <Metric label="Loan-to-value" value={pct(ltv)} />
-          <Metric label="Target" value={pct(target)} />
-          <Metric label="Brought back above" value={pct(max)} />
+
+      <section className="nb-card nb-side nb-dpanel" aria-labelledby="mult-act">
+        <h2 id="mult-act" className="nb-sr">
+          Enter or leave
+        </h2>
+        <div className="nb-seg nb-seg--block" role="group" aria-label="Deposit or withdraw">
+          {(['deposit', 'withdraw'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={m === mode}
+              disabled={busy}
+              onClick={() => {
+                setMode(m);
+                setStep({ phase: 'idle' });
+              }}
+            >
+              {m === 'deposit' ? 'Deposit' : 'Withdraw'}
+            </button>
+          ))}
         </div>
 
-        {isConnected && (
-          <div className="rounded-lg border border-gray-100 px-3 py-2 text-xs text-gray-700">
-            <p className="mb-1 text-gray-500">Your position</p>
-            <div className="grid grid-cols-2 gap-1">
-              <span>Worth now: {mine === undefined ? '-' : `${formatUSDC(mine)} USDC`}</span>
-              <span>In wallet: {usdcBalance === undefined ? '-' : `${formatUSDC(usdcBalance)} USDC`}</span>
+        {mode === 'deposit' ? (
+          <div className="nb-field">
+            <div className="nb-dpanel__label">
+              <label className="nb-label" htmlFor="mult-amount">
+                Amount
+              </label>
+              {isConnected && usdcBalance !== undefined && <span className="nb-hint nb-num">In wallet {formatUSDC(usdcBalance)}</span>}
+            </div>
+            <div className="nb-amount">
+              <input
+                id="mult-amount"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0"
+                value={amount}
+                disabled={busy || !isConnected}
+                onChange={(e) => {
+                  setAmount(e.target.value.replace(/[^0-9.]/g, ''));
+                  if (!busy) setStep({ phase: 'idle' });
+                }}
+              />
+              <span className="nb-amount__unit">USDC</span>
+              {isConnected && usdcBalance !== undefined && usdcBalance > 0n && (
+                <button type="button" className="nb-max" disabled={busy} onClick={() => setAmount(formatUnits(usdcBalance, 6))}>
+                  Max
+                </button>
+              )}
             </div>
           </div>
-        )}
-
-        {!isConnected ? (
-          <p className="py-2 text-center text-sm text-gray-500">Connect your wallet to enter or leave.</p>
         ) : (
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-1" role="tablist" aria-label="Multiply action">
-              {(['deposit', 'withdraw'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="tab"
-                  aria-selected={m === mode}
-                  disabled={busy}
-                  onClick={() => {
-                    setMode(m);
-                    setStep({ phase: 'idle' });
-                  }}
-                  className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
-                    m === mode ? 'glass-btn-primary' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {m === 'deposit' ? 'Deposit' : 'Withdraw'}
+          <div className="nb-field">
+            <span className="nb-label" id="mult-part">
+              Part to take out
+            </span>
+            <div className="nb-chips nb-chips--flush" role="group" aria-labelledby="mult-part">
+              {PARTS.map((p) => (
+                <button key={p} type="button" className="nb-chip" aria-pressed={p === part} disabled={busy} onClick={() => setPart(p)}>
+                  {p === 100 ? 'All available' : `${p}%`}
                 </button>
               ))}
             </div>
-
-            {mode === 'deposit' ? (
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={amount}
-                  disabled={busy}
-                  onChange={(e) => {
-                    setAmount(e.target.value);
-                    if (!busy) setStep({ phase: 'idle' });
-                  }}
-                  placeholder="Amount (USDC)"
-                  aria-label="Deposit amount"
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-400 focus:outline-none"
-                />
-                <span className="shrink-0 text-xs text-gray-500">USDC</span>
-              </div>
-            ) : (
-              <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label="Part to withdraw">
-                {PARTS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    role="radio"
-                    aria-checked={p === part}
-                    disabled={busy}
-                    onClick={() => setPart(p)}
-                    className={`rounded-lg px-2 py-1.5 text-xs font-medium ${p === part ? 'glass-btn-primary' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-                  >
-                    {p === 100 ? 'All available' : `${p}%`}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {wrongChain && (
-              <div className="p-2 text-xs font-medium glass-note glass-note-warn">Switch to Base Sepolia (chain {MULTIPLY_CHAIN_ID}) to transact.</div>
-            )}
-            {mode === 'deposit' && closed && (
-              <div className="p-2 text-xs glass-note glass-note-warn" role="status">
-                Entries are closed for this wallet now: it is not eligible in the compliance registry, the vault under the
-                position has no current NAV, or Multiply is paused.
-              </div>
-            )}
-            {mode === 'withdraw' && shares > 0n && maxOut === 0n && (
-              <div className="p-2 text-xs glass-note glass-note-warn" role="status">
-                Nothing can be taken out now: the vault under the position cannot pay out, or has no current NAV.
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void run()}
-              disabled={wrongChain || busy || (mode === 'deposit' ? parsed <= 0n || closed : outShares <= 0n)}
-              className="w-full rounded-lg px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 glass-btn-primary"
-            >
-              {busy ? 'In progress' : mode === 'deposit' ? (willApprove ? 'Approve and deposit' : 'Deposit') : 'Withdraw'}
-            </button>
-            <Status step={step} />
           </div>
         )}
-      </div>
-      <div className="border-t border-gray-200 px-4 py-3 text-[11px] leading-relaxed text-gray-500">
-        Leverage works both ways: at 2x, a 20% loss of the vault under the position is a 40% loss of yours. The position
-        borrows USDC in the lending market against the vault&apos;s shares and pays its interest. Anyone can bring it
-        back to its target when its loan-to-value goes above the maximum, well before the market&apos;s liquidation
-        threshold. Exits depend on what the vault under it can pay out at the time. Test dollars on Base Sepolia.
+
+        {isConnected && wrongChain && (
+          <p className="nb-notice" role="status">
+            Switch your wallet to Base Sepolia to go on.
+          </p>
+        )}
+        {isConnected && mode === 'deposit' && closed && (
+          <p className="nb-notice" role="status">
+            Entries are closed for this wallet now: it is not verified, the vault under the position has no current
+            value published, or Multiply is paused.
+          </p>
+        )}
+        {isConnected && mode === 'withdraw' && shares > 0n && maxOut === 0n && (
+          <p className="nb-notice" role="status">
+            Nothing can be taken out now: the vault under the position cannot pay out, or has no current value published.
+          </p>
+        )}
+        {isConnected && mode === 'withdraw' && shares === 0n && (
+          <p className="nb-notice" role="status">
+            This wallet holds no part of the position.
+          </p>
+        )}
+
+        <Progress step={step} twoSteps={withApproval} label={label} chainId={MULTIPLY_CHAIN_ID} />
+
+        {!isConnected ? (
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={openSignIn}>
+            Sign in
+          </button>
+        ) : (
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={() => void run()} disabled={blocked}>
+            {busy ? 'In progress' : step.phase === 'failed' ? 'Try again' : mode === 'deposit' && willApprove ? 'Approve and deposit' : label}
+          </button>
+        )}
+      </section>
+      <div className="nb-fineprint">
+        <p>
+          Leverage works both ways: at 2x, a 20% loss of the vault under the position is a 40% loss of yours. The
+          position borrows USDC in the lending market against the vault&apos;s shares and pays its interest.
+        </p>
+        <p>
+          Anyone can bring it back to its target when the borrowed part goes above the maximum, well before the
+          market would liquidate it. Exits depend on what the vault under it can pay out at the time. Test dollars on
+          Base Sepolia.
+        </p>
       </div>
     </div>
   );
 }
 
-function Status({ step }: { step: Step }) {
-  const text: Partial<Record<Step['phase'], string>> = {
-    'approve-sign': 'Confirm the approval in your wallet.',
-    'approve-wait': 'Waiting for the approval to be confirmed on-chain.',
-    check: 'Checking the request with Multiply.',
-    'action-sign': 'Confirm in your wallet.',
-    'action-wait': 'Waiting for the confirmation on-chain.',
-  };
+/** The steps of one action as they go, and what went wrong in plain words. */
+function Progress({ step, twoSteps, label, chainId }: { step: Step; twoSteps: boolean; label: string; chainId: number }) {
   if (step.phase === 'idle') return null;
-  if (step.phase === 'done') {
-    return (
-      <p className="text-center text-xs font-medium text-emerald-600" role="status">
-        Confirmed on-chain. <TxLink hash={step.hash} />
-      </p>
-    );
+  const hash = 'hash' in step ? step.hash : undefined;
+  const approving = step.phase === 'approve-sign' || step.phase === 'approve-wait';
+  const failedAtApproval = step.phase === 'failed' && step.at === 'approval';
+  const steps: TxStep[] = [];
+  if (twoSteps) {
+    steps.push({
+      label: 'Approve',
+      state: approving ? 'active' : failedAtApproval ? 'failed' : 'done',
+      note: step.phase === 'approve-wait' ? 'Waiting for confirmation' : 'Confirm in your wallet',
+      href: (approving || failedAtApproval) && hash ? explorerTx(chainId, hash) : null,
+    });
   }
-  if (step.phase === 'failed') {
-    return (
-      <p className="p-2 text-xs glass-note glass-note-error" role="alert">
-        {step.message} {step.hash && <TxLink hash={step.hash} />}
-      </p>
-    );
-  }
+  steps.push({
+    label,
+    state: step.phase === 'done' ? 'done' : step.phase === 'failed' ? (failedAtApproval ? 'waiting' : 'failed') : approving ? 'waiting' : 'active',
+    note: step.phase === 'check' ? 'Checking with Multiply' : step.phase === 'action-wait' ? 'Waiting for confirmation' : 'Confirm in your wallet',
+    href: !approving && !failedAtApproval && hash ? explorerTx(chainId, hash) : null,
+  });
   return (
-    <p className="text-center text-xs text-gray-500" role="status">
-      {text[step.phase]} {'hash' in step && <TxLink hash={step.hash} />}
-    </p>
-  );
-}
-
-function TxLink({ hash }: { hash: Hash }) {
-  return (
-    <a href={`https://sepolia.basescan.org/tx/${hash}`} target="_blank" rel="noopener noreferrer" className="underline">
-      View transaction
-    </a>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-2 py-1.5 glass-tile">
-      <p className="text-gray-400">{label}</p>
-      <p className="font-semibold text-gray-900">{value}</p>
+    <div className="nb-dsheet__progress">
+      <TxSteps steps={steps} />
+      {step.phase === 'failed' && (
+        <p className="nb-notice nb-notice--danger" role="alert">
+          {step.message}
+        </p>
+      )}
     </div>
   );
 }

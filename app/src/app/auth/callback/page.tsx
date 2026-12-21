@@ -52,35 +52,25 @@ function CallbackInner() {
   }, [redirect, router]);
 
   return (
-    <div className="app-backdrop" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
-      <div className="card-institutional" style={{ width: '100%', maxWidth: 440, padding: '36px 32px', textAlign: 'center' }}>
-        {failed ? (
-          <>
-            <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22, fontWeight: 400, color: '#0F1218', marginBottom: 10 }}>
-              This link didn&rsquo;t work
-            </h1>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#6B7280', lineHeight: 1.6, marginBottom: 20 }}>
-              Sign-in links expire quickly and work once, in the browser where you requested them.
-              Request a fresh one — it takes a few seconds.
-            </p>
-            <Link className="glass-btn glass-btn-primary"
-              href="/auth"
-            >
-              Request a new link
-            </Link>
-          </>
-        ) : (
-          <>
-            <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22, fontWeight: 400, color: '#0F1218', marginBottom: 10 }}>
-              Signing you in…
-            </h1>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#6B7280', lineHeight: 1.6 }}>
-              Verifying the sign-in link. You&rsquo;ll be forwarded in a moment.
-            </p>
-          </>
-        )}
-      </div>
-    </div>
+    <section className="nb-card nb-authcard" aria-live="polite">
+      {failed ? (
+        <>
+          <h1 className="nb-dialog__title">This link did not work</h1>
+          <p className="nb-authcard__lead">
+            A sign-in link expires quickly and works once, in the browser where it was asked for. A new one takes a
+            few seconds.
+          </p>
+          <Link className="nb-btn nb-btn--primary nb-btn--block" href="/auth">
+            Request a new link
+          </Link>
+        </>
+      ) : (
+        <>
+          <h1 className="nb-dialog__title">Signing you in…</h1>
+          <p className="nb-authcard__lead">Checking the link. You are taken to the app in a moment.</p>
+        </>
+      )}
+    </section>
   );
 }
 

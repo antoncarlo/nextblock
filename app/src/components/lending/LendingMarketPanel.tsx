@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useAccount, useChainId, usePublicClient, useReadContracts, useSendTransaction, useWriteContract } from 'wagmi';
-import { decodeErrorResult, encodeFunctionData, erc20Abi, type Hex } from 'viem';
+import { decodeErrorResult, encodeFunctionData, erc20Abi, formatUnits, type Hex } from 'viem';
 import { useLendingMarket } from '@/hooks/useLendingMarket';
 import {
   COMPLIANCE_CAN_RECEIVE_ABI,
@@ -11,6 +11,10 @@ import {
   NAV_SHARE_ORACLE_ABI,
 } from '@/config/lending';
 import { formatUSDC } from '@/lib/formatting';
+import { TxSteps, type TxStep } from '@/components/nb/TxSteps';
+import { Bar, Empty, Status } from '@/components/nb/ui';
+import { useSignIn } from '@/components/nb/SignIn';
+import { explorerTx } from '@/lib/nb/tx';
 import { SHARE_SYMBOL, SHARE_DISCLAIMER } from '@/lib/disclosure';
 import {
   LENDING_ACTIONS,
@@ -38,7 +42,7 @@ type Step =
   | { phase: 'action-sign' }
   | { phase: 'action-wait'; hash: Hash }
   | { phase: 'done'; hash: Hash }
-  | { phase: 'failed'; message: string; hash?: Hash };
+  | { phase: 'failed'; message: string; hash?: Hash; at: 'approval' | 'action' };
 
 const ZERO_ADDR = '0x0000000000000000000000000000000000000000' as const;
 const ONE_SHARE = 10n ** 18n;
@@ -110,6 +114,10 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   const [action, setAction] = useState<LendingAction>('depositCollateral');
   const [amount, setAmount] = useState('');
   const [step, setStep] = useState<Step>({ phase: 'idle' });
+  const [side, setSide] = useState<'borrow' | 'lend'>('borrow');
+  // Whether this run started with an approval: the allowance changes once it is confirmed.
+  const [withApproval, setWithApproval] = useState(false);
+  const { openSignIn } = useSignIn();
 
   const spec = LENDING_ACTIONS[action];
   const parsed = parseAmount(amount, spec.decimals);
@@ -156,18 +164,20 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   const allowance = spec.pulls === 'loan' ? loanAllowance : spec.pulls === 'collateral' ? collAllowance : undefined;
   const willApprove = needsApproval(action, allowance, parsed);
 
-  function fail(f: FailureKind, hash?: Hash) {
-    setStep({ phase: 'failed', message: failureMessage(f), hash });
+  function fail(f: FailureKind, hash: Hash | undefined, at: 'approval' | 'action') {
+    setStep({ phase: 'failed', message: failureMessage(f), hash, at });
   }
 
   async function run() {
     if (!marketAddress || !address || !client || parsed <= 0n || busy) return;
     let lastHash: Hash | undefined;
+    let at: 'approval' | 'action' = willApprove ? 'approval' : 'action';
+    setWithApproval(willApprove);
     try {
       if (willApprove) {
         const token = spec.pulls === 'loan' ? loanToken : collateralToken;
         if (!token) {
-          setStep({ phase: 'failed', message: 'The token address of the market could not be read. Reload the page and try again.' });
+          setStep({ phase: 'failed', message: 'The token address of the market could not be read. Reload the page and try again.', at });
           return;
         }
         setStep({ phase: 'approve-sign' });
@@ -182,11 +192,12 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
         setStep({ phase: 'approve-wait', hash: approveHash });
         const approval = await client.waitForTransactionReceipt({ hash: approveHash, timeout: RECEIPT_TIMEOUT_MS });
         if (approval.status !== 'success') {
-          fail({ kind: 'reverted', step: 'approval' }, approveHash);
+          fail({ kind: 'reverted', step: 'approval' }, approveHash, 'approval');
           return;
         }
         await refetchWallet();
       }
+      at = 'action';
 
       // Simulate first: a refusal is named here, before the wallet is asked to sign.
       setStep({ phase: 'check' });
@@ -203,239 +214,307 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
       setStep({ phase: 'action-wait', hash });
       const receipt = await client.waitForTransactionReceipt({ hash, timeout: RECEIPT_TIMEOUT_MS });
       if (receipt.status !== 'success') {
-        fail({ kind: 'reverted', step: 'action' }, hash);
+        fail({ kind: 'reverted', step: 'action' }, hash, 'action');
         return;
       }
       setStep({ phase: 'done', hash });
       setAmount('');
     } catch (err) {
-      fail(classifyFailure(err), lastHash);
+      fail(classifyFailure(err), lastHash, at);
     } finally {
       market.refetch();
       void refetchWallet();
     }
   }
 
+  const unit = spec.unit === 'USDC' ? 'USDC' : SHARE_SYMBOL;
+  const fmt = (raw: bigint) => (spec.unit === 'USDC' ? formatUSDC(raw) : formatShares(raw));
+  /** The most this action can take from what the wallet or the position holds, when that is known here. */
+  const ceiling: bigint | undefined =
+    action === 'depositCollateral'
+      ? collBalance
+      : action === 'withdrawCollateral'
+        ? market.userCollateral
+        : action === 'supply'
+          ? loanBalance
+          : action === 'repay'
+            ? loanBalance === undefined
+              ? undefined
+              : loanBalance < market.userDebt
+                ? loanBalance
+                : market.userDebt
+            : undefined;
+  const ceilingLabel =
+    action === 'depositCollateral' || action === 'supply' ? 'In wallet' : action === 'withdrawCollateral' ? 'Posted' : action === 'repay' ? 'You can repay' : null;
+
+  function choose(next: LendingAction) {
+    setAction(next);
+    setAmount('');
+    setStep({ phase: 'idle' });
+  }
+
   // --- Not deployed yet ---
   if (!marketAddress || !market.available) {
     return (
-      <div className="glass">
-        <div className="border-b border-gray-200 px-4 py-3">
-          <h3 className="text-sm font-semibold text-gray-900">Borrow against {SHARE_SYMBOL}</h3>
-        </div>
-        <div className="px-4 py-8 text-center">
-          <p className="text-sm text-gray-500">
-            The permissioned lending market is not yet deployed on this network.
-          </p>
-          <p className="mt-1 text-xs text-gray-400">
-            Once a market is live, you will be able to post {SHARE_SYMBOL} as collateral and borrow USDC here.
-          </p>
-        </div>
-        <PledgedSharesNote />
-        <Disclaimer />
-      </div>
+      <section className="nb-card nb-narrow">
+        <Empty title="The lending market is not open on this network yet">
+          <p className="nb-hint">Once it opens, you post {SHARE_SYMBOL} as collateral and borrow USDC here.</p>
+        </Empty>
+        <Notes />
+      </section>
     );
   }
 
   const pct = (bps: bigint | number) => `${(Number(bps) / 100).toFixed(0)}%`;
+  const available = market.totalSupplyAssets - market.totalBorrowAssets;
+  const used = Number(market.utilizationBps) / 100;
+  const blocked = wrongChain || parsed <= 0n || busy || ineligible || unpriced || (market.paused && spec.needsEligibility);
 
   return (
-    <div className="glass">
-      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-        <h3 className="text-sm font-semibold text-gray-900">Borrow against {SHARE_SYMBOL}</h3>
-        {market.paused && (
-          <span className="px-2 py-0.5 text-xs font-medium text-amber-700 glass-pill">paused</span>
+    <div className="nb-cols">
+      <div className="nb-stack">
+        <section className="nb-card" aria-labelledby="lend-market">
+          <div className="nb-card__head">
+            <h2 id="lend-market" className="nb-h2">
+              The market
+            </h2>
+            {market.paused && <Status tone="danger">Paused</Status>}
+          </div>
+          <div className="nb-meter">
+            <p>
+              <span>Lent out</span>
+              <strong>
+                {pct(market.utilizationBps)} of {formatUSDC(market.totalSupplyAssets)}
+              </strong>
+            </p>
+            <Bar value={used} tone="gold" grow />
+          </div>
+          <dl className="nb-rows nb-rows--split">
+            <div>
+              <dt>Supplied</dt>
+              <dd className="nb-num">{formatUSDC(market.totalSupplyAssets)}</dd>
+            </div>
+            <div>
+              <dt>Borrowed</dt>
+              <dd className="nb-num">{formatUSDC(market.totalBorrowAssets)}</dd>
+            </div>
+            <div>
+              <dt>Free to borrow</dt>
+              <dd className="nb-num">{formatUSDC(available)}</dd>
+            </div>
+            <div>
+              <dt>Most you can borrow</dt>
+              <dd className="nb-num">{pct(market.lltvBps)} of the collateral value</dd>
+            </div>
+            <div>
+              <dt>Liquidation from</dt>
+              <dd className="nb-num">{pct(market.liqLtvBps)} of the collateral value</dd>
+            </div>
+          </dl>
+        </section>
+
+        {isConnected && (
+          <section className="nb-card" aria-labelledby="lend-position">
+            <div className="nb-card__head">
+              <h2 id="lend-position" className="nb-h2">
+                Your position
+              </h2>
+              {market.userDebt > 0n && <Status tone={market.userHealthy ? 'positive' : 'danger'}>{market.userHealthy ? 'Healthy' : 'At risk'}</Status>}
+            </div>
+            <dl className="nb-rows nb-rows--split">
+              <div>
+                <dt>Collateral posted</dt>
+                <dd className="nb-num">
+                  {formatShares(market.userCollateral)} {SHARE_SYMBOL}
+                </dd>
+              </div>
+              <div>
+                <dt>Debt</dt>
+                <dd className="nb-num">{formatUSDC(market.userDebt)}</dd>
+              </div>
+              <div>
+                <dt>{SHARE_SYMBOL} in wallet</dt>
+                <dd className="nb-num">{collBalance === undefined ? 'Not read' : formatShares(collBalance)}</dd>
+              </div>
+              <div>
+                <dt>USDC in wallet</dt>
+                <dd className="nb-num">{loanBalance === undefined ? 'Not read' : formatUSDC(loanBalance)}</dd>
+              </div>
+              {market.userSupplyShares > 0n && (
+                <div>
+                  <dt>Supplied by you</dt>
+                  <dd>Yes, withdraw it on the Lend side</dd>
+                </div>
+              )}
+            </dl>
+          </section>
         )}
+
       </div>
 
-      <div className="space-y-4 p-4">
-        {/* Market metrics */}
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <Metric label="Max LTV" value={pct(market.lltvBps)} />
-          <Metric label="Liquidation LTV" value={pct(market.liqLtvBps)} />
-          <Metric label="Supplied" value={`${formatUSDC(market.totalSupplyAssets)} USDC`} />
-          <Metric label="Borrowed" value={`${formatUSDC(market.totalBorrowAssets)} USDC`} />
-          <Metric label="Utilization" value={pct(market.utilizationBps)} />
-          <Metric label="Available" value={`${formatUSDC(market.totalSupplyAssets - market.totalBorrowAssets)} USDC`} />
+      <section className="nb-card nb-side nb-dpanel" aria-labelledby="lend-act">
+        <h2 id="lend-act" className="nb-sr">
+          Borrow or lend
+        </h2>
+        <div className="nb-seg nb-seg--block" role="group" aria-label="Side of the market">
+          <button
+            type="button"
+            aria-pressed={side === 'borrow'}
+            disabled={busy}
+            onClick={() => {
+              setSide('borrow');
+              choose('depositCollateral');
+            }}
+          >
+            Borrow
+          </button>
+          <button
+            type="button"
+            aria-pressed={side === 'lend'}
+            disabled={busy}
+            onClick={() => {
+              setSide('lend');
+              choose('supply');
+            }}
+          >
+            Lend
+          </button>
         </div>
 
-        {/* Connected position */}
-        {isConnected && (
-          <div className="rounded-lg border border-gray-100 px-3 py-2">
-            <p className="mb-1 text-xs text-gray-500">Your position</p>
-            <div className="grid grid-cols-2 gap-1 text-xs text-gray-700">
-              <span>Collateral posted: {formatShares(market.userCollateral)} {SHARE_SYMBOL}</span>
-              <span>Debt: {formatUSDC(market.userDebt)} USDC</span>
-              <span>In wallet: {collBalance === undefined ? '-' : formatShares(collBalance)} {SHARE_SYMBOL}</span>
-              <span>In wallet: {loanBalance === undefined ? '-' : formatUSDC(loanBalance)} USDC</span>
-              <span>Supply shares: {market.userSupplyShares.toString()}</span>
-              <span>
-                Health:{' '}
-                <span className={market.userHealthy ? 'font-medium text-emerald-700' : 'font-medium text-red-700'}>
-                  {market.userHealthy ? 'healthy' : 'at risk'}
-                </span>
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Actions */}
-        {!isConnected ? (
-          <p className="py-2 text-center text-sm text-gray-500">Connect your wallet to interact.</p>
-        ) : (
-          <div className="space-y-2">
-            <div className="grid grid-cols-3 gap-1" role="tablist" aria-label="Lending action">
-              {ACTION_ORDER.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  role="tab"
-                  aria-selected={a === action}
-                  disabled={busy}
-                  onClick={() => {
-                    setAction(a);
-                    setAmount('');
-                    setStep({ phase: 'idle' });
-                  }}
-                  className={`rounded-lg px-2 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
-                    a === action ? 'glass-btn-primary' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {LENDING_ACTIONS[a].label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                value={amount}
-                disabled={busy}
-                onChange={(e) => {
-                  setAmount(e.target.value);
-                  if (!busy) setStep({ phase: 'idle' });
-                }}
-                placeholder={`Amount (${spec.unit === 'USDC' ? 'USDC' : SHARE_SYMBOL})`}
-                aria-label={`${spec.label} amount`}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-gray-400 focus:outline-none"
-              />
-              <span className="shrink-0 text-xs text-gray-500">{spec.unit === 'USDC' ? 'USDC' : SHARE_SYMBOL}</span>
-            </div>
-
-            {wrongChain && (
-              <div className="p-2 text-xs font-medium glass-note glass-note-warn">
-                Switch to Base Sepolia (chain {LENDING_CHAIN_ID}) to transact.
-              </div>
-            )}
-            {ineligible && (
-              <div className="p-2 text-xs glass-note glass-note-warn" role="status">
-                This wallet is not eligible in the compliance registry (whitelist and valid KYC). The market refuses
-                collateral, supply and borrowing from it until verification is complete.
-              </div>
-            )}
-            {unpriced && (
-              <div className="p-2 text-xs glass-note glass-note-warn" role="status">
-                Borrowing is closed until a current NAV is published for the collateral vault.
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void run()}
-              disabled={wrongChain || parsed <= 0n || busy || ineligible || unpriced || market.paused && spec.needsEligibility}
-              className="w-full rounded-lg px-3 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 glass-btn-primary"
-            >
-              {busy ? 'In progress' : willApprove && parsed > 0n ? `Approve and ${spec.label.toLowerCase()}` : spec.label}
+        <div className="nb-chips nb-chips--flush" role="group" aria-label="Action">
+          {ACTION_ORDER.filter((a) => (side === 'lend') === (a === 'supply' || a === 'withdraw')).map((a) => (
+            <button key={a} type="button" className="nb-chip" aria-pressed={a === action} disabled={busy} onClick={() => choose(a)}>
+              {ACTION_SHORT[a]}
             </button>
-            {willApprove && parsed > 0n && !busy && (
-              <p className="text-[11px] text-gray-500">
-                Two signatures: the approval that lets the market move this amount, then the {spec.label.toLowerCase()}{' '}
-                itself, sent as soon as the approval is confirmed.
-              </p>
+          ))}
+        </div>
+
+        <div className="nb-field">
+          <div className="nb-dpanel__label">
+            <label className="nb-label" htmlFor="lend-amount">
+              {ACTION_SHORT[action]}
+            </label>
+            {isConnected && ceilingLabel && ceiling !== undefined && (
+              <span className="nb-hint nb-num">
+                {ceilingLabel} {fmt(ceiling)}
+              </span>
             )}
-
-            <StepStatus step={step} twoSteps={willApprove} label={spec.label} />
           </div>
+          <div className="nb-amount">
+            <input
+              id="lend-amount"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0"
+              value={amount}
+              disabled={busy || !isConnected}
+              onChange={(e) => {
+                setAmount(e.target.value.replace(/[^0-9.]/g, ''));
+                if (!busy) setStep({ phase: 'idle' });
+              }}
+            />
+            <span className="nb-amount__unit">{unit}</span>
+            {isConnected && ceiling !== undefined && ceiling > 0n && (
+              <button type="button" className="nb-max" disabled={busy} onClick={() => setAmount(formatUnits(ceiling, spec.decimals))}>
+                Max
+              </button>
+            )}
+          </div>
+        </div>
+
+        {isConnected && wrongChain && (
+          <p className="nb-notice" role="status">
+            Switch your wallet to Base Sepolia to go on.
+          </p>
         )}
-      </div>
+        {isConnected && ineligible && (
+          <p className="nb-notice" role="status">
+            This wallet is not verified, or its verification has expired. The market takes no collateral, supply or
+            borrowing from it until verification is complete.
+          </p>
+        )}
+        {isConnected && unpriced && (
+          <p className="nb-notice" role="status">
+            Borrowing is closed until a current value is published for the vault behind the collateral.
+          </p>
+        )}
 
-      <PledgedSharesNote />
-      <Disclaimer />
+        <StepStatus step={step} twoSteps={withApproval} label={ACTION_SHORT[action]} chainId={LENDING_CHAIN_ID} />
+
+        {!isConnected ? (
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={openSignIn}>
+            Sign in
+          </button>
+        ) : (
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={() => void run()} disabled={blocked}>
+            {busy ? 'In progress' : step.phase === 'failed' ? 'Try again' : willApprove && parsed > 0n ? `Approve and ${ACTION_SHORT[action].toLowerCase()}` : ACTION_SHORT[action]}
+          </button>
+        )}
+        {isConnected && willApprove && parsed > 0n && !busy && (
+          <p className="nb-hint">
+            Two signatures: the approval that lets the market move this amount, then the action itself.
+          </p>
+        )}
+      </section>
+      <Notes />
     </div>
   );
 }
 
-function StepStatus({ step, twoSteps, label }: { step: Step; twoSteps: boolean; label: string }) {
-  const lower = label.toLowerCase();
-  const text: Partial<Record<Step['phase'], string>> = {
-    'approve-sign': 'Step 1 of 2: confirm the approval in your wallet.',
-    'approve-wait': 'Step 1 of 2: waiting for the approval to be confirmed on-chain.',
-    check: 'Checking the request with the market.',
-    'action-sign': `${twoSteps ? 'Step 2 of 2: c' : 'C'}onfirm the ${lower} in your wallet.`,
-    'action-wait': `Waiting for the ${lower} to be confirmed on-chain.`,
-  };
+const ACTION_SHORT: Record<LendingAction, string> = {
+  depositCollateral: 'Post collateral',
+  borrow: 'Borrow',
+  repay: 'Repay',
+  withdrawCollateral: 'Take collateral back',
+  supply: 'Supply',
+  withdraw: 'Withdraw',
+};
+
+/** The steps of one action as they go, and what went wrong in plain words. */
+function StepStatus({ step, twoSteps, label, chainId }: { step: Step; twoSteps: boolean; label: string; chainId: number }) {
   if (step.phase === 'idle') return null;
-  if (step.phase === 'done') {
-    return (
-      <p className="text-center text-xs font-medium text-emerald-600" role="status">
-        Confirmed on-chain. <TxLink hash={step.hash} />
-      </p>
-    );
+  const hash = 'hash' in step ? step.hash : undefined;
+  const approving = step.phase === 'approve-sign' || step.phase === 'approve-wait';
+  const failedAtApproval = step.phase === 'failed' && step.at === 'approval';
+  const actionState: TxStep['state'] =
+    step.phase === 'done' ? 'done' : step.phase === 'failed' ? (failedAtApproval ? 'waiting' : 'failed') : approving ? 'waiting' : 'active';
+  const steps: TxStep[] = [];
+  if (twoSteps) {
+    steps.push({
+      label: 'Approve',
+      state: approving ? 'active' : failedAtApproval ? 'failed' : 'done',
+      note: step.phase === 'approve-wait' ? 'Waiting for confirmation' : 'Confirm in your wallet',
+      href: (approving || failedAtApproval) && hash ? explorerTx(chainId, hash) : null,
+    });
   }
-  if (step.phase === 'failed') {
-    return (
-      <p className="p-2 text-xs glass-note glass-note-error" role="alert">
-        {step.message} {step.hash && <TxLink hash={step.hash} />}
-      </p>
-    );
-  }
+  steps.push({
+    label,
+    state: actionState,
+    note: step.phase === 'check' ? 'Checking with the market' : step.phase === 'action-wait' ? 'Waiting for confirmation' : 'Confirm in your wallet',
+    href: !approving && !failedAtApproval && hash ? explorerTx(chainId, hash) : null,
+  });
   return (
-    <p className="text-center text-xs text-gray-500" role="status">
-      {text[step.phase]} {'hash' in step && <TxLink hash={step.hash} />}
-    </p>
-  );
-}
-
-function TxLink({ hash }: { hash: `0x${string}` }) {
-  return (
-    <a
-      href={`https://sepolia.basescan.org/tx/${hash}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="underline"
-    >
-      View transaction
-    </a>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-2 py-1.5 glass-tile">
-      <p className="text-gray-400">{label}</p>
-      <p className="font-semibold text-gray-900">{value}</p>
+    <div className="nb-dsheet__progress">
+      <TxSteps steps={steps} />
+      {step.phase === 'failed' && (
+        <p className="nb-notice nb-notice--danger" role="alert">
+          {step.message}
+        </p>
+      )}
     </div>
   );
 }
 
-/** What posting shares as collateral costs: said before anybody posts them. */
-function PledgedSharesNote() {
+/** What posting shares as collateral costs, said before anybody posts them, and what the share is. */
+function Notes() {
   return (
-    <div className="border-t border-gray-100 px-4 py-3">
-      <p className="text-xs leading-snug text-gray-600">
+    <div className="nb-fineprint">
+      <p>
         While {SHARE_SYMBOL} is posted here as collateral it does not count for the premium paid for days of cover
         already gone: that part goes to the other holders of the vault. Shares in the redemption queue keep counting
         for you.
       </p>
-    </div>
-  );
-}
-
-function Disclaimer() {
-  return (
-    <div className="border-t border-gray-100 px-4 py-3">
-      <p className="text-[11px] leading-snug text-gray-400">{SHARE_DISCLAIMER}</p>
+      <p>{SHARE_DISCLAIMER}</p>
     </div>
   );
 }

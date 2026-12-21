@@ -14,12 +14,13 @@ import {
   ClaimType,
   ClaimStatus,
   CLAIM_STATUS_LABEL,
-  CLAIM_STATUS_COLOR,
   formatUsdc,
   type ClaimView,
 } from '@/hooks/useClaimLifecycle';
 import { useClaimActions } from '@/hooks/useClaimActions';
-import { DataSourceBadge } from '@/components/shared/DataSourceBadge';
+import { Empty, Status } from '@/components/nb/ui';
+import { formatDay } from '@/lib/nb/format';
+import { usePaged } from '@/components/workspace/parts';
 
 /**
  * Claim lifecycle panel: the institutional separation of powers rendered as a
@@ -35,74 +36,77 @@ export function ClaimLifecyclePanel() {
   const { lensDeployed, claims, isLoading, count, refetch } = useAllClaims();
   const actions = useClaimActions(() => refetch());
 
+  const [scope, setScope] = useState<'open' | 'all'>('open');
+  const listed = scope === 'open' ? claims.filter((c) => c.status !== ClaimStatus.PAID && c.status !== ClaimStatus.REJECTED) : claims;
+  const { shown, more } = usePaged(listed, 10);
+
   if (!lensDeployed) {
     return (
-      <Card>
-        <Header />
-        <p className="mt-3 text-xs text-red-700">
-          Claims cannot be read on this network, so none is shown.
-        </p>
-      </Card>
+      <section className="nb-card">
+        <Empty title="Claims cannot be read on this network yet" />
+      </section>
     );
   }
 
   return (
-    <Card>
-      <Header />
-      <p className="mb-4 text-xs text-gray-500">
-        A claim goes from submitted to paid on chain. The automated assessment only advises, a claim
-        can be disputed or frozen while it is open, and it is paid only after it is approved. The vault
-        pays it.
+    <section className="nb-card" aria-labelledby="claims-steps">
+      <div className="nb-card__head nb-card__head--wrap">
+        <h2 id="claims-steps" className="nb-h2">
+          Claims, step by step
+        </h2>
+        {isConnected && (
+          <div className="nb-seg" role="group" aria-label="Which claims">
+            <button type="button" aria-pressed={scope === 'open'} onClick={() => setScope('open')}>
+              Open
+            </button>
+            <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>
+              All {count}
+            </button>
+          </div>
+        )}
+      </div>
+      <p className="nb-card__lead">
+        A claim goes from filed to paid on chain. The automated assessment only advises, a claim can be disputed or
+        frozen while it is open, and it is paid only after it is approved. The vault pays it.
       </p>
 
-      {actions.isWrongChain && (
-        <div className="mb-3 p-3 text-xs font-medium glass-note glass-note-warn">
-          Please switch to Base Sepolia (chain 84532) to act on claims.
-        </div>
-      )}
-      {actions.error && (
-        <div className="mb-3 p-3 text-xs glass-note glass-note-error">{actions.error}</div>
-      )}
-      {actions.isSuccess && (
-        <div className="mb-3 p-3 text-xs glass-note glass-note-ok">
-          Transaction confirmed.
-        </div>
-      )}
+      <div className="nb-stack nb-stack--tight">
+        {actions.isWrongChain && (
+          <p className="nb-notice" role="status">
+            Switch your wallet to Base Sepolia to act on claims.
+          </p>
+        )}
+        {actions.error && (
+          <p className="nb-notice nb-notice--danger" role="alert">
+            {actions.error}
+          </p>
+        )}
+        {actions.isSuccess && (
+          <p className="nb-notice" role="status">
+            Confirmed on chain.
+          </p>
+        )}
 
-      {access.isCedant && <SubmitClaimForm actions={actions} />}
+        {access.isCedant && <SubmitClaimForm actions={actions} />}
 
-      {!isConnected && (
-        <p className="text-xs text-gray-400">Connect a wallet to view and act on claims.</p>
-      )}
-
-      {isConnected && (
-        <div className="mt-4 space-y-3">
-          <p className="text-xs text-gray-500">{count} claim(s) on record</p>
-          {isLoading && claims.length === 0 && (
-            <p className="text-xs text-gray-400">Loading claims...</p>
-          )}
-          {!isLoading && claims.length === 0 && (
-            <p className="text-xs text-gray-400">No claims submitted yet.</p>
-          )}
-          {claims.map(c => (
-            <ClaimRow key={c.claimId.toString()} claim={c} access={access} actions={actions} />
-          ))}
-        </div>
-      )}
-    </Card>
-  );
-}
-
-function Card({ children }: { children: React.ReactNode }) {
-  return <div className="p-6 glass">{children}</div>;
-}
-
-function Header() {
-  return (
-    <div className="mb-1 flex items-center justify-between">
-      <h3 className="text-sm font-semibold text-gray-900">Claims, step by step</h3>
-      <DataSourceBadge source="onchain" title="Claims read from the chain" />
-    </div>
+        {!isConnected ? (
+          <Empty title="Sign in to follow claims and act on them" />
+        ) : isLoading && claims.length === 0 ? (
+          <span className="nb-skel" style={{ height: 96 }} aria-hidden="true" />
+        ) : listed.length === 0 ? (
+          <Empty title={claims.length === 0 ? 'No claim has been filed yet' : 'No claim is open now'} />
+        ) : (
+          <>
+            <ul className="nb-claims">
+              {shown.map((c) => (
+                <ClaimRow key={c.claimId.toString()} claim={c} access={access} actions={actions} />
+              ))}
+            </ul>
+            {more}
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -193,84 +197,76 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
   const pending = actions.isPending || actions.isConfirming;
 
   return (
-    <div className="mb-4 p-4 glass-tile">
-      <p className="mb-3 text-xs font-semibold text-gray-700">File a claim</p>
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-        <input
-          value={vault}
-          onChange={e => setVault(e.target.value)}
-          placeholder="Vault address 0x..."
-          className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
-        />
-        <input
-          value={portfolioId}
-          onChange={e => setPortfolioId(e.target.value.replace(/[^0-9]/g, ''))}
-          placeholder="Portfolio id"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
-        />
-        <input
-          value={amount}
-          onChange={e => setAmount(e.target.value)}
-          placeholder="Requested amount (USDC)"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
-        />
-        <select
-          value={chosenType}
-          onChange={e => setClaimType(Number(e.target.value) as ClaimType)}
-          aria-label="Claim path"
-          className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
-        >
-          <option value={ClaimType.NON_PARAMETRIC}>Ordinary (assessment and challenge window)</option>
-          {parametricAllowed && (
-            <option value={ClaimType.PARAMETRIC}>Parametric (objective trigger, one-day challenge window)</option>
-          )}
-        </select>
-        <input
-          value={evidence}
-          onChange={e => setEvidence(e.target.value)}
-          placeholder="Evidence reference (hashed on submit)"
-          className="md:col-span-2 rounded-lg border border-gray-200 px-3 py-2 text-xs"
-        />
+    <div className="nb-subcard">
+      <h3 className="nb-h3">File a claim</h3>
+      <div className="nb-fields">
+        <div className="nb-field">
+          <label className="nb-label" htmlFor="claim-vault">
+            Vault address
+          </label>
+          <input id="claim-vault" className="nb-input" value={vault} onChange={(e) => setVault(e.target.value)} placeholder="0x" autoComplete="off" spellCheck={false} />
+        </div>
+        <div className="nb-field">
+          <label className="nb-label" htmlFor="claim-portfolio">
+            Portfolio number
+          </label>
+          <input id="claim-portfolio" className="nb-input" inputMode="numeric" value={portfolioId} onChange={(e) => setPortfolioId(e.target.value.replace(/[^0-9]/g, ''))} />
+        </div>
+        <div className="nb-field">
+          <label className="nb-label" htmlFor="claim-amount">
+            Amount claimed, in USDC
+          </label>
+          <input id="claim-amount" className="nb-input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </div>
+        <div className="nb-field">
+          <label className="nb-label" htmlFor="claim-path">
+            How it is decided
+          </label>
+          <select id="claim-path" className="nb-input" value={chosenType} onChange={(e) => setClaimType(Number(e.target.value) as ClaimType)}>
+            <option value={ClaimType.NON_PARAMETRIC}>Ordinary: assessment, then a challenge window</option>
+            {parametricAllowed && <option value={ClaimType.PARAMETRIC}>Parametric: objective trigger, one day to challenge</option>}
+          </select>
+        </div>
+        <div className="nb-field nb-field--wide">
+          <label className="nb-label" htmlFor="claim-evidence">
+            Reference of the evidence
+          </label>
+          <input id="claim-evidence" className="nb-input" value={evidence} onChange={(e) => setEvidence(e.target.value)} />
+          <p className="nb-hint">Its fingerprint is recorded on chain, not the text.</p>
+        </div>
         {dated && (
-          <label className="md:col-span-2 flex flex-col gap-1 text-xs text-gray-700">
-            Date and time of the loss
+          <div className="nb-field nb-field--wide">
+            <label className="nb-label" htmlFor="claim-loss">
+              Date and time of the loss
+            </label>
             <input
+              id="claim-loss"
+              className="nb-input"
               type="datetime-local"
               value={lossInput}
-              onChange={e => {
+              onChange={(e) => {
                 setLossInput(e.target.value);
                 setCheckedAt(BigInt(Math.floor(Date.now() / 1000)));
               }}
-              className="rounded-lg border border-gray-200 px-3 py-2 text-xs"
             />
-          </label>
+            <p className="nb-hint">
+              A claim is filed while the cover is in force, or in any case within {filingDays} days from the date of
+              the loss. The loss must have happened during the cover.
+              {coverDates && hasPortfolio ? ` This cover runs from ${formatDate(coverDates.inceptionTime)} to ${formatDate(coverDates.expiryTime)}.` : ''}
+            </p>
+          </div>
         )}
       </div>
-      {dated && (
-        <p className="mt-2 text-xs leading-snug text-gray-500">
-          A claim is filed while the cover is in force, or in any case within {filingDays} days from the
-          date of the loss. The loss must have happened during the cover.
-          {coverDates && hasPortfolio
-            ? ` This cover runs from ${formatDate(coverDates.inceptionTime)} to ${formatDate(coverDates.expiryTime)}.`
-            : ''}
-        </p>
-      )}
       {verdict && (
-        <p
-          className={`mt-2 p-2 text-xs glass-note ${verdict.inTime ? 'glass-note-ok' : 'glass-note-warn'}`}
-          role="status"
-        >
+        <p className={verdict.inTime ? 'nb-notice' : 'nb-notice nb-notice--danger'} role="status">
           {describeFiling(verdict, formatDate, filingDays)}
         </p>
       )}
-      <button
-        type="button"
-        onClick={submit}
-        disabled={!valid || pending}
-        className="mt-3 text-xs glass-btn glass-btn-primary glass-btn-sm"
-      >
-        {pending ? 'Submitting...' : 'Submit claim'}
-      </button>
+      <div>
+        <button type="button" className="nb-btn nb-btn--primary" onClick={submit} disabled={!valid || pending}>
+          {pending ? 'Filing' : 'File the claim'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -278,7 +274,6 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
 function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access; actions: Actions }) {
   const [reason, setReason] = useState('');
   const [approveAmount, setApproveAmount] = useState('');
-  const sc = CLAIM_STATUS_COLOR[claim.status];
   const pending = actions.isPending || actions.isConfirming;
 
   // The date of the loss the cedant stated on filing. A claim manager deployed before
@@ -337,73 +332,88 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
   const sentinelCanDispute =
     access.isSentinel && (claim.status === ClaimStatus.SUBMITTED || claim.status === ClaimStatus.ASSESSED);
 
+  const word = CLAIM_STATUS_LABEL[claim.status];
+  const tone = claim.status === ClaimStatus.REJECTED || claim.status === ClaimStatus.DISPUTED ? 'danger' : claim.status === ClaimStatus.PAID || claim.status === ClaimStatus.APPROVED ? 'positive' : 'neutral';
+  const id = claim.claimId.toString();
+
   return (
-    <div className="rounded-lg border border-gray-100 p-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <span className="text-sm font-semibold text-gray-900">Claim #{claim.claimId.toString()}</span>
-          <span className="ml-2 text-xs text-gray-400">
-            portfolio {claim.portfolioId.toString()} ·{' '}
-            {claim.claimType === ClaimType.PARAMETRIC ? 'parametric' : 'non-parametric'}
+    <li className="nb-subcard">
+      <div className="nb-card__head nb-card__head--wrap nb-card__head--flush">
+        <h3 className="nb-h3">
+          Claim #{id}
+          <span className="nb-hint">
+            {' '}
+            on portfolio {claim.portfolioId.toString()}, {claim.claimType === ClaimType.PARAMETRIC ? 'parametric' : 'ordinary'}
           </span>
-        </div>
-        <span
-          className="rounded-full px-2 py-0.5 text-xs font-semibold"
-          style={{ background: sc.bg, color: sc.color }}
-        >
-          {CLAIM_STATUS_LABEL[claim.status]}
-        </span>
+        </h3>
+        <Status tone={tone}>{word}</Status>
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-gray-600 md:grid-cols-3">
-        <span>Requested: ${formatUsdc(claim.requestedAmount)}</span>
-        <span>Approved: ${formatUsdc(claim.approvedAmount)}</span>
-        <span>Dispute window: {claim.disputeWindowElapsed ? 'elapsed' : 'active'}</span>
-        <span>Frozen: {claim.frozen ? 'yes' : 'no'}</span>
-        {lossTime !== undefined && <span>Loss dated: {formatDate(lossTime)}</span>}
-        <span>Assessment: {claim.hasAssessment ? `score ${claim.assessmentScoreBps}bps` : 'none'}</span>
-        <span className={claim.anomalous ? 'font-semibold text-red-700' : ''}>
-          Anomaly: {claim.anomalous ? 'flagged' : 'no'}
-        </span>
-      </div>
+      <dl className="nb-facts-grid">
+        <div>
+          <dt>Claimed</dt>
+          <dd>{formatUsdc(claim.requestedAmount)} USDC</dd>
+        </div>
+        <div>
+          <dt>Approved</dt>
+          <dd>{claim.approvedAmount > 0n ? formatUsdc(claim.approvedAmount) + ' USDC' : 'Not yet'}</dd>
+        </div>
+        <div>
+          <dt>Challenge window</dt>
+          <dd>{claim.disputeWindowElapsed ? 'Over' : 'Open'}</dd>
+        </div>
+        <div>
+          <dt>Assessment</dt>
+          <dd>{claim.hasAssessment ? `Score ${(claim.assessmentScoreBps / 100).toFixed(0)} of 100` : 'None yet'}</dd>
+        </div>
+        {lossTime !== undefined && (
+          <div>
+            <dt>Loss dated</dt>
+            <dd>{formatDay(lossTime)}</dd>
+          </div>
+        )}
+        {(claim.frozen || claim.anomalous) && (
+          <div>
+            <dt>Flags</dt>
+            <dd>{[claim.frozen ? 'Frozen' : null, claim.anomalous ? 'Flagged as unusual' : null].filter(Boolean).join(', ')}</dd>
+          </div>
+        )}
+      </dl>
 
       {offset && (
-        <p className="mt-3 p-2 text-xs leading-5 glass-note glass-note-warn" role="status">
-          {PREMIUM_TEXT.offsetNote} Kept as premium: ${formatUsdc(offset.kept)}. Paid to the cedant: $
-          {formatUsdc(offset.paid)}.
+        <p className="nb-notice" role="status">
+          {PREMIUM_TEXT.offsetNote} Kept as premium: {formatUsdc(offset.kept)} USDC. Paid to the Reinsurer: {formatUsdc(offset.paid)} USDC.
         </p>
       )}
 
-      {/* Permissionless lifecycle helpers */}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {canAttach && (
-          <ActionButton label="Attach assessment" onClick={() => actions.attachAssessment(claim.claimId)} disabled={pending} />
-        )}
-        {canExecute && (
-          <ActionButton label="Execute payout" onClick={() => actions.executeClaim(claim.claimId)} disabled={pending} primary />
-        )}
+      {(canAttach || canExecute || (access.isSentinel && claim.status !== ClaimStatus.PAID && claim.status !== ClaimStatus.REJECTED) || (access.isCommittee && claim.status === ClaimStatus.DISPUTED)) && (
+        <div className="nb-actions nb-actions--flush">
+          {/* Open to anyone */}
+          {canAttach && <ActionButton label="Attach the assessment" onClick={() => actions.attachAssessment(claim.claimId)} disabled={pending} />}
+          {canExecute && <ActionButton label="Pay the claim" onClick={() => actions.executeClaim(claim.claimId)} disabled={pending} primary />}
 
-        {/* Sentinel */}
-        {access.isSentinel && claim.status !== ClaimStatus.PAID && claim.status !== ClaimStatus.REJECTED && !claim.frozen && (
-          <ActionButton label="Freeze" onClick={() => actions.freezeClaim(claim.claimId)} disabled={pending} />
-        )}
-        {access.isSentinel && claim.frozen && claim.status !== ClaimStatus.DISPUTED && (
-          <ActionButton label="Unfreeze" onClick={() => actions.unfreezeClaim(claim.claimId)} disabled={pending} />
-        )}
+          {/* Governance watch */}
+          {access.isSentinel && claim.status !== ClaimStatus.PAID && claim.status !== ClaimStatus.REJECTED && !claim.frozen && (
+            <ActionButton label="Freeze" onClick={() => actions.freezeClaim(claim.claimId)} disabled={pending} />
+          )}
+          {access.isSentinel && claim.frozen && claim.status !== ClaimStatus.DISPUTED && (
+            <ActionButton label="Unfreeze" onClick={() => actions.unfreezeClaim(claim.claimId)} disabled={pending} />
+          )}
 
-        {/* Committee: resolve a standing dispute */}
-        {access.isCommittee && claim.status === ClaimStatus.DISPUTED && (
-          <>
-            <ActionButton label="Uphold dispute (reject)" onClick={() => actions.resolveDispute(claim.claimId, true)} disabled={pending} />
-            <ActionButton label="Return to assessed" onClick={() => actions.resolveDispute(claim.claimId, false)} disabled={pending} />
-          </>
-        )}
-      </div>
+          {/* Deciding a standing dispute */}
+          {access.isCommittee && claim.status === ClaimStatus.DISPUTED && (
+            <>
+              <ActionButton label="Uphold the dispute and reject" onClick={() => actions.resolveDispute(claim.claimId, true)} disabled={pending} />
+              <ActionButton label="Return to assessed" onClick={() => actions.resolveDispute(claim.claimId, false)} disabled={pending} />
+            </>
+          )}
+        </div>
+      )}
 
-      {/* Sentinel dispute with reason */}
       {sentinelCanDispute && (
         <ReasonAction
-          placeholder="Dispute reason"
+          id={'dispute-' + id}
+          field="Reason for the dispute"
           label="Dispute"
           value={reason}
           onChange={setReason}
@@ -412,28 +422,22 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
         />
       )}
 
-      {/* Committee approve with amount */}
       {committeeCanApprove && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <input
-            value={approveAmount}
-            onChange={e => setApproveAmount(e.target.value)}
-            placeholder={`Approved amount (<= ${formatUsdc(claim.requestedAmount)})`}
-            className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-xs"
-          />
-          <ActionButton
-            label="Approve"
-            primary
-            disabled={pending || Number(approveAmount) <= 0}
-            onClick={() => actions.approveClaim(claim.claimId, parseUnits(approveAmount || '0', 6))}
-          />
+        <div className="nb-inline-form">
+          <div className="nb-field">
+            <label className="nb-label" htmlFor={'approve-' + id}>
+              Amount to approve, up to {formatUsdc(claim.requestedAmount)} USDC
+            </label>
+            <input id={'approve-' + id} className="nb-input" inputMode="decimal" value={approveAmount} onChange={(e) => setApproveAmount(e.target.value)} />
+          </div>
+          <ActionButton label="Approve" primary disabled={pending || Number(approveAmount) <= 0} onClick={() => actions.approveClaim(claim.claimId, parseUnits(approveAmount || '0', 6))} />
         </div>
       )}
 
-      {/* Committee reject with reason */}
       {committeeCanReject && (
         <ReasonAction
-          placeholder="Rejection reason"
+          id={'reject-' + id}
+          field="Reason for the rejection"
           label="Reject"
           value={reason}
           onChange={setReason}
@@ -441,46 +445,29 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
           onSubmit={() => actions.rejectClaim(claim.claimId, reason.trim() || 'committee rejection')}
         />
       )}
-    </div>
+    </li>
   );
 }
 
-function ActionButton({
-  label,
-  onClick,
-  disabled,
-  primary,
-}: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  primary?: boolean;
-}) {
+function ActionButton({ label, onClick, disabled, primary }: { label: string; onClick: () => void; disabled?: boolean; primary?: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={
-        primary
-          ? 'text-xs glass-btn glass-btn-primary glass-btn-sm'
-          : 'text-xs glass-btn glass-btn-secondary glass-btn-sm'
-      }
-    >
+    <button type="button" onClick={onClick} disabled={disabled} className={primary ? 'nb-btn nb-btn--primary nb-btn--sm' : 'nb-btn nb-btn--secondary nb-btn--sm'}>
       {label}
     </button>
   );
 }
 
 function ReasonAction({
-  placeholder,
+  id,
+  field,
   label,
   value,
   onChange,
   onSubmit,
   disabled,
 }: {
-  placeholder: string;
+  id: string;
+  field: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -488,13 +475,13 @@ function ReasonAction({
   disabled?: boolean;
 }) {
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2">
-      <input
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-xs"
-      />
+    <div className="nb-inline-form">
+      <div className="nb-field">
+        <label className="nb-label" htmlFor={id}>
+          {field}
+        </label>
+        <input id={id} className="nb-input" value={value} onChange={(e) => onChange(e.target.value)} />
+      </div>
       <ActionButton label={label} onClick={onSubmit} disabled={disabled} />
     </div>
   );

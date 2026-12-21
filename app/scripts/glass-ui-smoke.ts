@@ -137,13 +137,16 @@ const WITH_BACKDROP = {
   'the home page': 'app/page.tsx',
   'the legal pages': 'components/legal/LegalPage.tsx',
   'the blog': 'components/blog/BlogShell.tsx',
-  'the sign-in page': 'app/auth/page.tsx',
-  'the sign-in return page': 'app/auth/callback/page.tsx',
   'the error page': 'app/error.tsx',
   'the internal analytics': 'app/admin/analytics/page.tsx',
 } as const;
 for (const [where, path] of Object.entries(WITH_BACKDROP)) {
   check(`${where} has the light behind the glass`, source(path).includes('app-backdrop'));
+}
+// The e-mail sign-in pages belong to the application: its header and its card, no glass.
+check('the sign-in pages are wrapped in the application design', source('app/auth/layout.tsx').includes('nb-app') && source('app/auth/layout.tsx').includes('nb-header'));
+for (const [where, path] of Object.entries({ 'the sign-in page': 'app/auth/page.tsx', 'the sign-in return page': 'app/auth/callback/page.tsx' })) {
+  check(`${where} is a card of the application, with no older surface class`, source(path).includes('nb-card') && !/app-backdrop|card-institutional|glass/.test(source(path)));
 }
 const docs = readFileSync(fileURLToPath(new URL('../public/docs/index.html', import.meta.url)), 'utf8');
 check('the documentation has the same glass, in light and dark', /--g-fill:rgba\(255,255,255,\.\d+\);/.test(docs) && /\.card,\.pg,\.tbl,\.tabs,\.hint\{background:var\(--g-fill\)/.test(docs));
