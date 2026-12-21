@@ -152,26 +152,34 @@ test('a mistyped address in the console reports, it does not crash the page', as
   await expect(page.getByText(/fails its EIP-55 checksum/i)).toBeVisible();
 });
 
-test('transparency aggregates every deployed vault from chain', async ({ page }) => {
+test('transparency states the vaults, the claims record and the proofs', async ({ page }) => {
   await page.goto('/app/transparency');
-  await expect(page.getByRole('heading', { name: /every vault, every unit of capacity/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Transparency', level: 1 })).toBeVisible();
+  for (const figure of ['In vaults', 'Vaults', 'Portfolios on cover', 'Claims on record']) {
+    await expect(page.locator('.nb-figures').getByText(figure, { exact: true })).toBeVisible();
+  }
 
-  // Live protocol KPIs, read through the factory — not a hardcoded list.
-  await expect(page.getByText('Total value locked')).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByText('Deployed to underwriting').first()).toBeVisible();
-  await expect(page.getByText('Liquidity buffer').first()).toBeVisible();
-
-  // Allocation charts and the reserve gauge.
-  await expect(page.getByRole('heading', { name: 'Capital allocation' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Capacity by vault' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Reserve security' })).toBeVisible();
-
-  // The per-vault table lists real vaults with a live share price.
-  await expect(page.getByRole('heading', { name: 'All deployed vaults' })).toBeVisible();
+  // The vault table is read through the factory, not a hardcoded list.
+  await expect(page.getByRole('heading', { name: 'Largest vaults' })).toBeVisible();
   await expect(page.locator('table a[href^="/app/vault/0x"]').first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('button', { name: 'Export CSV' })).toBeEnabled();
 
-  // History is honest about needing the indexer rather than drawing a fake line.
-  await expect(page.getByRole('heading', { name: /historical nav per share/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Claims record' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Proofs' })).toBeVisible();
+  await expect(page.getByText('Not audited yet')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How to read the labels' })).toBeVisible();
+});
+
+test('transparency and the market state the same total', async ({ page }) => {
+  const total = async (label: string) => {
+    const figure = page.locator('.nb-figures > div', { has: page.getByText(label, { exact: true }) }).locator('dd');
+    await expect(figure).toHaveText(/^\$/, { timeout: 45_000 });
+    return (await figure.innerText()).trim();
+  };
+  await page.goto('/app/transparency');
+  const here = await total('In vaults');
+  await page.goto('/app');
+  await expect(page.locator('.nb-intro')).toContainText(here, { timeout: 45_000 });
 });
 
 test('apply presents the three roles side by side', async ({ page }) => {

@@ -2083,6 +2083,77 @@
     flex-wrap: wrap;
   }
 
+  .nb-card__more {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+
+  .nb-table__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nb-table__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Transparency: where each statement of the page can be checked. */
+  .nb-proofs {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nb-proofs li {
+    border-top: 1px solid var(--nb-line);
+  }
+
+  .nb-proofs li > * {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 16px;
+    color: var(--nb-ink);
+    text-decoration: none;
+  }
+
+  .nb-proofs li:last-child > * {
+    padding-bottom: 0;
+  }
+
+  .nb-proofs li > * > span {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .nb-proofs strong {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .nb-proofs strong + span {
+    font-size: 14px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-proofs a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .nb-proofs svg {
+    flex: none;
+    transition: transform 160ms var(--nb-ease);
+  }
+
+  .nb-proofs a:hover svg {
+    transform: translateX(3px);
+  }
+
   .nb-card__tools {
     display: flex;
     flex-wrap: wrap;
