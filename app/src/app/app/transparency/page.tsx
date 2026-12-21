@@ -1,237 +1,268 @@
 'use client';
 
 import Link from 'next/link';
-import { usePlatformSnapshot } from '@/hooks/usePlatformSnapshot';
-import { AllocationPie } from '@/components/transparency/AllocationPie';
-import { VaultNavHistory } from '@/components/transparency/VaultNavHistory';
-import { DataSourceBadge } from '@/components/shared/DataSourceBadge';
-import { formatUSDCCompact, shortenAddress } from '@/lib/formatting';
-import { capitalAllocation, vaultAllocation, reserveHealth, sharePrice, fmtBps } from '@/lib/platform-metrics';
+import { useMemo, useState } from 'react';
+import { useChainId, useReadContracts } from 'wagmi';
+import { ChevronRight } from 'lucide-react';
+import { Intro, Figures } from '@/components/nb/Intro';
+import { NbTable, TableSkeleton, type NbColumn } from '@/components/nb/Table';
+import { Empty, LoadError } from '@/components/nb/ui';
+import { NAV_ORACLE_ABI } from '@/config/contracts';
+import { useAddresses } from '@/hooks/useAddresses';
+import { CLAIM_STATUS_LABEL, useAllClaims, useClaimCount, type ClaimView } from '@/hooks/useClaimLifecycle';
+import { useMarketVaults } from '@/hooks/useMarketVaults';
+import { PortfolioStatus, useAllPortfolios } from '@/hooks/usePortfolioRegistry';
+import { useVaultAddresses } from '@/hooks/useVaultData';
+import { marketTotals, type MarketRow } from '@/lib/market/figures';
+import { freeCashShare, largestVaults, vaultsCsv } from '@/lib/transparency/record';
+import { formatDollars, formatShare, shortAddress } from '@/lib/nb/format';
+import { explorerAddress } from '@/lib/nb/tx';
+import { formatUSDCCompact } from '@/lib/formatting';
+
+const TOP_VAULTS = 5;
+const TOP_CLAIMS = 3;
+const CLAIMS_PAGE = 20;
+const NETWORKS: Record<number, string> = { 84532: 'Base Sepolia testnet', 8453: 'Base' };
+const HOME_CHAIN = 84532;
+
+const LABELS = [
+  { kind: 'ON CHAIN', meaning: 'Read from a contract' },
+  { kind: 'COMPUTED', meaning: 'Calculated by NextBlock' },
+  { kind: 'ESTIMATE', meaning: 'Changes until settlement' },
+] as const;
 
 /**
- * Transparency — the protocol seen from outside: every deployed vault and what
- * the capital is doing, aggregated live from chain. The vault list comes from
- * the factory, so new vaults appear here on their own.
- *
- * Read-only by construction, and honest by construction: figures that are not
- * measurable from on-chain state are absent rather than estimated.
+ * The protocol seen from outside. The vaults and their total are the Market's own rows,
+ * read through the same hooks, so the two pages always state the same figure.
  */
 export default function TransparencyPage() {
-  const { vaults, totals, isLoading, hasFactory } = usePlatformSnapshot();
-  const capital = capitalAllocation(totals);
-  const perVault = vaultAllocation(vaults, totals.tvl);
-  const reserves = reserveHealth(vaults, totals);
+  const chainId = useChainId();
+  const addresses = useVaultAddresses();
+  const vaults = useMemo(() => ((addresses.data ?? []) as readonly `0x${string}`[]).slice(), [addresses.data]);
+  const { rows, isLoading: rowsLoading } = useMarketVaults(vaults);
+  const { portfolios } = useAllPortfolios();
+  const claimCount = useClaimCount();
+  const { navOracle, vaultFactory, claimManager } = useAddresses();
+
+  const loading = addresses.isLoading || rowsLoading;
+  const failed = Boolean(addresses.error);
+  const totals = marketTotals(rows);
+  const ranked = useMemo(() => largestVaults(rows), [rows]);
+  const onCover = portfolios.filter((p) => p.status === PortfolioStatus.ACTIVE).length;
+  const claimsOnRecord = typeof claimCount.data === 'bigint' ? Number(claimCount.data) : null;
+  const nameOf = (vault: string) => rows.find((r) => r.address.toLowerCase() === vault.toLowerCase())?.name || shortAddress(vault);
+
+  // A vault has an attestation when the oracle answers for it; a refusal is "none", never zero.
+  const attestations = useReadContracts({
+    allowFailure: true,
+    contracts: vaults.map((v) => ({ address: navOracle, abi: NAV_ORACLE_ABI, functionName: 'getNav' as const, args: [v] as const })),
+    query: { enabled: Boolean(navOracle) && vaults.length > 0, refetchInterval: 60_000 },
+  });
+  const attested = (attestations.data ?? []).filter((r) => r.status === 'success').length;
+
+  const chain = NETWORKS[chainId] ? chainId : HOME_CHAIN;
+  const proofs = [
+    { title: 'Contracts', note: 'Addresses on ' + (chain === 8453 ? 'Base' : 'Base Sepolia'), href: vaultFactory ? explorerAddress(chain, vaultFactory) : null, external: true },
+    {
+      title: 'NAV attestations',
+      note: attestations.isLoading ? 'Reading' : attested === 0 ? 'None published yet' : attested + ' of ' + vaults.length + ' vaults attested',
+      href: navOracle ? explorerAddress(chain, navOracle) : null,
+      external: true,
+    },
+    { title: 'Security audits', note: 'Not audited yet', href: '/terms#risk', external: false },
+    { title: 'Network', note: NETWORKS[chain]!, href: claimManager ? explorerAddress(chain, claimManager)?.replace(/\/address\/.*$/, '') ?? null : null, external: true },
+  ];
 
   return (
-    <div data-track-section="transparency" style={{ minHeight: '100vh', backgroundColor: '#FAFAF8' }}>
-      <div className="mx-auto px-4 py-8 sm:px-8" style={{ maxWidth: '1200px' }}>
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="section-label" style={{ marginBottom: 4 }}>Protocol transparency</p>
-            <h1
-              style={{
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: 26,
-                fontWeight: 400,
-                color: '#0F1218',
-              }}
-            >
-              Every vault, every unit of capacity
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">
-              Aggregated live from Base across all deployed vaults. New vaults appear here
-              automatically — the list is read from the on-chain factory, not maintained by hand.
-            </p>
-          </div>
-          <DataSourceBadge source="onchain" title="Every figure on this page is read from chain" />
+    <>
+      <Intro image="transparency">
+        <h1 className="nb-title">Transparency</h1>
+        <Figures
+          items={[
+            { label: 'In vaults', value: loading ? 'Reading' : totals.tvl === null ? 'Not read' : formatUSDCCompact(totals.tvl) },
+            { label: 'Vaults', value: loading ? 'Reading' : String(vaults.length) },
+            { label: 'Portfolios on cover', value: String(onCover) },
+            { label: 'Claims on record', value: claimsOnRecord === null ? 'Not read' : String(claimsOnRecord) },
+          ]}
+        />
+      </Intro>
+
+      <div className="nb-wrap nb-body nb-cols" data-track-section="transparency">
+        <div className="nb-stack">
+          <VaultsCard rows={ranked} unread={rows.length - ranked.length} loading={loading} failed={failed} />
+          <ClaimsCard nameOf={nameOf} total={claimsOnRecord} />
         </div>
 
-        {isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-24 animate-pulse rounded-xl bg-gray-100" />
-            ))}
-          </div>
-        ) : !hasFactory ? (
-          <div className="p-6 glass-note glass-note-error">
-            <p className="text-sm font-medium text-red-900">Protocol state unavailable</p>
-            <p className="mt-1 text-xs text-red-800">
-              The vault factory could not be read on this network. No substitute figures are shown.
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Headline platform performance */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Kpi
-                label="Total value locked"
-                value={formatUSDCCompact(totals.tvl)}
-                note={`${totals.vaultCount} vault${totals.vaultCount === 1 ? '' : 's'}`}
-              />
-              <Kpi
-                label="Deployed to underwriting"
-                value={formatUSDCCompact(totals.deployedCapital)}
-                note={`${fmtBps(totals.utilisationBps)} of TVL`}
-              />
-              <Kpi
-                label="Liquidity buffer"
-                value={formatUSDCCompact(totals.availableBuffer)}
-                note={`${fmtBps(totals.bufferBps)} of TVL`}
-              />
-              <Kpi label="Portfolio lines" value={String(totals.portfolioCount)} note="portfolios the vaults are on risk for" />
-            </div>
-
-            {totals.unreadableCount > 0 && (
-              <p className="mt-3 p-3 text-xs glass-note glass-note-warn">
-                {totals.unreadableCount} vault{totals.unreadableCount === 1 ? '' : 's'} could not be
-                read and {totals.unreadableCount === 1 ? 'is' : 'are'} excluded from these totals —
-                not counted as zero.
-              </p>
-            )}
-
-            {/* Allocation */}
-            <div className="mt-6 grid gap-4 lg:grid-cols-2">
-              <AllocationPie
-                title="Capital allocation"
-                subtitle="What the protocol's capital is doing right now"
-                slices={capital}
-              />
-              <AllocationPie
-                title="Capacity by vault"
-                subtitle="Where underwriting capacity sits"
-                slices={perVault}
-                emptyLabel="No vault holds capital yet"
-              />
-            </div>
-
-            {/* Reserve security */}
-            <div className="mt-6 p-5 glass">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-900">Reserve security</h3>
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    Liquidity kept redeemable, against the floor each vault is configured to hold —
-                    weighted by vault size.
-                  </p>
-                </div>
-                <span
-                  className="rounded-full px-3 py-1 text-xs font-semibold"
-                  style={
-                    reserves.meetsFloor
-                      ? { background: 'rgba(4,120,87,0.08)', color: '#047857' }
-                      : { background: 'rgba(185,28,28,0.08)', color: '#B91C1C' }
-                  }
-                >
-                  {reserves.meetsFloor ? 'Buffer above floor' : 'Buffer below floor'}
-                </span>
-              </div>
-
-              <div className="mt-4">
-                <div className="relative h-3 w-full overflow-hidden rounded-full bg-gray-100">
-                  <div
-                    className="absolute inset-y-0 left-0 rounded-full"
-                    style={{
-                      width: `${Math.min(100, reserves.bufferBps / 100)}%`,
-                      background: reserves.meetsFloor ? '#047857' : '#B91C1C',
-                    }}
-                  />
-                  <div
-                    className="absolute inset-y-0 w-0.5 bg-gray-900"
-                    style={{ left: `${Math.min(100, reserves.requiredBps / 100)}%` }}
-                    title={`Configured floor: ${fmtBps(reserves.requiredBps)}`}
-                  />
-                </div>
-                <div className="mt-2 flex justify-between text-xs text-gray-500">
-                  <span>
-                    Live buffer <strong className="text-gray-900">{fmtBps(reserves.bufferBps)}</strong>
-                  </span>
-                  <span>
-                    Configured floor <strong className="text-gray-900">{fmtBps(reserves.requiredBps)}</strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Per-vault table with live share price */}
-            <div className="mt-6 rounded-xl border border-gray-200 bg-white">
-              <div className="border-b border-gray-100 px-5 py-3">
-                <h3 className="text-sm font-semibold text-gray-900">All deployed vaults</h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full" style={{ minWidth: 700 }}>
-                  <thead>
-                    <tr className="border-b border-gray-100 bg-gray-50 text-left">
-                      {['Vault', 'TVL', 'Share price', 'Deployed', 'Buffer', 'Portfolios'].map((h) => (
-                        <th
-                          key={h}
-                          className="px-5 py-2 text-[11px] font-medium uppercase tracking-wider text-gray-500"
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {vaults.map((v) => (
-                      <tr key={v.address} className="border-b border-gray-50 last:border-b-0">
-                        <td className="px-5 py-3">
-                          <Link
-                            href={`/app/vault/${v.address}`}
-                            className="text-sm font-medium text-gray-900 hover:underline"
-                          >
-                            {v.name}
-                          </Link>
-                          <p className="mt-0.5 text-[11px] text-gray-400">{shortenAddress(v.address)}</p>
-                        </td>
-                        <td className="px-5 py-3 text-sm text-gray-700">{formatUSDCCompact(v.totalAssets)}</td>
-                        <td className="px-5 py-3 text-sm text-gray-700">
-                          ${sharePrice(v.totalAssets, v.totalSupply).toFixed(4)}
-                        </td>
-                        <td className="px-5 py-3 text-sm text-gray-700">{formatUSDCCompact(v.deployedCapital)}</td>
-                        <td className="px-5 py-3 text-sm text-gray-700">{formatUSDCCompact(v.availableBuffer)}</td>
-                        <td className="px-5 py-3 text-sm text-gray-700">{v.portfolioCount}</td>
-                      </tr>
-                    ))}
-                    {vaults.length === 0 && (
-                      <tr>
-                        <td colSpan={6} className="px-5 py-8 text-center text-sm text-gray-400">
-                          No vaults deployed on this network yet.
-                        </td>
-                      </tr>
+        <aside className="nb-stack">
+          <section className="nb-card" aria-labelledby="proofs">
+            <h2 id="proofs" className="nb-h2 nb-h2--side">
+              Proofs
+            </h2>
+            <ul className="nb-proofs">
+              {proofs.map((p) => {
+                const body = (
+                  <>
+                    <span>
+                      <strong>{p.title}</strong>
+                      <span>{p.note}</span>
+                    </span>
+                    {p.href && <ChevronRight size={18} aria-hidden="true" />}
+                  </>
+                );
+                return (
+                  <li key={p.title}>
+                    {!p.href ? (
+                      <div>{body}</div>
+                    ) : p.external ? (
+                      <a href={p.href} target="_blank" rel="noopener noreferrer">
+                        {body}
+                      </a>
+                    ) : (
+                      <Link href={p.href}>{body}</Link>
                     )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
 
-            {/* Historical NAV per share, from indexed events */}
-            <div className="mt-6">
-              <VaultNavHistory vaults={vaults} />
-            </div>
-
-            <p className="mt-6 text-xs leading-5 text-gray-400">
-              Share price is vault NAV divided by shares outstanding: it rises as premiums are earned
-              and falls when claims are paid. Figures update as the chain does — nothing on this page
-              is modelled or forecast.
-            </p>
-          </>
-        )}
+          <section className="nb-card" aria-labelledby="labels">
+            <h2 id="labels" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
+              How to read the labels
+            </h2>
+            <dl className="nb-rows">
+              {LABELS.map((l) => (
+                <div key={l.kind}>
+                  <dt>{l.kind}</dt>
+                  <dd>{l.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </aside>
       </div>
-    </div>
+    </>
   );
 }
 
-function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
+function VaultsCard({ rows, unread, loading, failed }: { rows: readonly MarketRow[]; unread: number; loading: boolean; failed: boolean }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? rows : rows.slice(0, TOP_VAULTS);
+
+  const download = () => {
+    const blob = new Blob([vaultsCsv(rows)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nextblock-vaults.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const columns: NbColumn<MarketRow>[] = [
+    {
+      key: 'vault',
+      label: 'Vault',
+      cell: (r) => (
+        <Link href={'/app/vault/' + r.address} className="nb-table__link">
+          {r.name || shortAddress(r.address)}
+        </Link>
+      ),
+    },
+    { key: 'tvl', label: 'TVL', align: 'right', cell: (r) => (r.tvl === null ? 'Not read' : formatUSDCCompact(r.tvl)) },
+    {
+      key: 'free',
+      label: 'Free cash',
+      align: 'right',
+      cell: (r) => {
+        const share = freeCashShare(r);
+        return share === null ? 'Not read' : formatShare(share);
+      },
+    },
+    { key: 'floor', label: 'Floor', align: 'right', cell: (r) => (r.bufferBps === null ? 'Not read' : (Number(r.bufferBps) / 100).toFixed(0) + '%') },
+    { key: 'portfolios', label: 'Portfolios', align: 'right', cell: (r) => (r.portfolios === null ? 'Not read' : String(r.portfolios)) },
+  ];
+
   return (
-    <div className="p-4 glass">
-      <p className="text-[11px] font-medium uppercase tracking-wider text-gray-500">{label}</p>
-      <p
-        className="mt-1"
-        style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 24, color: '#0F1218' }}
-      >
-        {value}
-      </p>
-      <p className="mt-0.5 text-xs text-gray-400">{note}</p>
-    </div>
+    <section className="nb-card" aria-labelledby="largest-vaults">
+      <div className="nb-card__head nb-card__head--wrap">
+        <h2 id="largest-vaults" className="nb-h2">
+          {all ? 'All vaults' : 'Largest vaults'}
+        </h2>
+        <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={download} disabled={rows.length === 0}>
+          Export CSV
+        </button>
+      </div>
+
+      {failed ? (
+        <LoadError />
+      ) : loading ? (
+        <TableSkeleton rows={TOP_VAULTS} />
+      ) : rows.length === 0 ? (
+        <Empty title="No vault yet" />
+      ) : (
+        <>
+          <NbTable columns={columns} rows={shown} rowKey={(r) => r.address} caption={all ? 'All vaults by size' : 'The largest vaults by size'} />
+          {unread > 0 && (
+            <p className="nb-notice" role="status" style={{ marginTop: 16 }}>
+              {unread === 1 ? 'One vault did not answer and is not in the total.' : unread + ' vaults did not answer and are not in the total.'}
+            </p>
+          )}
+          {rows.length > TOP_VAULTS && (
+            <button type="button" className="nb-link nb-card__more" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+              {all ? 'Show the largest only' : 'Show all ' + rows.length + ' vaults'}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function ClaimsCard({ nameOf, total }: { nameOf: (vault: string) => string; total: number | null }) {
+  const { claims, isLoading, isError, lensDeployed } = useAllClaims();
+  const [limit, setLimit] = useState(TOP_CLAIMS);
+  const shown = claims.slice(0, limit);
+
+  const columns: NbColumn<ClaimView>[] = [
+    { key: 'claim', label: 'Claim', cell: (c) => <span className="nb-num">#{c.claimId.toString()}</span> },
+    {
+      key: 'vault',
+      label: 'Vault',
+      cell: (c) => (
+        <Link href={'/app/vault/' + c.vault} className="nb-table__link">
+          {nameOf(c.vault)}
+        </Link>
+      ),
+    },
+    { key: 'amount', label: 'Amount', align: 'right', cell: (c) => formatDollars(c.requestedAmount) },
+    { key: 'status', label: 'Status', align: 'right', cell: (c) => CLAIM_STATUS_LABEL[c.status] ?? 'Not read' },
+  ];
+
+  return (
+    <section className="nb-card" aria-labelledby="claims-record">
+      <div className="nb-card__head">
+        <h2 id="claims-record" className="nb-h2">
+          Claims record
+        </h2>
+      </div>
+
+      {isError || !lensDeployed ? (
+        <LoadError />
+      ) : isLoading || (total === null && claims.length === 0) ? (
+        <TableSkeleton rows={TOP_CLAIMS} />
+      ) : claims.length === 0 ? (
+        <Empty title="No claim on record" />
+      ) : (
+        <>
+          <NbTable columns={columns} rows={shown} rowKey={(c) => c.claimId.toString()} caption="Claims, newest first" />
+          {claims.length > limit && (
+            <button type="button" className="nb-link nb-card__more" onClick={() => setLimit((n) => (n === TOP_CLAIMS ? CLAIMS_PAGE : n + CLAIMS_PAGE))}>
+              {limit === TOP_CLAIMS ? 'Show all ' + claims.length + ' claims' : 'Show more'}
+            </button>
+          )}
+        </>
+      )}
+    </section>
   );
 }

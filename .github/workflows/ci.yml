@@ -111,6 +111,7 @@ jobs:
           node --experimental-strip-types app/scripts/cover-timeline-smoke.ts
           node --experimental-strip-types app/scripts/access-steps-smoke.ts
           node --experimental-strip-types app/scripts/portfolio-sheets-smoke.ts
+          node --experimental-strip-types app/scripts/transparency-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build
