@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { WatchlistToggle } from "@/components/ui/Watch";
@@ -14,14 +15,14 @@ import { formatUSDCCompact } from "@/lib/formatting";
 const FILTERS: { id: StrategyFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "live", label: "Live" },
-  { id: "funding", label: "In funding" },
-  { id: "refunding", label: "Refunding" },
+  { id: "funding", label: "Collecting deposits" },
+  { id: "refunding", label: "Giving deposits back" },
 ];
 
 const SORTS: { id: StrategySort; label: string }[] = [
-  { id: "aum", label: "AUM" },
-  { id: "capacity", label: "Capacity left" },
-  { id: "cash", label: "Cash share" },
+  { id: "aum", label: "Amount held" },
+  { id: "capacity", label: "Room left" },
+  { id: "cash", label: "Free cash" },
   { id: "vaults", label: "Vaults held" },
   { id: "name", label: "Name" },
 ];
@@ -38,27 +39,27 @@ export default function StrategiesPage() {
   const counts = countByStatus(published);
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
+    <>
       <StrategyHero
-        crumbs={[{ label: "Market", href: "/app" }, { label: "Strategies" }]}
+        crumbs={[{ label: "the Market", href: "/app" }, { label: "Strategies" }]}
         title="Strategies"
-        subtitle="A strategy holds several vaults under one syndicate's mandate, fixed on-chain when it is created: maximum weight per vault, cash floor, fees and caps. You hold nbST; the strategy holds the vaults."
+        subtitle="A strategy holds several vaults under terms its Syndicate fixed when it was created: the most it may put in one vault, its floor of free cash, its fees and its size. You hold shares of the strategy, and the strategy holds the vaults."
         stats={
           deployed
             ? [
                 { label: "Live", value: String(t.live), origin: "ON-CHAIN" },
-                { label: "In funding", value: String(t.funding), origin: "ON-CHAIN" },
-                { label: "AUM", value: formatUSDCCompact(t.aum), origin: "ON-CHAIN" },
-                { label: "Capacity left", value: formatUSDCCompact(t.capacity), origin: "COMPUTED" },
+                { label: "Collecting deposits", value: String(t.funding), origin: "ON-CHAIN" },
+                { label: "Held", value: formatUSDCCompact(t.aum), origin: "ON-CHAIN" },
+                { label: "Still open", value: formatUSDCCompact(t.capacity), origin: "COMPUTED" },
                 { label: "Vaults used", value: String(t.vaults), origin: "ON-CHAIN" },
               ]
             : []
         }
       />
-      <div className="mx-auto flex flex-col gap-5" style={{ maxWidth: 1200, padding: "32px 32px 64px" }}>
+      <div className="nb-wrap nb-body nb-stack">
         {published.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="nb-toolbar">
+            <div className="nb-toolbar__group">
               <FilterChips
                 label="Filter strategies by state"
                 chips={FILTERS.map((f) => ({ ...f, count: counts[f.id] }))}
@@ -67,14 +68,9 @@ export default function StrategiesPage() {
               />
               <WatchlistToggle count={watchedRows(published, list).length} on={watchedOnly} onChange={setWatchedOnly} />
             </div>
-            <label className="glass-pill inline-flex items-center gap-2 text-xs text-gray-600" style={{ padding: "4px 10px", borderRadius: 999 }}>
-              Sort by
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as StrategySort)}
-                className="bg-transparent text-xs font-semibold text-gray-900 focus:outline-none"
-                aria-label="Sort strategies"
-              >
+            <label className="nb-toolbar__sort">
+              <span>Sort by</span>
+              <select className="nb-control" value={sortBy} onChange={(e) => setSortBy(e.target.value as StrategySort)}>
                 {SORTS.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
@@ -85,7 +81,19 @@ export default function StrategiesPage() {
           </div>
         )}
         <StrategyCatalogue status={status} sortBy={sortBy} watchedOnly={watchedOnly} />
+        <section className="nb-card nb-card--row">
+          <div>
+            <h2 className="nb-h2">Multiply</h2>
+            <p className="nb-card__lead">
+              A leveraged position on one vault, kept at its target for you. It earns the vault&apos;s return on the whole
+              position, less the interest on the loan, and bears its losses on the whole position too.
+            </p>
+          </div>
+          <Link href="/app/multiply" className="nb-btn nb-btn--secondary">
+            Open Multiply
+          </Link>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

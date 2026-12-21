@@ -144,7 +144,7 @@ function Builder() {
     a.download = `${g.symbol || "strategy"}-draft.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    setDraftNote("Draft saved as a file. Nothing was written on-chain.");
+    setDraftNote("Draft saved as a file. Nothing was written on chain.");
   };
   const loadDraft = async (file: File | undefined) => {
     if (!file) return;
@@ -170,27 +170,27 @@ function Builder() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
+    <div>
       <StrategyHero
-        crumbs={[{ label: "Syndicate", href: "/app/syndicate" }, { label: "New strategy" }]}
-        title={from ? "Clone & vary" : "New strategy"}
+        crumbs={[{ label: "My strategies", href: "/app/syndicate" }, { label: "New strategy" }]}
+        title={from ? "Copy as new" : "New strategy"}
         subtitle={
           from
-            ? "The mandate of the source strategy, ready to change. Change one parameter and compare: the difference is the price of that parameter."
+            ? "The terms of the strategy you copied, ready to change. Change one and compare: the difference is what that term costs."
             : "Five steps: global terms, risk appetite, the universe of vaults, diversification, then the simulation."
         }
         stats={[]}
       />
-      <div className="mx-auto grid gap-6 lg:grid-cols-[1fr_320px]" style={{ maxWidth: 1200, padding: 32 }}>
-        <div className="flex flex-col gap-6">
-          {!STRATEGY_FACTORY && <p className="glass-note glass-note-info p-4 text-sm">The strategy factory is not deployed on this network yet.</p>}
+      <div className="nb-wrap nb-body nb-cols">
+        <div className="nb-stack">
+          {!STRATEGY_FACTORY && <p className="nb-notice">Strategies are not open on this network yet.</p>}
           {user && isCurator === false && (
-            <p className="glass-note glass-note-warn p-4 text-sm">This wallet does not hold the syndicate role and cannot create a strategy.</p>
+            <p className="nb-notice">This wallet is not a Syndicate and cannot create a strategy.</p>
           )}
-          <ol className="flex flex-wrap gap-2" aria-label="Steps">
+          <ol className="nb-chips nb-chips--flush nb-chips--list" aria-label="Steps">
             {STEPS.map((s, i) => (
               <li key={s}>
-                <button type="button" onClick={() => setStep(i)} className={`glass-btn glass-btn-sm ${i === step ? "glass-btn-primary" : "glass-btn-secondary"}`}>
+                <button type="button" onClick={() => setStep(i)} className="nb-chip" aria-pressed={i === step}>
                   {i + 1}. {s}
                 </button>
               </li>
@@ -198,37 +198,37 @@ function Builder() {
           </ol>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="glass-btn glass-btn-secondary glass-btn-sm" onClick={saveDraft}>
+            <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={saveDraft}>
               Save draft
             </button>
-            <label className="glass-btn glass-btn-secondary glass-btn-sm cursor-pointer">
+            <label className="nb-btn nb-btn--secondary nb-btn--sm cursor-pointer">
               Load draft
-              <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void loadDraft(e.target.files?.[0])} />
+              <input type="file" accept="application/json,.json" className="nb-sr" onChange={(e) => void loadDraft(e.target.files?.[0])} />
             </label>
-            {draftNote && <span className="text-xs text-gray-600">{draftNote}</span>}
+            {draftNote && <span className="text-[13px] text-gray-600">{draftNote}</span>}
           </div>
 
           {step === 0 && (
-            <Panel label="Step 1 of 5" title="Global terms" aside={<OriginChip origin="ON-CHAIN" title="Written into the mandate, never changed" />}>
+            <Panel label="Step 1 of 5" title="Global terms" aside={<OriginChip origin="ON-CHAIN" title="Written into the terms, never changed" />}>
               <Grid>
                 <Field label="Name" value={g.name} onChange={(v) => setG({ ...g, name: v })} />
-                <Field label="nbST symbol" value={g.symbol} onChange={(v) => setG({ ...g, symbol: v })} />
-                <Field label="Soft cap (USDC)" value={g.softCap} onChange={(v) => setG({ ...g, softCap: v })} numeric />
-                <Field label="Hard cap (USDC)" value={g.hardCap} onChange={(v) => setG({ ...g, hardCap: v })} numeric />
-                <Field label="Funding period (days)" value={g.fundingDays} onChange={(v) => setG({ ...g, fundingDays: v })} numeric />
-                <Field label="Buffer floor (%)" value={g.floor} onChange={(v) => setG({ ...g, floor: v })} numeric />
-                <Field label="Management fee (% a year, max 2)" value={g.mgmt} onChange={(v) => setG({ ...g, mgmt: v })} numeric />
-                <Field label="Performance fee (%, max 20)" value={g.perf} onChange={(v) => setG({ ...g, perf: v })} numeric />
-                <Field label="Fee recipient" value={g.feeRecipient || user || ""} onChange={(v) => setG({ ...g, feeRecipient: v })} />
+                <Field label="Symbol of the share" value={g.symbol} onChange={(v) => setG({ ...g, symbol: v })} />
+                <Field label="Needed to start (USDC)" value={g.softCap} onChange={(v) => setG({ ...g, softCap: v })} numeric />
+                <Field label="Largest size (USDC)" value={g.hardCap} onChange={(v) => setG({ ...g, hardCap: v })} numeric />
+                <Field label="Days to collect deposits" value={g.fundingDays} onChange={(v) => setG({ ...g, fundingDays: v })} numeric />
+                <Field label="Floor of free cash (%)" value={g.floor} onChange={(v) => setG({ ...g, floor: v })} numeric />
+                <Field label="Yearly fee (% a year, at most 2)" value={g.mgmt} onChange={(v) => setG({ ...g, mgmt: v })} numeric />
+                <Field label="Fee on gains (%, at most 20)" value={g.perf} onChange={(v) => setG({ ...g, perf: v })} numeric />
+                <Field label="Wallet that receives the fees" value={g.feeRecipient || user || ""} onChange={(v) => setG({ ...g, feeRecipient: v })} />
               </Grid>
-              <p className="mt-3 text-xs text-gray-500">
+              <p className="mt-3 text-[13px] text-gray-500">
                 Fees are minted as nbST to the recipient, which must be a verified wallet for them to accrue.
               </p>
               <div className="mt-4">
                 <Facts
                   rows={[
                     { label: "Currency", value: "USDC on Base, the only settlement asset" },
-                    { label: "Subscriptions", value: "Open in funding until the soft cap, then while live up to the hard cap" },
+                    { label: "Subscriptions", value: "Open until the amount to start is collected, then while live up to the largest size" },
                     { label: "Redemptions", value: "At once up to the cash above the floor; beyond it, through the strategy's own queue, settled pro-rata at each window" },
                     { label: "Queue window", value: "7 days unless set otherwise when the queue is opened" },
                   ]}
@@ -240,14 +240,14 @@ function Builder() {
           {step === 1 && (
             <Panel label="Step 2 of 5" title="Risk appetite">
               <Grid>
-                <Field label="Maximum weight per vault (%)" value={risk.maxWeight} onChange={(v) => setRisk({ ...risk, maxWeight: v })} numeric chain />
+                <Field label="Most in one vault (%)" value={risk.maxWeight} onChange={(v) => setRisk({ ...risk, maxWeight: v })} numeric chain />
                 <Field label="Vaults held, at most (1 to 10)" value={risk.maxVaults} onChange={(v) => setRisk({ ...risk, maxVaults: v })} numeric chain />
                 <Field label="Target loss ratio (%)" value={sheet.appetite.targetLossRatio} onChange={(v) => setSheet({ ...sheet, appetite: { ...sheet.appetite, targetLossRatio: v } })} numeric />
                 <Field label="Maximum PML per event (% of capital)" value={sheet.appetite.maxPmlPerEvent} onChange={(v) => setSheet({ ...sheet, appetite: { ...sheet.appetite, maxPmlPerEvent: v } })} numeric />
                 <Field label="Illustrative APY, low (%)" value={sheet.appetite.apyMin} onChange={(v) => setSheet({ ...sheet, appetite: { ...sheet.appetite, apyMin: v } })} numeric />
                 <Field label="Illustrative APY, high (%)" value={sheet.appetite.apyMax} onChange={(v) => setSheet({ ...sheet, appetite: { ...sheet.appetite, apyMax: v } })} numeric />
               </Grid>
-              <p className="mt-3 text-xs text-gray-500">
+              <p className="mt-3 text-[13px] text-gray-500">
                 Weight and number of vaults are enforced by the contract. Loss ratio, PML and APY are commitments of the strategy
                 sheet: the contract does not measure them, the simulation and the track record do.
               </p>
@@ -264,7 +264,7 @@ function Builder() {
                 <Field label="Maximum per Reinsurer (%)" value={sheet.diversification.maxPerCedant} onChange={(v) => setSheet({ ...sheet, diversification: { ...sheet.diversification, maxPerCedant: v } })} numeric />
                 <Field label="Declared exclusions" value={sheet.diversification.exclusions} onChange={(v) => setSheet({ ...sheet, diversification: { ...sheet.diversification, exclusions: v } })} />
               </Grid>
-              <p className="mt-3 text-xs text-gray-500">
+              <p className="mt-3 text-[13px] text-gray-500">
                 These limits are part of the sheet. Buying against them is possible only with a reason, which the contract records
                 and holders can read.
               </p>
@@ -273,8 +273,8 @@ function Builder() {
 
           {step === 4 && (
             <Panel label="Step 5 of 5" title="Simulation" aside={<OriginChip origin="MODELLED" />}>
-              <div className="glass-note glass-note-info p-4 text-sm">
-                <p className="font-semibold text-gray-800">The simulation is run by Wavenure, which is not connected yet.</p>
+              <div className="nb-notice">
+                <p className="font-semibold text-gray-800">The simulation is run by the risk model, which is not connected yet.</p>
                 <p className="mt-1 text-gray-600">
                   It applies the strategy to the history of premiums and claims of the eligible vaults and adds stochastic and
                   catastrophe scenarios: simulated NAV band, distribution of yearly returns, worst events. Nothing of it is shown
@@ -285,57 +285,57 @@ function Builder() {
                 {["Loading history of eligible vaults", "Applying the strategy constraints", "Stochastic scenarios", "Catastrophe scenarios", "Snapshot and strategy sheet"].map((p) => (
                   <li key={p} className="flex items-center justify-between">
                     <span>{p}</span>
-                    <span className="text-xs text-gray-400">waiting for Wavenure</span>
+                    <span className="text-[13px] text-gray-400">Waiting for the risk model</span>
                   </li>
                 ))}
               </ol>
               <p className="mt-4 text-sm text-gray-700">
-                You can record the draft on-chain now. It takes no deposit: it is published, and its funding opens, only after its
-                simulation is attested on-chain.
+                You can record the draft on chain now. It takes no deposit: it is published, and deposits open, only after its
+                simulation is confirmed on chain.
               </p>
             </Panel>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <button type="button" className="glass-btn glass-btn-secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
+            <button type="button" className="nb-btn nb-btn--secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
               Back
             </button>
             {step < STEPS.length - 1 ? (
-              <button type="button" className="glass-btn glass-btn-primary" onClick={() => setStep(step + 1)}>
+              <button type="button" className="nb-btn nb-btn--primary" onClick={() => setStep(step + 1)}>
                 Continue
               </button>
             ) : created ? (
-              <Link href={`/app/syndicate/strategy/${created}`} className="glass-btn glass-btn-primary">
+              <Link href={`/app/syndicate/strategy/${created}`} className="nb-btn nb-btn--primary">
                 Open the draft
               </Link>
             ) : (
               <button
                 type="button"
-                className="glass-btn glass-btn-primary"
+                className="nb-btn nb-btn--primary"
                 disabled={errors.length > 0 || !STRATEGY_FACTORY || isCurator !== true || create.isPending || create.pending}
                 onClick={submit}
               >
-                Create the draft on-chain
+                Create the draft on chain
               </button>
             )}
           </div>
-          <TxNote pending={create.pending} confirmed={create.confirmed} reverted={create.reverted} error={create.error} done="Draft created on-chain. Keep the strategy sheet: its hash is in the mandate." />
+          <TxNote pending={create.pending} confirmed={create.confirmed} reverted={create.reverted} error={create.error} done="Draft created on chain. Keep the strategy sheet: its fingerprint is in the terms." />
         </div>
 
-        <aside className="flex flex-col gap-4">
+        <aside className="nb-stack nb-stack--tight">
           <Panel title="Strategy summary">
             <Facts
               rows={[
-                { label: "Weight per vault", value: pct(draft.maxWeightBps) },
-                { label: "Buffer floor", value: pct(draft.bufferFloorBps) },
-                { label: "Vaults, at most", value: String(draft.maxVaults || "—") },
-                { label: "Vaults needed to invest", value: Number.isFinite(minimumVaults(draft.maxWeightBps, draft.bufferFloorBps)) ? String(minimumVaults(draft.maxWeightBps, draft.bufferFloorBps)) : "—" },
+                { label: "Most in one vault", value: pct(draft.maxWeightBps) },
+                { label: "Floor of free cash", value: pct(draft.bufferFloorBps) },
+                { label: "Vaults, at most", value: String(draft.maxVaults || "Not read") },
+                { label: "Vaults needed to invest", value: Number.isFinite(minimumVaults(draft.maxWeightBps, draft.bufferFloorBps)) ? String(minimumVaults(draft.maxWeightBps, draft.bufferFloorBps)) : "Not read" },
                 { label: "Fees", value: `${pct(draft.managementFeeBps)} / ${pct(draft.performanceFeeBps)}` },
-                { label: "Soft / hard cap", value: `${formatUSDCCompact(draft.softCap)} / ${formatUSDCCompact(draft.hardCap)}` },
+                { label: "Needed to start, largest size", value: `${formatUSDCCompact(draft.softCap)}, ${formatUSDCCompact(draft.hardCap)}` },
               ]}
             />
             {errors.length > 0 && (
-              <ul className="mt-3 space-y-1 text-xs text-red-700">
+              <ul className="mt-3 space-y-1 text-[13px] text-red-700">
                 {errors.map((e) => (
                   <li key={e}>{e}</li>
                 ))}
@@ -343,9 +343,9 @@ function Builder() {
             )}
           </Panel>
           <Panel title="Strategy sheet">
-            <p className="break-all font-mono text-[11px] text-gray-600">{sheetHash}</p>
-            <p className="mt-2 text-xs text-gray-500">This hash goes into the mandate. Publish the sheet itself so holders can check it.</p>
-            <button type="button" className="glass-btn glass-btn-secondary glass-btn-sm mt-3" onClick={download}>
+            <p className="nb-break text-[13px]">{sheetHash}</p>
+            <p className="mt-2 text-[13px] text-gray-500">This fingerprint goes into the terms. Publish the sheet itself so holders can check it.</p>
+            <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm mt-3" onClick={download}>
               Download the sheet
             </button>
           </Panel>
@@ -373,7 +373,7 @@ function Universe({ sheet, setSheet }: { sheet: Sheet; setSheet: (s: Sheet) => v
       <Chips label="Geographies" options={geos} selected={u.jurisdictions} onToggle={(v) => setSheet({ ...sheet, universe: { ...u, jurisdictions: toggle(u.jurisdictions, v) } })} />
       <Chips label="Claims verification allowed" options={[...VERIFICATION]} selected={u.verification} onToggle={(v) => setSheet({ ...sheet, universe: { ...u, verification: toggle(u.verification, v) } })} />
       {u.verification.includes("Off-chain") && (
-        <p className="mt-1 text-xs text-amber-700">Vaults with off-chain claims settle more slowly: keep the buffer floor higher.</p>
+        <p className="mt-1 text-[13px] text-amber-700">Vaults whose claims are assessed off chain settle more slowly: keep the floor of free cash higher.</p>
       )}
       <Grid>
         <Field label="Perils (comma separated)" value={u.perils} onChange={(v) => setSheet({ ...sheet, universe: { ...u, perils: v } })} />
@@ -390,13 +390,13 @@ function Universe({ sheet, setSheet }: { sheet: Sheet; setSheet: (s: Sheet) => v
 function Chips({ label, options, selected, onToggle }: { label: string; options: string[]; selected: string[]; onToggle: (v: string) => void }) {
   return (
     <div className="mb-3">
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+      <p className="nb-label mb-2">{label}</p>
       {options.length === 0 ? (
-        <p className="text-xs text-gray-400">None on record yet.</p>
+        <p className="text-[13px] text-gray-400">None on record yet.</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {options.map((o) => (
-            <button key={o} type="button" aria-pressed={selected.includes(o)} onClick={() => onToggle(o)} className={`glass-btn glass-btn-sm ${selected.includes(o) ? "glass-btn-primary" : "glass-btn-secondary"}`}>
+            <button key={o} type="button" aria-pressed={selected.includes(o)} onClick={() => onToggle(o)} className="nb-chip">
               {o}
             </button>
           ))}
@@ -413,16 +413,16 @@ function Grid({ children }: { children: React.ReactNode }) {
 function Field({ label, value, onChange, numeric, chain }: { label: string; value: string; onChange: (v: string) => void; numeric?: boolean; chain?: boolean }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1 flex items-center gap-2 text-xs text-gray-600">
+      <span className="nb-label mb-1 flex items-center gap-2">
         {label}
-        {chain && <OriginChip origin="ON-CHAIN" title="Enforced by the contract" />}
+        {chain && <OriginChip origin="ON-CHAIN" title="Enforced on chain" />}
       </span>
       <input
         type="text"
         inputMode={numeric ? "decimal" : undefined}
         value={value}
         onChange={(e) => onChange(numeric ? e.target.value.replace(/[^0-9.]/g, "") : e.target.value)}
-        className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:border-gray-400 focus:bg-white focus:outline-none"
+        className="nb-input"
       />
     </label>
   );

@@ -338,6 +338,197 @@
     margin: 0;
   }
 
+  .nb-intro__titlerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+
+  .nb-intro__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .nb-chip__count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  /* A table too wide for its card scrolls inside it, and keeps its head. */
+  .nb-table-wrap--scroll {
+    overflow-x: auto;
+  }
+
+  .nb-table--wide {
+    min-width: 720px;
+  }
+
+  .nb-table .nb-table__group th {
+    padding: 18px 16px 8px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--nb-ink-muted);
+    text-align: left;
+  }
+
+  .nb-table tbody tr[data-selectable] {
+    cursor: pointer;
+  }
+
+  .nb-table tbody tr[aria-selected='true'] td {
+    box-shadow: inset 0 0 0 9999px rgba(27, 42, 74, 0.06);
+  }
+
+  /* A second line under a value or a name. */
+  .nb-sub {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-namecell {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 220px;
+  }
+
+  .nb-sparkcell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Filters on the left, the order on the right. */
+  .nb-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .nb-toolbar__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nb-toolbar__group > * {
+    margin: 0;
+  }
+
+  .nb-toolbar__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-group {
+    display: grid;
+    gap: 16px;
+  }
+
+  .nb-grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .nb-scard {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+  }
+
+  .nb-table tbody th[scope='row'] {
+    padding: 14px 16px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--nb-ink);
+    border-bottom: 1px solid var(--nb-line);
+  }
+
+  .nb-card__aside {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nb-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .nb-notice--page {
+    margin: 24px var(--nb-pad-x) 0;
+  }
+
+  ol.nb-chips--list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A list of things to do, each with where it stands. */
+  .nb-checklist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nb-checklist li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--nb-line);
+    font-size: 15px;
+  }
+
+  .nb-checklist li:first-child {
+    border-top: 0;
+  }
+
+  .nb-divided {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--nb-line);
+  }
+
+  /* A card that is one sentence and one way forward. */
+  .nb-card--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+
+  .nb-card--row > div {
+    flex: 1 1 420px;
+  }
+
+  .nb-card--row .nb-card__lead {
+    margin: 8px 0 0;
+  }
+
   /* Conditions and disclaimers under a page: small, never grey on grey. */
   .nb-fineprint {
     display: grid;
@@ -3032,6 +3223,10 @@
 }
 
 @media (max-width: 1023px) {
+  .nb-grid3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .nb-cols,
   .nb-cols--form {
     grid-template-columns: minmax(0, 1fr);
@@ -3049,6 +3244,14 @@
 }
 
 @media (max-width: 767px) {
+  .nb-table--wide {
+    min-width: 0;
+  }
+
+  .nb-grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nb-authpage {
     padding-top: 24px;
   }
@@ -3369,6 +3572,117 @@
 
 /* Older panels still hosted in the application: their grey text meets AA on these grounds. */
 .nb-app :is(.text-gray-400, .text-gray-500) {
+  color: var(--nb-ink-muted);
+}
+
+/*
+ * Parts of the application written before this design keep their own class names.
+ * Inside the application they are drawn as the same card, tile, button, notice and label.
+ */
+.nb-app :is(.glass, .card-institutional) {
+  background: var(--nb-surface);
+  border: 1px solid var(--nb-line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.nb-app .card-institutional::before,
+.nb-app .glass-note::before {
+  display: none;
+}
+
+.nb-app .card-institutional:hover {
+  box-shadow: none;
+  border-color: var(--nb-line);
+}
+
+.nb-app .glass-tile {
+  background: var(--nb-ground);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.nb-app .glass-nav {
+  background: #ffffff;
+  border: 1px solid var(--nb-line);
+  box-shadow: none;
+}
+
+.nb-app .glass-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-family: var(--nb-sans);
+  font-weight: 500;
+  box-shadow: none;
+  text-decoration: none;
+  transition: background-color 120ms var(--nb-ease), border-color 120ms var(--nb-ease);
+}
+
+.nb-app .glass-btn:active:not(:disabled) {
+  transform: none;
+}
+
+.nb-app .glass-btn-sm {
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+.nb-app .glass-btn-primary {
+  background: var(--nb-navy);
+  border-color: var(--nb-navy);
+  color: #ffffff;
+}
+
+.nb-app .glass-btn-primary:hover:not(:disabled) {
+  background: var(--nb-navy-2);
+}
+
+.nb-app .glass-btn-secondary {
+  background: #ffffff;
+  border-color: var(--nb-line);
+  color: var(--nb-navy);
+}
+
+.nb-app .glass-btn-secondary:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--nb-navy);
+}
+
+.nb-app .glass-btn:disabled {
+  opacity: 1;
+  background: #9aa1b3;
+  border-color: #9aa1b3;
+  color: #ffffff;
+}
+
+.nb-app .glass-note {
+  background: var(--nb-ground);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--nb-ink);
+}
+
+.nb-app .glass-note-error {
+  background: var(--nb-danger-bg);
+  color: var(--nb-danger);
+}
+
+.nb-app .glass-pill {
+  background: #ffffff;
+  border: 1px solid var(--nb-line);
+  box-shadow: none;
+  color: var(--nb-ink-muted);
+}
+
+.nb-app .section-label {
+  font-family: var(--nb-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--nb-ink-muted);
 }
 

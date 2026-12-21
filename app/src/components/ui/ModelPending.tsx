@@ -8,11 +8,12 @@ import { OriginChip } from './OriginChip';
  */
 export function ModelPending({ what }: { what: string }) {
   return (
-    <div className="glass-note glass-note-info flex items-start justify-between gap-3 p-4">
-      <div>
-        <p className="text-sm font-semibold text-gray-800">{what}</p>
-        <p className="mt-1 text-xs text-gray-500">Arrives with the risk model.</p>
-      </div>
+    <div className="nb-notice">
+      <span>
+        <strong>{what}</strong>
+        <br />
+        <span className="nb-hint">Arrives with the risk model.</span>
+      </span>
       <OriginChip origin="MODELLED" />
     </div>
   );

@@ -17,9 +17,9 @@ const STATUS_BY_INDEX: readonly StrategyStatus[] = ['draft', 'funding', 'live', 
 
 export const STRATEGY_STATUS_LABEL: Record<StrategyStatus, string> = {
   draft: 'Draft',
-  funding: 'In funding',
+  funding: 'Collecting deposits',
   live: 'Live',
-  refunding: 'Refunding',
+  refunding: 'Giving deposits back',
   unknown: 'Not read',
 };
 
@@ -187,13 +187,13 @@ export function checkIncrease(o: OrderInput): OrderCheck {
 }
 
 export const REFUSAL_TEXT: Record<OrderRefusal, string> = {
-  'not-live': 'The strategy is not live: orders open when the soft cap is reached.',
+  'not-live': 'The strategy is not live yet. Orders open once it has collected the amount it needs to start.',
   zero: 'Enter an amount.',
   'not-a-vault': 'Not a NextBlock vault.',
   'vault-held': 'The vault is paused or has a claim awaiting a decision.',
-  'too-many-vaults': 'The mandate allows no more vaults.',
-  'max-weight': 'Above the maximum weight per vault set by the mandate.',
-  'buffer-floor': 'The cash would fall below the buffer floor set by the mandate.',
+  'too-many-vaults': 'The strategy already holds as many vaults as its terms allow.',
+  'max-weight': 'Above the most the terms allow in one vault.',
+  'buffer-floor': 'Free cash would fall below the floor set in the terms.',
 };
 
 /** Largest Increase the mandate allows in a vault now (0 when none). */
@@ -225,18 +225,18 @@ export interface MandateDraft {
 export function validateMandate(d: MandateDraft): string[] {
   const e: string[] = [];
   if (!d.name.trim()) e.push('Name the strategy.');
-  if (!d.symbol.trim()) e.push('Give the nbST a symbol.');
+  if (!d.symbol.trim()) e.push('Give the share a symbol.');
   if (!/^0x[0-9a-fA-F]{40}$/.test(d.feeRecipient) || /^0x0{40}$/.test(d.feeRecipient)) e.push('Enter the fee recipient address.');
   if (!(d.maxWeightBps > 0 && d.maxWeightBps <= 10_000)) e.push('Maximum weight per vault must be above 0% and at most 100%.');
-  if (!(d.bufferFloorBps >= 0 && d.bufferFloorBps <= 10_000)) e.push('Buffer floor must be between 0% and 100%.');
+  if (!(d.bufferFloorBps >= 0 && d.bufferFloorBps <= 10_000)) e.push('The floor of free cash must be between 0% and 100%.');
   if (!(Number.isInteger(d.maxVaults) && d.maxVaults >= 1 && d.maxVaults <= MAX_HELD_VAULTS)) e.push(`Vaults held: from 1 to ${MAX_HELD_VAULTS}.`);
   if (!(d.managementFeeBps >= 0 && d.managementFeeBps <= MAX_MANAGEMENT_FEE_BPS)) e.push('Management fee: at most 2% a year.');
   if (!(d.performanceFeeBps >= 0 && d.performanceFeeBps <= MAX_PERFORMANCE_FEE_BPS)) e.push('Performance fee: at most 20%.');
   if (!(Number.isInteger(d.fundingDays) && d.fundingDays >= 1)) e.push('Funding period: at least one day.');
-  if (d.softCap <= 0n) e.push('Set the soft cap.');
-  if (d.hardCap < d.softCap) e.push('The hard cap cannot be below the soft cap.');
+  if (d.softCap <= 0n) e.push('Set the amount needed to start.');
+  if (d.hardCap < d.softCap) e.push('The largest size cannot be below the amount needed to start.');
   if (d.maxWeightBps + d.bufferFloorBps > 10_000 * d.maxVaults) {
-    e.push('With a single vault, the maximum weight and the buffer floor together cannot exceed 100%.');
+    e.push('With a single vault, the most in one vault and the floor of free cash together cannot exceed 100%.');
   }
   return e;
 }
@@ -263,15 +263,15 @@ export interface ChecklistItem {
 /** What must be true before Publish: the mandate, the governance wiring, the simulation. */
 export function publicationChecklist(row: Pick<StrategyRow, 'mandate' | 'simulationAttested'>, w: Wiring): ChecklistItem[] {
   return [
-    { id: 'mandate', label: 'Mandate recorded on-chain', done: row.mandate === null ? null : row.mandate.sheetHash !== ZERO_HASH, owner: 'Syndicate' },
+    { id: 'mandate', label: 'Terms recorded on chain', done: row.mandate === null ? null : row.mandate.sheetHash !== ZERO_HASH, owner: 'Syndicate' },
     {
       id: 'kyc',
-      label: 'Strategy screened by the KYC operator',
+      label: 'Strategy verified as a holder of vaults',
       done: w.whitelisted === null || w.kycValid === null ? null : w.whitelisted && w.kycValid,
-      owner: 'KYC operator',
+      owner: 'NextBlock verification',
     },
-    { id: 'queue', label: 'Exit queue bound through the timelock', done: w.queueBound, owner: 'Safe, through the timelock' },
-    { id: 'simulation', label: 'Simulation attested', done: row.simulationAttested, owner: 'Wavenure' },
+    { id: 'queue', label: 'Exit queue opened', done: w.queueBound, owner: 'governance, after a one-day wait' },
+    { id: 'simulation', label: 'Simulation confirmed', done: row.simulationAttested, owner: 'the risk model' },
   ];
 }
 
@@ -299,11 +299,11 @@ export function compareMandates(rows: readonly StrategyRow[]): CompareRow[] {
     return { label, values, differs, kind: kind && differs };
   };
   return [
-    line('Maximum weight per vault', (m) => pct(m.maxWeightBps), true),
-    line('Buffer floor', (m) => pct(m.bufferFloorBps), false),
+    line('Most in one vault', (m) => pct(m.maxWeightBps), true),
+    line('Floor of free cash', (m) => pct(m.bufferFloorBps), false),
     line('Vaults held, at most', (m) => String(m.maxVaults), true),
-    line('Management fee', (m) => `${pct(m.managementFeeBps)} a year`, false),
-    line('Performance fee', (m) => pct(m.performanceFeeBps), false),
+    line('Yearly fee', (m) => `${pct(m.managementFeeBps)} a year`, false),
+    line('Fee on gains', (m) => pct(m.performanceFeeBps), false),
   ];
 }
 
@@ -442,24 +442,24 @@ export function pipelineFit(i: PipelineFitInput): PipelineFitResult {
   if (i.vaultHeld) return { fit: 'blocked', reason: 'The vault is paused or has a claim awaiting a decision.', max: 0n };
   if (i.open === 0n) return { fit: 'blocked', reason: 'The vault takes no deposit from this strategy now.', max: 0n };
   if (!i.held && i.heldCount >= i.mandate.maxVaults) {
-    return { fit: 'blocked', reason: 'The mandate already holds its maximum number of vaults.', max: 0n };
+    return { fit: 'blocked', reason: 'The strategy already holds as many vaults as its terms allow.', max: 0n };
   }
   if (i.status !== 'live') return { fit: 'review', reason: 'Orders open when the strategy is live.', max: 0n };
   const weightLimit = (i.nav * BigInt(i.mandate.maxWeightBps)) / BPS;
   if (i.position >= weightLimit) return { fit: 'review', reason: 'The position is at the maximum weight per vault.', max: 0n };
   const max = maxIncrease({ ...i, isVault: true });
-  if (max === 0n) return { fit: 'review', reason: 'The cash is at the buffer floor: new subscriptions or a Reduce free it.', max: 0n };
+  if (max === 0n) return { fit: 'review', reason: 'Free cash is at its floor. New deposits or a reduction free it.', max: 0n };
   const bounded = max < i.open ? max : i.open;
-  return { fit: 'fits', reason: 'An Increase goes through now within the mandate.', max: bounded };
+  return { fit: 'fits', reason: 'An increase goes through now within the terms.', max: bounded };
 }
 
 export function groupStrategies(rows: readonly StrategyRow[]): { title: string; status: StrategyStatus; rows: StrategyRow[] }[] {
   const order: StrategyStatus[] = ['live', 'funding', 'refunding', 'draft', 'unknown'];
   const titles: Record<StrategyStatus, string> = {
-    live: 'Live, strategy published',
-    funding: 'In funding, soft cap not reached',
-    refunding: 'Closed, funding failed and refunding',
-    draft: 'Draft, not published',
+    live: 'Live',
+    funding: 'Collecting deposits',
+    refunding: 'Closed, giving deposits back',
+    draft: 'Drafts',
     unknown: 'Not read',
   };
   return order

@@ -4,7 +4,7 @@ import { useWatchlist } from '@/hooks/useWatchlist';
 
 function Star({ on, size }: { on: boolean; size: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={on ? '#C9A84C' : 'none'} stroke={on ? '#C9A84C' : 'currentColor'} strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={on ? '#b08838' : 'none'} stroke={on ? '#b08838' : 'currentColor'} strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
       <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
     </svg>
   );
@@ -32,16 +32,10 @@ export function WatchButton({ address, name, size = 18, dark = false }: { addres
 /** Shows only what is on the watchlist while pressed. */
 export function WatchlistToggle({ count, on, onChange }: { count: number; on: boolean; onChange: (on: boolean) => void }) {
   return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={() => onChange(!on)}
-      className="glass-pill inline-flex w-fit items-center gap-1.5 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3A6B]"
-      style={{ padding: '5px 12px', borderRadius: 999, color: on ? '#FFFFFF' : '#374151', background: on ? '#1B3A6B' : undefined, cursor: 'pointer' }}
-    >
+    <button type="button" className="nb-chip" aria-pressed={on} onClick={() => onChange(!on)}>
       <Star on={on} size={14} />
       Watchlist
-      <span style={{ opacity: 0.7 }}>{count}</span>
+      <span className="nb-chip__count">{count}</span>
     </button>
   );
 }
