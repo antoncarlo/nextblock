@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 
 /**
  * Fades a card or section in as it scrolls into view: once, 12px, with a 40ms step between
@@ -12,13 +12,14 @@ export function Reveal({
   className,
   as: Tag = 'div',
   style,
+  ...rest
 }: {
   children: ReactNode;
   index?: number;
   className?: string;
   as?: 'div' | 'section' | 'li' | 'article';
   style?: CSSProperties;
-}) {
+} & Omit<HTMLAttributes<HTMLElement>, 'className' | 'style' | 'children'>) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -40,6 +41,7 @@ export function Reveal({
 
   return (
     <Tag
+      {...rest}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ref={ref as any}
       data-shown={shown}

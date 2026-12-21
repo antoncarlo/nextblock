@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { TableSkeleton } from '@/components/nb/Table';
 import { Empty } from '@/components/nb/ui';
@@ -41,7 +42,7 @@ function Overview() {
 
       <div className="nb-wrap nb-body nb-cols" data-track-section="reinsurer_overview">
         <div className="nb-stack">
-          <section className="nb-card" aria-labelledby="your-portfolios">
+          <Reveal as="section" index={0} className="nb-card" aria-labelledby="your-portfolios">
             <div className="nb-card__head">
               <h2 id="your-portfolios" className="nb-h2">
                 Your portfolios
@@ -65,9 +66,9 @@ function Overview() {
                 )}
               </>
             )}
-          </section>
+          </Reveal>
 
-          <section className="nb-card" aria-labelledby="how-cover">
+          <Reveal as="section" index={1} className="nb-card" aria-labelledby="how-cover">
             <div className="nb-card__head">
               <h2 id="how-cover" className="nb-h2">
                 How a portfolio gets on cover
@@ -81,20 +82,20 @@ function Overview() {
                 </li>
               ))}
             </ol>
-          </section>
+          </Reveal>
         </div>
 
         <aside className="nb-stack">
-          <section className="nb-card" aria-labelledby="submit">
+          <Reveal as="section" index={2} className="nb-card" aria-labelledby="submit">
             <h2 id="submit" className="nb-h2 nb-h2--side" style={{ marginBottom: 16 }}>
               Submit a portfolio
             </h2>
             <Link href="/app/my-company/portfolios/new" className="nb-btn nb-btn--primary nb-btn--block">
               New portfolio
             </Link>
-          </section>
+          </Reveal>
 
-          <section className="nb-card" aria-labelledby="claims">
+          <Reveal as="section" index={3} className="nb-card" aria-labelledby="claims">
             <h2 id="claims" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
               Claims
             </h2>
@@ -115,9 +116,9 @@ function Overview() {
             <Link href="/app/my-company/claims" className="nb-btn nb-btn--secondary nb-btn--block" style={{ marginTop: 16 }}>
               File a claim
             </Link>
-          </section>
+          </Reveal>
 
-          <section className="nb-card" aria-labelledby="record">
+          <Reveal as="section" index={4} className="nb-card" aria-labelledby="record">
             <h2 id="record" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
               Company record
             </h2>
@@ -127,7 +128,7 @@ function Overview() {
             <Link href="/app/cedant/dashboard" className="nb-link">
               Open the company record
             </Link>
-          </section>
+          </Reveal>
         </aside>
       </div>
     </>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { ClaimLifecyclePanel } from '@/components/claims/ClaimLifecyclePanel';
 import { WorkspaceGate } from '@/components/workspace/Gate';
@@ -29,7 +30,7 @@ function Claims() {
         />
       </Intro>
       <div className="nb-wrap nb-body nb-stack" data-track-section="syndicate_claims">
-        <section className="nb-card" aria-labelledby="vault-claims">
+        <Reveal as="section" index={0} className="nb-card" aria-labelledby="vault-claims">
           <div className="nb-card__head">
             <h2 id="vault-claims" className="nb-h2">
               Claims on your vaults
@@ -44,7 +45,7 @@ function Claims() {
             caption="Claims on your vaults, newest first"
           />
           {page.more}
-        </section>
+        </Reveal>
         {/* Every claim with its steps and the actions each role may take: the existing panel. */}
         <ClaimLifecyclePanel />
       </div>

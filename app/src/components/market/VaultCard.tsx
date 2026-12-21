@@ -43,22 +43,22 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
         <p className="nb-vcard__sub">{sub}</p>
 
         <p className="nb-vcard__yield">
-          <strong>{card.expectedYield === null ? '—' : formatShare(card.expectedYield, 2)}</strong>
+          <strong>{card.expectedYield === null ? 'Not read' : formatShare(card.expectedYield, 2)}</strong>
           <span>Expected yield</span>
         </p>
 
         <dl className="nb-vcard__rows">
           <div>
             <dt>TVL</dt>
-            <dd>{card.tvl === null ? '—' : formatUSDCCompact(card.tvl)}</dd>
+            <dd>{card.tvl === null ? 'Not read' : formatUSDCCompact(card.tvl)}</dd>
           </div>
           <div>
             <dt>Syndicate</dt>
-            <dd>{syndicate ?? '—'}</dd>
+            <dd>{syndicate ?? 'Not named'}</dd>
           </div>
           <div>
             <dt>Main lines</dt>
-            <dd>{mainLines(card.lines) ?? '—'}</dd>
+            <dd>{mainLines(card.lines) ?? 'None yet'}</dd>
           </div>
         </dl>
 

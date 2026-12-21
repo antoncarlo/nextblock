@@ -1,5 +1,6 @@
 'use client';
 
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { TableSkeleton } from '@/components/nb/Table';
 import { Empty } from '@/components/nb/ui';
@@ -41,31 +42,31 @@ function Portfolios() {
       </Intro>
 
       <div className="nb-wrap nb-body nb-stack" data-track-section="syndicate_portfolios">
-        <section className="nb-card" aria-labelledby="to-review">
+        <Reveal as="section" index={0} className="nb-card" aria-labelledby="to-review">
           <div className="nb-card__head">
             <h2 id="to-review" className="nb-h2">
               To review
             </h2>
           </div>
           {reading ? <TableSkeleton rows={3} /> : book.toReview.length === 0 ? <Empty title="Nothing to review" /> : <PortfolioQueue portfolios={book.toReview} action="Review" base={BASE} />}
-        </section>
+        </Reveal>
 
         {approved.length > 0 && (
-          <section className="nb-card" aria-labelledby="approved">
+          <Reveal as="section" index={1} className="nb-card" aria-labelledby="approved">
             <div className="nb-card__head">
               <h2 id="approved" className="nb-h2">
                 Approved, not active yet
               </h2>
             </div>
             <PortfolioQueue portfolios={approved} action="Open" base={BASE} />
-          </section>
+          </Reveal>
         )}
 
         {/* Which vault carries each approved portfolio: the existing step, with its own checks. */}
         <PremiumRoutePanel mode="curator" />
 
         {decided.length > 0 && (
-          <section className="nb-card" aria-labelledby="decided">
+          <Reveal as="section" index={2} className="nb-card" aria-labelledby="decided">
             <div className="nb-card__head">
               <h2 id="decided" className="nb-h2">
                 Decided
@@ -73,7 +74,7 @@ function Portfolios() {
             </div>
             <PortfolioTable portfolios={page.shown} href={(p) => BASE + '/' + p.portfolioId.toString()} caption="Portfolios already decided, newest first" />
             {page.more}
-          </section>
+          </Reveal>
         )}
       </div>
     </>

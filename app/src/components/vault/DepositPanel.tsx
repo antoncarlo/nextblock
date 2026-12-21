@@ -81,7 +81,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
   });
   const shares = typeof quote.data === 'bigint' ? (Number(quote.data) / 1e18).toLocaleString('en-US', { maximumFractionDigits: 2 }) : null;
   const receive =
-    amount <= 0n ? '—' : mode === 'withdraw' ? `${usdc(amount)} USDC` : shares !== null ? `${shares} ${SHARE_SYMBOL}` : quote.isLoading ? 'Reading…' : '—';
+    amount <= 0n ? '0' : mode === 'withdraw' ? `${usdc(amount)} USDC` : shares !== null ? `${shares} ${SHARE_SYMBOL}` : quote.isLoading ? 'Reading…' : 'Not read';
 
   const max = mode === 'deposit' ? wallet ?? 0n : maxWithdraw;
   const overMax = amount > max;

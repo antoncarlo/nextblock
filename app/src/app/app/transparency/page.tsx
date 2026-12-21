@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useChainId, useReadContracts } from 'wagmi';
 import { ChevronRight } from 'lucide-react';
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { NbTable, TableSkeleton, type NbColumn } from '@/components/nb/Table';
 import { Empty, LoadError } from '@/components/nb/ui';
@@ -94,7 +95,7 @@ export default function TransparencyPage() {
         </div>
 
         <aside className="nb-stack">
-          <section className="nb-card" aria-labelledby="proofs">
+          <Reveal as="section" index={0} className="nb-card" aria-labelledby="proofs">
             <h2 id="proofs" className="nb-h2 nb-h2--side">
               Proofs
             </h2>
@@ -124,9 +125,9 @@ export default function TransparencyPage() {
                 );
               })}
             </ul>
-          </section>
+          </Reveal>
 
-          <section className="nb-card" aria-labelledby="labels">
+          <Reveal as="section" index={1} className="nb-card" aria-labelledby="labels">
             <h2 id="labels" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
               How to read the labels
             </h2>
@@ -138,7 +139,7 @@ export default function TransparencyPage() {
                 </div>
               ))}
             </dl>
-          </section>
+          </Reveal>
         </aside>
       </div>
     </>
@@ -184,7 +185,7 @@ function VaultsCard({ rows, unread, loading, failed }: { rows: readonly MarketRo
   ];
 
   return (
-    <section className="nb-card" aria-labelledby="largest-vaults">
+    <Reveal as="section" index={2} className="nb-card" aria-labelledby="largest-vaults">
       <div className="nb-card__head nb-card__head--wrap">
         <h2 id="largest-vaults" className="nb-h2">
           {all ? 'All vaults' : 'Largest vaults'}
@@ -215,7 +216,7 @@ function VaultsCard({ rows, unread, loading, failed }: { rows: readonly MarketRo
           )}
         </>
       )}
-    </section>
+    </Reveal>
   );
 }
 
@@ -240,7 +241,7 @@ function ClaimsCard({ nameOf, total }: { nameOf: (vault: string) => string; tota
   ];
 
   return (
-    <section className="nb-card" aria-labelledby="claims-record">
+    <Reveal as="section" index={3} className="nb-card" aria-labelledby="claims-record">
       <div className="nb-card__head">
         <h2 id="claims-record" className="nb-h2">
           Claims record
@@ -263,6 +264,6 @@ function ClaimsCard({ nameOf, total }: { nameOf: (vault: string) => string; tota
           )}
         </>
       )}
-    </section>
+    </Reveal>
   );
 }

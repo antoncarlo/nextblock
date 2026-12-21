@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { TableSkeleton } from '@/components/nb/Table';
 import { Empty, LoadError } from '@/components/nb/ui';
@@ -46,7 +47,7 @@ function Overview() {
 
       <div className="nb-wrap nb-body nb-cols" data-track-section="syndicate_overview">
         <div className="nb-stack">
-          <section className="nb-card" aria-labelledby="to-review">
+          <Reveal as="section" index={0} className="nb-card" aria-labelledby="to-review">
             <div className="nb-card__head">
               <h2 id="to-review" className="nb-h2">
                 Portfolios to review
@@ -70,9 +71,9 @@ function Overview() {
                 )}
               </>
             )}
-          </section>
+          </Reveal>
 
-          <section className="nb-card" aria-labelledby="vault-claims">
+          <Reveal as="section" index={1} className="nb-card" aria-labelledby="vault-claims">
             <div className="nb-card__head">
               <h2 id="vault-claims" className="nb-h2">
                 Claims on your vaults
@@ -91,11 +92,11 @@ function Overview() {
                 {'Show all ' + book.claims.length + ' claims'}
               </Link>
             )}
-          </section>
+          </Reveal>
         </div>
 
         <aside className="nb-stack">
-          <section className="nb-card" aria-labelledby="your-vaults">
+          <Reveal as="section" index={2} className="nb-card" aria-labelledby="your-vaults">
             <div className="nb-card__head nb-card__head--wrap">
               <h2 id="your-vaults" className="nb-h2 nb-h2--side">
                 Your vaults
@@ -124,7 +125,7 @@ function Overview() {
                 )}
               </>
             )}
-          </section>
+          </Reveal>
         </aside>
       </div>
     </>
