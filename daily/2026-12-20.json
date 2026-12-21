@@ -1,13 +1,13 @@
 {
  "day": "2026-12-20",
- "fromBlock": "73996658",
- "toBlock": "74428657",
- "platform": 2100000.734024,
+ "fromBlock": "73996656",
+ "toBlock": "74428655",
+ "platform": 2100000.726786,
  "target": 100000000,
  "gas": {
-  "roster": 0.10968084692694992,
-  "swarm": 0.02531971750221662,
-  "richest": 0.005527829387038217
+  "roster": 0.10950687322332192,
+  "swarm": 0.025237006136418463,
+  "richest": 0.005465353235027512
  },
  "lending": {
   "supplied": 0,
@@ -37,7 +37,7 @@
   }
  },
  "ledger": {
-  "toBlock": "74428657",
+  "toBlock": "74428655",
   "coverage": {
    "NavOracle.GuardsUpdated": 1,
    "AIAssessor.AnomalyThresholdUpdated": 1,
@@ -199,80 +199,80 @@
    "label": "lp-holder-1 0x6191…d48f",
    "in": 450000,
    "out": 0,
-   "now": 450000.213883,
-   "pnl": 0.21388300001854077
+   "now": 450000.21195100003,
+   "pnl": 0.2119510000338778
   },
   {
    "who": "0xb8e54ebf893a666ae277ab1305a10b6134d78d5d",
    "label": "lp-holder-2 0xb8e5…8d5d",
    "in": 450000.000047,
    "out": 0,
-   "now": 450000.214643,
-   "pnl": 0.21459599997615442
+   "now": 450000.212712,
+   "pnl": 0.21266499999910593
   },
   {
    "who": "0x1c769d05968a97c101fb1a9972dac0aea371546b",
    "label": "lp-recurring-1 0x1c76…546b",
    "in": 150000,
    "out": 0,
-   "now": 150000.056224,
-   "pnl": 0.05622399999992922
+   "now": 150000.055865,
+   "pnl": 0.05586500000208616
   },
   {
    "who": "0x6bc562a3ca970f98183f42f09fe46f49d2ce1266",
    "label": "lp-recurring-2 0x6bc5…1266",
    "in": 150000.000047,
    "out": 0,
-   "now": 150000.056652,
-   "pnl": 0.05660499999066815
+   "now": 150000.056292,
+   "pnl": 0.0562449999852106
   },
   {
    "who": "0x924c31ecdc7391d7be6d808747940682e1ec3390",
    "label": "lp-panic-1 0x924c…3390",
    "in": 150000,
    "out": 0,
-   "now": 150000.006092,
-   "pnl": 0.006091999995987862
+   "now": 150000.006034,
+   "pnl": 0.006033999990904704
   },
   {
    "who": "0x87bea92633085da2a206faa9bc1e86b82432562e",
    "label": "lp-panic-2 0x87be…562e",
    "in": 150000,
    "out": 0,
-   "now": 150000.006472,
-   "pnl": 0.006472000008216128
+   "now": 150000.006415,
+   "pnl": 0.0064150000107474625
   },
   {
    "who": "0x3e9f5c72ad51a18956d458e69810b7608648c1d6",
    "label": "lp-whale 0x3e9f…c1d6",
    "in": 150000,
    "out": 0,
-   "now": 150000.07358,
-   "pnl": 0.07357999999658205
+   "now": 150000.072683,
+   "pnl": 0.07268300000578165
   },
   {
    "who": "0x271dd3ab2d6d3fd05e7e81291ce2f151bbbc6bdf",
    "label": "lp-levered 0x271d…6bdf",
    "in": 150000,
    "out": 0,
-   "now": 150000.073912,
-   "pnl": 0.0739119999925606
+   "now": 150000.073015,
+   "pnl": 0.0730150000017602
   },
   {
    "who": "0x85b8f09d69df44bd4f4803eaf6d741990a38353e",
    "label": "lp-smart-owner-1 0x85b8…353e",
    "in": 150000,
    "out": 0,
-   "now": 150000.016089,
-   "pnl": 0.01608900001156144
+   "now": 150000.015716,
+   "pnl": 0.015715999994426966
   },
   {
    "who": "0x9b5b5f63d2580ca723a395cf4ef251f30a4d356f",
    "label": "lp-smart-owner-2 0x9b5b…356f",
    "in": 150000,
    "out": 0,
-   "now": 150000.01647,
-   "pnl": 0.016470000002300367
+   "now": 150000.016096,
+   "pnl": 0.01609600000665523
   }
  ],
  "vaults": [
@@ -287,7 +287,7 @@
   {
    "address": "0x44959CD489F370Fd29FDF87e76cc3fBcE7cE49Cc",
    "name": "Surety 2016, excess of loss 8M xs 2M",
-   "assets": 300000.056675,
+   "assets": 300000.0564,
    "supply": "300000000332000000732613",
    "price": 1,
    "lent": 0
@@ -295,7 +295,7 @@
   {
    "address": "0x3DC6c3e5048c357F869c3C6f6058E59279c75bcb",
    "name": "Italy catastrophe 2023, tranche A",
-   "assets": 300000.34645,
+   "assets": 300000.344656,
    "supply": "300000000190000000239400",
    "price": 1.000001,
    "lent": 0
@@ -303,7 +303,7 @@
   {
    "address": "0x022f2d3225b7360EE6a051A0728057c65bcEfFE3",
    "name": "Italy catastrophe 2023, tranche B",
-   "assets": 300000.112877,
+   "assets": 300000.112158,
    "supply": "300000000427000001079200",
    "price": 1,
    "lent": 0
@@ -311,7 +311,7 @@
   {
    "address": "0x3c3B8fE948b2096C003A49768c5F74A07C1d22E2",
    "name": "Italy catastrophe 2023, tranche C",
-   "assets": 300000.012565,
+   "assets": 300000.01245,
    "supply": "300000000380000000960133",
    "price": 1,
    "lent": 0
@@ -319,7 +319,7 @@
   {
    "address": "0x0a33AEa45666a5f7B37548c4136d547F42d5e073",
    "name": "US catastrophe 2022, Hurricane Ian, tranche A",
-   "assets": 300000.147493,
+   "assets": 300000.145699,
    "supply": "300000000332000000732613",
    "price": 1,
    "lent": 0
@@ -327,7 +327,7 @@
   {
    "address": "0xFAFF3A0Ddf8e3dCB2aCCE69084CdE952013d8D41",
    "name": "US catastrophe 2022, Hurricane Ian, tranche B",
-   "assets": 300000.03256,
+   "assets": 300000.031813,
    "supply": "300000000380000000960133",
    "price": 1,
    "lent": 0
@@ -335,7 +335,7 @@
   {
    "address": "0x820C00CC1CaCdE3fA11EecC35d1ce6035DCf3A2D",
    "name": "Marine, Baltimore bridge 2024, tranche A",
-   "assets": 300000.025404,
+   "assets": 300000.02361,
    "supply": "300000000237000000298933",
    "price": 1,
    "lent": 0
@@ -485,49 +485,49 @@
  "claims": [],
  "premiums": [
   {
-   "at": 1797807376324,
+   "at": 1797807376102,
    "book": 0,
    "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
    "amount": 13169.4,
    "tx": "0x9a1a23730f45708b9853013d88f42900a7e204a75f2033be8199e96594a20d7d"
   },
   {
-   "at": 1797807407535,
+   "at": 1797807407260,
    "book": 1,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 75000,
    "tx": "0xa6ce75e224fce80822fd6672a1d257a89aba1a99cfbcaee969c144b962bb777e"
   },
   {
-   "at": 1797807444147,
+   "at": 1797807443810,
    "book": 2,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 30000,
    "tx": "0xe0fa2baa9ef12d11cf58980e7be2366ba2504b8b5e8047a5fd8f2fca226ecc42"
   },
   {
-   "at": 1797807481760,
+   "at": 1797807481360,
    "book": 3,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 7500,
    "tx": "0x66123e12056f0be2bdf1d0944f6f8313d2785bb17c2ddfc7502469994117c2e2"
   },
   {
-   "at": 1797807517772,
+   "at": 1797807517311,
    "book": 4,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 75000,
    "tx": "0x5b2a77af1918d4420c0ca6f308fb5a34927d11e273d89f0c901a685518847636"
   },
   {
-   "at": 1797807555185,
+   "at": 1797807554660,
    "book": 5,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 30000,
    "tx": "0xb6da6435be8a0c77696c6de627eb18e761593bbb08eb6b3161b7a57ccf3daf9d"
   },
   {
-   "at": 1797807586195,
+   "at": 1797807585618,
    "book": 6,
    "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
    "amount": 75000,
@@ -536,7 +536,7 @@
  ],
  "moves": [
   {
-   "at": 1797807322106,
+   "at": 1797807321976,
    "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
    "label": "lp-holder-1 0x6191…d48f",
    "what": "deposito",
@@ -545,7 +545,7 @@
    "tx": "0xbf9090d98c598080415e1d5ecef3b416da895535e8913e922a09e0c93a42072d"
   },
   {
-   "at": 1797807329508,
+   "at": 1797807329366,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
@@ -554,7 +554,7 @@
    "tx": "0x6b1b81836743a7d7a49b724df237459f92161b739892cd213cab343d2d2fa8ba"
   },
   {
-   "at": 1797807395331,
+   "at": 1797807395077,
    "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
    "label": "lp-holder-1 0x6191…d48f",
    "what": "deposito",
@@ -563,7 +563,7 @@
    "tx": "0x25b9347ec78521def074e16b0bb815ee881e47a21fa2b49110fb72c4e1277c0f"
   },
   {
-   "at": 1797807399532,
+   "at": 1797807399271,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
@@ -572,7 +572,7 @@
    "tx": "0x6e621a27494edb9cdfa5b79e16bdd5577461694295a83bbbf0ecbf8db28b36a1"
   },
   {
-   "at": 1797807428942,
+   "at": 1797807428631,
    "who": "0x1C769d05968A97C101fb1a9972DaC0aeA371546B",
    "label": "lp-recurring-1 0x1C76…546B",
    "what": "deposito",
@@ -581,7 +581,7 @@
    "tx": "0x1c572d7dc2492e135d354e8b7d28616380f1ff6aae87754846868605402d09b0"
   },
   {
-   "at": 1797807436945,
+   "at": 1797807436620,
    "who": "0x6BC562a3ca970f98183F42f09fE46F49d2cE1266",
    "label": "lp-recurring-2 0x6BC5…1266",
    "what": "deposito",
@@ -590,7 +590,7 @@
    "tx": "0x0778c75e74c9f19c3ee27d8439fd51a40d326931331aacfffb9fdb8a18af6245"
   },
   {
-   "at": 1797807466755,
+   "at": 1797807466380,
    "who": "0x924C31ecDc7391D7bE6D808747940682E1ec3390",
    "label": "lp-panic-1 0x924C…3390",
    "what": "deposito",
@@ -599,7 +599,7 @@
    "tx": "0x09cd79da0cc06e5c1a3193720def3b66e99261166e4cb82f9ffef601d4c08f37"
   },
   {
-   "at": 1797807475158,
+   "at": 1797807474768,
    "who": "0x87BEA92633085DA2A206FaA9Bc1e86B82432562E",
    "label": "lp-panic-2 0x87BE…562E",
    "what": "deposito",
@@ -608,7 +608,7 @@
    "tx": "0xd1ad8b6290e62cfc7db34bc1f68672a3eaface1d9ebb2fe42a238f5f79e0d624"
   },
   {
-   "at": 1797807503767,
+   "at": 1797807503330,
    "who": "0x3E9F5c72AD51A18956d458E69810b7608648c1d6",
    "label": "lp-whale 0x3E9F…c1d6",
    "what": "deposito",
@@ -617,7 +617,7 @@
    "tx": "0x1daace46b83de2c29ac8e8fd1299ddd7c42a770934a05c3441509a32b4f2494b"
   },
   {
-   "at": 1797807511170,
+   "at": 1797807510720,
    "who": "0x271dD3Ab2D6d3Fd05e7E81291CE2F151bbBc6bDF",
    "label": "lp-levered 0x271d…6bDF",
    "what": "deposito",
@@ -626,7 +626,7 @@
    "tx": "0x4f9d1f8492afaf5eaf1f1e9d84e897cf8c7e05168ad3e7e59ff6afd11577bae7"
   },
   {
-   "at": 1797807540180,
+   "at": 1797807539680,
    "who": "0x85B8f09D69Df44Bd4f4803eAF6D741990A38353e",
    "label": "lp-smart-owner-1 0x85B8…353e",
    "what": "deposito",
@@ -635,7 +635,7 @@
    "tx": "0xc3230a5ef1984ad361cefd0bf2e0801db5fca1cfc29e4b5796228a3bebffa56f"
   },
   {
-   "at": 1797807548182,
+   "at": 1797807547670,
    "who": "0x9B5b5F63d2580CA723A395Cf4eF251F30a4d356f",
    "label": "lp-smart-owner-2 0x9B5b…356f",
    "what": "deposito",
@@ -644,7 +644,7 @@
    "tx": "0xb0ada0094678a90cb439df41c96cead5c15a97d09ebfab944d919760749dccff"
   },
   {
-   "at": 1797807575392,
+   "at": 1797807574833,
    "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
    "label": "lp-holder-1 0x6191…d48f",
    "what": "deposito",
@@ -653,7 +653,7 @@
    "tx": "0x740c2ff62872ed943969bc19f6dcb8cc85b008b5e3c12502b25d2a07e7425e9f"
   },
   {
-   "at": 1797807579593,
+   "at": 1797807579027,
    "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
    "label": "lp-holder-2 0xb8e5…8D5D",
    "what": "deposito",
