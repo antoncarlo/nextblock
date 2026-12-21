@@ -64,17 +64,22 @@ test('vault Policies and Activity tabs read the registry and the index, not a pl
   await expect(page.getByText(/offset against premium|premium still owed/i)).toHaveCount(0);
 });
 
-test('nav shows the five institutional entries in order', async ({ page }) => {
+test('a visitor without a role sees the four investor entries, and only those', async ({ page }) => {
   await page.goto('/app');
   const nav = page.locator('header nav');
-  await expect(nav.getByRole('link', { name: 'Market', exact: true })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Claims', exact: true })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Borrow', exact: true })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Transparency', exact: true })).toBeVisible();
-  // Renamed away: the old labels must not survive anywhere in the nav.
-  await expect(nav.getByRole('link', { name: 'Vaults', exact: true })).toHaveCount(0);
-  await expect(nav.getByRole('link', { name: 'Money Flow', exact: true })).toHaveCount(0);
-  await expect(nav.getByRole('link', { name: 'Redeem', exact: true })).toHaveCount(0);
+  await expect(nav.getByRole('link')).toHaveText(['Market', 'Portfolio', 'Transparency', 'Docs']);
+  await expect(nav.getByRole('link', { name: 'Market', exact: true })).toHaveAttribute('aria-current', 'page');
+  // What the redesign took out of the menu must not come back.
+  for (const gone of ['Get started', 'Claims', 'Borrow', 'Multiply', 'Apply', 'Admin', 'Testnet', 'Syndicates']) {
+    await expect(nav.getByRole('link', { name: gone, exact: true })).toHaveCount(0);
+  }
+});
+
+test('Portfolio in the menu opens Sign in for a visitor without a wallet', async ({ page }) => {
+  await page.goto('/app');
+  await page.locator('header nav').getByRole('link', { name: 'Portfolio', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
+  await expect(page).toHaveURL(/\/app$/);
 });
 
 test('portfolio gates on wallet and offers the market as the next step', async ({ page }) => {

@@ -25,10 +25,9 @@ test('auth callback shows the verifying state, then the retry path on a dead lin
 
 test('header shows a single Sign in entry on desktop', async ({ page }) => {
   await page.goto('/app');
-  const signIn = page.getByRole('link', { name: /sign in or register/i });
+  const signIn = page.locator('header').getByRole('button', { name: 'Sign in', exact: true });
   await expect(signIn).toBeVisible();
-  // Standard-site pattern: exactly one entry point, no inline credential
-  // fields in the header (credentials live on /auth).
+  // One way in, and no credential fields in the header (credentials live on /auth).
   await expect(signIn).toHaveCount(1);
   await expect(page.locator('header input[type="email"]')).toHaveCount(0);
   await expect(page.locator('header input[type="password"]')).toHaveCount(0);
@@ -37,12 +36,25 @@ test('header shows a single Sign in entry on desktop', async ({ page }) => {
 test('header shows the same single Sign in entry on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/app');
-  await expect(page.getByRole('link', { name: /sign in or register/i })).toBeVisible();
+  await expect(page.locator('header').getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 });
 
-test('Sign in leads to the auth gateway', async ({ page }) => {
+test('the Sign in window offers the wallet, the e-mail gateway and Get access', async ({ page }) => {
   await page.goto('/app');
-  await page.getByRole('link', { name: /sign in or register/i }).click();
+  await page.locator('header').getByRole('button', { name: 'Sign in', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sign in' });
+  await expect(dialog.getByRole('button', { name: 'Connect wallet' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Get access' })).toBeVisible();
+  // Esc closes it and gives the focus back to the button that opened it.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('header').getByRole('button', { name: 'Sign in', exact: true })).toBeFocused();
+});
+
+test('Continue with email leads to the auth gateway', async ({ page }) => {
+  await page.goto('/app');
+  await page.locator('header').getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Sign in' }).getByRole('link', { name: 'Continue with email' }).click();
   await expect(page).toHaveURL(/\/auth/);
   await expect(page.getByRole('heading', { name: 'Sign in or register' })).toBeVisible();
 });

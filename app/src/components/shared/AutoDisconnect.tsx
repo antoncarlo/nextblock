@@ -1,44 +1,44 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDisconnect, useAccount } from 'wagmi';
 
+const MARKER = 'nb_session_active';
+
 /**
- * Disconnects the wallet automatically when the browser tab/window is closed.
- * Uses the 'beforeunload' event and sessionStorage to detect tab closure
- * (as opposed to page refresh).
+ * A wallet stays connected for the life of the tab, and no longer. The marker lives in
+ * sessionStorage, which the browser keeps across a reload and drops when the tab closes:
+ * so a reload keeps the session, and a wallet remembered from an earlier tab is let go
+ * the first time it comes back on its own.
  */
 export function AutoDisconnect() {
   const { disconnect } = useDisconnect();
-  const { isConnected } = useAccount();
+  const { status } = useAccount();
+  // Whether this tab already had a session when the page loaded.
+  const hadSession = useRef<boolean | null>(null);
+  const settled = useRef(false);
 
   useEffect(() => {
-    if (!isConnected) return;
-
-    // Mark the session as active on mount
-    sessionStorage.setItem('nb_session_active', '1');
-
-    const handleBeforeUnload = () => {
-      // Remove the session marker — on next load, if it's missing, we know
-      // the tab was closed (not refreshed, since refresh re-sets it immediately)
-      sessionStorage.removeItem('nb_session_active');
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, [isConnected]);
-
-  // On mount: if no active session marker exists, disconnect any persisted wallet
-  useEffect(() => {
-    const sessionActive = sessionStorage.getItem('nb_session_active');
-    if (!sessionActive && isConnected) {
-      disconnect();
+    if (hadSession.current === null) {
+      try {
+        hadSession.current = sessionStorage.getItem(MARKER) === '1';
+      } catch {
+        hadSession.current = true;
+      }
     }
-    // Set the marker for this session
-    sessionStorage.setItem('nb_session_active', '1');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // Only the first answer counts: a wallet the visitor connects later is theirs to keep.
+    if (settled.current || status === 'reconnecting' || status === 'connecting') return;
+    settled.current = true;
+    if (status === 'connected' && hadSession.current === false) disconnect();
+  }, [status, disconnect]);
+
+  useEffect(() => {
+    if (status !== 'connected' || !settled.current) return;
+    try {
+      sessionStorage.setItem(MARKER, '1');
+    } catch {
+      /* storage unavailable: nothing to remember */
+    }
+  }, [status]);
 
   return null;
 }

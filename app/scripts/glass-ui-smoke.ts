@@ -133,7 +133,6 @@ for (const ink of ['ink', 'ink-soft', 'text-muted', 'text-label']) {
 
 // --- on every page ---------------------------------------------------------------------
 const WITH_BACKDROP = {
-  'the app': 'app/app/layout.tsx',
   'the home page': 'app/page.tsx',
   'the legal pages': 'components/legal/LegalPage.tsx',
   'the blog': 'components/blog/BlogShell.tsx',
@@ -189,8 +188,9 @@ check('the form buttons are the glass button', (applyPage.match(/type="submit"[\
 
 // --- and the frame around the pages ------------------------------------------------------
 const header = source('components/shared/Header.tsx');
-check('the header does not blur itself, so the menus that open from it can blur the page', header.includes('glass-header') && !/<header[\s\S]{0,300}?backdropFilter/.test(header));
-check('the menu is glass', /<nav[\s\S]{0,400}?glass-nav/.test(header));
+// The application has its own flat material (app/src/app/nb.css, checked by nb-ui-smoke.ts).
+check('the application header is the navy one, with no blur', header.includes('nb-header') && !/backdropFilter|glass-header/.test(header));
+check('the application wraps its pages in the new material', source('app/app/layout.tsx').includes('nb-app') && !source('app/app/layout.tsx').includes('app-backdrop'));
 const landingHeader = source('components/landing/Header.tsx');
 check('the home page menu and its buttons are glass too', landingHeader.includes('glass-nav') && landingHeader.includes('glass-btn glass-btn-primary') && !landingHeader.includes('onMouseEnter'));
 const providers = source('components/shared/Providers.tsx');
