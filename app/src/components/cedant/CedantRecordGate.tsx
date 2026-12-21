@@ -13,7 +13,7 @@ export function CedantRecordGate({
   return (
     <div className="card-institutional flex flex-col items-start gap-3 p-5 text-sm">
       <p className="text-gray-700">
-        Your company record is private. Sign a message with your cedant wallet to view it. The signature costs no gas.
+        Your company record is private. Sign a message with the company&apos;s wallet to view it. The signature costs no gas.
       </p>
       <button
         type="button"

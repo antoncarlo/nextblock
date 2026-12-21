@@ -109,7 +109,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
                 <td style={tdStyle}>#{b.portfolioId.toString()}</td>
                 <td style={tdStyle}>
                   {b.portfolioBreached && b.cedantBreached
-                    ? 'Portfolio and cedant'
+                    ? 'Portfolio and Reinsurer'
                     : b.portfolioBreached
                       ? 'Portfolio'
                       : 'Cedant'}

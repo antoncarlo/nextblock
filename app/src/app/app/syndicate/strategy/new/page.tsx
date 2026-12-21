@@ -222,15 +222,15 @@ function Builder() {
                 <Field label="Fee recipient" value={g.feeRecipient || user || ""} onChange={(v) => setG({ ...g, feeRecipient: v })} />
               </Grid>
               <p className="mt-3 text-xs text-gray-500">
-                Fees are minted as nbST to the recipient, which must be a whitelisted address for them to accrue.
+                Fees are minted as nbST to the recipient, which must be a verified wallet for them to accrue.
               </p>
               <div className="mt-4">
                 <Facts
                   rows={[
                     { label: "Currency", value: "USDC on Base, the only settlement asset" },
                     { label: "Subscriptions", value: "Open in funding until the soft cap, then while live up to the hard cap" },
-                    { label: "Redemptions", value: "At once up to the cash above the floor; beyond it, through the strategy's own queue, settled pro-rata at each epoch" },
-                    { label: "Queue epoch", value: "7 days unless set otherwise when the queue is deployed (WireStrategy, REDEMPTION_EPOCH_SECONDS)" },
+                    { label: "Redemptions", value: "At once up to the cash above the floor; beyond it, through the strategy's own queue, settled pro-rata at each window" },
+                    { label: "Queue window", value: "7 days unless set otherwise when the queue is opened" },
                   ]}
                 />
               </div>
@@ -261,7 +261,7 @@ function Builder() {
               <Grid>
                 <Field label="Maximum per peril (%)" value={sheet.diversification.maxPerPeril} onChange={(v) => setSheet({ ...sheet, diversification: { ...sheet.diversification, maxPerPeril: v } })} numeric />
                 <Field label="Maximum per geography (%)" value={sheet.diversification.maxPerGeography} onChange={(v) => setSheet({ ...sheet, diversification: { ...sheet.diversification, maxPerGeography: v } })} numeric />
-                <Field label="Maximum per cedant (%)" value={sheet.diversification.maxPerCedant} onChange={(v) => setSheet({ ...sheet, diversification: { ...sheet.diversification, maxPerCedant: v } })} numeric />
+                <Field label="Maximum per Reinsurer (%)" value={sheet.diversification.maxPerCedant} onChange={(v) => setSheet({ ...sheet, diversification: { ...sheet.diversification, maxPerCedant: v } })} numeric />
                 <Field label="Declared exclusions" value={sheet.diversification.exclusions} onChange={(v) => setSheet({ ...sheet, diversification: { ...sheet.diversification, exclusions: v } })} />
               </Grid>
               <p className="mt-3 text-xs text-gray-500">
@@ -377,7 +377,7 @@ function Universe({ sheet, setSheet }: { sheet: Sheet; setSheet: (s: Sheet) => v
       )}
       <Grid>
         <Field label="Perils (comma separated)" value={u.perils} onChange={(v) => setSheet({ ...sheet, universe: { ...u, perils: v } })} />
-        <Field label="Minimum cedant rating" value={u.minCedantRating} onChange={(v) => setSheet({ ...sheet, universe: { ...u, minCedantRating: v } })} />
+        <Field label="Minimum Reinsurer rating" value={u.minCedantRating} onChange={(v) => setSheet({ ...sheet, universe: { ...u, minCedantRating: v } })} />
       </Grid>
       <p className="mt-4 text-sm text-gray-700">
         Universe coverage: <strong>{covered.length}</strong> of {rows.length} vaults today.

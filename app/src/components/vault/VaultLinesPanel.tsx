@@ -184,7 +184,7 @@ function AllocationConsole({
     signing: Step,
     confirming: Step,
   ) {
-    if (!allocator || !publicClient) throw new Error('The allocator contract is not available on this network.');
+    if (!allocator || !publicClient) throw new Error('Lines cannot be placed on this network yet.');
     setStep(signing);
     const hash = await writeContractAsync({
       address: allocator,
@@ -240,10 +240,10 @@ function AllocationConsole({
       <h4 className="text-sm font-semibold text-gray-900">Write a line</h4>
 
       {!allocator ? (
-        <p className="mt-2 text-xs leading-5 text-gray-500">The allocator contract is not deployed on this network.</p>
+        <p className="mt-2 text-xs leading-5 text-gray-500">Lines cannot be placed on this network yet.</p>
       ) : !access.isAllocator ? (
         <p className="mt-2 max-w-2xl text-xs leading-5 text-gray-500">
-          Lines are proposed and executed by the Allocator, within the concentration limits of the protocol.
+          Lines are proposed and executed by the wallet entitled to place capital, within the concentration limits of the protocol.
           The connected wallet does not hold that role, so this page shows the lines and the proposals and
           offers no action.
         </p>
@@ -353,7 +353,7 @@ function AllocationConsole({
           {pending.length === 1 ? 'One proposal is' : `${pending.length} proposals are`} awaiting execution.
           {access.isAllocator
             ? ' Execute or cancel below: a proposal lapses when its time is up.'
-            : ' The Allocator has to execute before the time is up.'}
+            : ' It has to be executed before the time is up.'}
         </p>
       )}
 

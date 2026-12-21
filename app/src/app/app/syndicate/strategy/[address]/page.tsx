@@ -227,7 +227,7 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
           <span className="text-xs text-gray-500">No line yet</span>
         ) : (
           <span className="text-xs text-gray-700" title={p.exposure.jurisdictions.join(", ")}>
-            {p.exposure.cedants === 1 ? "1 cedant" : `${p.exposure.cedants} cedants`} · {p.exposure.jurisdictions.slice(0, 2).join(", ")}
+            {p.exposure.cedants === 1 ? "1 Reinsurer" : `${p.exposure.cedants} Reinsurers`} · {p.exposure.jurisdictions.slice(0, 2).join(", ")}
             {p.exposure.jurisdictions.length > 2 ? ` +${p.exposure.jurisdictions.length - 2}` : ""}
           </span>
         ),
@@ -335,7 +335,7 @@ function Overview({ d }: { d: StrategyDetail }) {
             { label: "Vaults held", value: `${r?.heldVaults?.length ?? "—"} of ${m?.maxVaults ?? "—"}` },
             { label: "Exits held, deposits waiting", value: yes(r?.exitsHeld ?? null) },
             { label: "Simulation attested", value: yes(r?.simulationAttested ?? null) },
-            { label: "Whitelisted as a vault holder", value: yes(d.wiring.whitelisted) },
+            { label: "Verified as a vault holder", value: yes(d.wiring.whitelisted) },
             { label: "Exit queue bound", value: yes(d.wiring.queueBound) },
           ]}
         />
@@ -443,7 +443,7 @@ function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Add
               );
             },
           },
-          { key: "q", header: "Queue", align: "right", render: (p) => <span className="text-xs text-gray-600">{p.requestOpen ? `Epoch ${p.epochId?.toString()}` : "—"}</span> },
+          { key: "q", header: "Queue", align: "right", render: (p) => <span className="text-xs text-gray-600">{p.requestOpen ? `Window ${p.epochId?.toString()}` : "—"}</span> },
         ]}
         groups={[{ rows: shown }]}
         rowKey={(p) => p.vault}
@@ -525,7 +525,7 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
       </button>
       {draft && (
         <p className="mt-2 text-xs text-gray-600">
-          Draft saved {new Date(draft.savedAt).toLocaleString()}: {draft.side === "increase" ? `Increase ${draft.amount} USDC` : `Reduce ${draft.shares} nbRV`}.{" "}
+          Draft saved {new Date(draft.savedAt).toLocaleString()}: {draft.side === "increase" ? `Increase ${draft.amount} USDC` : `Reduce ${draft.shares} vault shares`}.{" "}
           <button type="button" className="font-semibold underline" onClick={loadDraft}>
             Load
           </button>{" "}
@@ -577,7 +577,7 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
           >
             Subscribe in the vault
           </button>
-          <TxNote {...inc} done="Subscribed: the nbRV are held by the strategy." />
+          <TxNote {...inc} done="Subscribed: the vault shares are held by the strategy." />
           {draftControls}
         </>
       ) : (
@@ -586,7 +586,7 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
             Reducing is asking the vault to redeem, in its pro-rata queue and with its timing: the strategy is an investor of the
             vault like any other. Proceeds return to the strategy&apos;s cash.
           </p>
-          <Facts rows={[{ label: "nbRV held", value: pos?.shares == null ? "—" : Number(formatUnits(pos.shares, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 }) }]} />
+          <Facts rows={[{ label: "Vault shares held", value: pos?.shares == null ? "—" : Number(formatUnits(pos.shares, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 }) }]} />
           {pos?.requestOpen ? (
             <>
               <p className="mt-2 text-xs text-gray-600">A request is open in epoch {pos.epochId?.toString()}. Claim it once the vault has settled the epoch.</p>
@@ -605,7 +605,7 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
               <input
                 type="text"
                 inputMode="decimal"
-                placeholder="nbRV to redeem"
+                placeholder="Vault shares to redeem"
                 value={shares}
                 onChange={(e) => setShares(e.target.value.replace(/[^0-9.]/g, ""))}
                 className="font-mono-num mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm"

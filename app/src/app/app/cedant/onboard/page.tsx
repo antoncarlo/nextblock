@@ -5,6 +5,8 @@ import { useAccount } from 'wagmi';
 import { CedantIntakeForm } from '@/components/cedant/CedantIntakeForm';
 import { CedantStatusPanel } from '@/components/cedant/CedantStatusPanel';
 import { CedantPathSteps } from '@/components/shared/CedantPathSteps';
+import { Intro } from '@/components/nb/Intro';
+import { BackLink } from '@/components/nb/ui';
 
 /**
  * Cedant onboarding orchestrator. Single-page wizard with 4 implicit steps:
@@ -50,12 +52,17 @@ export default function CedantOnboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold text-gray-900">Cedant onboarding</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Submit your reinsurance underwriting profile. NextBlock reviews it (KYB + sanctions screening) and
-        the Curator provisions a dedicated vault for your ceded portfolios.
-      </p>
+    <>
+      <Intro image="reinsurer">
+        <BackLink href="/app/apply">Back to Get access</BackLink>
+        <h1 className="nb-title">Company profile</h1>
+        <p className="nb-lead">
+          Tell us about the company and the business it cedes. NextBlock verifies the company and screens it against
+          sanctions lists, then a Syndicate opens a vault for your portfolios.
+        </p>
+      </Intro>
+      <div className="nb-wrap nb-body">
+        <div className="nb-narrow">
 
       {/* Reinsurer path — where this form sits in the onboarding sequence. */}
       <div className="mt-4">
@@ -64,14 +71,16 @@ export default function CedantOnboardPage() {
 
       {!isConnected ? (
         <div className="mt-6 p-4 text-sm glass-note glass-note-warn">
-          Connect your wallet to start. Onboarding is bound to the wallet you submit from; the same wallet
-          will later sign on-chain actions on the dedicated vault.
+          Sign in to start. The profile is tied to the wallet you send it from: the same wallet will later sign
+          for the company on its vault.
         </div>
       ) : !applicationId ? (
         <CedantIntakeForm walletAddress={address!} onSubmitted={onSubmitted} />
       ) : (
         <CedantStatusPanel applicationId={applicationId} walletAddress={address!} />
       )}
-    </div>
+        </div>
+      </div>
+    </>
   );
 }

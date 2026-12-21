@@ -99,7 +99,7 @@ export function VaultFeesPanel({
 
       {!isOwner ? (
         <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
-          Collecting what is held here is governance&apos;s task (<code>OWNER_ROLE</code>): this
+          Collecting what is held here is governance&apos;s task: this
           wallet cannot. The fee belongs to the protocol, not to the Syndicate of the vault.
         </p>
       ) : (

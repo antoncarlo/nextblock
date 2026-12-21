@@ -92,7 +92,7 @@ export function ExitHoldNotice({ hold }: { hold: ExitHold }) {
   if (hold.paused) {
     return (
       <p className="p-3 text-xs leading-5 glass-note glass-note-warn" role="status">
-        This vault is paused by the Sentinel. No funds move in or out until it is reopened.
+        This vault is paused by governance. No funds move in or out until it is reopened.
       </p>
     );
   }
@@ -103,7 +103,7 @@ export function ExitHoldNotice({ hold }: { hold: ExitHold }) {
         {hold.openClaims > 1n
           ? `${hold.openClaims.toString()} claims on this vault are`
           : 'a claim on this vault is'}{' '}
-        awaiting a decision by the claims committee. While a loss is being decided nobody can
+        awaiting a decision. While a loss is being decided nobody can
         leave ahead of the others. Withdrawals reopen as soon as the claim is approved or
         rejected
         {hold.holdUntil > 0n ? `, and after ${formatDate(hold.holdUntil)} at the latest.` : '.'}

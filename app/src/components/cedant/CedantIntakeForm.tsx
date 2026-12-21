@@ -227,7 +227,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
           />
         </Field>
-        <Field label="Notes for the Curator">
+        <Field label="Notes for the Syndicate">
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}

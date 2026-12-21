@@ -74,7 +74,7 @@ export function CedantStatusPanel({
     );
   }
   if (record.state === 'none') {
-    return <p className="mt-6 text-sm text-gray-700">No cedant application found for this wallet.</p>;
+    return <p className="mt-6 text-sm text-gray-700">No application found for this wallet.</p>;
   }
   if (record.state === 'loading') {
     return <p className="mt-6 text-sm text-gray-500">Loading status…</p>;
@@ -119,12 +119,12 @@ export function CedantStatusPanel({
         <Step
           n={2}
           title="Under review"
-          body="The Curator is reviewing your application and the platform is screening it for sanctions / PEP / adverse-media. This page refreshes automatically."
+          body="Your application is being reviewed and the company is being screened against sanctions lists. This page refreshes on its own."
         />
       )}
 
       {s === 'rejected' && (
-        <Step n={2} title="Rejected" body="Your application was not approved. Contact the Curator for next steps.">
+        <Step n={2} title="Rejected" body="Your application was not approved. Write to NextBlock for the next steps.">
           <p className="text-xs text-red-700">No further action available here.</p>
         </Step>
       )}
@@ -133,8 +133,8 @@ export function CedantStatusPanel({
       {s === 'approved' && state.readyForVault && (
         <Step
           n={3}
-          title="Ready for vault provisioning"
-          body="Your application is approved. The Curator needs to deploy your dedicated vault. Share your application ID with the Curator and, once they sign the createVault transaction, paste the resulting vault address below to complete onboarding."
+          title="Ready for a vault"
+          body="Your application is approved. A Syndicate now opens a vault for your company. Give the Syndicate your application number: once the vault is open, its address is recorded below and the profile is complete."
         >
           <VaultProvisioningRecorder
             applicationId={applicationId}
@@ -258,9 +258,8 @@ function VaultProvisioningRecorder({
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-gray-500">
-        Action below is signed by a Curator (or Sentinel/Owner) wallet; it records the provisioned vault
-        address. Cedants without a Curator role will see a 403 here.
+      <p className="text-xs text-gray-500">
+        Recording the address of the vault is signed by the Syndicate or by governance. Another wallet is refused.
       </p>
       <input
         value={vault}
