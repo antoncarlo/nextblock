@@ -33,7 +33,7 @@ export default function AppLayout({
           <main>{children}</main>
           <footer className="nb-footer nb-on-navy">
             <div className="nb-wrap nb-footer__row">
-              <p style={{ margin: 0 }}>© {COPYRIGHT_YEAR} NextBlock Group Ltd · Bahamas DARE Act</p>
+              <p style={{ margin: 0 }}>© {COPYRIGHT_YEAR} NextBlock · Bahamas DARE Act</p>
               <ul>
                 <li>
                   <Link href="/terms">Terms</Link>
