@@ -59,6 +59,11 @@ export interface MarketRow {
   expectedYield: number | null;
   /** How claims are decided on the portfolios the vault holds a line on; null when not read. */
   verification: MarketVerification[] | null;
+  /** Premium the vault has received for its investors, and the part already earned; null when a read failed. */
+  premiumReceived: bigint | null;
+  premiumEarned: bigint | null;
+  /** When the last cover that paid a premium ends, unix seconds; null with none or when not read. */
+  coverUntil: number | null;
 }
 
 /** What the chain answered for one vault; null where a read failed. */
@@ -113,8 +118,12 @@ export function decodeMarketRow(r: MarketReads): MarketRow {
       geo.push(p.jurisdiction);
     }
   }
+  const premium = premiumOf(r);
   return {
-    expectedYield: expectedYield(r),
+    expectedYield: premium ? premium.yield.expectedAnnualized : null,
+    premiumReceived: premium ? premium.yield.premiumReceived : null,
+    premiumEarned: premium ? premium.yield.premiumEarned : null,
+    coverUntil: premium ? premium.coverUntil : null,
     verification: verificationOf(r),
     address: r.address,
     name: r.info ? String(r.info[0]) : '',
@@ -132,8 +141,8 @@ export function decodeMarketRow(r: MarketReads): MarketRow {
   };
 }
 
-/** The expected yield of the vault page, from the market's own reads; null when one is missing. */
-function expectedYield(r: MarketReads): number | null {
+/** The premium figures of the vault page, from the market's own reads; null when one is missing. */
+function premiumOf(r: MarketReads): { yield: ReturnType<typeof vaultYield>; coverUntil: number | null } | null {
   if (!r.allocated || !r.premiums || !r.info || !r.accounting || !r.now) return null;
   const lines = [];
   for (const id of r.allocated) {
@@ -145,7 +154,8 @@ function expectedYield(r: MarketReads): number | null {
     if (!p || p.inception === undefined || p.expiry === undefined) return null;
     lines.push({ portfolioId: id, line, premiumReceived: premium, inception: p.inception, expiry: p.expiry, collections: null });
   }
-  return vaultYield({ lines, unearnedOnChain: r.accounting[1]!, capital: r.info[2] as bigint, now: r.now }).expectedAnnualized;
+  const coverUntil = lines.reduce<number | null>((max, l) => (max === null || l.expiry > max ? l.expiry : max), null);
+  return { yield: vaultYield({ lines, unearnedOnChain: r.accounting[1]!, capital: r.info[2] as bigint, now: r.now }), coverUntil };
 }
 
 /** Parametric, assessed or both, over the portfolios the vault holds a line on. */
@@ -241,7 +251,7 @@ export function filterOptions(rows: readonly MarketRow[]): { lines: string[]; ju
   };
 }
 
-export type MarketSort = 'tvl' | 'buffer' | 'name';
+export type MarketSort = 'yield' | 'tvl' | 'buffer' | 'name';
 
 export interface MarketFilter {
   line?: string;
@@ -276,7 +286,7 @@ function inBand(y: number | null, band: YieldBand): boolean {
 
 /** Largest first for amounts, alphabetical for names; an unread figure goes last. */
 export function sortMarket(rows: readonly MarketRow[], sort: MarketSort): MarketRow[] {
-  const key = (r: MarketRow): bigint | null => (sort === 'tvl' ? r.tvl : r.freeBuffer);
+  const key = (r: MarketRow): bigint | number | null => (sort === 'yield' ? r.expectedYield : sort === 'tvl' ? r.tvl : r.freeBuffer);
   return [...rows].sort((a, b) => {
     if (sort === 'name') return a.name.localeCompare(b.name);
     const x = key(a);
