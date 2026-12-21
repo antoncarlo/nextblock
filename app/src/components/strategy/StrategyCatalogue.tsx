@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { OriginChip } from '@/components/ui/OriginChip';
+import { LoadError, Status } from '@/components/nb/ui';
 import { StrategyBadges } from './StrategyBadges';
 import { WATCHLIST_EMPTY, WatchButton } from '@/components/ui/Watch';
 import { useWatchlist } from '@/hooks/useWatchlist';
@@ -76,28 +77,28 @@ export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false 
       key: 'strategy',
       header: 'Strategy',
       render: (r) => (
-        <span className="flex items-center gap-1">
-        <WatchButton address={r.address} name={r.name ?? r.address} />
-        <Link href={`/app/strategy/${r.address}`} className="block" style={{ textDecoration: 'none' }}>
-          <span className="block text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 15 }}>
-            {r.name ?? 'Not read'}
+        <span className="nb-namecell">
+          <WatchButton address={r.address} name={r.name ?? r.address} />
+          <span>
+            <Link href={`/app/strategy/${r.address}`} className="nb-link">
+              {r.name ?? 'Not read'}
+            </Link>
+            <StrategyBadges news={history.news.get(r.address.toLowerCase())} />
+            <span className="nb-sub">
+              {r.syndicate ? `Syndicate ${shortenAddress(r.syndicate)}` : 'Syndicate not read'}, {r.heldVaults ? `${r.heldVaults.length} ${r.heldVaults.length === 1 ? 'vault' : 'vaults'}` : 'vaults not read'}
+            </span>
           </span>
-          <StrategyBadges news={history.news.get(r.address.toLowerCase())} />
-          <span className="block text-xs text-gray-500">
-            {r.syndicate ? shortenAddress(r.syndicate) : 'syndicate not read'} · {r.heldVaults ? `${r.heldVaults.length} vaults` : 'vaults not read'}
-          </span>
-        </Link>
         </span>
       ),
     },
-    { key: 'weight', header: 'Max weight', align: 'right', render: (r) => <span className="font-mono text-[13px]">{pct(r.mandate?.maxWeightBps)}</span> },
+    { key: 'weight', header: 'Most in one vault', align: 'right', render: (r) => <span className="nb-num">{pct(r.mandate?.maxWeightBps)}</span> },
     {
       key: 'nav',
       header: 'USDC per nbST',
       align: 'right',
       render: (r) => {
         const p = sharePrice(r.nav, r.supply);
-        return <span className="font-mono text-[13px]">{p === null ? '—' : `$${(Number(p) / 1e6).toFixed(4)}`}</span>;
+        return <span className="nb-num">{p === null ? 'Not read' : `$${(Number(p) / 1e6).toFixed(4)}`}</span>;
       },
     },
     {
@@ -108,16 +109,16 @@ export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false 
         const points = history.series.get(r.address.toLowerCase()) ?? [];
         const tr = trackRecord(points);
         if (!tr) {
-          return <span className="text-xs text-gray-400">{history.state === 'unavailable' ? 'Not read' : history.state === 'loading' ? '…' : 'No history yet'}</span>;
+          return <span className="nb-sub">{history.state === 'unavailable' ? 'Not read' : history.state === 'loading' ? 'Reading' : 'No history yet'}</span>;
         }
         const days = Math.floor(tr.days);
         return (
-          <span className="inline-flex items-center justify-end gap-2">
-            <Sparkline points={points} label={`Value per nbST of ${r.name ?? r.address} since its first subscription`} />
-            <span className="text-right">
-              <span className="block font-mono text-[13px] text-gray-900">{signedPct(tr.sinceStart)}</span>
-              <span className="block whitespace-nowrap text-[11px] text-gray-500">
-                {tr.apy === null ? (days < 1 ? 'less than a day' : `${days} ${days === 1 ? 'day' : 'days'}`) : `${signedPct(tr.apy)} APY`}
+          <span className="nb-sparkcell">
+            <Sparkline points={points} label={`Value of one share of ${r.name ?? r.address} since its first deposit`} />
+            <span>
+              <span className="nb-num">{signedPct(tr.sinceStart)}</span>
+              <span className="nb-sub">
+                {tr.apy === null ? (days < 1 ? 'less than a day' : `${days} ${days === 1 ? 'day' : 'days'}`) : `${signedPct(tr.apy)} a year`}
               </span>
             </span>
           </span>
@@ -126,27 +127,27 @@ export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false 
     },
     {
       key: 'aum',
-      header: 'AUM / capacity',
+      header: 'Held, of its limit',
       align: 'right',
       render: (r) => (
-        <span className="font-mono text-[13px]">
-          {r.nav === null ? 'Not read' : formatUSDCCompact(r.nav)} / {r.mandate ? formatUSDCCompact(r.mandate.hardCap) : '—'}
+        <span className="nb-num">
+          {r.nav === null ? 'Not read' : formatUSDCCompact(r.nav)} of {r.mandate ? formatUSDCCompact(r.mandate.hardCap) : 'not read'}
         </span>
       ),
     },
     {
       key: 'cash',
-      header: 'Cash / floor',
+      header: 'Free cash, floor',
       align: 'right',
       render: (r) => (
-        <span className="font-mono text-[13px]">
-          {pct(cashShareBps(r.idle, r.nav))} / {pct(r.mandate?.bufferFloorBps)}
+        <span className="nb-num">
+          {pct(cashShareBps(r.idle, r.nav))}, floor {pct(r.mandate?.bufferFloorBps)}
         </span>
       ),
     },
     {
       key: 'model',
-      header: 'Expected / bad year',
+      header: 'Expected yield, bad year',
       align: 'right',
       render: (r) => <ModelCell row={r} />,
     },
@@ -155,8 +156,8 @@ export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false 
       header: 'Fees',
       align: 'right',
       render: (r) => (
-        <span className="font-mono text-[13px]">
-          {pct(r.mandate?.managementFeeBps)} / {pct(r.mandate?.performanceFeeBps)}
+        <span className="nb-num">
+          {pct(r.mandate?.managementFeeBps)} and {pct(r.mandate?.performanceFeeBps)}
         </span>
       ),
     },
@@ -166,42 +167,40 @@ export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false 
       align: 'right',
       render: (r) =>
         r.status === 'funding' ? (
-          <span className="text-xs text-gray-600">{pct(fundingProgressBps(r.nav, r.mandate?.softCap))} of soft cap</span>
+          <span className="nb-sub">{pct(fundingProgressBps(r.nav, r.mandate?.softCap))} of the amount it needs to start</span>
         ) : r.exitsHeld ? (
-          <span className="text-xs text-amber-700">Claim being decided: exits wait</span>
+          <Status tone="danger">Exits wait for a claim</Status>
         ) : (
           <StatusPill status={r.status} />
         ),
     },
   ];
 
-  const groups = groupStrategies(published).map((g) => ({ title: `${g.title} · ${g.rows.length}`, rows: g.rows }));
+  const groups = groupStrategies(published).map((g) => ({ title: `${g.title} (${g.rows.length})`, rows: g.rows }));
   const open = published.reduce((n, r) => n + (capacityLeft(r.nav, r.mandate?.hardCap) ?? 0n), 0n);
 
   return (
-    <div className="flex flex-col gap-6">
-      <section data-track-section="market_strategies" className="card-institutional overflow-hidden">
-        <div className="flex flex-wrap items-end justify-between gap-3" style={{ padding: '20px 16px 8px' }}>
-          <div>
-            <p className="section-label" style={{ marginBottom: 4 }}>Strategies · curated by syndicates</p>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22, fontWeight: 400, color: '#0F1218' }}>
-              {published.length} {published.length === 1 ? 'strategy' : 'strategies'} · {formatUSDCCompact(open)} capacity open
-            </h2>
-            <p className="mt-1 text-xs text-gray-500">Tick two or three strategies: the comparison below follows your selection.</p>
-          </div>
-          <OriginChip origin="ON-CHAIN" title="Mandate, NAV, cash and status read from the strategy contracts" />
+    <div className="nb-stack">
+      <section data-track-section="market_strategies" className="nb-card">
+        <div className="nb-card__head nb-card__head--wrap">
+          <h2 className="nb-h2">
+            {published.length} {published.length === 1 ? 'strategy' : 'strategies'}, {formatUSDCCompact(open)} still open
+          </h2>
+          <OriginChip origin="ON-CHAIN" title="Terms, value, cash and status are read from the strategies on chain" />
         </div>
+        <p className="nb-card__lead">Tick two or three strategies to compare them below.</p>
         {failed ? (
-          <p className="p-6 text-sm text-red-700">The strategy factory could not be read. Try again in a moment.</p>
+          <LoadError />
         ) : (
           <DataTable columns={columns} groups={groups} rowKey={(r) => r.address} loading={isLoading} empty={watchedOnly ? WATCHLIST_EMPTY : 'No strategy has been published yet.'} />
         )}
-        <p className="px-4 pb-4 pt-2 text-xs text-gray-500">
-          Maximum weight, buffer floor and fees are fixed by the mandate when the strategy is created and never change. NAV, cash
-          and status are read from the contracts. Since start: value per nbST against the first subscription, from hourly reads
-          kept by the indexer. NEW: published less than {NEW_DAYS} days ago. RE-PRICED: the value moved by {REPRICED_MIN * 100}% or more
-          within an hour in the last {REPRICED_DAYS} days. A realized yearly rate appears after {MIN_DAYS_FOR_APY} days of history. Expected return and bad year appear once the risk model (Wavenure) has attested
-          the strategy&apos;s simulation on-chain, from the sheet whose content matches the hash in the mandate: model figures, not results.
+        <p className="nb-sheet__note">
+          The most a strategy may hold in one vault, its floor of free cash and its fees are fixed when it is created and never
+          change. Value, cash and status are read on chain. Since start compares the value of one share with the first
+          deposit, from hourly readings. A strategy is marked new for {NEW_DAYS} days, and re-priced when its value moved by{' '}
+          {REPRICED_MIN * 100}% or more within an hour in the last {REPRICED_DAYS} days. A yearly rate appears after{' '}
+          {MIN_DAYS_FOR_APY} days of history. Expected yield and bad year appear once the risk model has confirmed the
+          strategy&apos;s simulation on chain: they are model figures, not results.
         </p>
       </section>
 
@@ -210,16 +209,20 @@ export function StrategyCatalogue({ status = 'all', sortBy, watchedOnly = false 
   );
 }
 
-/** Expected return and bad year from the strategy's verified sheet, or a dash. */
+/** Expected return and bad year from the strategy's verified sheet, or a plain word. */
 function ModelCell({ row }: { row: StrategyRow }) {
   const sheet = useStrategySheet(row.address, row.mandate?.sheetHash);
   const f = publicFigures(sheet, useStrategyAttester(row.address), RISK_MODEL_ATTESTERS);
-  if (!f) return <span className="text-xs text-gray-400" title="Shown once the risk model (Wavenure) has attested the strategy's simulation">model pending</span>;
+  if (!f) {
+    return (
+      <span className="nb-sub" title="Shown once the risk model has confirmed the strategy's simulation">
+        Model pending
+      </span>
+    );
+  }
   return (
-    <span className="inline-flex items-center gap-2">
-      <span className="font-mono text-[13px] text-gray-900">{pct(Math.round(f.expectedReturn * 10_000))}</span>
-      <span className="font-mono text-[12px] text-red-700">{pct(Math.round(f.badYear * 10_000))}</span>
-      <OriginChip origin="MODELLED" title="From the strategy sheet, verified against the hash in the mandate" />
+    <span className="nb-num">
+      {pct(Math.round(f.expectedReturn * 10_000))}, {pct(Math.round(f.badYear * 10_000))}
     </span>
   );
 }
@@ -227,20 +230,17 @@ function ModelCell({ row }: { row: StrategyRow }) {
 function Comparison({ rows }: { rows: StrategyRow[] }) {
   const lines = compareMandates(rows);
   return (
-    <section className="card-institutional overflow-hidden" style={{ borderColor: 'rgba(27,58,107,0.4)' }}>
-      <div style={{ padding: '20px 20px 8px' }}>
-        <p className="section-label" style={{ marginBottom: 4 }}>Side-by-side comparison · {rows.length} selected</p>
-        <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 20, fontWeight: 400, color: '#0F1218' }}>
-          {rows.map((r) => r.name ?? 'Not read').join(' vs ')}
-        </h2>
+    <section className="nb-card" aria-live="polite">
+      <div className="nb-card__head">
+        <h2 className="nb-h2">Side by side</h2>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-sm">
+      <div className="nb-table-wrap nb-table-wrap--scroll">
+        <table className="nb-table nb-table--wide nb-table--keep">
           <thead>
             <tr>
-              <th className="px-5 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">Parameter</th>
+              <th scope="col">Term</th>
               {rows.map((r) => (
-                <th key={r.address} className="px-5 py-2 text-right text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                <th key={r.address} scope="col" className="nb-right">
                   {r.name ?? shortenAddress(r.address)}
                 </th>
               ))}
@@ -248,10 +248,13 @@ function Comparison({ rows }: { rows: StrategyRow[] }) {
           </thead>
           <tbody>
             {lines.map((l) => (
-              <tr key={l.label} style={{ background: l.kind ? 'rgba(180,83,9,0.06)' : undefined, borderTop: '1px solid rgba(15,18,24,0.06)' }}>
-                <td className="px-5 py-2 text-gray-700">{l.label}</td>
+              <tr key={l.label}>
+                <th scope="row">
+                  {l.label}
+                  {l.kind && <span className="nb-sub">Differs in kind</span>}
+                </th>
                 {l.values.map((v, i) => (
-                  <td key={i} className="px-5 py-2 text-right font-mono text-[13px] text-gray-900">
+                  <td key={i} className="nb-right nb-num" data-label={rows[i]?.name ?? "Strategy"}>
                     {v}
                   </td>
                 ))}
@@ -260,9 +263,9 @@ function Comparison({ rows }: { rows: StrategyRow[] }) {
           </tbody>
         </table>
       </div>
-      <p className="px-5 pb-4 pt-2 text-xs text-gray-500">
-        Shaded rows are where the mandates differ in kind, not only in degree: a higher weight per vault or fewer vaults
-        means a more concentrated book.
+      <p className="nb-sheet__note">
+        Rows marked as differing in kind are where the strategies are built differently, not only set differently: more
+        in one vault, or fewer vaults, means a more concentrated book.
       </p>
     </section>
   );

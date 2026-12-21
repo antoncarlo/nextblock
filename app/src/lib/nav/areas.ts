@@ -34,8 +34,8 @@ export const AREA_HOME: Record<Area, string> = {
 
 const MENUS: Record<Area, readonly MenuItem[]> = {
   investor: [
-    { label: 'Market', href: '/app', exact: true, also: ['/app/vault', '/app/strategy', '/app/strategies'] },
-    { label: 'Portfolio', href: '/app/portfolio', also: ['/app/borrow', '/app/multiply'] },
+    { label: 'Market', href: '/app', exact: true, also: ['/app/vault', '/app/strategy', '/app/strategies', '/app/multiply'] },
+    { label: 'Portfolio', href: '/app/portfolio', also: ['/app/borrow'] },
     { label: 'Transparency', href: '/app/transparency', also: ['/app/claims'] },
     { label: 'Docs', href: '/docs', external: true },
   ],

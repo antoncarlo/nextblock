@@ -36,7 +36,8 @@ check('the company pages are the Reinsurer workspace', areaForPath('/app/my-comp
 
 const market = investor[0];
 check('Market is lit on a vault page, and not on Portfolio', isActive(market, '/app/vault/0xabc') && isActive(market, '/app') && !isActive(market, '/app/portfolio'));
-check('Portfolio is lit on the actions that moved into it', isActive(investor[1], '/app/borrow') && isActive(investor[1], '/app/multiply'));
+check('Portfolio is lit on borrowing, which moved into it', isActive(investor[1], '/app/borrow') && !isActive(investor[1], '/app/multiply'));
+check('Multiply belongs with the strategies, under Market', isActive(market, '/app/multiply') && isActive(market, '/app/strategies'));
 check('Docs is never lit: it is outside the application', !isActive(investor[3], '/docs'));
 
 // Every entry, and every area home, leads to a page that exists.

@@ -23,11 +23,11 @@ export function TrackRecordPanel({ row, positions }: { row: StrategyRow; positio
   return (
     <Panel
       label="Track record"
-      title={tr ? `${signedPct(tr.sinceStart)} since ${day(tr.from)}` : 'Value per nbST'}
-      aside={<OriginChip origin="COMPUTED" title="Strategy value over nbST issued, read from the contract every hour by the indexer, then today's read" />}
+      title={tr ? `${signedPct(tr.sinceStart)} since ${day(tr.from)}` : 'Value of one share'}
+      aside={<OriginChip origin="COMPUTED" title="Value of the strategy over the shares issued, read on chain every hour, then now" />}
     >
       {state === 'unavailable' ? (
-        <p className="py-8 text-center text-sm text-gray-400">The indexer is not answering: no history is drawn.</p>
+        <p className="py-8 text-center text-sm text-gray-400">The record of readings is not answering, so no history is drawn.</p>
       ) : state === 'loading' ? (
         <div className="h-40 animate-pulse rounded-lg bg-gray-100" />
       ) : !tr ? (
@@ -52,8 +52,8 @@ export function TrackRecordPanel({ row, positions }: { row: StrategyRow; positio
           <ReturnBreakdown parts={parts} />
         </div>
       )}
-      <p className="mt-3 text-xs text-gray-500">
-        Value of the strategy over the nbST issued, after the claims its vaults have booked and the fees charged so far. A yearly rate is
+      <p className="mt-3 text-[13px] text-gray-500">
+        Value of the strategy over the shares issued, after the claims its vaults have booked and the fees charged so far. A yearly rate is
         given only after {MIN_DAYS_FOR_APY} days: over fewer it would be an extrapolation. Past results say nothing certain about future ones.
       </p>
     </Panel>

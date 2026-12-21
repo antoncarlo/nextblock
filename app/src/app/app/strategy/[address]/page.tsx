@@ -68,11 +68,11 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
   const m = r?.mandate ?? null;
   const price = sharePrice(r?.nav ?? null, r?.supply ?? null);
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
+    <div>
       <StrategyHero
         crumbs={[{ label: "Strategies", href: "/app/strategies" }, { label: r?.name ?? "Strategy" }]}
         title={r?.name ?? "Strategy"}
-        subtitle={r?.syndicate ? `Managed by ${shortenAddress(r.syndicate)} · ${r.symbol ?? "nbST"}` : undefined}
+        subtitle={r?.syndicate ? `Managed by Syndicate ${shortenAddress(r.syndicate)}. Share ${r.symbol ?? "nbST"}.` : undefined}
         badge={
           r ? (
             <>
@@ -83,27 +83,23 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
           ) : undefined
         }
         stats={[
-          { label: "NAV", value: r?.nav == null ? "—" : formatUSDCCompact(r.nav), origin: "ON-CHAIN" },
-          { label: "USDC per nbST", value: price === null ? "—" : `$${(Number(price) / 1e6).toFixed(4)}`, origin: "ON-CHAIN" },
-          { label: "Vaults held", value: r?.heldVaults ? `${r.heldVaults.length} of ${m?.maxVaults ?? "—"}` : "—", origin: "ON-CHAIN" },
-          { label: "Cash / floor", value: `${pct(cashShareBps(r?.idle ?? null, r?.nav ?? null))} / ${pct(m?.bufferFloorBps)}`, origin: "COMPUTED" },
-          { label: "Capacity open", value: (() => { const c = capacityLeft(r?.nav ?? null, m?.hardCap); return c === null ? "—" : formatUSDCCompact(c); })(), origin: "COMPUTED" },
-          { label: "Fees", value: `${pct(m?.managementFeeBps)} / ${pct(m?.performanceFeeBps)}`, origin: "ON-CHAIN" },
+          { label: "Value", value: r?.nav == null ? "Not read" : formatUSDCCompact(r.nav), origin: "ON-CHAIN" },
+          { label: "One share", value: price === null ? "Not read" : `$${(Number(price) / 1e6).toFixed(4)}`, origin: "ON-CHAIN" },
+          { label: "Vaults held", value: r?.heldVaults ? `${r.heldVaults.length} of ${m?.maxVaults ?? "Not read"}` : "Not read", origin: "ON-CHAIN" },
+          { label: "Free cash, floor", value: `${pct(cashShareBps(r?.idle ?? null, r?.nav ?? null))}, floor ${pct(m?.bufferFloorBps)}`, origin: "COMPUTED" },
+          { label: "Still open", value: (() => { const c = capacityLeft(r?.nav ?? null, m?.hardCap); return c === null ? "Not read" : formatUSDCCompact(c); })(), origin: "COMPUTED" },
+          { label: "Fees, yearly and on gains", value: `${pct(m?.managementFeeBps)} and ${pct(m?.performanceFeeBps)}`, origin: "ON-CHAIN" },
         ]}
       />
       {r?.exitsHeld && (
-        <div className="glass-note glass-note-warn mx-auto mt-6 p-4 text-sm" style={{ maxWidth: 1200 }}>
+        <div className="nb-notice nb-notice--page">
           A vault this strategy holds has a claim awaiting a decision (or is paused). Until it is decided nobody leaves the
           strategy and the syndicate buys nothing in that vault. You can still put money in: it waits apart, outside the price,
           and becomes nbST after the decision, so the claim is neither your loss nor your gain.
         </div>
       )}
-      <div style={{ backgroundColor: "#F2F1EE", padding: "16px 32px 0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-        <div className="mx-auto" style={{ maxWidth: 1200 }}>
-          <PageTabs tabs={tabs} />
-        </div>
-      </div>
-      <div className="mx-auto flex flex-col gap-6" style={{ maxWidth: 1200, padding: "32px" }}>
+      <PageTabs tabs={tabs} />
+      <div className="nb-wrap nb-body nb-stack">
         {tab === "overview" && <Overview d={d} />}
         {tab === "allocation" && <Allocation positions={d.positions} nav={r?.nav ?? null} maxWeight={m?.maxWeightBps ?? null} />}
         {tab === "activity" && <StrategyActivityPanel strategy={strategy} />}
@@ -115,7 +111,7 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
 
 function Notice({ text }: { text: string }) {
   return (
-    <div className="mx-auto p-10 text-sm text-gray-600" style={{ maxWidth: 1200 }}>
+    <div className="nb-wrap nb-body">
       {text}
     </div>
   );
@@ -135,47 +131,47 @@ function Overview({ d }: { d: ReturnType<typeof useStrategy> }) {
           <TrackRecordPanel row={r} positions={d.positions} />
         </div>
       )}
-      <Panel label="Mandate" title="Fixed at creation, never changed" aside={<OriginChip origin="ON-CHAIN" />}>
+      <Panel label="Terms" title="Fixed when the strategy was created, never changed" aside={<OriginChip origin="ON-CHAIN" />}>
         <Facts
           rows={[
-            { label: "Maximum weight per vault", value: pct(m?.maxWeightBps) },
-            { label: "Buffer floor (cash kept)", value: pct(m?.bufferFloorBps) },
-            { label: "Vaults held, at most", value: m ? String(m.maxVaults) : "—" },
-            { label: "Management fee, yearly", value: pct(m?.managementFeeBps) },
-            { label: "Performance fee, above high-water mark", value: pct(m?.performanceFeeBps) },
-            { label: "Soft cap / hard cap", value: m ? `${formatUSDCCompact(m.softCap)} / ${formatUSDCCompact(m.hardCap)}` : "—" },
-            { label: "Strategy sheet (hash)", value: m ? <span title={m.sheetHash}>{m.sheetHash.slice(0, 10)}…</span> : "—" },
+            { label: "Most in one vault", value: pct(m?.maxWeightBps) },
+            { label: "Floor of free cash", value: pct(m?.bufferFloorBps) },
+            { label: "Vaults held, at most", value: m ? String(m.maxVaults) : "Not read" },
+            { label: "Yearly fee", value: pct(m?.managementFeeBps) },
+            { label: "Fee on gains above the previous peak", value: pct(m?.performanceFeeBps) },
+            { label: "Needed to start, largest size", value: m ? `${formatUSDCCompact(m.softCap)}, ${formatUSDCCompact(m.hardCap)}` : "Not read" },
+            { label: "Fingerprint of the strategy sheet", value: m ? <span title={m.sheetHash}>{m.sheetHash.slice(0, 10)}…</span> : "Not read" },
           ]}
         />
-        <p className="mt-3 text-xs text-gray-500">
-          A different mandate is a different strategy: if the syndicate wants other limits it publishes a new one, and you choose
+        <p className="mt-3 text-[13px] text-gray-500">
+          Different terms are a different strategy: if the Syndicate wants other limits it publishes a new one, and you choose
           whether to move.
         </p>
       </Panel>
-      <Panel label="Lifecycle" title={r?.status === "funding" ? "Raising to the soft cap" : "Status"} aside={r ? <StatusPill status={r.status} /> : undefined}>
+      <Panel title={r?.status === "funding" ? "Collecting deposits" : "Status"} aside={r ? <StatusPill status={r.status} /> : undefined}>
         <Facts
           rows={[
-            { label: "Raised of soft cap", value: pct(fundingProgressBps(r?.nav ?? null, m?.softCap)), origin: "COMPUTED" },
-            { label: "Funding deadline", value: r?.fundingDeadline ? new Date(Number(r.fundingDeadline) * 1000).toLocaleDateString() : "—" },
+            { label: "Collected, of the amount to start", value: pct(fundingProgressBps(r?.nav ?? null, m?.softCap)), origin: "COMPUTED" },
+            { label: "Deposits collected until", value: r?.fundingDeadline ? new Date(Number(r.fundingDeadline) * 1000).toLocaleDateString() : "Not read" },
             // The factory records only the hash of a simulation report. Until the report itself
             // is published there is nothing an investor can read, so the label says exactly that.
-            { label: "Simulation report", value: r?.simulationAttested ? "Hash recorded, report not published" : "Not attested", origin: "ON-CHAIN" },
+            { label: "Simulation report", value: r?.simulationAttested ? "Confirmed, report not published" : "Not confirmed", origin: "ON-CHAIN" },
           ]}
         />
         {(canActivate || canExpire) && (
           <div className="mt-4">
             <button
               type="button"
-              className="glass-btn glass-btn-primary glass-btn-sm"
+              className="nb-btn nb-btn--primary nb-btn--sm"
               disabled={lifecycle.isPending || lifecycle.pending}
               onClick={() =>
                 lifecycle.writeContract({ address: r!.address, abi: STRATEGY_VAULT_ABI, functionName: canActivate ? "activate" : "expire" })
               }
             >
-              {canActivate ? "Open the strategy (soft cap reached)" : "Close the funding and refund"}
+              {canActivate ? "Open the strategy" : "Close it and give deposits back"}
             </button>
-            <p className="mt-1 text-xs text-gray-500">Anyone may send this: the contract checks the condition itself.</p>
-            <TxNote pending={lifecycle.pending} confirmed={lifecycle.confirmed} reverted={lifecycle.reverted} error={lifecycle.error} done="Done on-chain." />
+            <p className="mt-1 text-[13px] text-gray-500">Anyone may send this. The condition is checked on chain.</p>
+            <TxNote pending={lifecycle.pending} confirmed={lifecycle.confirmed} reverted={lifecycle.reverted} error={lifecycle.error} done="Done, and recorded on chain." />
           </div>
         )}
       </Panel>
@@ -193,17 +189,17 @@ function ModelFigures({ strategy, sheetHash }: { strategy?: `0x${string}`; sheet
   const f = publicFigures(sheet, useStrategyAttester(strategy), RISK_MODEL_ATTESTERS);
   if (!f) return <ModelPending what="Expected return, chance of a claim in the year and the bad year" />;
   return (
-    <Panel label="Model" title="What the strategy sheet expects" aside={<OriginChip origin="MODELLED" title="From the strategy sheet, verified against the hash in the mandate" />}>
+    <Panel label="Model" title="What the strategy sheet expects" aside={<OriginChip origin="MODELLED" title="From the strategy sheet, checked against the fingerprint in the terms" />}>
       <Facts
         rows={[
           { label: "Expected return, a year", value: pct(Math.round(f.expectedReturn * 10_000)) },
-          { label: "Chance of at least one claim in the year", value: f.pAnyHit === null ? "—" : pct(Math.round(f.pAnyHit * 10_000)) },
+          { label: "Chance of at least one claim in the year", value: f.pAnyHit === null ? "Not read" : pct(Math.round(f.pAnyHit * 10_000)) },
           { label: "Bad year (every tranche hit)", value: <span className="text-red-700">{pct(Math.round(f.badYear * 10_000))}</span> },
         ]}
       />
-      <p className="mt-3 text-xs text-gray-500">
+      <p className="mt-3 text-[13px] text-gray-500">
         Model figures from the sheet the syndicate published with the strategy, shown because the risk model (Wavenure) has attested
-        the simulation on-chain and the sheet matches the hash written in the mandate. They are expectations, not results: the bad year is what the strategy can lose.
+        the simulation on chain and the sheet matches the fingerprint written in the terms. They are expectations, not results: the bad year is what the strategy can lose.
       </p>
     </Panel>
   );
@@ -212,23 +208,23 @@ function ModelFigures({ strategy, sheetHash }: { strategy?: `0x${string}`; sheet
 function Allocation({ positions, nav, maxWeight }: { positions: HeldPosition[]; nav: bigint | null; maxWeight: number | null }) {
   const columns: Column<HeldPosition>[] = [
     { key: "vault", header: "Vault", render: (p) => <span className="text-gray-900">{p.name ?? shortenAddress(p.vault)}</span> },
-    { key: "value", header: "Value", align: "right", render: (p) => <span className="font-mono text-[13px]">{p.value === null ? "Not read" : formatUSDC(p.value)}</span> },
+    { key: "value", header: "Value", align: "right", render: (p) => <span className="nb-num">{p.value === null ? "Not read" : formatUSDC(p.value)}</span> },
     {
       key: "weight",
       header: "Weight / max",
       align: "right",
-      render: (p) => <span className="font-mono text-[13px]">{pct(weightBps(p.value, nav))} / {pct(maxWeight)}</span>,
+      render: (p) => <span className="nb-num">{pct(weightBps(p.value, nav))} / {pct(maxWeight)}</span>,
     },
     {
       key: "queue",
       header: "Exit request",
       align: "right",
-      render: (p) => <span className="text-xs text-gray-600">{p.requestOpen ? `Queued, window ${p.epochId?.toString()}` : "None"}</span>,
+      render: (p) => <span className="text-[13px] text-gray-600">{p.requestOpen ? `Queued, window ${p.epochId?.toString()}` : "None"}</span>,
     },
-    { key: "state", header: "Vault", align: "right", render: (p) => <span className="text-xs text-gray-600">{p.vaultHeld ? "Paused" : "Open"}</span> },
+    { key: "state", header: "Vault", align: "right", render: (p) => <span className="text-[13px] text-gray-600">{p.vaultHeld ? "Paused" : "Open"}</span> },
   ];
   return (
-    <Panel label="Look-through" title="Vaults the strategy holds" aside={<OriginChip origin="ON-CHAIN" />}>
+    <Panel title="Vaults the strategy holds" aside={<OriginChip origin="ON-CHAIN" />}>
       <DataTable columns={columns} groups={[{ rows: positions }]} rowKey={(p) => p.vault} empty="The strategy holds no vault yet: its capital is in cash." />
     </Panel>
   );
@@ -268,18 +264,18 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <Panel label="Your position" title={u.assets === null ? "—" : formatUSDC(u.assets)} aside={<OriginChip origin="ON-CHAIN" />}>
+      <Panel label="Your position" title={u.assets === null ? "Not read" : formatUSDC(u.assets)} aside={<OriginChip origin="ON-CHAIN" />}>
         <Facts
           rows={[
-            { label: "nbST held", value: u.shares === null ? "—" : Number(formatUnits(u.shares, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 }) },
-            { label: "Leave now, at most", value: u.maxWithdraw === null ? "—" : formatUSDC(u.maxWithdraw) },
-            { label: "USDC in your wallet", value: u.usdc === null ? "—" : formatUSDC(u.usdc) },
+            { label: "nbST held", value: u.shares === null ? "Not read" : Number(formatUnits(u.shares, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 }) },
+            { label: "Leave now, at most", value: u.maxWithdraw === null ? "Not read" : formatUSDC(u.maxWithdraw) },
+            { label: "USDC in your wallet", value: u.usdc === null ? "Not read" : formatUSDC(u.usdc) },
           ]}
         />
       </Panel>
-      <Panel label="Subscribe" title="Deposit USDC">
+      <Panel title="Deposit USDC">
         {pending > 0n && (
-          <div className="glass-note mb-4 p-3 text-sm">
+          <div className="nb-notice mb-4">
             <p className="text-gray-800">
               {formatUSDC(pending)} of yours {waits ? "waits for the claim decision" : "is ready to become nbST"}.
             </p>
@@ -287,7 +283,7 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
               {!waits && (
                 <button
                   type="button"
-                  className="glass-btn glass-btn-primary"
+                  className="nb-btn nb-btn--primary"
                   disabled={settle.pending}
                   onClick={() => settle.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "settleDeposit", args: [user] }, { onSuccess: done })}
                 >
@@ -296,7 +292,7 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
               )}
               <button
                 type="button"
-                className="glass-btn glass-btn-secondary"
+                className="nb-btn nb-btn--secondary"
                 disabled={cancel.pending}
                 onClick={() => cancel.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "cancelDeposit", args: [] }, { onSuccess: done })}
               >
@@ -316,14 +312,14 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
           <>
             <AmountInput value={amount} onChange={setAmount} maxAmount={room} maxLabel="Open to you" />
             {waits && (
-              <p className="mt-2 text-xs text-gray-600">
+              <p className="mt-2 text-[13px] text-gray-600">
                 A claim on a vault the strategy holds is being decided. Your USDC waits apart and becomes nbST at the price after
                 the decision: the claim is not yours.
               </p>
             )}
             <button
               type="button"
-              className="glass-btn glass-btn-primary mt-3 w-full"
+              className="nb-btn nb-btn--primary nb-btn--block mt-3"
               disabled={assets === 0n || assets > room || approve.pending || deposit.pending}
               onClick={() =>
                 needsApproval
@@ -340,19 +336,19 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
           </>
         )}
       </Panel>
-      <Panel label="Leave" title="Withdraw or queue">
+      <Panel title="Withdraw, or give notice">
         <AmountInput value={out} onChange={setOut} maxAmount={u.maxWithdraw ?? 0n} maxLabel="From the strategy's cash" />
         <button
           type="button"
-          className="glass-btn glass-btn-secondary mt-3 w-full"
+          className="nb-btn nb-btn--secondary nb-btn--block mt-3"
           disabled={outAssets === 0n || outAssets > (u.maxWithdraw ?? 0n) || withdraw.pending}
           onClick={() => withdraw.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "withdraw", args: [outAssets, user, user] }, { onSuccess: done })}
         >
           Withdraw now
         </button>
         <TxNote {...withdraw} done="Withdrawn: the USDC is in your wallet." />
-        <div className="mt-5 border-t pt-4" style={{ borderColor: "rgba(15,18,24,0.08)" }}>
-          <p className="text-xs text-gray-600">
+        <div className="nb-divided">
+          <p className="text-[13px] text-gray-600">
             Above the cash, give notice in the strategy&apos;s queue: at the end of the window you receive your share of what the
             strategy can free, pro-rata with everyone else, and the rest back as nbST.
           </p>
@@ -364,11 +360,11 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
                 placeholder="nbST to queue"
                 value={queued}
                 onChange={(e) => setQueued(e.target.value.replace(/[^0-9.]/g, ""))}
-                className="font-mono-num mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm"
+                className="nb-input mt-2"
               />
               <button
                 type="button"
-                className="glass-btn glass-btn-secondary glass-btn-sm mt-2"
+                className="nb-btn nb-btn--secondary nb-btn--sm mt-2"
                 disabled={queuedShares === 0n || queuedShares > (u.shares ?? 0n) || queueApprove.pending || request.pending}
                 onClick={() =>
                   queueApprove.confirmed
@@ -382,7 +378,7 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
               <TxNote {...request} done="Notice given: your nbST wait in the queue until the window closes." />
             </>
           ) : (
-            <p className="mt-2 text-xs text-gray-500">The strategy&apos;s exit queue is not bound yet.</p>
+            <p className="mt-2 text-[13px] text-gray-500">The strategy&apos;s exit queue is not bound yet.</p>
           )}
         </div>
       </Panel>

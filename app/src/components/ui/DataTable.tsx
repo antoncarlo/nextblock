@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { TableSkeleton } from '@/components/nb/Table';
 
 export interface Column<T> {
   key: string;
@@ -37,53 +38,27 @@ export function DataTable<T>({
 }) {
   const count = groups.reduce((n, g) => n + g.rows.length, 0);
 
-  if (loading) {
-    return (
-      <div className="space-y-2 p-5">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-10 animate-pulse rounded-lg bg-gray-100" />
-        ))}
-      </div>
-    );
-  }
-  if (count === 0) return <div className="p-6 text-sm text-gray-500">{empty}</div>;
+  if (loading) return <TableSkeleton rows={3} />;
+  if (count === 0) return <div className="nb-empty">{typeof empty === 'string' ? <strong>{empty}</strong> : empty}</div>;
 
   return (
-    <div className="relative">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
-          <thead>
-            <tr>
-              {columns.map((c) => (
-                <th
-                  key={c.key}
-                  className="px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500"
-                  style={{ textAlign: c.align ?? 'left' }}
-                >
-                  {c.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((g, gi) => (
-              <GroupRows
-                key={g.title ?? gi}
-                group={g}
-                columns={columns}
-                rowKey={rowKey}
-                selectedKey={selectedKey}
-                onSelect={onSelect}
-              />
+    <div className="nb-table-wrap nb-table-wrap--scroll">
+      <table className="nb-table nb-table--wide">
+        <thead>
+          <tr>
+            {columns.map((c) => (
+              <th key={c.key} scope="col" className={c.align === 'right' ? 'nb-right' : undefined}>
+                {c.header || <span className="nb-sr">Select</span>}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:hidden"
-        style={{ background: 'linear-gradient(to left, rgba(250,250,248,0.9), transparent)' }}
-      />
+          </tr>
+        </thead>
+        <tbody>
+          {groups.map((g, gi) => (
+            <GroupRows key={g.title ?? gi} group={g} columns={columns} rowKey={rowKey} selectedKey={selectedKey} onSelect={onSelect} />
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -104,31 +79,19 @@ function GroupRows<T>({
   return (
     <>
       {group.title && group.rows.length > 0 && (
-        <tr>
-          <td
-            colSpan={columns.length}
-            className="px-4 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-gray-500"
-          >
+        <tr className="nb-table__group">
+          <th colSpan={columns.length} scope="colgroup">
             {group.title}
-          </td>
+          </th>
         </tr>
       )}
       {group.rows.map((row) => {
         const key = rowKey(row);
         const selected = key === selectedKey;
         return (
-          <tr
-            key={key}
-            onClick={onSelect ? () => onSelect(row) : undefined}
-            className={onSelect ? 'cursor-pointer' : undefined}
-            style={{
-              borderTop: '1px solid rgba(15,18,24,0.06)',
-              background: selected ? 'rgba(27,58,107,0.06)' : undefined,
-            }}
-            aria-selected={onSelect ? selected : undefined}
-          >
+          <tr key={key} onClick={onSelect ? () => onSelect(row) : undefined} data-selectable={onSelect ? true : undefined} aria-selected={onSelect ? selected : undefined}>
             {columns.map((c) => (
-              <td key={c.key} className="px-4 py-3 align-middle" style={{ textAlign: c.align ?? 'left' }}>
+              <td key={c.key} data-label={c.header} className={c.align === 'right' ? 'nb-right' : undefined}>
                 {c.render(row)}
               </td>
             ))}

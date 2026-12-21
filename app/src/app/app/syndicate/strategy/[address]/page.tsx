@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Status } from "@/components/nb/ui";
 import { Suspense, use, useMemo, useState } from "react";
 import { useAccount, useReadContracts } from "wagmi";
 import { formatUnits, isAddress, parseUnits } from "viem";
@@ -68,41 +69,37 @@ function Workspace({ params }: { params: Promise<{ address: string }> }) {
   const isSyndicate = Boolean(user && r?.syndicate && r.syndicate.toLowerCase() === user.toLowerCase());
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
+    <div>
       <StrategyHero
-        crumbs={[{ label: "Syndicate", href: "/app/syndicate" }, { label: "My strategies", href: "/app/syndicate" }, { label: r?.name ?? "Strategy" }]}
+        crumbs={[{ label: "My strategies", href: "/app/syndicate" }, { label: r?.name ?? "Strategy" }]}
         title={r?.name ?? "Strategy"}
         badge={r ? <StatusPill status={r.status} /> : undefined}
         stats={[
-          { label: "NAV", value: r?.nav == null ? "—" : formatUSDCCompact(r.nav), origin: "ON-CHAIN" },
-          { label: "Vaults held", value: `${r?.heldVaults?.length ?? "—"} of ${m?.maxVaults ?? "—"}`, origin: "ON-CHAIN" },
-          { label: "Cash / floor", value: `${pct(cashShareBps(r?.idle ?? null, r?.nav ?? null))} / ${pct(m?.bufferFloorBps)}`, origin: "COMPUTED" },
-          { label: "Weight cap", value: pct(m?.maxWeightBps), origin: "ON-CHAIN" },
-          { label: "Fees", value: `${pct(m?.managementFeeBps)} / ${pct(m?.performanceFeeBps)}`, origin: "ON-CHAIN" },
+          { label: "Value", value: r?.nav == null ? "Not read" : formatUSDCCompact(r.nav), origin: "ON-CHAIN" },
+          { label: "Vaults held", value: `${r?.heldVaults?.length ?? "Not read"} of ${m?.maxVaults ?? "Not read"}`, origin: "ON-CHAIN" },
+          { label: "Free cash, floor", value: `${pct(cashShareBps(r?.idle ?? null, r?.nav ?? null))}, floor ${pct(m?.bufferFloorBps)}`, origin: "COMPUTED" },
+          { label: "Most in one vault", value: pct(m?.maxWeightBps), origin: "ON-CHAIN" },
+          { label: "Fees, yearly and on gains", value: `${pct(m?.managementFeeBps)} and ${pct(m?.performanceFeeBps)}`, origin: "ON-CHAIN" },
         ]}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link href={`/app/syndicate/strategy/new?from=${strategy}`} className="glass-btn glass-btn-secondary glass-btn-sm">
+            <Link href={`/app/syndicate/strategy/new?from=${strategy}`} className="nb-btn nb-btn--secondary nb-btn--sm">
               Clone & vary
             </Link>
-            <Link href={`/app/strategy/${strategy}`} className="glass-btn glass-btn-secondary glass-btn-sm">
+            <Link href={`/app/strategy/${strategy}`} className="nb-btn nb-btn--secondary nb-btn--sm">
               Public page
             </Link>
           </div>
         }
       />
       {user && r && !isSyndicate && (
-        <p className="glass-note glass-note-warn mx-auto mt-6 p-4 text-sm" style={{ maxWidth: 1200 }}>
+        <p className="nb-notice nb-notice--page">
           This wallet is not the syndicate of the strategy: you can look, not order.
         </p>
       )}
-      <div style={{ backgroundColor: "#F2F1EE", padding: "16px 32px 0", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-        <div className="mx-auto" style={{ maxWidth: 1200 }}>
-          <PageTabs tabs={TABS} />
-        </div>
-      </div>
-      <div className="mx-auto grid gap-6 lg:grid-cols-[1fr_340px]" style={{ maxWidth: 1200, padding: 32 }}>
-        <div className="flex flex-col gap-6">
+      <PageTabs tabs={TABS} />
+      <div className="nb-wrap nb-body nb-cols">
+        <div className="nb-stack">
           {tab === "overview" && <Overview d={d} />}
           {tab === "pipeline" && <Pipeline d={d} strategy={strategy} onPick={setTarget} selected={target} />}
           {tab === "sheet" && <Sheet strategy={strategy} sheetHash={m?.sheetHash} />}
@@ -216,31 +213,31 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
   const shown = filter === "all" ? rows : rows.filter((_, i) => fits[i] === filter);
   const columns: Column<PipelineRow>[] = [
     { key: "vault", header: "Vault", render: (p) => <span className="text-gray-900">{p.name ?? shortenAddress(p.vault)}</span> },
-    { key: "tvl", header: "TVL", align: "right", render: (p) => <span className="font-mono text-[13px]">{p.tvl === null ? "Not read" : formatUSDCCompact(p.tvl)}</span> },
+    { key: "tvl", header: "TVL", align: "right", render: (p) => <span className="nb-num">{p.tvl === null ? "Not read" : formatUSDCCompact(p.tvl)}</span> },
     {
       key: "covers",
       header: "Covers",
       render: (p) =>
         p.exposure === null ? (
-          <span className="text-xs text-gray-400">Not read</span>
+          <span className="text-[13px] text-gray-400">Not read</span>
         ) : p.exposure.cedants === 0 ? (
-          <span className="text-xs text-gray-500">No line yet</span>
+          <span className="text-[13px] text-gray-500">No line yet</span>
         ) : (
-          <span className="text-xs text-gray-700" title={p.exposure.jurisdictions.join(", ")}>
-            {p.exposure.cedants === 1 ? "1 Reinsurer" : `${p.exposure.cedants} Reinsurers`} · {p.exposure.jurisdictions.slice(0, 2).join(", ")}
+          <span className="text-[13px] text-gray-700" title={p.exposure.jurisdictions.join(", ")}>
+            {p.exposure.cedants === 1 ? "1 Reinsurer" : `${p.exposure.cedants} Reinsurers`}, {p.exposure.jurisdictions.slice(0, 2).join(", ")}
             {p.exposure.jurisdictions.length > 2 ? ` +${p.exposure.jurisdictions.length - 2}` : ""}
           </span>
         ),
     },
-    { key: "open", header: "Takes from you", align: "right", render: (p) => <span className="font-mono text-[13px]">{p.open === null ? "Not read" : p.open > 10n ** 30n ? "No cap" : formatUSDCCompact(p.open)}</span> },
+    { key: "open", header: "Takes from you", align: "right", render: (p) => <span className="nb-num">{p.open === null ? "Not read" : p.open > 10n ** 30n ? "No cap" : formatUSDCCompact(p.open)}</span> },
     {
       key: "fit",
-      header: "Mandate allows",
+      header: "Room under the terms",
       align: "right",
       render: (p) => {
         const f = fitOf(p);
-        if (!f) return <span className="text-xs text-gray-400">Not read</span>;
-        return <span className="font-mono text-[13px]">{f.fit === "fits" ? formatUSDCCompact(f.max) : "—"}</span>;
+        if (!f) return <span className="text-[13px] text-gray-400">Not read</span>;
+        return <span className="nb-num">{f.fit === "fits" ? formatUSDCCompact(f.max) : "Not read"}</span>;
       },
     },
     {
@@ -249,14 +246,14 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
       align: "right",
       render: (p) => {
         const f = fitOf(p);
-        return f ? <FitChip fit={f.fit} reason={f.reason} /> : <span className="text-xs text-gray-400">Not read</span>;
+        return f ? <FitChip fit={f.fit} reason={f.reason} /> : <span className="text-[13px] text-gray-400">Not read</span>;
       },
     },
-    { key: "ai", header: "AI fit", align: "right", render: () => <span className="text-xs text-gray-400">model pending</span> },
+    { key: "ai", header: "AI fit", align: "right", render: () => <span className="text-[13px] text-gray-400">model pending</span> },
   ];
   return (
     <>
-      <Panel label="Vault pipeline" title="Vaults you can allocate to" aside={<OriginChip origin="ON-CHAIN" />}>
+      <Panel label="Vaults to choose from" title="Every vault, checked against the terms of the strategy" aside={<OriginChip origin="ON-CHAIN" />}>
         <div className="mb-3">
           <FilterChips
             label="Filter vaults by check"
@@ -279,7 +276,7 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
           loading={isLoading}
           empty={rows.length === 0 ? "No vault is deployed yet." : "No vault with this check."}
         />
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-[13px] text-gray-500">
           &quot;Mandate allows&quot; is the largest Increase the contract accepts now, from the weight cap, the buffer floor and what the
           vault takes. Fits: an Increase goes through now. Review: the vault is acceptable, but nothing goes through now (strategy not live,
           weight at the cap, cash at the floor). Blocked: the vault is paused or has a claim undecided, takes nothing from this strategy,
@@ -292,18 +289,18 @@ function Pipeline({ d, strategy, onPick, selected }: { d: StrategyDetail; strate
   );
 }
 
-const FIT_TONE: Record<PipelineFit, { label: string; color: string }> = {
-  fits: { label: "Fits", color: "#047857" },
-  review: { label: "Review", color: "#B45309" },
-  blocked: { label: "Blocked", color: "#B91C1C" },
+const FIT_TONE: Record<PipelineFit, { label: string; tone: "positive" | "neutral" | "danger" }> = {
+  fits: { label: "Fits", tone: "positive" },
+  review: { label: "To review", tone: "neutral" },
+  blocked: { label: "Blocked", tone: "danger" },
 };
 
 function FitChip({ fit, reason }: { fit: PipelineFit; reason: string }) {
   const t = FIT_TONE[fit];
   return (
-    <span className="glass-pill" title={reason} style={{ color: t.color, fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999 }}>
-      {t.label}
-      <span className="sr-only">: {reason}</span>
+    <span title={reason}>
+      <Status tone={t.tone}>{t.label}</Status>
+      <span className="nb-sr">: {reason}</span>
     </span>
   );
 }
@@ -315,24 +312,24 @@ function Overview({ d }: { d: StrategyDetail }) {
   const yes = (v: boolean | null) => (v === null ? "Not read" : v ? "Yes" : "No");
   return (
     <>
-      <Panel label="Mandate" title="Fixed on-chain when the strategy was created" aside={<OriginChip origin="ON-CHAIN" />}>
+      <Panel label="Terms" title="Fixed on chain when the strategy was created" aside={<OriginChip origin="ON-CHAIN" />}>
         <Facts
           rows={[
-            { label: "Maximum weight per vault", value: pct(m?.maxWeightBps) },
-            { label: "Cash floor", value: pct(m?.bufferFloorBps) },
-            { label: "Maximum number of vaults", value: m ? String(m.maxVaults) : "—" },
+            { label: "Most in one vault", value: pct(m?.maxWeightBps) },
+            { label: "Floor of free cash", value: pct(m?.bufferFloorBps) },
+            { label: "Maximum number of vaults", value: m ? String(m.maxVaults) : "Not read" },
             { label: "Management / performance fee", value: `${pct(m?.managementFeeBps)} / ${pct(m?.performanceFeeBps)}` },
-            { label: "Soft cap / hard cap", value: m ? `${formatUSDCCompact(m.softCap)} / ${formatUSDCCompact(m.hardCap)}` : "—" },
-            { label: "Funding period", value: m ? `${Number(m.fundingPeriod / 86400n)} days` : "—" },
+            { label: "Needed to start, largest size", value: m ? `${formatUSDCCompact(m.softCap)}, ${formatUSDCCompact(m.hardCap)}` : "Not read" },
+            { label: "Time to collect deposits", value: m ? `${Number(m.fundingPeriod / 86400n)} days` : "Not read" },
           ]}
         />
       </Panel>
-      <Panel label="State" title="Where the strategy stands" aside={r ? <StatusPill status={r.status} /> : undefined}>
+      <Panel label="Where the strategy stands" title="Read on chain now" aside={r ? <StatusPill status={r.status} /> : undefined}>
         <Facts
           rows={[
-            { label: "NAV", value: r?.nav == null ? "—" : formatUSDC(r.nav) },
-            { label: "Cash", value: r?.idle == null ? "—" : `${formatUSDC(r.idle)} (${pct(cashShareBps(r.idle, r.nav))})` },
-            { label: "Vaults held", value: `${r?.heldVaults?.length ?? "—"} of ${m?.maxVaults ?? "—"}` },
+            { label: "Value", value: r?.nav == null ? "Not read" : formatUSDC(r.nav) },
+            { label: "Cash", value: r?.idle == null ? "Not read" : `${formatUSDC(r.idle)} (${pct(cashShareBps(r.idle, r.nav))})` },
+            { label: "Vaults held", value: `${r?.heldVaults?.length ?? "Not read"} of ${m?.maxVaults ?? "Not read"}` },
             { label: "Exits held, deposits waiting", value: yes(r?.exitsHeld ?? null) },
             { label: "Simulation attested", value: yes(r?.simulationAttested ?? null) },
             { label: "Verified as a vault holder", value: yes(d.wiring.whitelisted) },
@@ -350,14 +347,14 @@ function Sheet({ strategy, sheetHash }: { strategy: Addr; sheetHash?: string }) 
   const weights = f ? Object.entries(f.weights).sort((a, b) => b[1] - a[1]) : [];
   return (
     <>
-      <Panel label="Strategy sheet" title={f ? "Hosted, and it matches the hash in the mandate" : "No matching sheet found"} aside={<OriginChip origin="ON-CHAIN" title="The hash is read from the mandate; the file is checked against it" />}>
+      <Panel label="Strategy sheet" title={f ? "Published, and it matches the fingerprint in the terms" : "No matching sheet found"} aside={<OriginChip origin="ON-CHAIN" title="The fingerprint is read from the terms and the file is checked against it" />}>
         <Facts
           rows={[
-            { label: "Hash in the mandate", value: <span className="break-all font-mono text-xs">{sheetHash ?? "—"}</span> },
+            { label: "Fingerprint in the terms", value: <span className="nb-break text-[13px]">{sheetHash ?? "Not read"}</span> },
             {
               label: "File",
               value: (
-                <a href={`/strategy-sheets/${strategy.toLowerCase()}.json`} target="_blank" rel="noreferrer" className="text-xs underline" style={{ color: "#1B3A6B" }}>
+                <a href={`/strategy-sheets/${strategy.toLowerCase()}.json`} target="_blank" rel="noreferrer" className="nb-link text-[13px]">
                   {strategy.toLowerCase()}.json
                 </a>
               ),
@@ -366,18 +363,18 @@ function Sheet({ strategy, sheetHash }: { strategy: Addr; sheetHash?: string }) 
         />
         {weights.length > 0 && (
           <div className="mt-4">
-            <p className="section-label">Weights the sheet states</p>
+            <h3 className="nb-h4">Weights the sheet states</h3>
             <ul className="mt-2 grid gap-x-10 gap-y-1 text-sm sm:grid-cols-2">
               {weights.map(([book, wgt]) => (
                 <li key={book} className="flex justify-between gap-3">
                   <span className="text-gray-700">{book}</span>
-                  <span className="font-mono">{(wgt * 100).toFixed(1)}%</span>
+                  <span className="nb-num">{(wgt * 100).toFixed(1)}%</span>
                 </li>
               ))}
             </ul>
           </div>
         )}
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-[13px] text-gray-500">
           A sheet that does not match the hash is not the document the syndicate committed to, and nothing is read from it. The
           sheet&apos;s expected return and bad year are not shown until the risk model attests the simulation.
         </p>
@@ -386,10 +383,10 @@ function Sheet({ strategy, sheetHash }: { strategy: Addr; sheetHash?: string }) 
   );
 }
 
-const LIMIT_LABEL: Record<LimitState, { label: string; color: string }> = {
-  over: { label: "Over limit", color: "#B91C1C" },
-  near: { label: "Near limit", color: "#B45309" },
-  within: { label: "Within", color: "#047857" },
+const LIMIT_LABEL: Record<LimitState, { label: string; tone: "positive" | "neutral" | "danger" }> = {
+  over: { label: "Over the limit", tone: "danger" },
+  near: { label: "Near the limit", tone: "neutral" },
+  within: { label: "Within the limit", tone: "positive" },
 };
 
 function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Addr) => void; selected: Addr | null }) {
@@ -400,7 +397,7 @@ function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Add
   const shown = filter === "all" ? d.positions : d.positions.filter((p) => stateOf(p) === filter);
   const count = (k: LimitState) => d.positions.filter((p) => stateOf(p) === k).length;
   return (
-    <Panel label="Allocation" title="Positions" aside={<OriginChip origin="ON-CHAIN" />}>
+    <Panel title="Positions" aside={<OriginChip origin="ON-CHAIN" />}>
       <div className="mb-3">
         <FilterChips
           label="Filter positions by limit"
@@ -417,7 +414,7 @@ function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Add
       <DataTable
         columns={[
           { key: "v", header: "Vault", render: (p) => <span className="text-gray-900">{p.name ?? shortenAddress(p.vault)}</span> },
-          { key: "val", header: "Value", align: "right", render: (p) => <span className="font-mono text-[13px]">{p.value === null ? "Not read" : formatUSDC(p.value)}</span> },
+          { key: "val", header: "Value", align: "right", render: (p) => <span className="nb-num">{p.value === null ? "Not read" : formatUSDC(p.value)}</span> },
           {
             key: "w",
             header: "Weight / max",
@@ -435,15 +432,13 @@ function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Add
             render: (p) => {
               const s = stateOf(p);
               return s ? (
-                <span className="glass-pill" style={{ color: LIMIT_LABEL[s].color, fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 999 }}>
-                  {LIMIT_LABEL[s].label}
-                </span>
+                <Status tone={LIMIT_LABEL[s].tone}>{LIMIT_LABEL[s].label}</Status>
               ) : (
-                <span className="text-xs text-gray-400">Not read</span>
+                <span className="text-[13px] text-gray-400">Not read</span>
               );
             },
           },
-          { key: "q", header: "Queue", align: "right", render: (p) => <span className="text-xs text-gray-600">{p.requestOpen ? `Window ${p.epochId?.toString()}` : "—"}</span> },
+          { key: "q", header: "Queue", align: "right", render: (p) => <span className="text-[13px] text-gray-600">{p.requestOpen ? `Window ${p.epochId?.toString()}` : "None"}</span> },
         ]}
         groups={[{ rows: shown }]}
         rowKey={(p) => p.vault}
@@ -451,7 +446,7 @@ function Positions({ d, onPick, selected }: { d: StrategyDetail; onPick: (v: Add
         onSelect={(p) => onPick(p.vault)}
         empty={d.positions.length === 0 ? "No position yet: allocate from the pipeline." : "No position in this state."}
       />
-      <p className="mt-2 text-xs text-gray-500">
+      <p className="mt-2 text-[13px] text-gray-500">
         Near limit: at 90% of the maximum weight per vault or more. Over limit: above it, which can happen without an order when
         other positions lose value or cash leaves; the contract then refuses any further Increase in that vault. A target weight per
         vault is not on-chain: the mandate fixes only the maximum.
@@ -517,20 +512,20 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
     <div className="mt-3">
       <button
         type="button"
-        className="glass-btn glass-btn-secondary w-full"
+        className="nb-btn nb-btn--secondary nb-btn--block"
         disabled={isEmptyOrder({ side, amount, shares })}
         onClick={() => orders.save(draftKey, { side, amount, shares, reason })}
       >
         Save as draft order
       </button>
       {draft && (
-        <p className="mt-2 text-xs text-gray-600">
+        <p className="mt-2 text-[13px] text-gray-600">
           Draft saved {new Date(draft.savedAt).toLocaleString()}: {draft.side === "increase" ? `Increase ${draft.amount} USDC` : `Reduce ${draft.shares} vault shares`}.{" "}
-          <button type="button" className="font-semibold underline" onClick={loadDraft}>
+          <button type="button" className="nb-link" onClick={loadDraft}>
             Load
           </button>{" "}
           ·{" "}
-          <button type="button" className="underline" onClick={() => orders.discard(draftKey)}>
+          <button type="button" className="nb-link" onClick={() => orders.discard(draftKey)}>
             Discard
           </button>
           <span className="block text-gray-500">Kept in this browser only; nothing is sent until you submit the order.</span>
@@ -540,11 +535,11 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
   );
 
   return (
-    <Panel title="Order ticket" aside={<span className="text-xs text-gray-500">{pos?.name ?? shortenAddress(target)}</span>}>
-      <div role="tablist" className="mb-3 flex gap-2">
+    <Panel title="Order ticket" aside={<span className="text-[13px] text-gray-500">{pos?.name ?? shortenAddress(target)}</span>}>
+      <div role="group" aria-label="Direction of the order" className="nb-seg nb-seg--block mb-3">
         {(["increase", "reduce"] as const).map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={side === s} onClick={() => setSide(s)} className={`glass-btn glass-btn-sm ${side === s ? "glass-btn-primary" : "glass-btn-secondary"}`}>
-            {s === "increase" ? "Increase" : "Reduce / Exit"}
+          <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)}>
+            {s === "increase" ? "Increase" : "Reduce or exit"}
           </button>
         ))}
       </div>
@@ -553,25 +548,25 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
           <AmountInput value={amount} onChange={setAmount} maxAmount={r.idle} maxLabel="Strategy cash" />
           <Facts
             rows={[
-              { label: "Weight after", value: `${pct(check.weightAfterBps)} / ${pct(r.mandate.maxWeightBps)}` },
+              { label: "Weight after", value: `${pct(check.weightAfterBps)} of ${pct(r.mandate.maxWeightBps)} allowed` },
               { label: "Cash after / floor", value: `${formatUSDCCompact(check.idleAfter)} / ${formatUSDCCompact(check.floor)}` },
-              { label: "Timelock", value: "None: within the mandate" },
+              { label: "Wait", value: "None, the order is within the terms" },
             ]}
           />
           {assets > 0n && !check.fits && (
-            <ul className="mt-2 space-y-1 text-xs text-red-700">
+            <ul className="mt-2 space-y-1 text-[13px] text-red-700">
               {check.refusals.map((x) => (
                 <li key={x}>{REFUSAL_TEXT[x]}</li>
               ))}
             </ul>
           )}
-          <label className="mt-3 block text-xs text-gray-600">
-            Reason, if you buy against the compatibility check (recorded on-chain and shown to holders)
-            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 p-2 text-sm" />
+          <label className="mt-3 block text-[13px] text-gray-600">
+            Reason, if you buy against the compatibility check (recorded on chain and shown to holders)
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="nb-input mt-1" />
           </label>
           <button
             type="button"
-            className="glass-btn glass-btn-primary mt-3 w-full"
+            className="nb-btn nb-btn--primary nb-btn--block mt-3"
             disabled={!isSyndicate || !check.fits || inc.isPending || inc.pending}
             onClick={() => inc.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "allocate", args: [target, assets, reason] }, { onSuccess: done })}
           >
@@ -582,17 +577,17 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
         </>
       ) : (
         <>
-          <p className="text-xs text-gray-600">
+          <p className="text-[13px] text-gray-600">
             Reducing is asking the vault to redeem, in its pro-rata queue and with its timing: the strategy is an investor of the
             vault like any other. Proceeds return to the strategy&apos;s cash.
           </p>
-          <Facts rows={[{ label: "Vault shares held", value: pos?.shares == null ? "—" : Number(formatUnits(pos.shares, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 }) }]} />
+          <Facts rows={[{ label: "Vault shares held", value: pos?.shares == null ? "Not read" : Number(formatUnits(pos.shares, 18)).toLocaleString(undefined, { maximumFractionDigits: 4 }) }]} />
           {pos?.requestOpen ? (
             <>
-              <p className="mt-2 text-xs text-gray-600">A request is open in epoch {pos.epochId?.toString()}. Claim it once the vault has settled the epoch.</p>
+              <p className="mt-2 text-[13px] text-gray-600">A request is open in window {pos.epochId?.toString()}. Collect it once the vault has settled that window.</p>
               <button
                 type="button"
-                className="glass-btn glass-btn-secondary mt-3 w-full"
+                className="nb-btn nb-btn--secondary nb-btn--block mt-3"
                 disabled={claim.isPending || claim.pending}
                 onClick={() => claim.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "claimReduce", args: [target] }, { onSuccess: done })}
               >
@@ -608,11 +603,11 @@ function OrderTicket({ d, strategy, target, isSyndicate }: { d: StrategyDetail; 
                 placeholder="Vault shares to redeem"
                 value={shares}
                 onChange={(e) => setShares(e.target.value.replace(/[^0-9.]/g, ""))}
-                className="font-mono-num mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm"
+                className="nb-input mt-2"
               />
               <button
                 type="button"
-                className="glass-btn glass-btn-primary mt-3 w-full"
+                className="nb-btn nb-btn--primary nb-btn--block mt-3"
                 disabled={!isSyndicate || !pos || nbrv === 0n || nbrv > (pos.shares ?? 0n) || red.isPending || red.pending}
                 onClick={() => red.writeContract({ address: strategy, abi: STRATEGY_VAULT_ABI, functionName: "requestReduce", args: [target, nbrv] }, { onSuccess: done })}
               >
@@ -636,14 +631,12 @@ function Publication({ d, strategy, isSyndicate }: { d: StrategyDetail; strategy
   const ready = canPublish(items, r.status);
   return (
     <>
-      <Panel label="Publication" title={r.status === "draft" ? "Before the funding opens" : "Published"} aside={<StatusPill status={r.status} />}>
-        <ul className="divide-y" style={{ borderColor: "rgba(15,18,24,0.06)" }}>
+      <Panel label="Publication" title={r.status === "draft" ? "What must be done before deposits open" : "Published"} aside={<StatusPill status={r.status} />}>
+        <ul className="nb-checklist">
           {items.map((i) => (
-            <li key={i.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <span className="text-gray-800">{i.label}</span>
-              <span className="text-xs" style={{ color: i.done ? "#047857" : i.done === null ? "#6B7280" : "#B45309" }}>
-                {i.done ? "Done" : i.done === null ? "Not read" : `Waiting for: ${i.owner}`}
-              </span>
+            <li key={i.id}>
+              <span>{i.label}</span>
+              <Status tone={i.done ? "positive" : "neutral"}>{i.done ? "Done" : i.done === null ? "Not read" : `Waiting for ${i.owner}`}</Status>
             </li>
           ))}
         </ul>
@@ -651,25 +644,24 @@ function Publication({ d, strategy, isSyndicate }: { d: StrategyDetail; strategy
           <>
             <button
               type="button"
-              className="glass-btn glass-btn-primary mt-4"
+              className="nb-btn nb-btn--primary mt-4"
               disabled={!ready || !isSyndicate || pub.isPending || pub.pending}
               onClick={() => pub.writeContract({ address: STRATEGY_FACTORY as Addr, abi: STRATEGY_FACTORY_ABI, functionName: "publish", args: [strategy] }, { onSuccess: () => d.refetch() })}
             >
               Publish strategy
             </button>
-            <TxNote {...pub} done="Published: the funding is open." />
-            {!ready && <p className="mt-2 text-xs text-gray-500">Publish opens when every line is done. The contract refuses it otherwise.</p>}
+            <TxNote {...pub} done="Published. Deposits are open." />
+            {!ready && <p className="mt-2 text-[13px] text-gray-500">Publishing opens when every line is done.</p>}
           </>
         )}
       </Panel>
-      <Panel title="Governance steps for this strategy">
-        <p className="text-sm text-gray-700">
-          Run <code className="font-mono text-xs">STRATEGY={strategy} forge script script/WireStrategy.s.sol</code> on Base Sepolia. It
-          deploys the strategy&apos;s exit queue and prints, in order, the calls to sign: the KYC operator&apos;s whitelist and
-          expiry, then the Safe&apos;s batch through the timelock (one day), then the ledger sync.
+      <Panel title="What governance does next">
+        <p className="nb-card__lead">
+          Two steps are not yours to sign. NextBlock verifies the strategy as a holder of vaults, and governance opens
+          its exit queue, which comes into force after one day. The list above shows each as it is done.
         </p>
       </Panel>
-      <ModelPending what="Simulation snapshot: NAV band P5–P95, return distribution, worst events, proposed weights" />
+      <ModelPending what="Simulation: range of value, distribution of returns, worst events, proposed weights" />
     </>
   );
 }
