@@ -187,7 +187,7 @@ check('with a step left it is there whatever the role', showApplyEntry({ ...visi
 // --- the screens are wired to it ----------------------------------------------
 const source = (path: string) => readFileSync(fileURLToPath(new URL(`../src/${path}`, import.meta.url)), 'utf8');
 const applyPage = source('app/app/apply/page.tsx');
-const submit = applyPage.slice(applyPage.indexOf('const submitApplication'), applyPage.indexOf('const handleInsSubmit'));
+const submit = applyPage.slice(applyPage.indexOf('const submitApplication'), applyPage.indexOf('const onSubmit'));
 check('sending the form opens the verification', submit.includes('verification.start('));
 // The direct path: from the button to the provider with only the wallet's confirmation
 // in between. The screen that offers to resume appears only when that did not happen.
@@ -195,9 +195,9 @@ const startsAt = submit.indexOf('await verification.start(');
 const leaves = submit.indexOf("if (result?.kind === 'redirect') return;");
 check('no other screen comes between the form and the provider', startsAt > 0 && leaves > startsAt && submit.indexOf("setStep('submitted')") > leaves);
 check('nor does the status line reload while the wallet is asked', leaves > 0 && submit.indexOf('applicant.refetch()') > leaves);
-check('and the tracker at the top stays out of the way', applyPage.includes("submitState !== 'opening'"));
+check('the form stays in place while the wallet is asked', applyPage.includes("submitState === 'opening' ? OPENING_LABEL"));
 check('the button says what is happening', applyPage.includes('Confirm in your wallet'));
-check('each of the three forms asks for the notices first', (applyPage.match(/<VerificationBeforeSubmit\b/g) ?? []).length === 3);
+check('the form asks for the notices first', (applyPage.match(/<VerificationBeforeSubmit\b/g) ?? []).length === 1);
 check('every page of the app announces what is left', source('app/app/layout.tsx').includes('<VerificationReminder'));
 // Get access is not a menu entry any more: the reminder under the header, the Sign in
 // window and the bell lead there.

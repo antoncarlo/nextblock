@@ -1503,6 +1503,198 @@
     display: block;
   }
 
+  /* ── Get access: role choice, form grid, steps ──────────────────────────────── */
+  .nb-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .nb-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .nb-option strong {
+    font: 600 16px/1.3 var(--nb-sans);
+    color: var(--nb-ink);
+  }
+
+  .nb-option span {
+    font-size: 14px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-option:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .nb-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  .nb-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  select.nb-input {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231b2a4a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+  }
+
+  .nb-more {
+    border-block: 1px solid var(--nb-line);
+  }
+
+  .nb-more summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 16px;
+    font: 500 15px/1.3 var(--nb-sans);
+    color: var(--nb-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .nb-more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nb-more summary::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-right: 2px solid var(--nb-navy);
+    border-bottom: 2px solid var(--nb-navy);
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform 180ms var(--nb-ease);
+  }
+
+  .nb-more[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .nb-more .nb-fields {
+    padding-bottom: 24px;
+  }
+
+  .nb-pageimg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 420 / 197;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .nb-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nb-steps li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 16px;
+    border-top: 1px solid var(--nb-line);
+    font: 600 16px/1.3 var(--nb-sans);
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-steps li:last-child {
+    padding-bottom: 4px;
+  }
+
+  .nb-steps li[data-state='current'],
+  .nb-steps li[data-state='done'] {
+    color: var(--nb-ink);
+  }
+
+  .nb-steps__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--nb-line);
+    border-radius: 50%;
+    background: var(--nb-ground);
+    font: 600 13px/1 var(--nb-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-steps li[data-state='current'] .nb-steps__mark {
+    border-color: var(--nb-navy);
+    background: var(--nb-navy);
+    color: #ffffff;
+  }
+
+  .nb-steps li[data-state='done'] .nb-steps__mark {
+    border-color: var(--nb-success);
+    background: var(--nb-success);
+    color: #ffffff;
+  }
+
+  .nb-lead {
+    margin: 20px 0 0;
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .nb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .nb-actions:empty {
+    display: none;
+  }
+
+  .nb-link--button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .nb-verify {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .nb-verify__title {
+    margin: 0;
+    font: 600 16px/1.3 var(--nb-sans);
+    color: var(--nb-ink);
+  }
+
+  .nb-verify p {
+    margin: 0;
+  }
+
   /* ── Vault: cover timeline, tiles, legends, deposit panel and sheet ─────────── */
   .nb-tl {
     --nb-tl-name: 210px;
@@ -2200,6 +2392,15 @@
 }
 
 @media (max-width: 767px) {
+  .nb-pageimg {
+    display: none;
+  }
+
+  .nb-choices,
+  .nb-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nb-tl {
     padding: 24px 20px;
   }

@@ -18,8 +18,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           NextBlock home
         </Link>
         <span className="flex flex-wrap gap-x-5 gap-y-2">
-          <Link href="/app/start" className="hover:underline" style={link}>
-            Steps for each participant
+          <Link href="/app/apply" className="hover:underline" style={link}>
+            Get access
           </Link>
           <Link href="/app" className="hover:underline" style={link}>
             Vault market

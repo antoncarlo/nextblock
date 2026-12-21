@@ -108,9 +108,9 @@ export default function ContactPage() {
       </section>
 
       <p style={{ fontSize: 14, color: 'var(--ink-soft)' }}>
-        Looking for the steps instead?{' '}
-        <Link href="/app/start" className="hover:underline" style={{ color: 'var(--accent-navy)', fontWeight: 600 }}>
-          See the steps for each participant
+        Looking to join instead?{' '}
+        <Link href="/app/apply" className="hover:underline" style={{ color: 'var(--accent-navy)', fontWeight: 600 }}>
+          Get access
         </Link>
       </p>
     </div>

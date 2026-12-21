@@ -116,7 +116,7 @@ check('and does not dump rows by another route', !/\b(pg_dumpall|COPY\s|--data-o
 
 // --- the places that ask for personal data link to the notice ---
 const applyPage = repoFile('app/src/app/app/apply/page.tsx');
-check('the application forms link the notice', (applyPage.match(/href="\/privacy"/g) ?? []).length >= 3);
+check('the application forms link the notice', (applyPage.match(/href="\/privacy"/g) ?? []).length >= 1);
 check('no legal link in the application forms points to the home page', !/<Link href="\/"[^>]*>\s*(Privacy|Terms)/.test(applyPage));
 check('the waitlist form links the notice', repoFile('app/src/components/landing/WaitlistForm.tsx').includes('href="/privacy"'));
 const identityAction = repoFile('app/src/components/kyb/IdentityVerificationAction.tsx');

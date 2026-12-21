@@ -27,8 +27,7 @@ const Footer = () => {
     { label: "FAQ", href: "/faq" },
     { label: "Documentation", href: "/docs" },
     { label: "Insights", href: "/blog" },
-    { label: "Steps for each participant", href: "/app/start" },
-    { label: "Apply for access", href: "/app/apply" },
+    { label: "Get access", href: "/app/apply" },
     { label: "Contact", href: "/app/contact" },
   ];
 
