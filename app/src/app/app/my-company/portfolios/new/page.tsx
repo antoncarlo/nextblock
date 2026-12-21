@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { Upload } from 'lucide-react';
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro } from '@/components/nb/Intro';
 import { BackLink } from '@/components/nb/ui';
 import { WorkspaceGate } from '@/components/workspace/Gate';
@@ -52,7 +53,7 @@ function NewPortfolio() {
             draft.send();
           }}
         >
-          <section className="nb-card" aria-labelledby="documents">
+          <Reveal as="section" index={0} className="nb-card" aria-labelledby="documents">
             <h2 id="documents" className="nb-h2" style={{ marginBottom: 6 }}>
               Documents
             </h2>
@@ -107,9 +108,9 @@ function NewPortfolio() {
                 </div>
               )}
             </div>
-          </section>
+          </Reveal>
 
-          <section className="nb-card" aria-labelledby="terms">
+          <Reveal as="section" index={1} className="nb-card" aria-labelledby="terms">
             <h2 id="terms" className="nb-h2" style={{ marginBottom: 20 }}>
               Terms
             </h2>
@@ -147,7 +148,7 @@ function NewPortfolio() {
                 {(id) => <input id={id} className="nb-input" type="date" required value={form.expiryDate} onChange={(e) => set('expiryDate', e.target.value)} />}
               </Field>
             </div>
-          </section>
+          </Reveal>
 
           {draft.errors.length > 0 && (
             <div className="nb-notice nb-notice--danger" role="alert" style={{ display: 'block' }}>
@@ -184,7 +185,7 @@ function NewPortfolio() {
         </form>
 
         <aside className="nb-stack">
-          <section className="nb-card" aria-labelledby="steps">
+          <Reveal as="section" index={2} className="nb-card" aria-labelledby="steps">
             <h2 id="steps" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
               Steps
             </h2>
@@ -201,7 +202,7 @@ function NewPortfolio() {
                 );
               })}
             </ol>
-          </section>
+          </Reveal>
         </aside>
       </div>
     </>

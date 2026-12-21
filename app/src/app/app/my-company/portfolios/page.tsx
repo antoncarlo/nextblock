@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { TableSkeleton } from '@/components/nb/Table';
 import { Empty } from '@/components/nb/ui';
@@ -37,7 +38,7 @@ function Portfolios() {
       </Intro>
 
       <div className="nb-wrap nb-body nb-stack" data-track-section="reinsurer_portfolios">
-        <section className="nb-card" aria-labelledby="your-portfolios">
+        <Reveal as="section" index={0} className="nb-card" aria-labelledby="your-portfolios">
           <div className="nb-card__head nb-card__head--wrap">
             <h2 id="your-portfolios" className="nb-h2">
               Your portfolios
@@ -56,7 +57,7 @@ function Portfolios() {
               {page.more}
             </>
           )}
-        </section>
+        </Reveal>
         <CedantDedicatedVaults />
       </div>
     </>

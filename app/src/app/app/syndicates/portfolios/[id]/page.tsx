@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from 'react';
 import { useAccount, useChainId } from 'wagmi';
+import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { BackLink, Empty } from '@/components/nb/ui';
 import { WorkspaceGate } from '@/components/workspace/Gate';
@@ -11,6 +12,7 @@ import { usePortfolioDocument } from '@/hooks/usePortfolioDocument';
 import { STRUCTURE_LABEL, useAllPortfolios, type PortfolioView } from '@/hooks/usePortfolioRegistry';
 import { usePremiumStanding } from '@/hooks/usePremiumStanding';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
+import { engravingForLine } from '@/lib/nb/engravings';
 import { formatDay, formatDollars, shortAddress } from '@/lib/nb/format';
 import { explorerAddress, plainTxError } from '@/lib/nb/tx';
 import { mayKnowWhatIsOwed } from '@/lib/premium/owed';
@@ -40,9 +42,9 @@ function Review({ id }: { id: string }) {
         </Intro>
         {!isLoading && (
           <div className="nb-wrap nb-body">
-            <section className="nb-card" style={{ maxWidth: 640 }}>
+            <Reveal as="section" index={0} className="nb-card" style={{ maxWidth: 640 }}>
               <Empty title="There is no portfolio with this number" />
-            </section>
+            </Reveal>
           </div>
         )}
       </>
@@ -65,6 +67,7 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
   const mayKnow = mayKnowWhatIsOwed({ viewer: address, cedant: p.cedant, isOwner: access.isOwner });
   const standing = usePremiumStanding(mayKnow ? [p.portfolioId] : []).standing.get(p.portfolioId.toString());
 
+  const lineArt = engravingForLine(p.lineOfBusiness);
   const busy = actions.isPending || actions.isConfirming;
   const canDecide = access.isCurator;
   const bps = lossBps(loss);
@@ -78,7 +81,7 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
 
   return (
     <>
-      <Intro image="syndicate">
+      <Intro image={lineArt === 'ship' ? 'syndicate' : lineArt}>
         <BackLink href={BACK}>Back to Portfolios</BackLink>
         <h1 className="nb-title">{portfolioName(p)}</h1>
         <Figures
@@ -93,7 +96,7 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
 
       <div className="nb-wrap nb-body nb-cols" data-track-section="syndicate_review">
         <div className="nb-stack">
-          <section className="nb-card" aria-labelledby="terms">
+          <Reveal as="section" index={1} className="nb-card" aria-labelledby="terms">
             <h2 id="terms" className="nb-h2" style={{ marginBottom: 8 }}>
               Terms
             </h2>
@@ -131,9 +134,9 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
                 </div>
               )}
             </dl>
-          </section>
+          </Reveal>
 
-          <section className="nb-card" aria-labelledby="documents">
+          <Reveal as="section" index={2} className="nb-card" aria-labelledby="documents">
             <h2 id="documents" className="nb-h2" style={{ marginBottom: 16 }}>
               Documents
             </h2>
@@ -159,11 +162,11 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
                 The file is confidential. You sign a message to open it; the link lasts one minute.
               </p>
             )}
-          </section>
+          </Reveal>
         </div>
 
         <aside className="nb-stack">
-          <section className="nb-card" aria-labelledby="decision">
+          <Reveal as="section" index={3} className="nb-card" aria-labelledby="decision">
             <div className="nb-card__head nb-card__head--wrap">
               <h2 id="decision" className="nb-h2 nb-h2--side">
                 Decision
@@ -234,7 +237,7 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
                 done={actions.isSuccess}
               />
             </div>
-          </section>
+          </Reveal>
         </aside>
       </div>
     </>

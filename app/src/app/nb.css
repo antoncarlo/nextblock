@@ -1849,7 +1849,7 @@
 
   .nb-tl__tick--today {
     font-weight: 600;
-    color: var(--nb-gold);
+    color: #d2ab58;
   }
 
   .nb-tl__legend,
@@ -3088,6 +3088,11 @@
     width: 10px;
     height: 10px;
   }
+}
+
+/* Older panels still hosted in the application: their grey text meets AA on these grounds. */
+.nb-app :is(.text-gray-400, .text-gray-500) {
+  color: var(--nb-ink-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

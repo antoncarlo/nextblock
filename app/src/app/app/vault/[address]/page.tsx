@@ -132,9 +132,9 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
         </div>
         <Figures
           items={[
-            { label: 'Expected yield', value: expected === null ? '—' : `${formatShare(expected, 2)} a year` },
+            { label: 'Expected yield', value: expected === null ? 'Not read' : `${formatShare(expected, 2)} a year` },
             { label: 'TVL', value: formatDollars(assets) },
-            { label: 'Exit liquidity', value: freeShare === null ? '—' : `${formatShare(freeShare)} free` },
+            { label: 'Exit liquidity', value: freeShare === null ? 'Not read' : `${formatShare(freeShare)} free` },
             { label: 'NAV per share', value: navText },
           ]}
         />
@@ -196,13 +196,13 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
                     <p className="nb-tile__label">
                       Expected yield <SourceLabel kind="ESTIMATE" />
                     </p>
-                    <p className="nb-tile__value">{expected === null ? '—' : formatShare(expected, 2)}</p>
+                    <p className="nb-tile__value">{expected === null ? 'Not read' : formatShare(expected, 2)}</p>
                   </div>
                   <div className="nb-tile">
                     <p className="nb-tile__label">
                       Capital at work <SourceLabel kind="COMPUTED" />
                     </p>
-                    <p className="nb-tile__value">{earns.capitalAtWork ? formatShare(earns.capitalAtWork.share) : '—'}</p>
+                    <p className="nb-tile__value">{earns.capitalAtWork ? formatShare(earns.capitalAtWork.share) : 'Not read'}</p>
                   </div>
                 </div>
                 <dl className="nb-rows" style={{ marginTop: 20 }}>
@@ -304,8 +304,8 @@ function PortfoliosTab({ book }: { book: Book }) {
 
   const columns: NbColumn<VaultLine>[] = [
     { key: 'portfolio', label: 'Portfolio', cell: (l) => <strong style={{ fontWeight: 500 }}>{portfolioName(l)}</strong> },
-    { key: 'line', label: 'Line', cell: (l) => l.portfolio.lineOfBusiness || '—' },
-    { key: 'country', label: 'Country', cell: (l) => l.portfolio.jurisdiction || '—' },
+    { key: 'line', label: 'Line', cell: (l) => l.portfolio.lineOfBusiness || 'Not stated' },
+    { key: 'country', label: 'Country', cell: (l) => l.portfolio.jurisdiction || 'Not stated' },
     { key: 'cover', label: 'Cover', align: 'right', cell: (l) => formatDollars(l.line) },
     { key: 'premium', label: 'Premium', align: 'right', cell: (l) => formatDollars(l.premium) },
     { key: 'until', label: 'Until', align: 'right', cell: (l) => formatDay(l.portfolio.expiryTime) },
@@ -386,7 +386,7 @@ function ActivityTab({ vault }: { vault: `0x${string}` }) {
         );
       },
     },
-    { key: 'amount', label: 'Amount', align: 'right', cell: (r) => (r.amount === null ? '—' : formatDollars(r.amount)) },
+    { key: 'amount', label: 'Amount', align: 'right', cell: (r) => (r.amount === null ? 'Not read' : formatDollars(r.amount)) },
   ];
 
   return (

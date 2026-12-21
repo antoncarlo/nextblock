@@ -137,10 +137,10 @@ function Market() {
         </span>
       ),
     },
-    { key: 'yield', label: 'Expected yield', align: 'right', cell: (c) => (c.expectedYield === null ? '—' : formatShare(c.expectedYield, 2)) },
-    { key: 'tvl', label: 'TVL', align: 'right', cell: (c) => (c.tvl === null ? '—' : formatUSDCCompact(c.tvl)) },
-    { key: 'exit', label: 'Exit liquidity', align: 'right', cell: (c) => (c.exit ? `${formatShare(c.exit.free)} free` : '—') },
-    { key: 'lines', label: 'Main lines', cell: (c) => mainLines(c.lines) ?? '—' },
+    { key: 'yield', label: 'Expected yield', align: 'right', cell: (c) => (c.expectedYield === null ? 'Not read' : formatShare(c.expectedYield, 2)) },
+    { key: 'tvl', label: 'TVL', align: 'right', cell: (c) => (c.tvl === null ? 'Not read' : formatUSDCCompact(c.tvl)) },
+    { key: 'exit', label: 'Exit liquidity', align: 'right', cell: (c) => (c.exit ? `${formatShare(c.exit.free)} free` : 'Not read') },
+    { key: 'lines', label: 'Main lines', cell: (c) => mainLines(c.lines) ?? 'None yet' },
   ];
 
   return (
