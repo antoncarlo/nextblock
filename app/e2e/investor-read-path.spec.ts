@@ -35,36 +35,53 @@ test('vault list renders real vaults from Base Sepolia', async ({ page }) => {
   await expect(page.getByText(/illustrative|not published|mock/i)).toHaveCount(0);
 });
 
-test('vault detail shows labeled metadata and the deposit sidebar gate', async ({ page }) => {
+test('vault detail shows its four tabs, the cover timeline and the deposit panel gate', async ({ page }) => {
   await page.goto('/app');
   const firstVault = page.locator('article h3 a[href^="/app/vault/0x"]').first();
   await expect(firstVault).toBeVisible({ timeout: 45_000 });
   await firstVault.click();
 
   await expect(page).toHaveURL(/\/app\/vault\/0x/);
-  // The syndicate block is always there: it carries the on-chain manager, and the
-  // curator's published terms when there are any. No yield figure is invented.
-  await expect(page.getByText('Vault Syndicate').first()).toBeVisible({ timeout: 45_000 });
-  // Disconnected visitors get the connect gate, not a broken form.
-  await expect(page.getByText(/connect your wallet/i).first()).toBeVisible();
+  // Four tabs took the place of the seven older ones.
+  await expect(page.getByRole('tablist', { name: 'Vault sections' }).getByRole('tab')).toHaveText(
+    ['Overview', 'Portfolios', 'Risk', 'Activity'],
+    { timeout: 45_000 },
+  );
+  // The way back, and the four key figures read from the chain.
+  await expect(page.getByRole('link', { name: 'Market' }).first()).toBeVisible();
+  await expect(page.getByText('NAV per share').first()).toBeVisible();
+  // The signature card, from the vault's own portfolios.
+  await expect(page.getByRole('region', { name: 'Cover timeline' })).toBeVisible({ timeout: 45_000 });
+  // A visitor without a wallet is led to Sign in, not to a broken form.
+  const panel = page.getByRole('region', { name: 'Deposit and withdraw' });
+  await expect(panel.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(panel.getByText('Approved investors only, checked on chain')).toBeVisible();
+  // No contract or role name reaches the page.
+  await expect(page.getByText(/whitelist|ComplianceRegistry|_ROLE|Claims Committee/)).toHaveCount(0);
 });
 
-test('vault Policies and Activity tabs read the registry and the index, not a placeholder', async ({ page }) => {
+test('vault Portfolios, Risk and Activity tabs read the registry and the index, not a placeholder', async ({ page }) => {
   await page.goto('/app');
   const firstVault = page.locator('article h3 a[href^="/app/vault/0x"]').first();
   await expect(firstVault).toBeVisible({ timeout: 45_000 });
   const href = await firstVault.getAttribute('href');
 
+  // A link to one of the older tabs opens the tab that took its content.
   await page.goto(`${href}?tab=policies`);
-  await expect(page.getByText('Policies', { exact: true }).first()).toBeVisible({ timeout: 45_000 });
-  // Either the covered portfolios or the honest empty state; never the failure card with rows.
+  await expect(page).toHaveURL(/tab=portfolios/, { timeout: 45_000 });
+  await expect(page.getByRole('heading', { name: 'Portfolios on cover' })).toBeVisible({ timeout: 45_000 });
+  // Either the covered portfolios or the honest empty state.
   await expect(
-    page.getByText(/This vault covers no portfolio yet\.|Cover limit/).first(),
+    page.getByText('No portfolio on cover yet').or(page.getByRole('columnheader', { name: 'Cover', exact: true })).first(),
   ).toBeVisible({ timeout: 45_000 });
 
+  await page.goto(`${href}?tab=risk`);
+  await expect(page.getByRole('heading', { name: 'Risks' })).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('.nb-risks li')).toHaveCount(5);
+
   await page.goto(`${href}?tab=activity`);
-  await expect(page.getByText('What happened to this vault')).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByRole('group', { name: 'Filter activity by kind' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Activity', exact: true })).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('group', { name: 'Filter activity' }).getByRole('button')).toHaveText(['All', 'Deposits', 'Premiums', 'Claims']);
   // What a company still owes in premium never reaches the investor's page.
   await expect(page.getByText(/offset against premium|premium still owed/i)).toHaveCount(0);
 });
