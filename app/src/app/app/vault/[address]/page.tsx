@@ -1,421 +1,450 @@
-"use client";
-import { Suspense, use, useMemo } from "react";
-import { PageTabs, useSelectedTab, type PageTab } from "@/components/ui/PageTabs";
-import { WatchButton } from "@/components/ui/Watch";
-import { OriginChip } from "@/components/ui/OriginChip";
-import { PerformanceTab } from "@/components/vault/PerformanceTab";
-import { AllocationTab } from "@/components/vault/AllocationTab";
-import { VaultPoliciesTab } from "@/components/vault/VaultPoliciesTab";
-import { VaultActivityTab } from "@/components/vault/VaultActivityTab";
-import Link from "next/link";
-import { useAccount, useChainId } from "wagmi";
-import {
-  useVaultInfoSafe,
-  useUserShares,
-  useMaxWithdraw,
-  usePendingClaims,
-  useCommittedCapital,
-} from "@/hooks/useVaultData";
-import { useVaultLines } from "@/hooks/useVaultLines";
-import { useProtocolAccess } from "@/hooks/useProtocolAccess";
-import { VaultLinesPanel } from "@/components/vault/VaultLinesPanel";
-import { VaultDedicationNotice } from "@/components/vault/VaultDedicationNotice";
-import { BufferVisualization } from "@/components/vault/BufferVisualization";
-import { YieldTicker } from "@/components/vault/YieldTicker";
-import { VaultYieldPanel } from "@/components/vault/VaultYieldPanel";
-import { IdleCashNote } from "@/components/vault/IdleCashNote";
-import { useVaultYield } from "@/hooks/useVaultYield";
-import { useVaultPerformanceFee } from "@/hooks/useVaultPerformanceFee";
-import { performanceFeeNote, performanceFeeShort } from "@/lib/fees/performance";
-import { DepositSidebar } from "@/components/deposit/DepositSidebar";
-import { useEnsName } from "@/hooks/useEns";
-import {
-  formatUSDC,
-  formatFeeBps,
-  formatBufferRatio,
-  shortenAddress,
-  getSharePriceNumber,
-} from "@/lib/formatting";
+'use client';
 
-// Display metadata: curator-supplied offering terms when published (backend,
-// role-gated write), otherwise the illustrative defaults — labeled apart.
-import { resolveVaultDisplay } from "@/config/vaultDisplay";
-import { useOfferingTerms } from "@/hooks/useOfferingTerms";
+import { Suspense, use, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useAccount, useChainId } from 'wagmi';
+import { Intro, Figures } from '@/components/nb/Intro';
+import { Tabs, useNbTab, type NbTab } from '@/components/nb/Tabs';
+import { NbTable, TableSkeleton, type NbColumn } from '@/components/nb/Table';
+import { Badge, Bar, Crumb, Empty, LoadError, SourceLabel, Status } from '@/components/nb/ui';
+import { Reveal } from '@/components/nb/Reveal';
+import { CoverTimeline } from '@/components/vault/CoverTimeline';
+import { DepositPanel, VAULT_RISKS } from '@/components/vault/DepositPanel';
+import { VaultDedicationNotice } from '@/components/vault/VaultDedicationNotice';
+import { WatchButton } from '@/components/ui/Watch';
+import { useExitHold } from '@/components/deposit/ExitHoldNotice';
+import { useVaultInfoSafe } from '@/hooks/useVaultData';
+import { useVaultLines, type VaultLine } from '@/hooks/useVaultLines';
+import { useVaultFigures } from '@/hooks/useVaultFigures';
+import { useVaultYield } from '@/hooks/useVaultYield';
+import { useVaultActivity } from '@/hooks/useVaultActivity';
+import { useVaultPerformanceFee } from '@/hooks/useVaultPerformanceFee';
+import { useProtocolAccess } from '@/hooks/useProtocolAccess';
+import { useOfferingTerms } from '@/hooks/useOfferingTerms';
+import { useEnsName } from '@/hooks/useEns';
+import { useNowSeconds } from '@/hooks/useNowSeconds';
+import { performanceFeeShort } from '@/lib/fees/performance';
+import { engravingForLine } from '@/lib/nb/engravings';
+import { formatDay, formatDollars, formatShare, shortAddress } from '@/lib/nb/format';
+import { explorerTx } from '@/lib/nb/tx';
+import { formatFeeBps, getSharePriceNumber } from '@/lib/formatting';
+import type { VaultActivityGroup, VaultActivityRow } from '@/lib/vault/activity';
 
-const EXPLORER_URLS: Record<number, string> = {
-  84532: "https://sepolia.basescan.org",
-  8453: "https://basescan.org",
-};
-
-function getExplorerUrl(chainId: number, address: string): string | null {
-  const base = EXPLORER_URLS[chainId];
-  if (!base) return null;
-  return `${base}/address/${address}`;
-}
-
-const VAULT_TABS: PageTab[] = [
-  { id: "overview", label: "Overview" },
-  { id: "performance", label: "Performance" },
-  { id: "allocation", label: "Allocation" },
-  { id: "policies", label: "Policies" },
-  { id: "risk", label: "Risk" },
-  { id: "activity", label: "Activity" },
-  { id: "position", label: "Your position" },
+const TABS: readonly NbTab[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'portfolios', label: 'Portfolios' },
+  { id: 'risk', label: 'Risk' },
+  { id: 'activity', label: 'Activity' },
 ];
 
-// The syndicate runs the vault and does not invest in it: its pages carry no position tab.
-const SYNDICATE_TABS: PageTab[] = VAULT_TABS.filter((t) => t.id !== "position");
+/** Where the seven older tabs went, for the links that still name them. */
+const OLD_TABS: Record<string, string> = { performance: 'overview', position: 'overview', allocation: 'portfolios', policies: 'portfolios' };
+
+const ZERO_ADDRESS = /^0x0{40}$/i;
 
 export default function VaultDetailPage({ params }: { params: Promise<{ address: string }> }) {
-  // The selected tab lives in the URL, which needs a Suspense boundary.
+  // The selected tab lives in the address, which needs a Suspense boundary.
   return (
-    <Suspense fallback={<VaultDetailSkeleton />}>
+    <Suspense fallback={<VaultSkeleton />}>
       <VaultDetail params={params} />
     </Suspense>
   );
 }
 
 function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
-  const resolvedParams = use(params);
-  const vaultAddress = resolvedParams.address as `0x${string}`;
-  const { address: userAddress, isConnected } = useAccount();
-  const chainId = useChainId();
+  const vault = use(params).address as `0x${string}`;
+  const { address: user, isConnected } = useAccount();
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
+  const tab = useNbTab(TABS);
+  const now = Number(useNowSeconds());
 
-  const { data: vaultInfo, isLoading: vaultLoading } = useVaultInfoSafe(vaultAddress);
-  const { terms: offeringTermsMap } = useOfferingTerms();
-  const book = useVaultLines(vaultAddress, { proposals: false });
-  const { data: committedCapital } = useCommittedCapital(vaultAddress);
+  const info = useVaultInfoSafe(vault);
+  const { terms } = useOfferingTerms();
+  const book = useVaultLines(vault, { proposals: false });
+  const figures = useVaultFigures(vault);
+  const earns = useVaultYield(vault);
+  const fee = useVaultPerformanceFee(vault);
   const access = useProtocolAccess();
-  const { data: userShares } = useUserShares(vaultAddress, userAddress);
-  const { data: maxWithdraw } = useMaxWithdraw(vaultAddress, userAddress);
-  const { data: pendingClaimsData } = usePendingClaims(vaultAddress);
-  const vaultYield = useVaultYield(vaultAddress);
-  const perfFee = useVaultPerformanceFee(vaultAddress as `0x${string}`);
+  const hold = useExitHold(vault);
 
-  const managerAddr = vaultInfo ? ((vaultInfo as unknown as [string, `0x${string}`])[1]) : undefined;
-  const { ensName: managerEns } = useEnsName(managerAddr);
-  const isSyndicate = isConnected && userAddress && managerAddr
-    ? userAddress.toLowerCase() === managerAddr.toLowerCase()
-    : false;
-  // The management page is for the Syndicate of the vault, the Allocator and governance.
-  const isManager = isSyndicate || (isConnected && (access.isAllocator || access.isOwner));
-  // Read from the chain: the manager of this vault, or a wallet holding the syndicate role
-  // (UNDERWRITING_CURATOR_ROLE). Investors keep the position tab.
-  const syndicateView = isSyndicate || (isConnected && access.isCurator);
-  const tabs = useMemo(() => (syndicateView ? SYNDICATE_TABS : VAULT_TABS), [syndicateView]);
-  const tab = useSelectedTab(tabs);
+  const raw = info.data as unknown as [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint] | undefined;
+  const manager = raw?.[1];
+  const { ensName } = useEnsName(manager);
 
-  if (vaultLoading) return <VaultDetailSkeleton />;
+  // A link to one of the older tabs opens the tab that took its content.
+  const asked = search.get('tab');
+  useEffect(() => {
+    if (!asked || !OLD_TABS[asked]) return;
+    const next = new URLSearchParams(search.toString());
+    next.set('tab', OLD_TABS[asked]);
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  }, [asked, pathname, router, search]);
 
-  if (!vaultInfo) {
-    // The vault read reverted or returned nothing. Say so with the real address;
-    // do not invent a vault name or description to fill the page.
-    const fallbackName = `Vault ${shortenAddress(vaultAddress)}`;
-    const fallbackDisplay = resolveVaultDisplay(fallbackName, offeringTermsMap.get(vaultAddress.toLowerCase()));
+  if (info.isLoading) return <VaultSkeleton />;
+
+  if (!raw) {
     return (
-      <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
-        <div data-track-section="vault_detail" className="relative overflow-hidden" style={{ background: "linear-gradient(135deg, #0F1218 0%, #1B3A6B 100%)", padding: "40px 32px 48px" }}>
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(15,18,24,0.95) 0%, rgba(27,58,107,0.65) 100%)" }} />
-          <div className="relative z-10 mx-auto" style={{ maxWidth: "1200px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "24px" }}>
-              <Link href="/app" style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.5)", textDecoration: "none" }}>Vaults</Link>
-              <span style={{ color: "rgba(255,255,255,0.25)", fontSize: "13px" }}>/</span>
-              <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.85)" }}>{fallbackName}</span>
-            </div>
-            <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(24px, 3.5vw, 36px)", fontWeight: 400, color: "#FFFFFF", lineHeight: 1.15, marginBottom: "12px" }}>{fallbackName}</h1>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.6)", maxWidth: "480px", lineHeight: 1.6, marginBottom: "24px" }}>{fallbackDisplay.strategy}</p>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 14px", borderRadius: "50px", background: "rgba(201,168,76,0.15)", border: "1px solid rgba(201,168,76,0.3)" }}>
-              <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#C9A84C", fontWeight: 500 }}>Awaiting first deposit</span>
-            </div>
-          </div>
+      <>
+        <Intro>
+          <Crumb href="/app" parent="Market" current={`Vault ${shortAddress(vault)}`} />
+          <h1 className="nb-title nb-title--vault">Vault {shortAddress(vault)}</h1>
+        </Intro>
+        <div className="nb-wrap nb-body">
+          <LoadError onRetry={() => router.refresh()} />
         </div>
-        <div className="mx-auto" style={{ maxWidth: "1200px", padding: "48px 32px" }}>
-          <div className="card-institutional" style={{ padding: "40px", textAlign: "center" }}>
-            <h3 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "20px", fontWeight: 400, color: "#0F1218", marginBottom: "12px" }}>Vault initialising</h3>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#6B7280", lineHeight: 1.6, maxWidth: "480px", margin: "0 auto 24px" }}>
-              This vault has been deployed but is awaiting its first deposit to initialise on-chain state. Once funded, all metrics will appear here.
-            </p>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#9A9A9A" }}>Contract: {shortenAddress(vaultAddress)}</p>
-          </div>
-        </div>
-      </div>
+      </>
     );
   }
 
-  // The last two slots of the tuple mean different things before and after generation 3,
-  // and are not read: committed capital and the lines come from their own reads.
-  const [name, manager, assets, shares, , bufferBps, feeBps] =
-    vaultInfo as unknown as [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint, bigint, bigint, bigint];
+  const [name, , assets, shares, , bufferBps, feeBps] = raw;
+  const unmanaged = !manager || ZERO_ADDRESS.test(manager);
+  const syndicate = unmanaged ? null : terms.get(vault.toLowerCase())?.managerName || ensName || shortAddress(manager);
+  const isSyndicate = Boolean(isConnected && user && manager && user.toLowerCase() === manager.toLowerCase());
+  const canManage = isSyndicate || (isConnected && access.status === 'onchain' && (access.isAllocator || access.isOwner));
 
-  const display = resolveVaultDisplay(name, offeringTermsMap.get(vaultAddress.toLowerCase()));
-  const sharePrice = getSharePriceNumber(assets, shares);
-  const hasPosition = userShares !== undefined && userShares > 0n;
-  const userValue = hasPosition && userShares ? (Number(userShares) * sharePrice) / 1e18 : 0;
-  const pendingClaims = pendingClaimsData ?? 0n;
+  const lines = book.held.filter((l) => l.line > 0n || l.premium > 0n);
+  const mainLine = [...lines].sort((a, b) => (a.line === b.line ? 0 : a.line > b.line ? -1 : 1))[0]?.portfolio.lineOfBusiness;
+  const navText = `$${getSharePriceNumber(assets, shares).toFixed(6)}`;
+  const free = figures.accounting?.availableBuffer ?? null;
+  const freeShare = free !== null && assets > 0n ? Number((free * 10_000n) / assets) / 10_000 : null;
+  const floor = Number(bufferBps) / 10_000;
+  const status = hold.paused ? ({ label: 'Paused', tone: 'danger' } as const) : unmanaged ? ({ label: 'No Syndicate yet', tone: 'neutral' } as const) : ({ label: 'Live', tone: 'positive' } as const);
+  const expected = earns.yield?.expectedAnnualized ?? null;
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
-      {/* Hero banner */}
-      <div
-        className="relative overflow-hidden"
-        style={{
-          background: "linear-gradient(135deg, #0F1218 0%, #1B3A6B 100%)",
-          padding: "40px 32px 48px",
-        }}
-      >
-        <div className="absolute inset-0" style={{ backgroundImage: "url('/assets/our-vision-venice.png')", backgroundSize: "cover", backgroundPosition: "center", opacity: 0.08 }} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(15,18,24,0.95) 0%, rgba(27,58,107,0.65) 100%)" }} />
-        <div className="relative z-10 mx-auto" style={{ maxWidth: "1200px" }}>
-          {/* Breadcrumb */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "24px" }}>
-            <Link href="/app" style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.5)", textDecoration: "none", transition: "color 0.15s" }}
-              className="hover:text-white">
-              Vaults
+    <>
+      <Intro image={engravingForLine(mainLine)}>
+        <Crumb href="/app" parent="Market" current={name} />
+        <h1 className="nb-title nb-title--vault">{name}</h1>
+        <div className="nb-intro__meta">
+          <Badge>Single vault</Badge>
+          <Status tone={status.tone}>{status.label}</Status>
+          {syndicate && <span>Managed by {syndicate}</span>}
+          <WatchButton address={vault} name={name} size={18} dark />
+          {canManage && (
+            <Link href={`/app/vault/${vault}/manage`} className="nb-link">
+              Manage vault
             </Link>
-            <span style={{ color: "rgba(255,255,255,0.25)", fontSize: "13px" }}>/</span>
-            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "rgba(255,255,255,0.85)" }}>{name}</span>
-            {isManager && (
-              <>
-                <span style={{ color: "rgba(255,255,255,0.25)", fontSize: "13px" }}>/</span>
-                <Link href={`/app/vault/${vaultAddress}/manage`} style={{ fontFamily: "'Inter', sans-serif", fontSize: "13px", color: "#C9A84C", textDecoration: "none", fontWeight: 600 }}>Manage</Link>
-              </>
-            )}
-          </div>
-
-          {/* Vault name + strategy */}
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "16px" }}>
-            <div>
-              <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(24px, 3.5vw, 36px)", fontWeight: 400, color: "#FFFFFF", lineHeight: 1.15, marginBottom: "8px" }}>
-                {name}
-                {getExplorerUrl(chainId, vaultAddress) && (
-                  <a href={getExplorerUrl(chainId, vaultAddress)!} target="_blank" rel="noopener noreferrer"
-                    style={{ marginLeft: "10px", verticalAlign: "middle", opacity: 0.4, transition: "opacity 0.15s" }}
-                    className="hover:opacity-70">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ display: "inline" }}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                    </svg>
-                  </a>
-                )}
-                <span style={{ marginLeft: "4px", verticalAlign: "middle", display: "inline-block", lineHeight: 0 }}>
-                  <WatchButton address={vaultAddress} name={name} size={20} dark />
-                </span>
-              </h1>
-              {display.strategy && (
-                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "rgba(255,255,255,0.55)", fontStyle: "italic" }}>
-                  &ldquo;{display.strategy}&rdquo;
-                </p>
-              )}
-            </div>
-            <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "12px" }}>
-              {display.targetApy && (
-                <div>
-                  <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "4px" }} >Target APY</p>
-                  <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "32px", fontWeight: 400, color: "#FFFFFF", lineHeight: 1 }}>{display.targetApy}</p>
-                </div>
-              )}
-              {isManager && (
-                <Link
-                  href={`/app/vault/${vaultAddress}/manage`}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    background: "rgba(201,168,76,0.15)",
-                    border: "1px solid rgba(201,168,76,0.4)",
-                    color: "#C9A84C",
-                    padding: "8px 16px",
-                    borderRadius: "8px",
-                    fontSize: "13px",
-                    fontWeight: 600,
-                    fontFamily: "'Inter', sans-serif",
-                    textDecoration: "none",
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
-                  </svg>
-                  Manage Vault
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {/* Stats row */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "32px", marginTop: "28px", paddingTop: "24px", borderTop: "1px solid rgba(255,255,255,0.1)" }}>
-            {[
-              { label: "TVL", value: formatUSDC(assets) },
-              { label: "Share Price", value: `$${sharePrice.toFixed(6)}` },
-              {
-                label: "Expected Yield",
-                value:
-                  vaultYield.yield?.expectedAnnualized == null
-                    ? "—"
-                    : `${(vaultYield.yield.expectedAnnualized * 100).toFixed(2)}% a year`,
-              },
-              { label: "Mgmt Fee", value: formatFeeBps(feeBps) },
-              { label: "Perf Fee", value: perfFee.isLoading ? "—" : performanceFeeShort(perfFee), title: perfFee.isLoading ? undefined : performanceFeeNote(perfFee) },
-              { label: "Buffer Ratio", value: formatBufferRatio(bufferBps) },
-              { label: "Portfolios", value: book.isUnavailable || book.isLoading ? "—" : String(book.held.length) },
-              { label: "Syndicate", value: /^0x0{40}$/i.test(String(manager)) ? "Not assigned" : display.manager || managerEns || shortenAddress(manager) },
-            ].map((stat: { label: string; value: string; title?: string }) => (
-              <div key={stat.label} title={stat.title}>
-                <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "3px" }}>{stat.label}</p>
-                <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#FFFFFF" }}>{stat.value}</p>
-              </div>
-            ))}
-          </div>
+          )}
         </div>
-      </div>
+        <Figures
+          items={[
+            { label: 'Expected yield', value: expected === null ? '—' : `${formatShare(expected, 2)} a year` },
+            { label: 'TVL', value: formatDollars(assets) },
+            { label: 'Exit liquidity', value: freeShare === null ? '—' : `${formatShare(freeShare)} free` },
+            { label: 'NAV per share', value: navText },
+          ]}
+        />
+      </Intro>
 
-      {/* Tab bar */}
-      <div className="mx-auto" style={{ maxWidth: "1200px", padding: "16px 32px 0" }}>
-        <PageTabs tabs={tabs} />
-      </div>
+      <Tabs tabs={TABS} label="Vault sections" />
 
-      {/* Main content: the tab, with the deposit and withdraw panel beside every tab */}
-      <div className="mx-auto grid gap-6 lg:grid-cols-3" style={{ maxWidth: "1200px", padding: "32px 32px 64px" }}>
-        <div className="min-w-0 lg:col-span-2">
-        {tab === "performance" ? (
-          <PerformanceTab vault={vaultAddress} />
-        ) : tab === "allocation" ? (
-          <AllocationTab vault={vaultAddress} name={name} />
-        ) : tab === "policies" ? (
-          <VaultPoliciesTab vault={vaultAddress} />
-        ) : tab === "activity" ? (
-          <VaultActivityTab vault={vaultAddress} />
-        ) : tab === "position" ? (
-          <div>
-            <div className="space-y-6">
-              {/* User position */}
-              {!isConnected ? (
-                <div className="glass p-6 text-sm text-gray-500">Connect your wallet to see your position in this vault.</div>
-              ) : !hasPosition ? (
-                <div className="glass p-6 text-sm text-gray-500">You hold no shares of this vault.</div>
-              ) : userShares && (
-                <div className="card-institutional" style={{ padding: "24px 28px", borderColor: "rgba(27,58,107,0.15)", background: "rgba(27,58,107,0.03)" }}>
-                  <p className="section-label" style={{ marginBottom: "12px", color: "#1B3A6B", display: "flex", gap: "8px", alignItems: "center" }}>Your Position <OriginChip origin="ON-CHAIN" /></p>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px" }}>
-                    {[
-                      { label: "Shares", value: (Number(userShares) / 1e18).toLocaleString("en-US", { maximumFractionDigits: 6 }) },
-                      { label: "Value", value: `$${userValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
-                      { label: "Max Withdraw", value: maxWithdraw !== undefined ? formatUSDC(maxWithdraw) : "—" },
-                    ].map((item) => (
-                      <div key={item.label}>
-                        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "11px", fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase", color: "#1B3A6B", opacity: 0.6, marginBottom: "4px" }}>{item.label}</p>
-                        <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#1B3A6B" }}>{item.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <Link href="/app/portfolio" className="text-sm font-semibold" style={{ color: "#1B3A6B" }}>All your positions and redemptions</Link>
-            </div>
-          </div>
-        ) : tab === "overview" ? (
-          <div>
-            <div className="space-y-6">
-              {/* What the vault earns: expected and realized yield, premium, capital at work */}
-              <VaultYieldPanel vault={vaultAddress} />
-              <IdleCashNote vault={vaultAddress} />
-
-              {/* Syndicate info */}
-              <div className="card-institutional" style={{ padding: "24px 28px" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
-                  <div>
-                    <p className="section-label" style={{ marginBottom: "4px" }}>
-                      Vault Syndicate
-                    </p>
-                    <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "18px", fontWeight: 400, color: "#0F1218" }}>
-                      {/^0x0{40}$/i.test(String(manager)) ? "No syndicate yet" : display.manager || managerEns || shortenAddress(manager)}
-                    </p>
-                    {(display.manager || managerEns) && (
-                      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#9A9A9A", marginTop: "2px" }}>
-                        {shortenAddress(manager)}
-                      </p>
-                    )}
-                  </div>
-                  {display.riskLevel && (
-                    <span className="badge-institutional" style={{ padding: "6px 14px", borderRadius: "50px", fontFamily: "'Inter', sans-serif", fontSize: "12px", fontWeight: 500 }}>
-                      {display.riskLevel} Risk
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Dedicated to one company, or shared */}
-              <VaultDedicationNotice vaultAddress={vaultAddress} />
-
-              {/* NAV Ticker */}
-              <YieldTicker totalAssets={assets} totalSupply={shares} />
-
-              {/* Where the capital is: committed to lines, or free */}
-              {committedCapital !== undefined && (
-                <div className="card-institutional" style={{ padding: "24px 28px" }}>
-                  <BufferVisualization
-                    totalAssets={assets}
-                    committedCapital={committedCapital}
-                    pendingClaims={pendingClaims}
-                    bufferBps={bufferBps}
+      <div className="nb-wrap nb-body nb-cols">
+        <div className="nb-stack">
+          {tab === 'portfolios' ? (
+            <PortfoliosTab book={book} />
+          ) : tab === 'risk' ? (
+            <section className="nb-card">
+              <h2 className="nb-h2">Risks</h2>
+              <ul className="nb-risks">
+                {VAULT_RISKS.map((risk) => (
+                  <li key={risk.title}>
+                    <strong>{risk.title}</strong>
+                    <span>{risk.body}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : tab === 'activity' ? (
+            <ActivityTab vault={vault} />
+          ) : (
+            <>
+              {earns.yield ? (
+                <Reveal>
+                  <CoverTimeline
+                    now={now}
+                    toEarn={earns.yield.premiumToEarn}
+                    earned={earns.yield.premiumEarned}
+                    rows={lines
+                      .filter((l) => l.premium > 0n)
+                      .map((l) => ({
+                        id: l.portfolio.portfolioId.toString(),
+                        name: l.portfolio.name || `Portfolio ${l.portfolio.portfolioId.toString()}`,
+                        premium: l.premium,
+                        inception: Number(l.portfolio.inceptionTime),
+                        expiry: Number(l.portfolio.expiryTime),
+                      }))}
                   />
-                </div>
+                </Reveal>
+              ) : book.isUnavailable ? (
+                <section className="nb-card">
+                  <LoadError onRetry={book.refetch} />
+                </section>
+              ) : (
+                <span className="nb-skel" style={{ height: 320 }} aria-hidden="true" />
               )}
 
-              {/* The lines this vault holds on ceded portfolios */}
-              <VaultLinesPanel vaultAddress={vaultAddress} />
-            </div>
-
-          </div>
-        ) : (
-          /* Risk tab */
-          <div className="card-institutional" style={{ padding: "32px", maxWidth: "720px" }}>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "22px", fontWeight: 400, color: "#0F1218", marginBottom: "24px" }}>Risk Disclosures</h2>
-            <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-              {[
-                { title: "Vault Syndicate", body: /^0x0{40}$/i.test(String(manager)) ? "No syndicate yet: governance assigns one" : `${display.manager || managerEns || shortenAddress(manager)} (${shortenAddress(manager)})` },
-                ...(display.targetApy ? [{ title: "Target APY", body: `The displayed ${display.targetApy} range is the target stated by the vault's curator — not measured performance, not a forecast, and not a promise of yield. Realized returns depend on premiums earned and claims incurred; losses, including total loss of capital, are possible.` }] : []),
-                { title: "Underwriting", body: "The vault commits capital to ceded reinsurance portfolios as lines. A line is the most the vault answers for on the claims of that portfolio. Premium is earned over the cover period; a loss on a portfolio reduces the value of the shares." },
-                { title: "Claims and exits", body: "A claim is filed by the cedant against a portfolio, assessed, and decided by the Claims Committee. While a claim is open on a portfolio of this vault, exits are held for up to 14 days, so that nobody leaves ahead of a loss. Requests in the redemption queue are served before direct withdrawals." },
-                { title: "Buffer Ratio", body: `${formatBufferRatio(bufferBps)} of vault assets are kept liquid and are never committed to a line. The rest can be committed to portfolios, and capital committed to a line is not available for withdrawal until the line is released.` },
-                { title: "Smart Contract Risk", body: "This vault is deployed on the Base Sepolia testnet. Its smart contracts have not been audited, and a mainnet deployment is planned only after independent security audits. Never deposit funds you cannot afford to lose." },
-              ].map((item) => (
-                <div key={item.title} style={{ paddingBottom: "24px", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
-                  <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: "12px", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9A9A9A", marginBottom: "8px" }}>{item.title}</h3>
-                  <p style={{ fontFamily: "'Inter', sans-serif", fontSize: "14px", color: "#4A4A4A", lineHeight: 1.7 }}>{item.body}</p>
+              <Reveal as="section" className="nb-card">
+                <h2 className="nb-h2" style={{ marginBottom: 20 }}>
+                  What this vault earns
+                </h2>
+                <div className="nb-tiles">
+                  <div className="nb-tile">
+                    <p className="nb-tile__label">
+                      Expected yield <SourceLabel kind="ESTIMATE" />
+                    </p>
+                    <p className="nb-tile__value">{expected === null ? '—' : formatShare(expected, 2)}</p>
+                  </div>
+                  <div className="nb-tile">
+                    <p className="nb-tile__label">
+                      Capital at work <SourceLabel kind="COMPUTED" />
+                    </p>
+                    <p className="nb-tile__value">{earns.capitalAtWork ? formatShare(earns.capitalAtWork.share) : '—'}</p>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+                <dl className="nb-rows" style={{ marginTop: 20 }}>
+                  <div>
+                    <dt>Management fee</dt>
+                    <dd>{formatFeeBps(feeBps)} a year</dd>
+                  </div>
+                  {!fee.isLoading && (
+                    <div>
+                      <dt>Performance fee</dt>
+                      <dd>{performanceFeeShort(fee)}</dd>
+                    </div>
+                  )}
+                </dl>
+              </Reveal>
+
+              <Reveal as="section" className="nb-card">
+                <div className="nb-card__head">
+                  <h2 className="nb-h2">Capital and exits</h2>
+                  <span className="nb-muted" style={{ fontSize: 14 }}>
+                    Buffer floor {formatShare(floor, 0)}
+                  </span>
+                </div>
+                {free === null || figures.accounting === null ? (
+                  <span className="nb-skel" style={{ height: 56 }} aria-hidden="true" />
+                ) : (
+                  <>
+                    <Bar value={(freeShare ?? 0) * 100} mark={floor * 100} />
+                    <ul className="nb-legend">
+                      <li>
+                        <span className="nb-legend__key" style={{ background: 'var(--nb-navy)' }} aria-hidden="true" />
+                        Free cash <strong>{formatDollars(free)}</strong>
+                      </li>
+                      <li>
+                        <span className="nb-legend__key" style={{ background: 'var(--nb-lavender)' }} aria-hidden="true" />
+                        Committed to cover <strong>{formatDollars(figures.accounting.portfolioAllocated)}</strong>
+                      </li>
+                      <li>
+                        <span className="nb-legend__key" style={{ background: 'var(--nb-gold)' }} aria-hidden="true" />
+                        Floor, kept for exits <strong>{formatShare(floor, 0)} of TVL</strong>
+                      </li>
+                    </ul>
+                  </>
+                )}
+              </Reveal>
+
+              <VaultDedicationNotice vaultAddress={vault} />
+
+              <Reveal as="section" className="nb-card">
+                <h2 className="nb-h2" style={{ marginBottom: 20 }}>
+                  Lines on portfolios
+                </h2>
+                <LinesTable book={book} lines={lines} />
+              </Reveal>
+            </>
+          )}
         </div>
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <DepositSidebar vaultAddress={vaultAddress} totalAssets={assets} totalSupply={shares} />
+
+        <aside className="nb-side">
+          <DepositPanel vault={vault} name={name} navText={navText} now={now} />
         </aside>
       </div>
-    </div>
+    </>
   );
 }
 
-function VaultDetailSkeleton() {
+type Book = ReturnType<typeof useVaultLines>;
+
+const portfolioName = (l: VaultLine) => l.portfolio.name || `Portfolio ${l.portfolio.portfolioId.toString()}`;
+
+function LinesTable({ book, lines }: { book: Book; lines: VaultLine[] }) {
+  if (book.isUnavailable) return <LoadError onRetry={book.refetch} />;
+  if (book.isLoading) return <TableSkeleton />;
+  if (lines.length === 0) return <Empty title="No portfolio on cover yet" />;
+  const columns: NbColumn<VaultLine>[] = [
+    { key: 'portfolio', label: 'Portfolio', cell: (l) => <strong style={{ fontWeight: 500 }}>{portfolioName(l)}</strong> },
+    { key: 'line', label: 'Line', align: 'right', cell: (l) => formatDollars(l.line) },
+    { key: 'premium', label: 'Premium received', align: 'right', cell: (l) => formatDollars(l.premium) },
+    { key: 'until', label: 'Cover until', align: 'right', cell: (l) => formatDay(l.portfolio.expiryTime) },
+  ];
+  return <NbTable columns={columns} rows={lines} rowKey={(l) => l.portfolio.portfolioId.toString()} caption="Lines on portfolios" />;
+}
+
+function PortfoliosTab({ book }: { book: Book }) {
+  const held = book.held;
+  const exposure = useMemo(() => {
+    const byLine = new Map<string, bigint>();
+    let total = 0n;
+    for (const l of held) {
+      if (l.line === 0n) continue;
+      const key = l.portfolio.lineOfBusiness.trim() || 'Other';
+      byLine.set(key, (byLine.get(key) ?? 0n) + l.line);
+      total += l.line;
+    }
+    return [...byLine.entries()]
+      .map(([line, amount]) => ({ line, share: total > 0n ? Number((amount * 10_000n) / total) / 10_000 : 0 }))
+      .sort((a, b) => b.share - a.share);
+  }, [held]);
+
+  const columns: NbColumn<VaultLine>[] = [
+    { key: 'portfolio', label: 'Portfolio', cell: (l) => <strong style={{ fontWeight: 500 }}>{portfolioName(l)}</strong> },
+    { key: 'line', label: 'Line', cell: (l) => l.portfolio.lineOfBusiness || '—' },
+    { key: 'country', label: 'Country', cell: (l) => l.portfolio.jurisdiction || '—' },
+    { key: 'cover', label: 'Cover', align: 'right', cell: (l) => formatDollars(l.line) },
+    { key: 'premium', label: 'Premium', align: 'right', cell: (l) => formatDollars(l.premium) },
+    { key: 'until', label: 'Until', align: 'right', cell: (l) => formatDay(l.portfolio.expiryTime) },
+  ];
+
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#FAFAF8" }}>
-      <div style={{ background: "linear-gradient(135deg, #0F1218 0%, #1B3A6B 100%)", padding: "40px 32px 48px" }}>
-        <div className="mx-auto" style={{ maxWidth: "1200px" }}>
-          <div style={{ height: "12px", width: "120px", borderRadius: "4px", background: "rgba(255,255,255,0.1)", marginBottom: "24px" }} />
-          <div style={{ height: "36px", width: "280px", borderRadius: "4px", background: "rgba(255,255,255,0.1)", marginBottom: "12px" }} />
-          <div style={{ height: "14px", width: "360px", borderRadius: "4px", background: "rgba(255,255,255,0.07)" }} />
-        </div>
-      </div>
-      <div className="mx-auto" style={{ maxWidth: "1200px", padding: "32px" }}>
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            {[80, 60, 120, 200].map((h, i) => (
-              <div key={i} style={{ height: `${h}px`, borderRadius: "12px", background: "#E5E7EB", animation: "pulse 2s infinite" }} />
+    <>
+      <section className="nb-card">
+        <h2 className="nb-h2" style={{ marginBottom: 20 }}>
+          Portfolios on cover
+        </h2>
+        {book.isUnavailable ? (
+          <LoadError onRetry={book.refetch} />
+        ) : book.isLoading ? (
+          <TableSkeleton />
+        ) : held.length === 0 ? (
+          <Empty title="No portfolio on cover yet" />
+        ) : (
+          <NbTable columns={columns} rows={held} rowKey={(l) => l.portfolio.portfolioId.toString()} caption="Portfolios on cover" />
+        )}
+      </section>
+      {exposure.length > 0 && (
+        <section className="nb-card">
+          <h2 className="nb-h2" style={{ marginBottom: 12 }}>
+            Exposure by line
+          </h2>
+          <ul className="nb-exposure">
+            {exposure.map((e) => (
+              <li key={e.line}>
+                <p>
+                  <span>{e.line}</span>
+                  <strong>{formatShare(e.share)}</strong>
+                </p>
+                <Bar value={e.share * 100} thin />
+              </li>
             ))}
-          </div>
-          <div style={{ height: "320px", borderRadius: "12px", background: "#E5E7EB", animation: "pulse 2s infinite" }} />
-        </div>
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+const ACTIVITY_FILTERS: ReadonlyArray<{ id: 'all' | VaultActivityGroup; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'capital', label: 'Deposits' },
+  { id: 'premium', label: 'Premiums' },
+  { id: 'claims', label: 'Claims' },
+];
+const PAGE = 20;
+
+/** "Claim #406 filed": a claim event names its claim. */
+function eventText(r: VaultActivityRow): string {
+  if (r.claimId !== null && r.label.startsWith('Claim ')) return `Claim #${r.claimId.toString()} ${r.label.slice(6)}`;
+  return r.label;
+}
+
+function ActivityTab({ vault }: { vault: `0x${string}` }) {
+  const { rows, loading, unavailable } = useVaultActivity(vault);
+  const chainId = useChainId();
+  const [filter, setFilter] = useState<'all' | VaultActivityGroup>('all');
+  const [shown, setShown] = useState(PAGE);
+  const kept = filter === 'all' ? rows : rows.filter((r) => r.group === filter);
+
+  const columns: NbColumn<VaultActivityRow>[] = [
+    { key: 'date', label: 'Date', cell: (r) => formatDay(r.timestamp) },
+    {
+      key: 'event',
+      label: 'Event',
+      cell: (r) => {
+        const href = explorerTx(chainId, r.txHash);
+        return href ? (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="nb-link" style={{ fontWeight: 400 }}>
+            {eventText(r)}
+          </a>
+        ) : (
+          eventText(r)
+        );
+      },
+    },
+    { key: 'amount', label: 'Amount', align: 'right', cell: (r) => (r.amount === null ? '—' : formatDollars(r.amount)) },
+  ];
+
+  return (
+    <section className="nb-card">
+      <h2 className="nb-h2" style={{ marginBottom: 16 }}>
+        Activity
+      </h2>
+      <div role="group" aria-label="Filter activity" className="nb-chips">
+        {ACTIVITY_FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className="nb-chip"
+            aria-pressed={filter === f.id}
+            onClick={() => {
+              setFilter(f.id);
+              setShown(PAGE);
+            }}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
-    </div>
+      {unavailable ? (
+        <LoadError />
+      ) : loading ? (
+        <TableSkeleton rows={6} />
+      ) : kept.length === 0 ? (
+        <Empty title={rows.length === 0 ? 'No activity yet' : 'Nothing of this kind yet'} />
+      ) : (
+        <>
+          <NbTable columns={columns} rows={kept.slice(0, shown)} rowKey={(r) => r.id} caption="Vault activity" />
+          {kept.length > shown && (
+            <button type="button" className="nb-link" style={{ marginTop: 16 }} onClick={() => setShown((n) => n + PAGE)}>
+              Show more
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function VaultSkeleton() {
+  return (
+    <>
+      <Intro>
+        <span className="nb-skel" style={{ width: 220, height: 18, opacity: 0.25 }} aria-hidden="true" />
+        <span className="nb-skel" style={{ width: 'min(560px, 80%)', height: 44, marginTop: 20, opacity: 0.25 }} aria-hidden="true" />
+        <span className="nb-skel" style={{ width: 'min(640px, 90%)', height: 52, marginTop: 36, opacity: 0.25 }} aria-hidden="true" />
+      </Intro>
+      <div className="nb-wrap nb-body nb-cols" aria-hidden="true">
+        <div className="nb-stack">
+          <span className="nb-skel" style={{ height: 320 }} />
+          <span className="nb-skel" style={{ height: 160 }} />
+        </div>
+        <span className="nb-skel" style={{ height: 380 }} />
+      </div>
+    </>
   );
 }

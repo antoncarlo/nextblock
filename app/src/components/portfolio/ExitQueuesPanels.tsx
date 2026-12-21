@@ -12,7 +12,7 @@ import { formatUSDC, shortenAddress } from '@/lib/formatting';
 type Addr = `0x${string}`;
 
 const productHref = (r: { kind: 'vault' | 'strategy'; product: string }) =>
-  r.kind === 'strategy' ? `/app/strategy/${r.product}` : `/app/vault/${r.product}?tab=position`;
+  r.kind === 'strategy' ? `/app/strategy/${r.product}` : `/app/vault/${r.product}`;
 
 /** The wallet's open request in every exit queue, vaults and strategies together. */
 export function AllExitQueuesPanel({ mainQueue }: { mainQueue?: Addr }) {
