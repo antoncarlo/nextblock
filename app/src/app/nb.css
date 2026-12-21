@@ -3776,6 +3776,36 @@
   color: var(--nb-ink-muted);
 }
 
+/* Two cards side by side, one column on a phone. */
+.nb-app .nb-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 24px;
+}
+
+.nb-app .nb-lead-sm {
+  margin: 8px 0 24px;
+  max-width: 62ch;
+  color: var(--nb-ink-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.nb-app .nb-lever {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.nb-app .nb-lever p {
+  margin: 0;
+  flex: 1;
+  color: var(--nb-ink-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
 /* The Reinsurer of a portfolio: the company name once read, then its address. */
 .nb-app .nb-reinsurer {
   display: flex;
