@@ -1,0 +1,94 @@
+/**
+ * The areas of the application and the menu of each one. An investor sees four entries; a
+ * workspace never more than five. A wallet sees a workspace only when it holds that role.
+ * The operator console is not in any menu.
+ *
+ * Pure, so it runs under `node --experimental-strip-types` (app/scripts/nav-areas-smoke.ts).
+ */
+
+export type Area = 'investor' | 'syndicate' | 'reinsurer';
+
+export interface MenuItem {
+  label: string;
+  href: string;
+  /** Paths, other than href itself, that keep this entry lit. */
+  also?: readonly string[];
+  /** Lit only on href itself, not on what sits under it. */
+  exact?: boolean;
+  /** A page outside the application router (the static documentation). */
+  external?: boolean;
+}
+
+export const AREA_LABELS: Record<Area, string> = {
+  investor: 'Investor',
+  syndicate: 'Syndicate',
+  reinsurer: 'Reinsurer',
+};
+
+/** Where the area selector lands. */
+export const AREA_HOME: Record<Area, string> = {
+  investor: '/app',
+  syndicate: '/app/syndicates/dashboard',
+  reinsurer: '/app/my-company',
+};
+
+const MENUS: Record<Area, readonly MenuItem[]> = {
+  investor: [
+    { label: 'Market', href: '/app', exact: true, also: ['/app/vault', '/app/strategy', '/app/strategies'] },
+    { label: 'Portfolio', href: '/app/portfolio', also: ['/app/borrow', '/app/multiply'] },
+    { label: 'Transparency', href: '/app/transparency', also: ['/app/claims'] },
+    { label: 'Docs', href: '/docs', external: true },
+  ],
+  syndicate: [
+    { label: 'Overview', href: '/app/syndicates/dashboard' },
+    { label: 'Vaults', href: '/app/create-vault' },
+    { label: 'Strategies', href: '/app/syndicate' },
+  ],
+  reinsurer: [
+    { label: 'Overview', href: '/app/my-company' },
+    { label: 'Portfolios', href: '/app/cedant/dashboard', also: ['/app/cedant'] },
+  ],
+};
+
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
+/** Which area a page belongs to. Whatever is not a workspace page is the investor's. */
+export function areaForPath(pathname: string): Area {
+  if (/^\/app\/vault\/[^/]+\/manage/.test(pathname)) return 'syndicate';
+  if (['/app/syndicate', '/app/syndicates', '/app/create-vault'].some((base) => under(pathname, base))) return 'syndicate';
+  if (['/app/reinsurer', '/app/my-company', '/app/cedant'].some((base) => under(pathname, base))) return 'reinsurer';
+  return 'investor';
+}
+
+export function menuFor(area: Area): readonly MenuItem[] {
+  return MENUS[area];
+}
+
+export function isActive(item: MenuItem, pathname: string): boolean {
+  if (item.external) return false;
+  if (item.exact ? pathname === item.href : under(pathname, item.href)) return true;
+  return (item.also ?? []).some((base) => under(pathname, base));
+}
+
+export interface AreaFlags {
+  /** Holds the Syndicate role on chain. */
+  syndicate: boolean;
+  /** Holds the Reinsurer role on chain. */
+  reinsurer: boolean;
+  /** An operator sees every area. */
+  operator: boolean;
+}
+
+/** The areas a wallet may switch between. Investor is always there and always first. */
+export function availableAreas(flags: AreaFlags): Area[] {
+  const areas: Area[] = ['investor'];
+  if (flags.syndicate || flags.operator) areas.push('syndicate');
+  if (flags.reinsurer || flags.operator) areas.push('reinsurer');
+  return areas;
+}
+
+/** The role Get access opens on when a wallet without that role asks for a workspace. */
+export const AREA_APPLICANT: Record<Exclude<Area, 'investor'>, 'syndicate' | 'reinsurer'> = {
+  syndicate: 'syndicate',
+  reinsurer: 'reinsurer',
+};

@@ -6,6 +6,7 @@ import { useAccount, useSignMessage } from 'wagmi';
 import { operatorAuthMessage } from '@/lib/kyb/schema';
 import { useApplicantApplications } from '@/hooks/useApplicantApplications';
 import { AppIcon } from '@/components/shared/AppIcon';
+import { Bell } from 'lucide-react';
 import { verificationReminder, VERIFICATION_ACTION_LABELS } from '@/lib/kyb/applicant-journey';
 import { useKycExpiryAlerts } from '@/hooks/useKycExpiryAlerts';
 import { kycExpirySummary } from '@/lib/admin/user-registry';
@@ -165,14 +166,13 @@ export function NotificationBell({ showOperatorAlerts = false }: { showOperatorA
         aria-label={todo > 0 ? `Notifications: ${todo} to do` : 'Notifications'}
         aria-expanded={open}
         title="Notifications"
-        className="glass-pill"
-        style={{ position: 'relative', width: 38, height: 38, padding: 0, justifyContent: 'center', cursor: 'pointer' }}
+        className="nb-ondark-icon"
       >
-        <AppIcon name="notification" size={20} />
+        <Bell size={18} aria-hidden="true" />
         {todo > 0 && (
           <span
             aria-hidden
-            style={{ position: 'absolute', top: 1, right: 1, width: 10, height: 10, borderRadius: 5, background: '#DC2626', border: '2px solid #FAFAF8' }}
+            style={{ position: 'absolute', top: 1, right: 1, width: 10, height: 10, borderRadius: 5, background: '#DC2626', border: '2px solid #1b2a4a' }}
           />
         )}
       </button>

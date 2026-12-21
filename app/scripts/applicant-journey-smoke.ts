@@ -199,7 +199,9 @@ check('and the tracker at the top stays out of the way', applyPage.includes("sub
 check('the button says what is happening', applyPage.includes('Confirm in your wallet'));
 check('each of the three forms asks for the notices first', (applyPage.match(/<VerificationBeforeSubmit\b/g) ?? []).length === 3);
 check('every page of the app announces what is left', source('app/app/layout.tsx').includes('<VerificationReminder'));
-check('the menu follows the same rule', source('components/shared/Header.tsx').includes('showApplyEntry('));
+// Get access is not a menu entry any more: the reminder under the header, the Sign in
+// window and the bell lead there.
+check('the way back to an application is not a menu entry', !source('components/shared/Header.tsx').includes('/app/apply') && source('components/nb/SignIn.tsx').includes('Get access'));
 const bell = source('components/notifications/NotificationBell.tsx');
 check('so does the notification bell', bell.includes('useApplicantApplications') && bell.includes('verificationReminder'));
 const toggle = bell.slice(bell.indexOf('const handleToggle'), bell.indexOf('return (', bell.indexOf('const handleToggle')));
