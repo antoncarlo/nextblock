@@ -73,10 +73,10 @@ export const TOPICS: Topic[] = [
   },
   {
     href: '/liquidity-providers',
-    label: 'For Liquidity Providers',
-    title: 'NextBlock for Liquidity Providers',
+    label: 'For Investors',
+    title: 'NextBlock for Investors',
     description:
-      'How an institutional Liquidity Provider gains access, deposits USDC into a vault, holds nbRV shares and redeems, and the risks involved.',
+      'How an institutional Investor gains access, deposits USDC into a vault, holds nbRV shares and redeems, and the risks involved.',
     primary: 'liquidityproviders/introduction',
     related: ['liquidityproviders/access', 'liquidityproviders/deposits', 'liquidityproviders/redemptions', 'liquidityproviders/capitalstructure', 'legal/risks'],
   },
