@@ -109,6 +109,7 @@ jobs:
           node --experimental-strip-types app/scripts/nav-areas-smoke.ts
           node --experimental-strip-types app/scripts/market-cards-smoke.ts
           node --experimental-strip-types app/scripts/cover-timeline-smoke.ts
+          node --experimental-strip-types app/scripts/access-steps-smoke.ts
 
       - name: Build
         run: npm run ci:frontend:build

@@ -1,163 +1,152 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+
+import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useAccount } from 'wagmi';
-import { useConnectModal } from '@rainbow-me/rainbowkit';
-import { AppIcon } from '@/components/shared/AppIcon';
-import { useProtocolAccess } from '@/hooks/useProtocolAccess';
-import { UnavailableNotice } from '@/components/shared/DataSourceBadge';
-import {
-  kybApplicationPayloadSchema,
-  KYB_CHAIN_ID,
-  isKybPending,
-  type KybApplicationPayload,
-  type KybApplicantType,
-} from '@/lib/kyb/schema';
+import { Check } from 'lucide-react';
+import { Intro } from '@/components/nb/Intro';
+import { BackLink, LoadError, Status } from '@/components/nb/ui';
+import { useSignIn } from '@/components/nb/SignIn';
 import { IdentityVerificationAction } from '@/components/kyb/IdentityVerificationAction';
 import { VerificationBeforeSubmit } from '@/components/kyb/VerificationBeforeSubmit';
+import { TestDollarFaucet } from '@/components/deposit/TestDollarFaucet';
+import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { useApplicantApplications } from '@/hooks/useApplicantApplications';
 import { useStartVerification } from '@/hooks/useStartVerification';
-import { sameWallet, submitBlocker, type SubmitBlocker } from '@/lib/kyb/applicant-journey';
+import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
+import { kybApplicationPayloadSchema, KYB_CHAIN_ID, type KybApplicationPayload, type KybApplicantType } from '@/lib/kyb/schema';
+import { sameWallet, submitBlocker } from '@/lib/kyb/applicant-journey';
+import {
+  ACCESS_ROLES,
+  accessProgress,
+  accessRole,
+  accessStepLabels,
+  roleOfType,
+  verificationWord,
+  type AccessProgress,
+  type AccessRole,
+} from '@/lib/access/steps';
+import { shortAddress } from '@/lib/nb/format';
 
-// Phase 9: the hardcoded frontend whitelists were removed. Authorization is
-// resolved ON-CHAIN via ProtocolRoles (AUTHORIZED_CEDANT_ROLE /
-// UNDERWRITING_CURATOR_ROLE) and ComplianceRegistry. This page submits the
-// onboarding request to the KYB backend (instructional record, reviewed by
-// the KYC Operator); on-chain role grants remain a separate authorized act
-// after due diligence.
+// Who may do what is decided on chain. This page sends the application to the
+// application service, where it is reviewed; the approval on chain is a separate act.
 
-type Role = 'insurance' | 'syndicate manager' | 'lp' | null;
-type Step = 'choose' | 'form' | 'submitted';
-
-const INSURANCE_TYPES = [
-  'Property & Casualty (P&C)',
-  'Life & Health',
-  'Marine & Aviation',
-  'Catastrophe / Nat-Cat',
-  'Cyber & Technology',
-  'Parametric',
-  'Reinsurer',
-  'Other',
-];
-
-const INVESTOR_TYPES = [
-  'Pension Fund',
-  'Insurance / Reinsurance Company',
-  'Sovereign Wealth / Endowment',
-  'Hedge Fund',
-  'Family Office',
-  'Asset Manager',
-  'Bank / Treasury',
-  'Other',
-];
-
-const JURISDICTIONS = [
-  'Saint Kitts & Nevis',
-  'Cayman Islands',
-  'Bermuda',
-  'Luxembourg',
-  'Switzerland',
-  'United Kingdom',
-  'United States',
-  'Singapore',
-  'Other',
-];
+const BUSINESS_TYPES = ['Property and casualty', 'Life and health', 'Marine and aviation', 'Catastrophe', 'Cyber and technology', 'Parametric', 'Reinsurer', 'Other'];
+const INVESTOR_TYPES = ['Pension fund', 'Insurance or reinsurance company', 'Sovereign wealth or endowment', 'Hedge fund', 'Family office', 'Asset manager', 'Bank or treasury', 'Other'];
+const JURISDICTIONS = ['Bahamas', 'Saint Kitts and Nevis', 'Cayman Islands', 'Bermuda', 'Luxembourg', 'Switzerland', 'United Kingdom', 'United States', 'Singapore', 'Other'];
 
 const OPENING_LABEL = 'Confirm in your wallet: Didit opens next…';
 
-export default function ApplyPage() {
+const EMPTY = {
+  name: '',
+  kind: '',
+  jurisdiction: '',
+  contactName: '',
+  contactEmail: '',
+  wallet: '',
+  // More details
+  entityType: '',
+  licence: '',
+  size: '',
+  website: '',
+  strategy: '',
+  notes: '',
+  agreed: false,
+};
+type Form = typeof EMPTY;
+
+/** What each role is asked, in its own words. The fields sent are the same. */
+const COPY: Record<AccessRole, { name: string; namePlaceholder: string; kind: string; kinds: string[] | null; size: string; licence: string; notes: string }> = {
+  investor: { name: 'Institution name', namePlaceholder: 'Legal name of the institution', kind: 'Investor type', kinds: INVESTOR_TYPES, size: 'Assets under management, USD', licence: 'Regulator and licence', notes: 'Mandate' },
+  reinsurer: { name: 'Company name', namePlaceholder: 'Legal name of the company', kind: 'Line of business', kinds: BUSINESS_TYPES, size: 'Portfolio to cede, USD', licence: 'Licence number', notes: 'About the portfolio' },
+  syndicate: { name: 'Entity name', namePlaceholder: 'Legal name of the entity', kind: 'Entity type', kinds: null, size: 'Assets under management, USD', licence: 'Licence number', notes: 'About the entity' },
+};
+
+function payloadOf(role: AccessRole, type: KybApplicantType, form: Form, wallet: string): KybApplicationPayload {
+  const tagged = (tag: string, text: string) => (tag ? (tag + ' ' + text).trim() : text);
+  const description =
+    role === 'investor'
+      ? [form.kind ? '[Investor type: ' + form.kind + ']' : '', form.agreed ? '[Qualified/Professional investor: confirmed]' : '', form.notes].filter(Boolean).join(' ').trim()
+      : role === 'reinsurer'
+        ? tagged(form.kind ? '[Insurance type: ' + form.kind + ']' : '', form.notes)
+        : tagged(form.strategy ? '[Strategy: ' + form.strategy + ']' : '', form.notes);
+  return {
+    applicantType: type,
+    walletAddress: wallet,
+    companyName: form.name,
+    legalEntityType: role === 'reinsurer' ? form.entityType || form.kind : form.kind,
+    jurisdiction: form.jurisdiction,
+    licenseNumber: form.licence,
+    declaredPortfolio: form.size,
+    contactName: form.contactName,
+    contactEmail: form.contactEmail,
+    website: form.website,
+    description,
+    chainId: KYB_CHAIN_ID,
+  };
+}
+
+export default function GetAccessPage() {
+  // The role can be named in the address, which needs a Suspense boundary.
+  return (
+    <Suspense fallback={<Frame><span className="nb-skel" style={{ height: 420 }} aria-hidden="true" /></Frame>}>
+      <GetAccess />
+    </Suspense>
+  );
+}
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <Intro>
+        <BackLink href="/app">Back to Market</BackLink>
+        <h1 className="nb-title">Get access</h1>
+      </Intro>
+      <div className="nb-wrap nb-body">{children}</div>
+    </>
+  );
+}
+
+function GetAccess() {
   const { address, isConnected } = useAccount();
-  const [role, setRole] = useState<Role>(null);
-  const [step, setStep] = useState<Step>('choose');
+  const connectedWallet = isConnected ? address : undefined;
+  const { openSignIn } = useSignIn();
+  const asked = accessRole(useSearchParams().get('role'));
 
-  // Insurance Company form state
-  const [insForm, setInsForm] = useState({
-    companyName: '',
-    legalEntity: '',
-    jurisdiction: '',
-    licenseNumber: '',
-    insuranceType: '',
-    portfolioSize: '',
-    contactName: '',
-    contactEmail: '',
-    website: '',
-    walletAddress: address ?? '',
-    description: '',
-    agreedTerms: false,
-  });
-
-  // Syndicate form state
-  const [curForm, setCurForm] = useState({
-    entityName: '',
-    entityType: '',
-    jurisdiction: '',
-    licenseNumber: '',
-    strategy: '',
-    aum: '',
-    contactName: '',
-    contactEmail: '',
-    website: '',
-    walletAddress: address ?? '',
-    description: '',
-    agreedTerms: false,
-  });
-
-  // Institutional Liquidity Provider (LP) form state
-  const [lpForm, setLpForm] = useState({
-    entityName: '',
-    investorType: '',
-    jurisdiction: '',
-    aum: '',
-    regulator: '',
-    contactName: '',
-    contactEmail: '',
-    website: '',
-    walletAddress: address ?? '',
-    mandate: '',
-    qualifiedInvestor: false,
-    agreedTerms: false,
-  });
-
-  // ON-CHAIN authorization status (ProtocolRoles); no frontend whitelist.
   const access = useProtocolAccess();
-  const isInsuranceApproved = access.status === 'onchain' && access.isCedant;
-  const isCuratorApproved = access.status === 'onchain' && access.isCurator;
-  // LP "approved" = ComplianceRegistry whitelist eligibility (canReceive), not a
-  // ProtocolRoles role.
-  const isLpApproved = access.status === 'onchain' && access.isCompliantLP;
-  const rolesUnavailable = access.status === 'unavailable';
+  const applicant = useApplicantApplications();
+  const verification = useStartVerification();
+  const portfolio = usePortfolioSummary();
 
-  // Real submit pipeline state. 'unavailable' = backend not configured/down:
-  // shown explicitly, never silently faked as success.
+  // The role: the one named in the address, else the one already applied for, else Investor.
+  const [chosen, setChosen] = useState<AccessRole | null>(asked);
+  const role: AccessRole = chosen ?? (applicant.applications[0] ? roleOfType(applicant.applications[0].applicantType) : 'investor');
+  const type = ACCESS_ROLES.find((r) => r.id === role)!.type;
+  const copy = COPY[role];
+
+  const [form, setForm] = useState<Form>(EMPTY);
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const formWallet = form.wallet || address || '';
+
   // 'opening': the application is saved and the verification is on its way.
+  // 'unavailable': the application service did not answer. It is said, never passed off as sent.
   type SubmitState = 'idle' | 'submitting' | 'opening' | 'error' | 'unavailable';
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
-
-  // Applications of the connected wallet (status only, no PII), shared with the
-  // app-wide reminder and the notification bell.
-  const applicant = useApplicantApplications();
-  const { openConnectModal } = useConnectModal();
-
-  // Sending a form goes straight on to the company verification.
-  const verification = useStartVerification();
+  const [step, setStep] = useState<'form' | 'submitted'>('form');
   const [noticesRead, setNoticesRead] = useState(false);
-  const [sent, setSent] = useState<{ applicantType: KybApplicantType; walletAddress: string } | null>(null);
-  const connectedWallet = isConnected ? address : undefined;
-  const blockerFor = (formWallet: string): SubmitBlocker | null =>
-    submitBlocker({
-      identity: applicant.identity,
-      loading: applicant.state === 'loading',
-      connectedWallet,
-      formWallet: formWallet || address || '',
-      acknowledged: noticesRead,
-    });
-  const insBlocker = blockerFor(insForm.walletAddress);
-  const curBlocker = blockerFor(curForm.walletAddress);
-  const lpBlocker = blockerFor(lpForm.walletAddress);
+  const [sent, setSent] = useState<{ applicantType: KybApplicantType; walletAddress: string; name: string } | null>(null);
+  const sending = submitState === 'submitting' || submitState === 'opening';
   const verificationOffered = applicant.identity?.available === true;
 
-  const sending = submitState === 'submitting' || submitState === 'opening';
+  const blocker = submitBlocker({
+    identity: applicant.identity,
+    loading: applicant.state === 'loading',
+    connectedWallet,
+    formWallet,
+    acknowledged: noticesRead,
+  });
 
   // Coming back from the provider with the Back button can restore the form as it was
   // left: show where the application stands instead.
@@ -177,7 +166,7 @@ export default function ApplyPage() {
     const parsed = kybApplicationPayloadSchema.safeParse(payload);
     if (!parsed.success) {
       setSubmitState('error');
-      setSubmitError(parsed.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; '));
+      setSubmitError('Check the form: ' + parsed.error.issues.map((i) => i.path.join('.') + ' ' + i.message).join('; '));
       return;
     }
     setSubmitState('submitting');
@@ -196,16 +185,12 @@ export default function ApplyPage() {
       if (!res.ok) {
         setSubmitState('error');
         setSubmitError(
-          typeof data.error === 'string'
-            ? data.issues
-              ? `${data.error}: ${(data.issues as string[]).join('; ')}`
-              : data.error
-            : `HTTP ${res.status}`,
+          typeof data.error === 'string' ? (data.issues ? data.error + ': ' + (data.issues as string[]).join('; ') : data.error) : 'The application was not sent. Try again.',
         );
         return;
       }
-      const { applicantType, walletAddress } = parsed.data;
-      setSent({ applicantType, walletAddress });
+      const { applicantType, walletAddress, companyName } = parsed.data;
+      setSent({ applicantType, walletAddress, name: companyName });
       // The direct path: from the form to the provider's page, with only the wallet's
       // confirmation in between.
       if (verificationOffered && noticesRead && sameWallet(walletAddress, connectedWallet)) {
@@ -216,890 +201,352 @@ export default function ApplyPage() {
         leftForProvider.current = false;
       }
       // Reached only when the verification did not open (signature refused, a failure,
-      // nothing to open, or not offered): this screen says so and keeps the button.
+      // nothing to open, or not offered): the next screen says so and keeps the button.
       setSubmitState('idle');
       setStep('submitted');
       void applicant.refetch();
     } catch {
       setSubmitState('error');
-      setSubmitError('Network error while reaching the KYB backend.');
+      setSubmitError('The application was not sent: the network did not answer. Try again.');
     }
   };
 
-  const handleInsSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void submitApplication({
-      applicantType: 'cedant',
-      walletAddress: (insForm.walletAddress || address || '') as string,
-      companyName: insForm.companyName,
-      legalEntityType: insForm.legalEntity || insForm.insuranceType,
-      jurisdiction: insForm.jurisdiction,
-      licenseNumber: insForm.licenseNumber,
-      declaredPortfolio: insForm.portfolioSize,
-      contactName: insForm.contactName,
-      contactEmail: insForm.contactEmail,
-      website: insForm.website,
-      description: insForm.insuranceType
-        ? `[Insurance type: ${insForm.insuranceType}] ${insForm.description}`.trim()
-        : insForm.description,
-      chainId: KYB_CHAIN_ID,
-    });
+    void submitApplication(payloadOf(role, type, form, formWallet));
   };
 
-  const handleCurSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    void submitApplication({
-      applicantType: 'curator',
-      walletAddress: (curForm.walletAddress || address || '') as string,
-      companyName: curForm.entityName,
-      legalEntityType: curForm.entityType,
-      jurisdiction: curForm.jurisdiction,
-      licenseNumber: curForm.licenseNumber,
-      declaredPortfolio: curForm.aum,
-      contactName: curForm.contactName,
-      contactEmail: curForm.contactEmail,
-      website: curForm.website,
-      description: curForm.strategy
-        ? `[Strategy: ${curForm.strategy}] ${curForm.description}`.trim()
-        : curForm.description,
-      chainId: KYB_CHAIN_ID,
-    });
-  };
+  // Where this wallet stands for the chosen role.
+  const onChain = access.status === 'onchain';
+  const approved = onChain && (role === 'investor' ? access.isCompliantLP : role === 'reinsurer' ? access.isCedant : access.isCurator);
+  const recorded = applicant.applications.find((a) => a.applicantType === type) ?? null;
+  const justSent = step === 'submitted' && sent?.applicantType === type ? { status: 'submitted' as const, verification: null } : null;
+  const application = recorded ?? justSent;
+  const started = role === 'investor' && !portfolio.loading && portfolio.totalValue > 0n;
+  const progress = accessProgress({ application, approved, started });
+  const checking = isConnected && step === 'form' && (applicant.state === 'loading' || access.status === 'loading');
+  const labels = accessStepLabels(role);
+  const roleTitle = ACCESS_ROLES.find((r) => r.id === role)!.title;
+  const applicationWallet = sent?.walletAddress ?? address ?? '';
 
-  const handleLpSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    void submitApplication({
-      applicantType: 'lp',
-      walletAddress: (lpForm.walletAddress || address || '') as string,
-      companyName: lpForm.entityName,
-      legalEntityType: lpForm.investorType,
-      jurisdiction: lpForm.jurisdiction,
-      licenseNumber: lpForm.regulator,
-      declaredPortfolio: lpForm.aum,
-      contactName: lpForm.contactName,
-      contactEmail: lpForm.contactEmail,
-      website: lpForm.website,
-      description: [
-        lpForm.investorType ? `[Investor type: ${lpForm.investorType}]` : '',
-        lpForm.qualifiedInvestor ? '[Qualified/Professional investor: confirmed]' : '',
-        lpForm.mandate,
-      ].filter(Boolean).join(' ').trim(),
-      chainId: KYB_CHAIN_ID,
-    });
-  };
+  const status = <YourStatus progress={progress} labels={labels} />;
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '10px 14px',
-    fontFamily: "'Inter', sans-serif",
-    fontSize: '14px',
-    color: '#0F1218',
-    boxSizing: 'border-box',
-  };
+  if (checking) {
+    return (
+      <Frame>
+        <div className="nb-cols" aria-hidden="true">
+          <span className="nb-skel" style={{ height: 300 }} />
+          <span className="nb-skel" style={{ height: 300 }} />
+        </div>
+      </Frame>
+    );
+  }
 
-  const labelStyle: React.CSSProperties = {
-    fontFamily: "'Inter', sans-serif",
-    fontSize: '12px',
-    fontWeight: 600,
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    color: '#1B3A6B',
-    marginBottom: '6px',
-    display: 'block',
-  };
+  if (progress.stage === 'apply') {
+    return (
+      <Frame>
+        <div className="nb-cols nb-cols--form">
+          <div className="nb-stack">
+            {status}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="nb-pageimg" src="/nb/pages/get-access.webp" alt="" aria-hidden="true" width={420} height={197} />
+          </div>
+
+          <form className="nb-card nb-form" onSubmit={onSubmit}>
+            <h2 className="nb-h2">Who are you applying as?</h2>
+            <div className="nb-choices" role="group" aria-label="Applying as" data-track-section="apply_role_cards">
+              {ACCESS_ROLES.map((r) => (
+                <button key={r.id} type="button" className="nb-option" aria-pressed={role === r.id} disabled={sending} onClick={() => setChosen(r.id)}>
+                  <strong>{r.title}</strong>
+                  <span>{r.line}</span>
+                </button>
+              ))}
+            </div>
+
+            {isConnected && applicant.state === 'unavailable' && <LoadError onRetry={() => void applicant.refetch()} />}
+
+            <div className="nb-fields">
+              <Field label={copy.name}>
+                {(id) => <input id={id} className="nb-input" required minLength={2} placeholder={copy.namePlaceholder} value={form.name} onChange={(e) => set('name', e.target.value)} />}
+              </Field>
+              <Field label={copy.kind}>
+                {(id) =>
+                  copy.kinds ? (
+                    <select id={id} className="nb-input" required value={form.kind} onChange={(e) => set('kind', e.target.value)}>
+                      <option value="">Select</option>
+                      {copy.kinds.map((k) => (
+                        <option key={k} value={k}>
+                          {k}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input id={id} className="nb-input" required placeholder="Asset manager, managing agent" value={form.kind} onChange={(e) => set('kind', e.target.value)} />
+                  )
+                }
+              </Field>
+              <Field label="Jurisdiction">
+                {(id) => (
+                  <select id={id} className="nb-input" required value={form.jurisdiction} onChange={(e) => set('jurisdiction', e.target.value)}>
+                    <option value="">Select</option>
+                    {JURISDICTIONS.map((j) => (
+                      <option key={j} value={j}>
+                        {j}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+              <Field label="Contact name">
+                {(id) => <input id={id} className="nb-input" required minLength={2} autoComplete="name" placeholder="Name and surname" value={form.contactName} onChange={(e) => set('contactName', e.target.value)} />}
+              </Field>
+              <Field label="Contact email">
+                {(id) => <input id={id} className="nb-input" required type="email" autoComplete="email" placeholder="name@institution.com" value={form.contactEmail} onChange={(e) => set('contactEmail', e.target.value)} />}
+              </Field>
+              <Field label="Wallet to approve" wide={false}>
+                {(id) => <input id={id} className="nb-input nb-num" required placeholder="0x" spellCheck={false} value={formWallet} onChange={(e) => set('wallet', e.target.value.trim())} />}
+              </Field>
+            </div>
+
+            <details className="nb-more">
+              <summary>More details</summary>
+              <div className="nb-fields">
+                {role === 'reinsurer' && (
+                  <Field label="Legal entity type">
+                    {(id) => <input id={id} className="nb-input" placeholder="Limited company, mutual" value={form.entityType} onChange={(e) => set('entityType', e.target.value)} />}
+                  </Field>
+                )}
+                <Field label={copy.licence}>
+                  {(id) => <input id={id} className="nb-input" value={form.licence} onChange={(e) => set('licence', e.target.value)} />}
+                </Field>
+                <Field label={copy.size}>
+                  {(id) => <input id={id} className="nb-input" inputMode="decimal" placeholder="250,000,000" value={form.size} onChange={(e) => set('size', e.target.value)} />}
+                </Field>
+                <Field label="Website">
+                  {(id) => <input id={id} className="nb-input" type="url" placeholder="https://" value={form.website} onChange={(e) => set('website', e.target.value)} />}
+                </Field>
+                {role === 'syndicate' && (
+                  <Field label="Strategy">
+                    {(id) => <input id={id} className="nb-input" placeholder="Lines, regions, target loss ratio" value={form.strategy} onChange={(e) => set('strategy', e.target.value)} />}
+                  </Field>
+                )}
+                <Field label={copy.notes} wide>
+                  {(id) => <textarea id={id} className="nb-input" rows={4} maxLength={3500} value={form.notes} onChange={(e) => set('notes', e.target.value)} />}
+                </Field>
+              </div>
+            </details>
+
+            <label className="nb-check">
+              <input type="checkbox" required checked={form.agreed} onChange={(e) => set('agreed', e.target.checked)} />
+              <span>
+                {role === 'investor'
+                  ? 'I confirm the applicant is a qualified institutional investor, not a retail participant, and I accept the '
+                  : 'I confirm the information is accurate and I accept the '}
+                <Link href="/terms" target="_blank" className="nb-link">
+                  Terms
+                </Link>{' '}
+                and the{' '}
+                <Link href="/privacy" target="_blank" className="nb-link">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+
+            <VerificationBeforeSubmit identity={applicant.identity} blocker={blocker} connectedWallet={connectedWallet} acknowledged={noticesRead} onAcknowledge={setNoticesRead} />
+
+            {submitState === 'error' && submitError && (
+              <p className="nb-notice nb-notice--danger" role="alert">
+                {submitError}
+              </p>
+            )}
+            {submitState === 'unavailable' && (
+              <p className="nb-notice nb-notice--danger" role="alert">
+                Applications cannot be received right now. Nothing was sent. Try again in a moment.
+              </p>
+            )}
+
+            <div>
+              <button type="submit" className="nb-btn nb-btn--primary" disabled={sending || !form.agreed || blocker !== null} data-busy={sending}>
+                {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting' : verificationOffered ? 'Submit and verify company' : 'Submit application'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </Frame>
+    );
+  }
+
+  const word = verificationWord(application?.verification ?? null);
+  const others = ACCESS_ROLES.filter((r) => r.id !== role);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8' }}>
-      {rolesUnavailable && isConnected && (
-        <div style={{ padding: '16px 32px 0' }}>
-          <UnavailableNotice what="On-chain role verification (ProtocolRoles / ComplianceRegistry)" />
-        </div>
-      )}
-      {/* An already-approved LP has nothing to apply for: show the outcome, not
-          a form and an application tracker (owner-reported redundancy). */}
-      {isLpApproved && (
-        <div style={{ padding: '16px 32px 0' }}>
-          <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '10px', padding: '14px 18px' }}>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 600, color: '#166534', margin: 0 }}>
-              You are already an approved Institutional LP
-            </p>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#166534', margin: '4px 0 0', lineHeight: 1.6 }}>
-              Your wallet is whitelisted on the ComplianceRegistry — no further application is needed.{' '}
-              <a href="/app" style={{ fontWeight: 600, textDecoration: 'underline', color: '#166534' }}>Go to the market</a>{' '}
-              or{' '}
-              <a href="/app/portfolio" style={{ fontWeight: 600, textDecoration: 'underline', color: '#166534' }}>open your portfolio</a>.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Existing applications for the connected wallet (real backend state) */}
-      {isConnected && step !== 'submitted' && submitState !== 'opening' && (!isLpApproved || applicant.pending.length > 0) && (
-        <div id="verification" style={{ padding: '16px 32px 0' }}>
-          <div className="glass flex flex-wrap items-center gap-3 p-4 sm:p-5">
-            <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#1B3A6B' }}>
-              Your applications:
-            </span>
-            {applicant.state === 'loading' && (
-              <span style={{ fontSize: '12px', color: '#9CA3AF' }}>checking...</span>
-            )}
-            {applicant.state === 'unavailable' && (
-              <>
-                <span className="text-[13px] text-[color:var(--ink-soft)]">Status unavailable right now. Retry in a moment.</span>
-              </>
-            )}
-            {applicant.state === 'ready' && applicant.applications.length === 0 && (
-              <>
-                <span className="text-[13px] text-[color:var(--ink-soft)]">none on record for this wallet</span>
-              </>
-            )}
-            {applicant.state === 'ready' && applicant.applications.map((a, i) => (
-              // A row with a step to take uses the full width.
-              <span key={i} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', ...(isKybPending(a.status) && verificationOffered ? { flexBasis: '100%' } : {}) }}>
-                <span className="glass-pill">
-                  {a.applicantType === 'lp' ? 'Institutional LP' : a.applicantType === 'cedant' ? 'Reinsurer (Cedant)' : 'Syndicate'}: <strong>{a.status.replace('_', ' ')}</strong>
-                </span>
-                {applicant.identity?.available && address && isKybPending(a.status) && (
-                  <span
-                    className={
-                      applicant.pending.some((p) => p.applicantType === a.applicantType)
-                        ? 'mt-1 flex basis-full flex-col gap-3 border-t border-[color:var(--glass-line)] pt-4'
-                        : 'flex basis-full flex-col gap-2'
-                    }
-                  >
-                    {applicant.pending.some((p) => p.applicantType === a.applicantType) && (
-                      <span className="flex items-center gap-3">
-                        <span className="glass-chip">
-                          <AppIcon name="compliance" size={24} />
-                        </span>
-                        <span className="flex flex-col leading-snug">
-                          <strong className="text-[15px] font-semibold text-[color:var(--ink)]">Verify your company</strong>
-                          <span className="text-[13px] text-[color:var(--ink-soft)]">One step left to complete your application.</span>
-                        </span>
-                        <span className="glass-pill ml-auto !hidden sm:!inline-flex">
-                          <span className="glass-dot" aria-hidden /> 1 step left
-                        </span>
-                      </span>
-                    )}
-                    <IdentityVerificationAction
-                      walletAddress={address}
-                      applicantType={a.applicantType}
-                      verification={a.verification}
-                      testMode={applicant.identity.testMode}
-                    />
-                  </span>
-                )}
-                {/* Approved → hand the applicant straight to the next step of their path. */}
-                {a.status === 'approved' && a.applicantType === 'cedant' && (
-                  <a href="/app/cedant/onboard" style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline' }}>
-                    Next: company onboarding
-                  </a>
-                )}
-                {a.status === 'approved' && a.applicantType === 'lp' && (
-                  <a href="/app" style={{ fontSize: '12px', fontWeight: 600, color: '#166534', textDecoration: 'underline' }}>
-                    Next: deposit USDC
-                  </a>
-                )}
-                {a.status === 'approved' && a.applicantType === 'curator' && (
-                  <a href="/app/create-vault" style={{ fontSize: '12px', fontWeight: 600, color: '#1B3A6B', textDecoration: 'underline' }}>
-                    Next: create your vault
-                  </a>
-                )}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-      {/* Hero */}
-      <div data-track-section="apply_hero"
-        style={{
-          background: 'linear-gradient(135deg, #0F1218 0%, #1B3A6B 100%)',
-          padding: '48px 32px 56px',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute', inset: 0,
-            backgroundImage: "url('/ships-illustration.jpg')",
-            backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.07,
-          }}
-        />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(15,18,24,0.95) 0%, rgba(27,58,107,0.6) 100%)' }} />
-        <div className="relative z-10 mx-auto" style={{ maxWidth: '860px' }}>
-          <Link href="/app" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>
-            ← Back to Vaults
-          </Link>
-          <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 400, color: '#FFFFFF', marginTop: '20px', marginBottom: '12px', lineHeight: 1.15 }}>
-            Join NextBlock
-          </h1>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '15px', color: 'rgba(255,255,255,0.6)', maxWidth: '560px', lineHeight: 1.6 }}>
-            NextBlock is an institutional protocol for tokenized reinsurance portfolios, open to qualified institutional participants only. Apply for on-chain authorization as a Reinsurer (Cedant — cede &amp; tokenize a portfolio), a Syndicate (Underwriting — deploy &amp; manage vaults), or an Institutional Liquidity Provider (LP — provide USDC capital, earn reinsurance yield).
-          </p>
-        </div>
-      </div>
-
-      <div className="mx-auto" style={{ maxWidth: step === 'choose' ? '1140px' : '860px', padding: '40px 32px 80px' }}>
-
-        {/* Already approved banners */}
-        {isInsuranceApproved && (
-          <div style={{ background: 'rgba(22,101,52,0.08)', border: '1px solid rgba(22,101,52,0.25)', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <div>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#166534', margin: 0 }}>Your wallet holds AUTHORIZED_CEDANT_ROLE on-chain (Cedant / Reinsurer)</p>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#166534', opacity: 0.8, margin: '2px 0 0' }}>
-                You have full access to vault creation and management. <Link href="/app/create-vault" style={{ color: '#166534', fontWeight: 600 }}>Create a vault</Link>
-              </p>
-            </div>
-          </div>
-        )}
-        {isCuratorApproved && !isInsuranceApproved && (
-          <div style={{ background: 'rgba(27,58,107,0.06)', border: '1px solid rgba(27,58,107,0.2)', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <div>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#1B3A6B', margin: 0 }}>Your wallet holds UNDERWRITING_CURATOR_ROLE on-chain (Syndicate)</p>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#1B3A6B', opacity: 0.8, margin: '2px 0 0' }}>
-                You can deploy reinsurance vaults. <Link href="/app/create-vault" style={{ color: '#1B3A6B', fontWeight: 600 }}>Create a vault</Link>
-              </p>
-            </div>
-          </div>
-        )}
-        {isLpApproved && !isInsuranceApproved && !isCuratorApproved && (
-          <div style={{ background: 'rgba(22,101,52,0.08)', border: '1px solid rgba(22,101,52,0.25)', borderRadius: '12px', padding: '16px 20px', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            <div>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', fontWeight: 600, color: '#166534', margin: 0 }}>Your wallet is whitelisted as an Institutional LP (eligible to hold nbRV)</p>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#166534', opacity: 0.8, margin: '2px 0 0' }}>
-                You can deposit USDC and receive nbRV vault shares. <Link href="/app" style={{ color: '#166534', fontWeight: 600 }}>Browse vaults</Link>
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* ── STEP: Choose role ── */}
-        {step === 'choose' && (
-          <>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '22px', fontWeight: 400, color: '#0F1218', marginBottom: '8px' }}>
-              Select your role
-            </h2>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: '#6B7280', marginBottom: '28px' }}>
-              Choose the type of access you are applying for. Each role has different requirements and capabilities.
-            </p>
-
-            <div
-              data-track-section="apply_role_cards"
-              className="grid grid-cols-1 gap-5 md:grid-cols-3"
-              style={{ marginBottom: '32px' }}
-            >
-              {/* Insurance Company Card */}
-              {/* A button centres its content: these cards read from the top. */}
-              <button
-                type="button"
-                aria-label="Apply as a Reinsurer"
-                aria-describedby="role-reinsurer-summary"
-                onClick={() => { setRole('insurance'); setStep('form'); }}
-                className="glass glass-hover flex flex-col items-stretch justify-start"
-                data-selected={role === 'insurance'}
-                style={{ padding: '28px', textAlign: 'left', cursor: 'pointer' }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <div className="glass-chip">
-                    <AppIcon name="reinsurer" size={26} color="1B3A6B" />
-                  </div>
-                  <div>
-                    <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Reinsurer</p>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>Cedes reinsurance portfolios</p>
-                  </div>
-                </div>
-                <p id="role-reinsurer-summary" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Cede a reinsurance portfolio to a Syndicate-managed vault. Submit the portfolio and its documents, pay ceded premium in USDC, and access institutional capacity.
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {[
-                    'Submit reinsurance portfolios for Syndicate review',
-                    'Attach the bordereau and treaty, kept confidential',
-                    'Pay ceded premium in USDC and file claims',
-                    'Access institutional underwriting capacity',
-                  ].map((f) => (
-                    <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B3A6B" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
-                      <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#374151' }}>{f}</span>
-                    </div>
-                  ))}
-                </div>
-                <span className="glass-pill mt-5 self-start !whitespace-normal">Requires KYB and license verification</span>
-              </button>
-
-              {/* Syndicate Card */}
-              <button
-                type="button"
-                aria-label="Apply as a Syndicate"
-                aria-describedby="role-syndicate-summary"
-                onClick={() => { setRole('syndicate manager'); setStep('form'); }}
-                className="glass glass-hover flex flex-col items-stretch justify-start"
-                data-selected={role === 'syndicate manager'}
-                style={{ padding: '28px', textAlign: 'left', cursor: 'pointer' }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <div className="glass-chip">
-                    <AppIcon name="syndicate" size={26} color="C9A84C" />
-                  </div>
-                  <div>
-                    <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Syndicate</p>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>Underwriting manager of a vault</p>
-                  </div>
-                </div>
-                <p id="role-syndicate-summary" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Manage a vault as its underwriting manager. A Syndicate sets the terms of its vault, decides which ceded portfolios it backs, and directs its capacity within the limits of the protocol.
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {[
-                    'Create a vault and publish its terms',
-                    'Review, approve and activate ceded portfolios',
-                    'Earn the underwriting fee on the premium of the vault',
-                    'Build an underwriting record on-chain',
-                  ].map((f) => (
-                    <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
-                      <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#374151' }}>{f}</span>
-                    </div>
-                  ))}
-                </div>
-                <span className="glass-pill mt-5 self-start !whitespace-normal">Requires KYC and strategy review</span>
-              </button>
-
-              {/* Institutional Liquidity Provider Card */}
-              <button
-                type="button"
-                aria-label="Apply as an Institutional Liquidity Provider"
-                aria-describedby="role-lp-summary"
-                onClick={() => { setRole('lp'); setStep('form'); }}
-                className="glass glass-hover flex flex-col items-stretch justify-start"
-                data-selected={role === 'lp'}
-                style={{ padding: '28px', textAlign: 'left', cursor: 'pointer' }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                  <div className="glass-chip">
-                    <AppIcon name="liquidityProvider" size={26} color="166534" />
-                  </div>
-                  <div>
-                    <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '17px', fontWeight: 400, color: '#0F1218', margin: 0 }}>Institutional Liquidity Provider</p>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>LP — qualified institutional investor</p>
-                  </div>
-                </div>
-                <p id="role-lp-summary" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.6, marginBottom: '16px' }}>
-                  Provide capital to Syndicate-managed reinsurance vaults. Deposit USDC, receive restricted nbRV shares, and earn the premium the vault earns, net of claims and fees.
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {[
-                    'Deposit USDC into institutional vaults',
-                    'Hold nbRV shares, restricted to whitelisted wallets',
-                    'Earn premium as it is earned over each coverage period',
-                    'Redeem within the buffer or through the redemption queue',
-                  ].map((f) => (
-                    <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.5"><path d="M5 13l4 4L19 7" /></svg>
-                      <span style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', color: '#374151' }}>{f}</span>
-                    </div>
-                  ))}
-                </div>
-                <span className="glass-pill mt-5 self-start !whitespace-normal">Requires KYC/KYB and the on-chain whitelist</span>
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* ── STEP: Insurance Company Form ── */}
-        {step === 'form' && role === 'insurance' && (
-          <form data-track-section="apply_form_reinsurer" onSubmit={handleInsSubmit}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px' }}>
-              <button type="button" onClick={() => setStep('choose')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B7280', fontFamily: "'Inter', sans-serif", fontSize: '13px' }}>
-                ← Back
-              </button>
-              <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '22px', fontWeight: 400, color: '#0F1218', margin: 0 }}>
-                Cedant / Reinsurer — Portfolio Submission Application
-              </h2>
+    <Frame>
+      <div className="nb-cols">
+        <div className="nb-stack">
+          <section className="nb-card">
+            <div className="nb-card__head">
+              <h2 className="nb-h2">{progress.stage === 'verify' ? labels[1] : progress.stage === 'review' ? labels[2] : progress.stage === 'declined' ? labels[0] : labels[3]}</h2>
+              {progress.stage === 'verify' ? (
+                <Status tone={word.tone}>{word.label}</Status>
+              ) : progress.stage === 'review' ? (
+                <Status tone="neutral">In review</Status>
+              ) : progress.stage === 'declined' ? (
+                <Status tone="danger">Not approved</Status>
+              ) : (
+                <Status>Approved</Status>
+              )}
             </div>
 
-            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
-              <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(27,58,107,0.1)' }}>
-                Entity Information
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                <div>
-                  <label style={labelStyle}>Company Name *</label>
-                  <input required style={inputStyle} placeholder="Legal name of the company" value={insForm.companyName} onChange={e => setInsForm(f => ({ ...f, companyName: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Legal Entity Type *</label>
-                  <input required style={inputStyle} placeholder="IBC / LLC / S.A. / Ltd." value={insForm.legalEntity} onChange={e => setInsForm(f => ({ ...f, legalEntity: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Jurisdiction *</label>
-                  <select required style={inputStyle} value={insForm.jurisdiction} onChange={e => setInsForm(f => ({ ...f, jurisdiction: e.target.value }))}>
-                    <option value="">Select jurisdiction</option>
-                    {JURISDICTIONS.map(j => <option key={j} value={j}>{j}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label style={labelStyle}>License / Registration Number *</label>
-                  <input required style={inputStyle} placeholder="Insurance licence number" value={insForm.licenseNumber} onChange={e => setInsForm(f => ({ ...f, licenseNumber: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Insurance Type *</label>
-                  <select required style={inputStyle} value={insForm.insuranceType} onChange={e => setInsForm(f => ({ ...f, insuranceType: e.target.value }))}>
-                    <option value="">Select type</option>
-                    {INSURANCE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label style={labelStyle}>Portfolio Size (USD) *</label>
-                  <input required style={inputStyle} placeholder="e.g. $5,000,000" value={insForm.portfolioSize} onChange={e => setInsForm(f => ({ ...f, portfolioSize: e.target.value }))} />
-                </div>
+            <dl className="nb-rows">
+              <div>
+                <dt>Applying as</dt>
+                <dd>{roleTitle}</dd>
               </div>
-            </div>
+              {sent?.applicantType === type && (
+                <div>
+                  <dt>Institution</dt>
+                  <dd>{sent.name}</dd>
+                </div>
+              )}
+              {applicationWallet && (
+                <div>
+                  <dt>Wallet</dt>
+                  <dd title={applicationWallet}>{shortAddress(applicationWallet)}</dd>
+                </div>
+              )}
+            </dl>
 
-            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
-              <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(27,58,107,0.1)' }}>
-                Contact & Wallet
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                <div>
-                  <label style={labelStyle}>Contact Name *</label>
-                  <input required style={inputStyle} placeholder="John Smith" value={insForm.contactName} onChange={e => setInsForm(f => ({ ...f, contactName: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Contact Email *</label>
-                  <input required type="email" style={inputStyle} placeholder="john@company.com" value={insForm.contactEmail} onChange={e => setInsForm(f => ({ ...f, contactEmail: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Website</label>
-                  <input style={inputStyle} placeholder="https://company.com" value={insForm.website} onChange={e => setInsForm(f => ({ ...f, website: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Wallet Address (Admin) *</label>
-                  <input
-                    required
-                    style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
-                    placeholder="0x..."
-                    value={insForm.walletAddress || address || ''}
-                    onChange={e => setInsForm(f => ({ ...f, walletAddress: e.target.value }))}
-                  />
-                  {address && <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', color: '#6B7280', marginTop: '4px' }}>Auto-filled from connected wallet</p>}
-                </div>
-              </div>
-              <div style={{ marginTop: '16px' }}>
-                <label style={labelStyle}>Portfolio Description *</label>
-                <textarea
-                  required
-                  rows={4}
-                  style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }}
-                  placeholder="Describe your insurance portfolio, risk categories, geographic exposure, and how you plan to use NextBlock for tokenization..."
-                  value={insForm.description}
-                  onChange={e => setInsForm(f => ({ ...f, description: e.target.value }))}
-                />
-              </div>
-            </div>
-
-            {/* Process timeline */}
-            <div style={{ background: 'rgba(27,58,107,0.04)', border: '1px solid rgba(27,58,107,0.1)', borderRadius: '12px', padding: '20px 24px', marginBottom: '20px' }}>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '14px' }}>Review Process</p>
-              <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-                {[
-                  { title: 'Application Submitted', time: 'Immediate' },
-                  ...(verificationOffered ? [{ title: 'Company verification', time: 'Right after sending' }] : []),
-                  { title: 'KYB & License Review', time: '2–5 business days' },
-                  { title: 'Compliance Check', time: '1–3 business days' },
-                  { title: 'On-chain role granted', time: 'Upon approval' },
-                ].map((s, index) => ({ ...s, step: String(index + 1).padStart(2, '0') })).map((s) => (
-                  <div key={s.step} style={{ flex: '1', minWidth: '140px' }}>
-                    <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '22px', fontWeight: 400, color: 'rgba(27,58,107,0.3)', margin: '0 0 4px' }}>{s.step}</p>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '12px', fontWeight: 600, color: '#1B3A6B', margin: '0 0 2px' }}>{s.title}</p>
-                    <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', color: '#9A9A9A', margin: 0 }}>{s.time}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '24px' }}>
-              <input
-                type="checkbox"
-                id="terms-ins"
-                required
-                checked={insForm.agreedTerms}
-                onChange={e => setInsForm(f => ({ ...f, agreedTerms: e.target.checked }))}
-                style={{ marginTop: '2px', accentColor: '#1B3A6B' }}
-              />
-              <label htmlFor="terms-ins" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.5, cursor: 'pointer' }}>
-                I confirm that the information provided is accurate and that my entity holds a valid insurance or reinsurance license. I agree to NextBlock&apos;s{' '}
-                <Link href="/terms" target="_blank" style={{ color: '#1B3A6B', textDecoration: 'underline' }}>Terms of Service</Link> and I have read the{' '}
-                <Link href="/privacy" target="_blank" style={{ color: '#1B3A6B', textDecoration: 'underline' }}>Privacy Policy</Link>.
-              </label>
-            </div>
-
-            <VerificationBeforeSubmit
-              identity={applicant.identity}
-              blocker={insBlocker}
-              connectedWallet={connectedWallet}
-              acknowledged={noticesRead}
-              onAcknowledge={setNoticesRead}
-            />
-
-            {submitState === 'error' && submitError && (
-              <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'rgba(127,29,29,0.06)', border: '1px solid rgba(127,29,29,0.2)', color: '#7F1D1D', fontSize: '13px', fontFamily: "'Inter', sans-serif" }}>
-                Submission failed: {submitError}
-              </div>
-            )}
-            {submitState === 'unavailable' && (
-              <div style={{ marginBottom: '16px' }}>
-                <UnavailableNotice what="The KYB backend" />
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={sending || !insForm.agreedTerms || insBlocker !== null}
-              data-busy={sending}
-              className="glass-btn glass-btn-primary w-full sm:w-auto"
-            >
-              {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit Cedant Application'}
-            </button>
-          </form>
-        )}
-
-        {/* ── STEP: Syndicate Form ── */}
-        {step === 'form' && role === 'syndicate manager' && (
-          <form data-track-section="apply_form_curator" onSubmit={handleCurSubmit}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px' }}>
-              <button type="button" onClick={() => setStep('choose')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B7280', fontFamily: "'Inter', sans-serif", fontSize: '13px' }}>
-                ← Back
-              </button>
-              <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '22px', fontWeight: 400, color: '#0F1218', margin: 0 }}>
-                Syndicate Application
-              </h2>
-            </div>
-
-            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
-              <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(201,168,76,0.15)' }}>
-                Entity Information
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Entity / Fund Name *</label>
-                  <input required style={inputStyle} placeholder="Legal name of the entity" value={curForm.entityName} onChange={e => setCurForm(f => ({ ...f, entityName: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Entity Type *</label>
-                  <select required style={inputStyle} value={curForm.entityType} onChange={e => setCurForm(f => ({ ...f, entityType: e.target.value }))}>
-                    <option value="">Select type</option>
-                    <option>Asset Manager</option>
-                    <option>Reinsurer</option>
-                    <option>Risk Strategist</option>
-                    <option>Family Office</option>
-                    <option>Hedge Fund</option>
-                    <option>Individual / Independent</option>
-                    <option>Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Jurisdiction *</label>
-                  <select required style={inputStyle} value={curForm.jurisdiction} onChange={e => setCurForm(f => ({ ...f, jurisdiction: e.target.value }))}>
-                    <option value="">Select jurisdiction</option>
-                    {JURISDICTIONS.map(j => <option key={j} value={j}>{j}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>License / Registration (if applicable)</label>
-                  <input style={inputStyle} placeholder="Optional" value={curForm.licenseNumber} onChange={e => setCurForm(f => ({ ...f, licenseNumber: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Proposed Vault Strategy *</label>
-                  <input required style={inputStyle} placeholder="e.g. Parametric nat-cat, diversified reinsurance..." value={curForm.strategy} onChange={e => setCurForm(f => ({ ...f, strategy: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Assets Under Management (USD)</label>
-                  <input style={inputStyle} placeholder="e.g. $10,000,000" value={curForm.aum} onChange={e => setCurForm(f => ({ ...f, aum: e.target.value }))} />
-                </div>
-              </div>
-            </div>
-
-            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
-              <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#92400E', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(201,168,76,0.15)' }}>
-                Contact & Wallet
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Contact Name *</label>
-                  <input required style={inputStyle} placeholder="Jane Doe" value={curForm.contactName} onChange={e => setCurForm(f => ({ ...f, contactName: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Contact Email *</label>
-                  <input required type="email" style={inputStyle} placeholder="jane@fund.com" value={curForm.contactEmail} onChange={e => setCurForm(f => ({ ...f, contactEmail: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Website</label>
-                  <input style={inputStyle} placeholder="https://fund.com" value={curForm.website} onChange={e => setCurForm(f => ({ ...f, website: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={{ ...labelStyle, color: '#92400E' }}>Wallet Address *</label>
-                  <input
-                    required
-                    style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
-                    placeholder="0x..."
-                    value={curForm.walletAddress || address || ''}
-                    onChange={e => setCurForm(f => ({ ...f, walletAddress: e.target.value }))}
-                  />
-                  {address && <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', color: '#6B7280', marginTop: '4px' }}>Auto-filled from connected wallet</p>}
-                </div>
-              </div>
-              <div style={{ marginTop: '16px' }}>
-                <label style={{ ...labelStyle, color: '#92400E' }}>Strategy Description *</label>
-                <textarea
-                  required
-                  rows={4}
-                  style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }}
-                  placeholder="Describe your vault strategy, risk management approach, target policies, and expected yield profile..."
-                  value={curForm.description}
-                  onChange={e => setCurForm(f => ({ ...f, description: e.target.value }))}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '24px' }}>
-              <input
-                type="checkbox"
-                id="terms-cur"
-                required
-                checked={curForm.agreedTerms}
-                onChange={e => setCurForm(f => ({ ...f, agreedTerms: e.target.checked }))}
-                style={{ marginTop: '2px', accentColor: '#C9A84C' }}
-              />
-              <label htmlFor="terms-cur" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.5, cursor: 'pointer' }}>
-                I confirm that the information provided is accurate and complete. I agree to NextBlock&apos;s{' '}
-                <Link href="/terms" target="_blank" style={{ color: '#C9A84C', textDecoration: 'underline' }}>Terms of Service</Link> and I have read the{' '}
-                <Link href="/privacy" target="_blank" style={{ color: '#C9A84C', textDecoration: 'underline' }}>Privacy Policy</Link>.
-              </label>
-            </div>
-
-            <VerificationBeforeSubmit
-              identity={applicant.identity}
-              blocker={curBlocker}
-              connectedWallet={connectedWallet}
-              acknowledged={noticesRead}
-              onAcknowledge={setNoticesRead}
-            />
-
-            <button
-              type="submit"
-              disabled={sending || !curForm.agreedTerms || curBlocker !== null}
-              data-busy={sending}
-              className="glass-btn glass-btn-primary w-full sm:w-auto"
-            >
-              {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit Curator Application'}
-            </button>
-            {submitState === 'error' && submitError && (
-              <div style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '8px', background: 'rgba(127,29,29,0.06)', border: '1px solid rgba(127,29,29,0.2)', color: '#7F1D1D', fontSize: '13px', fontFamily: "'Inter', sans-serif" }}>
-                Submission failed: {submitError}
-              </div>
-            )}
-            {submitState === 'unavailable' && (
-              <div style={{ marginTop: '16px' }}>
-                <UnavailableNotice what="The KYB backend" />
-              </div>
-            )}
-          </form>
-        )}
-
-        {/* ── STEP: Institutional LP Form ── */}
-        {step === 'form' && role === 'lp' && (
-          <form data-track-section="apply_form_lp" onSubmit={handleLpSubmit}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px' }}>
-              <button type="button" onClick={() => setStep('choose')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B7280', fontFamily: "'Inter', sans-serif", fontSize: '13px' }}>
-                ← Back
-              </button>
-              <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '22px', fontWeight: 400, color: '#0F1218', margin: 0 }}>
-                Institutional Liquidity Provider — Investor Onboarding
-              </h2>
-            </div>
-
-            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
-              <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#166534', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(22,101,52,0.12)' }}>
-                Entity Information
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                <div>
-                  <label style={labelStyle}>Institutional Entity / Fund Name *</label>
-                  <input required style={inputStyle} placeholder="Legal name of the institution" value={lpForm.entityName} onChange={e => setLpForm(f => ({ ...f, entityName: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Investor Type *</label>
-                  <select required style={inputStyle} value={lpForm.investorType} onChange={e => setLpForm(f => ({ ...f, investorType: e.target.value }))}>
-                    <option value="">Select type</option>
-                    {INVESTOR_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label style={labelStyle}>Jurisdiction *</label>
-                  <select required style={inputStyle} value={lpForm.jurisdiction} onChange={e => setLpForm(f => ({ ...f, jurisdiction: e.target.value }))}>
-                    <option value="">Select jurisdiction</option>
-                    {JURISDICTIONS.map(j => <option key={j} value={j}>{j}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label style={labelStyle}>Assets Under Management (USD)</label>
-                  <input style={inputStyle} placeholder="e.g. $250,000,000" value={lpForm.aum} onChange={e => setLpForm(f => ({ ...f, aum: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Regulator / License (optional)</label>
-                  <input style={inputStyle} placeholder="e.g. FINMA, FCA, SEC RIA — reg. no." value={lpForm.regulator} onChange={e => setLpForm(f => ({ ...f, regulator: e.target.value }))} />
-                </div>
-              </div>
-            </div>
-
-            <div className="glass" style={{ padding: '32px', marginBottom: '20px' }}>
-              <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#166534', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid rgba(22,101,52,0.12)' }}>
-                Contact &amp; Wallet
-              </h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                <div>
-                  <label style={labelStyle}>Contact Name *</label>
-                  <input required style={inputStyle} placeholder="John Smith" value={lpForm.contactName} onChange={e => setLpForm(f => ({ ...f, contactName: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Contact Email *</label>
-                  <input required type="email" style={inputStyle} placeholder="john@institution.com" value={lpForm.contactEmail} onChange={e => setLpForm(f => ({ ...f, contactEmail: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Website</label>
-                  <input style={inputStyle} placeholder="https://institution.com" value={lpForm.website} onChange={e => setLpForm(f => ({ ...f, website: e.target.value }))} />
-                </div>
-                <div>
-                  <label style={labelStyle}>Wallet Address *</label>
-                  <input
-                    required
-                    style={{ ...inputStyle, fontFamily: 'monospace', fontSize: '12px' }}
-                    placeholder="0x..."
-                    value={lpForm.walletAddress || address || ''}
-                    onChange={e => setLpForm(f => ({ ...f, walletAddress: e.target.value }))}
-                  />
-                  {address && <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', color: '#6B7280', marginTop: '4px' }}>Auto-filled from connected wallet — this is the address that will be whitelisted</p>}
-                </div>
-              </div>
-              <div style={{ marginTop: '16px' }}>
-                <label style={labelStyle}>Investment Mandate / Notes</label>
-                <textarea
-                  rows={4}
-                  style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }}
-                  placeholder="Describe your mandate, ticket size, allocation horizon and any compliance constraints relevant to onboarding..."
-                  value={lpForm.mandate}
-                  onChange={e => setLpForm(f => ({ ...f, mandate: e.target.value }))}
-                />
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '14px' }}>
-              <input type="checkbox" id="qualified-lp" required checked={lpForm.qualifiedInvestor} onChange={e => setLpForm(f => ({ ...f, qualifiedInvestor: e.target.checked }))} style={{ marginTop: '2px', accentColor: '#166534' }} />
-              <label htmlFor="qualified-lp" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.5, cursor: 'pointer' }}>
-                I confirm that the applicant is a <strong>qualified / professional institutional investor</strong> and not a retail participant, and meets the eligibility requirements of its jurisdiction.
-              </label>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '24px' }}>
-              <input type="checkbox" id="terms-lp" required checked={lpForm.agreedTerms} onChange={e => setLpForm(f => ({ ...f, agreedTerms: e.target.checked }))} style={{ marginTop: '2px', accentColor: '#166534' }} />
-              <label htmlFor="terms-lp" style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#374151', lineHeight: 1.5, cursor: 'pointer' }}>
-                I confirm that the information provided is accurate. I agree to NextBlock&apos;s{' '}
-                <Link href="/terms" target="_blank" style={{ color: '#166534', textDecoration: 'underline' }}>Terms of Service</Link> and I have read the{' '}
-                <Link href="/privacy" target="_blank" style={{ color: '#166534', textDecoration: 'underline' }}>Privacy Policy</Link>.
-              </label>
-            </div>
-
-            <VerificationBeforeSubmit
-              identity={applicant.identity}
-              blocker={lpBlocker}
-              connectedWallet={connectedWallet}
-              acknowledged={noticesRead}
-              onAcknowledge={setNoticesRead}
-            />
-
-            {submitState === 'error' && submitError && (
-              <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', background: 'rgba(127,29,29,0.06)', border: '1px solid rgba(127,29,29,0.2)', color: '#7F1D1D', fontSize: '13px', fontFamily: "'Inter', sans-serif" }}>
-                Submission failed: {submitError}
-              </div>
-            )}
-            {submitState === 'unavailable' && (
-              <div style={{ marginBottom: '16px' }}>
-                <UnavailableNotice what="The KYB backend" />
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={sending || !lpForm.agreedTerms || !lpForm.qualifiedInvestor || lpBlocker !== null}
-              data-busy={sending}
-              className="glass-btn glass-btn-primary w-full sm:w-auto"
-            >
-              {submitState === 'opening' ? OPENING_LABEL : sending ? 'Submitting...' : verificationOffered ? 'Submit and verify company' : 'Submit LP Application'}
-            </button>
-          </form>
-        )}
-
-        {/* ── STEP: Submitted ── */}
-        {step === 'submitted' && (
-          <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-            <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(22,101,52,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            </div>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '26px', fontWeight: 400, color: '#0F1218', marginBottom: '12px' }}>
-              {verificationOffered ? 'Application sent: now verify your company' : 'Application Submitted'}
-            </h2>
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '14px', color: '#6B7280', maxWidth: '480px', margin: '0 auto 8px', lineHeight: 1.6 }}>
-              Thank you for applying to NextBlock. Our team will review your{' '}
-              {role === 'lp' ? 'Institutional LP' : role === 'insurance' ? 'Reinsurer' : 'Syndicate'} application and contact you at the provided email address.
-              {verificationOffered && !applicant.identity?.testMode && ' It can be approved only once your company is verified.'}
-            </p>
-            {!verificationOffered && (
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#9A9A9A', marginBottom: '32px' }}>
-                Review typically takes <strong>3–7 business days</strong>.
-              </p>
-            )}
-            {verificationOffered && sent && (
-              <div className="glass mx-auto my-6 flex max-w-[520px] flex-col items-start gap-3 p-6 text-left">
-                {sameWallet(sent.walletAddress, connectedWallet) ? (
+            {progress.stage === 'verify' &&
+              (!verificationOffered ? (
+                <p className="nb-muted nb-lead">We review your application and write to your contact email.</p>
+              ) : sameWallet(applicationWallet, connectedWallet) ? (
+                <div className="nb-lead">
                   <IdentityVerificationAction
-                    walletAddress={sent.walletAddress}
-                    applicantType={sent.applicantType}
-                    verification={applicant.applications.find((a) => a.applicantType === sent.applicantType && isKybPending(a.status))?.verification ?? null}
+                    walletAddress={applicationWallet}
+                    applicantType={type}
+                    verification={application?.verification ?? null}
                     testMode={applicant.identity?.testMode ?? false}
                     runner={verification}
                     initiallyAcknowledged={noticesRead}
                   />
-                ) : (
-                  <>
-                    <p className="break-all text-[13px] leading-relaxed text-[color:var(--ink)]">
-                      To verify your company, connect the wallet of this application: <strong>{sent.walletAddress}</strong>
-                    </p>
-                    {!isConnected && (
-                      <button type="button" onClick={openConnectModal} className="glass-btn glass-btn-primary">
-                        Connect Wallet
-                      </button>
-                    )}
-                  </>
-                )}
-                <p className="text-[13px] leading-relaxed text-gray-600">
-                  You can also do it later: you can browse the site meanwhile, and a reminder stays at the top of the
-                  pages and in the notifications until it is done.
-                </p>
+                </div>
+              ) : (
+                <p className="nb-muted nb-lead">To verify your company, sign in with the wallet of this application.</p>
+              ))}
+            {progress.stage === 'review' && <p className="nb-muted nb-lead">Your company is verified. We approve your wallet next and write to your contact email.</p>}
+            {progress.stage === 'declined' && <p className="nb-muted nb-lead">This application was not approved. Write to us if something has changed.</p>}
+            {progress.stage === 'approved' && (
+              <p className="nb-muted nb-lead">
+                {role === 'investor' ? 'Your wallet is approved. Choose a vault and make your first deposit.' : role === 'reinsurer' ? 'Your wallet is approved. Set up your company, then cede your first portfolio.' : 'Your wallet is approved. Create your first vault.'}
+              </p>
+            )}
+            {progress.stage === 'complete' && <p className="nb-muted nb-lead">You are all set. Your positions are in your Portfolio.</p>}
+
+            <div className="nb-actions">
+              {progress.stage === 'verify' && verificationOffered && !isConnected && (
+                <button type="button" className="nb-btn nb-btn--primary" onClick={openSignIn}>
+                  Sign in
+                </button>
+              )}
+              {(progress.stage === 'verify' || progress.stage === 'review') && (
+                <Link href="/app" className="nb-btn nb-btn--secondary">
+                  Browse the market
+                </Link>
+              )}
+              {progress.stage === 'declined' && (
+                <Link href="/app/contact" className="nb-btn nb-btn--primary">
+                  Contact us
+                </Link>
+              )}
+              {progress.stage === 'approved' && role === 'investor' && (
+                <Link href="/app" className="nb-btn nb-btn--primary">
+                  Go to Market
+                </Link>
+              )}
+              {progress.stage === 'approved' && role === 'reinsurer' && (
+                <Link href="/app/cedant/onboard" className="nb-btn nb-btn--primary">
+                  Set up your company
+                </Link>
+              )}
+              {progress.stage === 'approved' && role === 'syndicate' && (
+                <Link href="/app/create-vault" className="nb-btn nb-btn--primary">
+                  Create your vault
+                </Link>
+              )}
+              {progress.stage === 'complete' && (
+                <>
+                  <Link href="/app/portfolio" className="nb-btn nb-btn--primary">
+                    Go to Portfolio
+                  </Link>
+                  <Link href="/app" className="nb-btn nb-btn--secondary">
+                    Go to Market
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {progress.stage === 'approved' && role === 'investor' && KYB_CHAIN_ID === 84532 && (
+              <div className="nb-dpanel__faucet" style={{ marginTop: 20 }}>
+                <span className="nb-hint">On the testnet you deposit test USDC.</span>
+                <TestDollarFaucet />
               </div>
             )}
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href="/app" className="glass-btn glass-btn-primary">
-                Browse Vaults
-              </Link>
-              <Link href="/app/syndicates" className="glass-btn glass-btn-secondary">
-                View Syndicates
-              </Link>
-            </div>
-          </div>
-        )}
+          </section>
+
+          <p className="nb-muted" style={{ margin: 0, fontSize: 14 }}>
+            Applying for another role?{' '}
+            {others.map((r, i) => (
+              <span key={r.id}>
+                {i > 0 && ' or '}
+                <button type="button" className="nb-link nb-link--button" onClick={() => setChosen(r.id)}>
+                  {r.title}
+                </button>
+              </span>
+            ))}
+          </p>
+        </div>
+
+        <aside className="nb-side">{status}</aside>
       </div>
+    </Frame>
+  );
+}
+
+function YourStatus({ progress, labels }: { progress: AccessProgress; labels: readonly string[] }) {
+  const allDone = progress.stage === 'complete';
+  return (
+    <section className="nb-card" aria-label="Your status">
+      <h2 className="nb-h2 nb-h2--side">Your status</h2>
+      <p className="nb-muted" style={{ margin: '2px 0 16px', fontSize: 14 }}>
+        {allDone ? 'All four steps done' : 'Step ' + progress.step + ' of 4'}
+      </p>
+      <ol className="nb-steps">
+        {labels.map((label, i) => {
+          const state = progress.states[i];
+          return (
+            <li key={label} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
+              <span className="nb-steps__mark" aria-hidden="true">
+                {state === 'done' ? <Check size={14} /> : i + 1}
+              </span>
+              <span>{label}</span>
+              <span className="nb-sr">{state === 'done' ? ', done' : state === 'current' ? ', current step' : ', to do'}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function Field({ label, wide = false, children }: { label: string; wide?: boolean; children: (id: string) => React.ReactNode }) {
+  const id = 'ga-' + label.toLowerCase().replace(/[^a-z]+/g, '-');
+  return (
+    <div className={wide ? 'nb-field nb-field--wide' : 'nb-field'}>
+      <label className="nb-label" htmlFor={id}>
+        {label}
+      </label>
+      {children(id)}
     </div>
   );
 }

@@ -173,19 +173,24 @@ check('nothing still asks for a colour the material no longer has', oldTokens.le
 // --- the verification step looks like part of the product -------------------------------
 const surfaces = {
   'the reminder under the header': 'components/kyb/VerificationReminder.tsx',
-  'the step before sending': 'components/kyb/VerificationBeforeSubmit.tsx',
-  'the verification button': 'components/kyb/IdentityVerificationAction.tsx',
   'the notification bell': 'components/notifications/NotificationBell.tsx',
 } as const;
 for (const [where, path] of Object.entries(surfaces)) {
   check(`${where} is glass`, /\bglass(-panel|-btn|-pill|-chip)?\b/.test(source(path)));
 }
 const applyPage = source('app/app/apply/page.tsx');
-const tracker = applyPage.slice(applyPage.indexOf('Existing applications for the connected wallet'), applyPage.indexOf('{/* Hero */}'));
-check('the applications box is glass', /className="[^"]*\bglass\b/.test(tracker));
-check('and has no developer label', !tracker.includes('source="backend"'));
-check('the three role cards are glass', (applyPage.match(/className="glass glass-hover flex flex-col items-stretch justify-start"/g) ?? []).length === 3);
-check('the form buttons are the glass button', (applyPage.match(/type="submit"[\s\S]{0,200}?className="glass-btn glass-btn-primary/g) ?? []).length === 3);
+// Get access is drawn with the new design system: no surface of the older look is left on it.
+check('Get access uses no older surface class', !/className="[^"]*\bglass\b/.test(applyPage) && !applyPage.includes('card-institutional'));
+check('the three roles are one choice', applyPage.includes('data-track-section="apply_role_cards"') && applyPage.includes('className="nb-option"'));
+check('the form button is the primary button', /type="submit" className="nb-btn nb-btn--primary"/.test(applyPage));
+// The two verification pieces live on Get access and follow it.
+for (const [label, path] of [
+  ['the step before sending', 'components/kyb/VerificationBeforeSubmit.tsx'],
+  ['the verification button', 'components/kyb/IdentityVerificationAction.tsx'],
+] as const) {
+  const text = source(path);
+  check(label + ' is drawn with the new design system', text.includes('nb-verify') && !/\bglass(-[a-z]+)?\b/.test(text.replace(/\/\*[\s\S]*?\*\//g, '')));
+}
 
 // --- and the frame around the pages ------------------------------------------------------
 const header = source('components/shared/Header.tsx');

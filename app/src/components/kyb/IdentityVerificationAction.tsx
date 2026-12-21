@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useStartVerification, type VerificationRunner } from '@/hooks/useStartVerification';
 import { verificationAction, VERIFICATION_ACTION_LABELS } from '@/lib/kyb/applicant-journey';
 import type { KybApplicantType } from '@/lib/kyb/schema';
-import { IDENTITY_STATUS_LABELS, type IdentityStatus } from '@/lib/identity/types';
+import type { IdentityStatus } from '@/lib/identity/types';
 import { IdentityNoticeCheckbox } from './IdentityNoticeCheckbox';
 
 /**
- * The applicant's company verification, next to their application status.
+ * The applicant's company verification, in the card that says where the application stands.
  *
  * Starting it needs a signature from the application's wallet; the server then returns the
  * provider's hosted page. Before leaving, the applicant is told who collects what, gets the
@@ -36,13 +36,8 @@ export function IdentityVerificationAction({
   const action = verificationAction(verification);
 
   return (
-    <span className="flex basis-full flex-col items-start gap-2 text-[13px] leading-relaxed">
-      {verification !== null && (
-        <span className="glass-pill">
-          Company check: <strong className="font-semibold text-[color:var(--ink)]">{IDENTITY_STATUS_LABELS[verification]}</strong>
-        </span>
-      )}
-      {action && (
+    <div className="nb-verify">
+      {action ? (
         <>
           <IdentityNoticeCheckbox checked={acknowledged} onChange={setAcknowledged} />
           <button
@@ -50,27 +45,29 @@ export function IdentityVerificationAction({
             onClick={() => void start(applicantType, walletAddress)}
             disabled={busy || !acknowledged}
             data-busy={busy}
-            className="glass-btn glass-btn-primary"
+            className="nb-btn nb-btn--primary"
           >
-            {busy ? 'Opening…' : VERIFICATION_ACTION_LABELS[action]}
+            {busy ? 'Opening' : VERIFICATION_ACTION_LABELS[action]}
           </button>
         </>
+      ) : (
+        <p className="nb-muted">{verification === 'approved' ? 'Your company is verified.' : 'Your verification is being reviewed. Nothing is needed from you now.'}</p>
       )}
       {busy && (
-        <span role="status" className="font-medium text-[#1B3A6B]">
+        <p role="status" style={{ fontWeight: 500 }}>
           Check your wallet and sign the message: the verification opens right after. The signature costs no gas.
-        </span>
+        </p>
       )}
       {testMode && (
-        <span className="font-semibold text-amber-700">
+        <p style={{ fontWeight: 500 }}>
           Test mode: results are simulated and verify nothing. Use the provider&apos;s sample documents, not real ones.
-        </span>
+        </p>
       )}
       {outcome && (
-        <span role="alert" className={outcome.kind === 'error' ? 'text-red-700' : 'text-[#1B3A6B]'}>
+        <p role="alert" className={outcome.kind === 'error' ? 'nb-error' : undefined}>
           {outcome.message}
-        </span>
+        </p>
       )}
-    </span>
+    </div>
   );
 }

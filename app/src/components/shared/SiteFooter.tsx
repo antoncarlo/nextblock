@@ -10,8 +10,7 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
     title: 'Start',
     links: [
       { label: 'Home', href: '/' },
-      { label: 'Steps for each participant', href: '/app/start' },
-      { label: 'Apply for access', href: '/app/apply' },
+      { label: 'Get access', href: '/app/apply' },
       { label: 'Contact', href: '/app/contact' },
     ],
   },
@@ -21,13 +20,13 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: 'Vault market', href: '/app' },
       { label: 'My portfolio and redemptions', href: '/app/portfolio' },
       { label: 'Borrow against shares', href: '/app/borrow' },
-      { label: 'LP guide', href: '/app/start#lp' },
+      { label: 'Apply as investor', href: '/app/apply?role=investor' },
     ],
   },
   {
     title: 'Reinsurers',
     links: [
-      { label: 'Reinsurer guide', href: '/app/start#reinsurer' },
+      { label: 'Apply as reinsurer', href: '/app/apply?role=reinsurer' },
       { label: 'My company and portfolios', href: '/app/my-company' },
       { label: 'Claims', href: '/app/claims' },
     ],
@@ -35,7 +34,7 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
   {
     title: 'Syndicates',
     links: [
-      { label: 'Syndicate guide', href: '/app/start#syndicate' },
+      { label: 'Apply as Syndicate', href: '/app/apply?role=syndicate' },
       { label: 'Syndicates', href: '/app/syndicates' },
       { label: 'Syndicate dashboard', href: '/app/syndicates/dashboard' },
     ],
