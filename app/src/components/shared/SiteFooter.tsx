@@ -15,7 +15,7 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
     ],
   },
   {
-    title: 'Liquidity Providers',
+    title: 'Investors',
     links: [
       { label: 'Vault market', href: '/app' },
       { label: 'My portfolio and redemptions', href: '/app/portfolio' },
