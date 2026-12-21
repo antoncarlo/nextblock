@@ -27,13 +27,6 @@ type Phase =
   | { kind: 'saved'; vault: string }
   | { kind: 'error'; message: string };
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '10px 12px',
-  fontFamily: "'Inter', sans-serif",
-  fontSize: 14,
-  color: '#0F1218',
-};
 
 const labelStyle: React.CSSProperties = {
   display: 'block',
@@ -162,7 +155,7 @@ export default function OfferingTermsPage() {
         <div className="card-institutional" style={{ padding: 28, display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div>
             <label style={labelStyle} htmlFor="ot-vault">Vault</label>
-            <select id="ot-vault" style={inputStyle} value={vault} onChange={(e) => selectVault(e.target.value)}>
+            <select id="ot-vault" className="nb-input" value={vault} onChange={(e) => selectVault(e.target.value)}>
               <option value="">Select a vault…</option>
               {(vaultAddresses ?? []).map((a) => (
                 <option key={a} value={a}>
@@ -173,16 +166,16 @@ export default function OfferingTermsPage() {
           </div>
           <div>
             <label style={labelStyle} htmlFor="ot-manager">Manager name</label>
-            <input id="ot-manager" style={inputStyle} maxLength={80} value={managerName} onChange={(e) => setManagerName(e.target.value)} placeholder="Name of the managing entity" />
+            <input id="ot-manager" className="nb-input" maxLength={80} value={managerName} onChange={(e) => setManagerName(e.target.value)} placeholder="Name of the managing entity" />
           </div>
           <div>
             <label style={labelStyle} htmlFor="ot-strategy">Strategy statement</label>
-            <textarea id="ot-strategy" style={{ ...inputStyle, minHeight: 72, resize: 'vertical' }} maxLength={280} value={strategy} onChange={(e) => setStrategy(e.target.value)} placeholder="One or two sentences on the underwriting strategy" />
+            <textarea id="ot-strategy" className="nb-input" style={{ minHeight: 72, resize: 'vertical' }} maxLength={280} value={strategy} onChange={(e) => setStrategy(e.target.value)} placeholder="One or two sentences on the underwriting strategy" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>
             <div>
               <label style={labelStyle} htmlFor="ot-grade">Risk grade</label>
-              <select id="ot-grade" style={inputStyle} value={riskGrade} onChange={(e) => setRiskGrade(e.target.value as RiskGrade)}>
+              <select id="ot-grade" className="nb-input" value={riskGrade} onChange={(e) => setRiskGrade(e.target.value as RiskGrade)}>
                 {RISK_GRADES.map((g) => (
                   <option key={g} value={g}>{g.charAt(0) + g.slice(1).toLowerCase()}</option>
                 ))}
@@ -190,11 +183,11 @@ export default function OfferingTermsPage() {
             </div>
             <div>
               <label style={labelStyle} htmlFor="ot-min">Target APY min (%)</label>
-              <input id="ot-min" style={inputStyle} type="number" min={0} max={50} step={0.5} value={minPct} onChange={(e) => setMinPct(e.target.value)} />
+              <input id="ot-min" className="nb-input" type="number" min={0} max={50} step={0.5} value={minPct} onChange={(e) => setMinPct(e.target.value)} />
             </div>
             <div>
               <label style={labelStyle} htmlFor="ot-max">Target APY max (%)</label>
-              <input id="ot-max" style={inputStyle} type="number" min={0} max={50} step={0.5} value={maxPct} onChange={(e) => setMaxPct(e.target.value)} />
+              <input id="ot-max" className="nb-input" type="number" min={0} max={50} step={0.5} value={maxPct} onChange={(e) => setMaxPct(e.target.value)} />
             </div>
           </div>
           <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#9A9A9A', margin: 0 }}>

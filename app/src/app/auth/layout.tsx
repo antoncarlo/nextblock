@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="nb-wrap nb-header__row">
           <Link href="/" aria-label="NextBlock home" className="nb-wordmark">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/logo-white.svg" alt="NextBlock" width={142} height={142} style={{ left: -3.5, top: -55 }} />
+            <img src="/nb/wordmark.svg" alt="NextBlock" width={170} height={24} className="nb-wordmark__full" />
           </Link>
           <nav aria-label="Site" className="nb-nav nb-nav--plain">
             <Link href="/app">Market</Link>

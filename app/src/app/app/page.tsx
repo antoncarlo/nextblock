@@ -99,10 +99,10 @@ function Market() {
 
   const cards = useMemo(() => {
     const filtering = Boolean(filter.line || filter.jurisdiction || filter.status || filter.verification || filter.yield);
-    const vaultCards = view === 'strategies' ? [] : filterMarket(rows, { ...filter, q: undefined }).map(vaultCard);
+    const vaultCards = view === 'strategies' || view === 'leverage' ? [] : filterMarket(rows, { ...filter, q: undefined }).map(vaultCard);
     // The filters describe a vault; a strategy answers to the search and the sort only.
     const strategyCards =
-      view === 'vaults' || filtering
+      view === 'vaults' || view === 'leverage' || filtering
         ? []
         : published.map((s) => ({ ...strategyCard(s, rows), expectedYield: strategyYields.get(s.address.toLowerCase()) ?? null }));
     const all = [...vaultCards, ...strategyCards];
@@ -179,7 +179,7 @@ function Market() {
           onWatchedOnly={setWatchedOnly}
         />
 
-        <section aria-label="Vaults and strategies" data-track-section="vaults_table" style={{ marginTop: 24 }}>
+        <section aria-label="Vaults and strategies" data-track-section="vaults_table" style={{ marginTop: 24 }} hidden={view === 'leverage'}>
           {failed ? (
             <LoadError onRetry={() => void addresses.refetch()} />
           ) : loading ? (
@@ -216,8 +216,14 @@ function Market() {
           )}
         </section>
 
-        {view !== 'vaults' && !watchedOnly && (hasMultiply || hasBorrow) && (
-          <section aria-labelledby="with-leverage" data-track-section="market_leverage" style={{ marginTop: 56 }}>
+        {view === 'leverage' && !hasMultiply && !hasBorrow && (
+          <div style={{ marginTop: 24 }}>
+            <Empty title="No leveraged product is open on this network" />
+          </div>
+        )}
+
+        {(view === 'leverage' || (view === 'strategies' && !watchedOnly)) && (hasMultiply || hasBorrow) && (
+          <section aria-labelledby="with-leverage" data-track-section="market_leverage" style={{ marginTop: view === 'leverage' ? 32 : 56 }}>
             <h2 id="with-leverage" className="nb-h2">
               With leverage
             </h2>

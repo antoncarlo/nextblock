@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAccount } from 'wagmi';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { WalletButton } from './WalletButton';
 import { useActiveRole, type AppRole } from './WalletRoleIndicator';
 import { EmailAuthControls } from './EmailAuthControls';
@@ -35,6 +35,8 @@ export function Header() {
   const linkedWallet = useLinkedWalletAccess();
   const [menuOpen, setMenuOpen] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
+  /** The menu entry whose panel is open, by its href. */
+  const [panel, setPanel] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
 
   const isAppAdmin = emailSession.isAppAdmin || linkedWallet.isAppAdmin;
@@ -71,6 +73,23 @@ export function Header() {
     return () => window.removeEventListener('keydown', onKey);
   }, [areaOpen]);
 
+  // A panel closes on Escape and on a press anywhere outside the menu.
+  useEffect(() => {
+    if (!panel) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPanel(null);
+    };
+    const onPress = (event: MouseEvent) => {
+      if (!(event.target as HTMLElement).closest('.nb-navgroup')) setPanel(null);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('mousedown', onPress);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('mousedown', onPress);
+    };
+  }, [panel]);
+
   const chooseArea = (next: Area) => {
     setAreaOpen(false);
     setActiveRole(AREA_ROLE[next]);
@@ -82,7 +101,9 @@ export function Header() {
       <div className="nb-wrap nb-header__row">
         <Link href="/" aria-label="NextBlock home" className="nb-wordmark">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo-white.svg" alt="NextBlock" width={142} height={142} style={{ left: -3.5, top: -55 }} />
+          <img src="/nb/wordmark.svg" alt="NextBlock" width={170} height={24} className="nb-wordmark__full" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/nb/mark.svg" alt="" width={26} height={26} className="nb-wordmark__mark" />
         </Link>
 
         <nav
@@ -91,11 +112,51 @@ export function Header() {
           className="nb-nav"
           data-open={menuOpen}
           onClick={(event) => {
-            if ((event.target as HTMLElement).closest('a')) setMenuOpen(false);
+            if ((event.target as HTMLElement).closest('a')) {
+              setMenuOpen(false);
+              setPanel(null);
+            }
           }}
         >
           {menu.map((item) => {
             const active = !onConsole && isActive(item, pathname);
+            if (item.children) {
+              const open = panel === item.href;
+              const panelId = `nav-panel-${item.label.toLowerCase()}`;
+              return (
+                <div key={item.href} className="nb-navgroup">
+                  <button
+                    type="button"
+                    className="nb-navgroup__button"
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    data-current={active}
+                    onClick={() => setPanel(open ? null : item.href)}
+                  >
+                    {item.label}
+                    <ChevronDown size={15} aria-hidden="true" />
+                  </button>
+                  <div id={panelId} className="nb-navpanel" hidden={!open}>
+                    <ul className="nb-navpanel__list">
+                      {item.children.map((child) => (
+                        <li key={child.href}>
+                          <Link href={child.href} className="nb-navpanel__item">
+                            <span className="nb-navpanel__title">{child.label}</span>
+                            <span className="nb-navpanel__hint">{child.hint}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {item.overview && (
+                      <Link href={item.href} className="nb-navpanel__all">
+                        {item.overview}
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            }
             if (item.external) {
               return (
                 <a key={item.href} href={item.href}>

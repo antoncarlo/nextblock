@@ -129,7 +129,7 @@ export function CurationBook() {
                     {shortenAddress(v.address)} · no syndicate
                   </p>
                 </div>
-                <div className="flex items-center gap-5 text-right">
+                <div className="nb-vline__figs">
                   <div>
                     <p className="text-[13px] text-gray-400">Value</p>
                     <p className="nb-h3">
@@ -205,13 +205,13 @@ function VaultLines({
               {managerOf && ` · syndicate ${shortenAddress((managerOf.get(v.address.toLowerCase()) ?? '') as `0x${string}`)}`}
             </p>
           </div>
-          <div className="flex items-center gap-5 text-right">
+          <div className="nb-vline__figs">
             <div>
               <p className="text-[13px] text-gray-400">Value</p>
               <p className="nb-h3">{formatUSDCCompact(v.totalAssets)}</p>
             </div>
             <div>
-              <p className="text-[13px] text-gray-400">Share of protocol</p>
+              <p className="text-[13px] text-gray-400">Share of all vaults</p>
               <p className="nb-h3">{fmtBps(bpsOf(v.totalAssets, tvl))}</p>
             </div>
             <div>

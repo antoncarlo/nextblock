@@ -17,6 +17,17 @@ export interface MenuItem {
   exact?: boolean;
   /** A page outside the application router (the static documentation). */
   external?: boolean;
+  /** Where the entry opens a panel instead of a page: the places to choose from. */
+  children?: readonly MenuChild[];
+  /** The link under the panel that opens href itself. */
+  overview?: string;
+}
+
+export interface MenuChild {
+  label: string;
+  href: string;
+  /** One line on what is there. */
+  hint: string;
 }
 
 export const AREA_LABELS: Record<Area, string> = {
@@ -34,9 +45,29 @@ export const AREA_HOME: Record<Area, string> = {
 
 const MENUS: Record<Area, readonly MenuItem[]> = {
   investor: [
-    { label: 'Market', href: '/app', exact: true, also: ['/app/vault', '/app/strategy', '/app/strategies', '/app/multiply'] },
-    { label: 'Portfolio', href: '/app/portfolio', also: ['/app/borrow'] },
-    { label: 'Transparency', href: '/app/transparency', also: ['/app/claims'] },
+    {
+      label: 'Market',
+      href: '/app',
+      exact: true,
+      also: ['/app/vault', '/app/strategy', '/app/strategies', '/app/multiply', '/app/borrow'],
+      overview: 'See the whole market',
+      children: [
+        { label: 'Vaults', href: '/app?view=vaults', hint: 'One book of reinsurance each, run by a Syndicate' },
+        { label: 'Strategies', href: '/app?view=strategies', hint: 'Several vaults held through one share' },
+        { label: 'Multiply', href: '/app/multiply', hint: 'A leveraged position on one vault' },
+        { label: 'Borrow', href: '/app/borrow', hint: 'USDC against the shares you hold' },
+      ],
+    },
+    { label: 'Portfolio', href: '/app/portfolio' },
+    {
+      label: 'Transparency',
+      href: '/app/transparency',
+      also: ['/app/claims'],
+      children: [
+        { label: 'Proofs and figures', href: '/app/transparency', hint: 'What the vaults hold, read on chain' },
+        { label: 'Claims', href: '/app/claims', hint: 'Every claim on record and how it was decided' },
+      ],
+    },
     { label: 'Docs', href: '/docs', external: true },
   ],
   syndicate: [

@@ -89,10 +89,17 @@ test('vault Portfolios, Risk and Activity tabs read the registry and the index, 
 test('a visitor without a role sees the four investor entries, and only those', async ({ page }) => {
   await page.goto('/app');
   const nav = page.locator('header nav');
-  await expect(nav.getByRole('link')).toHaveText(['Market', 'Portfolio', 'Transparency', 'Docs']);
-  await expect(nav.getByRole('link', { name: 'Market', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.locator(':scope > a, :scope > .nb-navgroup > button')).toHaveText(['Market', 'Portfolio', 'Transparency', 'Docs']);
+  const market = nav.getByRole('button', { name: 'Market', exact: true });
+  await expect(market).toHaveAttribute('data-current', 'true');
+  // Market opens a panel with the places to choose from, the two leveraged products among them.
+  await expect(nav.locator('.nb-navpanel:not([hidden])')).toHaveCount(0);
+  await market.click();
+  await expect(nav.locator('.nb-navpanel:not([hidden]) .nb-navpanel__title')).toHaveText(['Vaults', 'Strategies', 'Multiply', 'Borrow']);
+  await page.keyboard.press('Escape');
+  await expect(nav.locator('.nb-navpanel:not([hidden])')).toHaveCount(0);
   // What the redesign took out of the menu must not come back.
-  for (const gone of ['Get started', 'Claims', 'Borrow', 'Multiply', 'Apply', 'Admin', 'Testnet', 'Syndicates']) {
+  for (const gone of ['Get started', 'Apply', 'Admin', 'Testnet', 'Syndicates']) {
     await expect(nav.getByRole('link', { name: gone, exact: true })).toHaveCount(0);
   }
 });
@@ -195,7 +202,7 @@ test('a workspace asks to sign in, with no dead end', async ({ page }) => {
     await expect(page.locator('main').getByRole('button', { name: 'Sign in' })).toBeVisible();
   }
   // Without the role, the workspace menu is not shown: the visitor keeps the investor's four entries.
-  await expect(page.locator('header nav').getByRole('link', { name: 'Market' })).toBeVisible();
+  await expect(page.locator('header nav').getByRole('button', { name: 'Market', exact: true })).toBeVisible();
   await expect(page.locator('header nav').getByRole('link', { name: 'Premium' })).toHaveCount(0);
 });
 
