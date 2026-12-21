@@ -149,7 +149,7 @@ for (const [where, path] of Object.entries({ 'the sign-in page': 'app/auth/page.
   check(`${where} is a card of the application, with no older surface class`, source(path).includes('nb-card') && !/app-backdrop|card-institutional|glass/.test(source(path)));
 }
 const docs = readFileSync(fileURLToPath(new URL('../public/docs/index.html', import.meta.url)), 'utf8');
-check('the documentation has the same glass, in light and dark', /--g-fill:rgba\(255,255,255,\.\d+\);/.test(docs) && /\.card,\.pg,\.tbl,\.tabs,\.hint\{background:var\(--g-fill\)/.test(docs));
+check('the documentation is drawn plain, like the app it is opened from', !/backdrop-filter/.test(docs) && !/--g-fill/.test(docs) && /\.hdr\{[^}]*background:var\(--navy\)/.test(docs));
 check('the critical error screen carries its own glass, without the stylesheet', /borderRadius: 22/.test(source('app/global-error.tsx')) && !source('app/global-error.tsx').includes('className='));
 
 const files: string[] = [];
