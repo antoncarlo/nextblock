@@ -49,16 +49,22 @@ const MENUS: Record<Area, readonly MenuItem[]> = {
       label: 'Market',
       href: '/app',
       exact: true,
-      also: ['/app/vault', '/app/strategy', '/app/strategies', '/app/multiply', '/app/borrow'],
+      also: ['/app/vault', '/app/strategy', '/app/strategies', '/app/multiply'],
       overview: 'See the whole market',
       children: [
         { label: 'Vaults', href: '/app?view=vaults', hint: 'One book of reinsurance each, run by a Syndicate' },
-        { label: 'Strategies', href: '/app?view=strategies', hint: 'Several vaults held through one share' },
-        { label: 'Multiply', href: '/app/multiply', hint: 'A leveraged position on one vault' },
-        { label: 'Borrow', href: '/app/borrow', hint: 'USDC against the shares you hold' },
+        { label: 'Strategies', href: '/app?view=strategies', hint: 'Several vaults through one share, and vaults held with leverage' },
       ],
     },
-    { label: 'Portfolio', href: '/app/portfolio' },
+    {
+      label: 'Portfolio',
+      href: '/app/portfolio',
+      also: ['/app/borrow'],
+      children: [
+        { label: 'Your positions', href: '/app/portfolio', hint: 'What you hold, what it is worth and how to exit' },
+        { label: 'Borrow', href: '/app/borrow', hint: 'USDC against the vault shares you hold' },
+      ],
+    },
     {
       label: 'Transparency',
       href: '/app/transparency',

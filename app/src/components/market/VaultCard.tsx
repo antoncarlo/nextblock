@@ -7,7 +7,7 @@ import { Reveal } from '@/components/nb/Reveal';
 import { WatchButton } from '@/components/ui/Watch';
 import { coverForLine } from '@/lib/nb/covers';
 import { formatMonth, formatShare, lineList } from '@/lib/nb/format';
-import { mainLines, type MarketCard } from '@/lib/market/cards';
+import { mainLines, multipleText, type MarketCard } from '@/lib/market/cards';
 import { formatUSDCCompact } from '@/lib/formatting';
 
 /**
@@ -17,16 +17,25 @@ import { formatUSDCCompact } from '@/lib/formatting';
 export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard; index: number; syndicate: string | null; eager?: boolean }) {
   const cover = coverForLine(card.lines?.[0]);
   const noun = card.kind === 'vault' ? 'portfolio' : 'vault';
+  const leveraged = card.kind === 'leverage';
+  const multiple = leveraged && card.leverage ? multipleText(card.leverage) : null;
+  const kindLabel = card.kind === 'vault' ? 'Single vault' : leveraged ? 'Leveraged vault' : 'Strategy';
+  const viewLabel = card.kind === 'vault' ? 'vault' : leveraged ? 'leveraged vault' : 'strategy';
   const holds = card.holds === null ? null : `${card.holds} ${noun}${card.holds === 1 ? '' : 's'}`;
   const sub = [card.lines && card.lines.length > 0 ? lineList(card.lines) : null, holds].filter(Boolean).join(' · ');
   const name = card.name || 'Unnamed';
 
   return (
     <Reveal as="article" index={index} className="nb-vcard">
-      <div className="nb-vcard__cover">
+      <div className="nb-vcard__cover" data-leveraged={leveraged || undefined}>
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover.src} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" style={{ objectPosition: cover.position }} />
+        )}
+        {leveraged && (
+          <span className="nb-vcard__multiple" aria-hidden="true">
+            {multiple ?? 'x'}
+          </span>
         )}
         <span className="nb-vcard__watch">
           <WatchButton address={card.address} name={name} size={16} />
@@ -34,7 +43,7 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
       </div>
       <div className="nb-vcard__body">
         <div className="nb-vcard__badges">
-          <Badge>{card.kind === 'vault' ? 'Single vault' : 'Strategy'}</Badge>
+          <Badge>{kindLabel}</Badge>
           <Status tone={card.status.tone}>{card.status.label}</Status>
         </div>
         <h3 className="nb-vcard__name">
@@ -42,10 +51,17 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
         </h3>
         <p className="nb-vcard__sub">{sub}</p>
 
-        <p className="nb-vcard__yield">
-          <strong>{card.expectedYield === null ? 'Not read' : formatShare(card.expectedYield, 2)}</strong>
-          <span>Expected yield</span>
-        </p>
+        {leveraged ? (
+          <p className="nb-vcard__yield">
+            <strong>{multiple ?? 'Not read'}</strong>
+            <span>Target leverage</span>
+          </p>
+        ) : (
+          <p className="nb-vcard__yield">
+            <strong>{card.expectedYield === null ? 'Not read' : formatShare(card.expectedYield, 2)}</strong>
+            <span>Expected yield</span>
+          </p>
+        )}
 
         <dl className="nb-vcard__rows">
           <div>
@@ -72,6 +88,12 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
             <span className="nb-sr">{formatShare(card.premium.earned)} of the premium earned so far</span>
           </div>
         )}
+        {leveraged && (
+          <p className="nb-vcard__note">
+            Gains and losses of the vault count {multiple ? `${multiple === '2x' ? 'twice' : multiple}` : 'more than once'}, less the interest on
+            the loan.
+          </p>
+        )}
         {card.exit && (
           <div className="nb-vcard__meter">
             <p>
@@ -83,8 +105,8 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
           </div>
         )}
       </div>
-      <Link href={card.href} className="nb-vcard__foot" aria-label={`View ${card.kind} ${name}`}>
-        View {card.kind === 'vault' ? 'vault' : 'strategy'}
+      <Link href={card.href} className="nb-vcard__foot" aria-label={`View ${viewLabel} ${name}`}>
+        View {viewLabel}
         <ArrowRight size={14} aria-hidden="true" />
       </Link>
     </Reveal>

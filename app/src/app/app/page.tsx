@@ -15,12 +15,11 @@ import { Accordion, Badge, Empty, LoadError } from '@/components/nb/ui';
 import { MarketBar, useMarketChoice } from '@/components/market/MarketControls';
 import { VaultCard, VaultCardSkeleton } from '@/components/market/VaultCard';
 import { filterMarket, filterOptions, marketTotals, whitelistedLabel, type MarketFilter } from '@/lib/market/figures';
-import { mainLines, searchCards, sortCards, strategyCard, vaultCard, type MarketCard } from '@/lib/market/cards';
+import { leverageCard, mainLines, multipleText, searchCards, sortCards, strategyCard, vaultCard, type MarketCard } from '@/lib/market/cards';
 import { verifiedFigures } from '@/lib/strategy/sheet';
 import { formatShare, shortAddress } from '@/lib/nb/format';
 import { formatUSDCCompact } from '@/lib/formatting';
-import { getLendingMarketAddress } from '@/config/lending';
-import { getMultiplyAddress } from '@/config/multiply';
+import { useLeveragedVault } from '@/hooks/useLeveragedVault';
 
 const HOW_IT_WORKS = [
   {
@@ -80,9 +79,7 @@ function Market() {
   const [filter, setFilter] = useState<MarketFilter>({});
   const [watchedOnly, setWatchedOnly] = useState(false);
 
-  // Offered only where the deployment the app reads has them.
-  const hasMultiply = Boolean(getMultiplyAddress());
-  const hasBorrow = Boolean(getLendingMarketAddress());
+  const leveragedVault = useLeveragedVault();
 
   const loading = addresses.isLoading || rowsLoading;
   const failed = Boolean(addresses.error);
@@ -99,17 +96,19 @@ function Market() {
 
   const cards = useMemo(() => {
     const filtering = Boolean(filter.line || filter.jurisdiction || filter.status || filter.verification || filter.yield);
-    const vaultCards = view === 'strategies' || view === 'leverage' ? [] : filterMarket(rows, { ...filter, q: undefined }).map(vaultCard);
+    const vaultCards = view === 'strategies' ? [] : filterMarket(rows, { ...filter, q: undefined }).map(vaultCard);
     // The filters describe a vault; a strategy answers to the search and the sort only.
     const strategyCards =
-      view === 'vaults' || view === 'leverage' || filtering
+      view === 'vaults' || filtering
         ? []
         : published.map((s) => ({ ...strategyCard(s, rows), expectedYield: strategyYields.get(s.address.toLowerCase()) ?? null }));
-    const all = [...vaultCards, ...strategyCards];
+    // A leveraged vault is offered with the strategies: one share over a position someone else keeps.
+    const leveraged = view === 'vaults' || filtering || !leveragedVault ? [] : [leverageCard(leveragedVault, rows)];
+    const all = [...vaultCards, ...strategyCards, ...leveraged];
     const kept = watchedOnly ? all.filter((c) => list.includes(c.address.toLowerCase())) : all;
     const named = (c: MarketCard) => (c.syndicate ? terms.get(c.address.toLowerCase())?.managerName ?? null : null);
     return sortCards(searchCards(kept, filter.q ?? '', named), filter.sort ?? 'yield');
-  }, [rows, published, strategyYields, filter, view, watchedOnly, list, terms]);
+  }, [rows, published, strategyYields, leveragedVault, filter, view, watchedOnly, list, terms]);
 
   const watched = useMemo(
     () => [...rows, ...published].filter((r) => list.includes(r.address.toLowerCase())).length,
@@ -140,12 +139,13 @@ function Market() {
             {c.name || 'Unnamed'}
           </Link>
           {c.kind === 'strategy' && <Badge>Strategy</Badge>}
+          {c.kind === 'leverage' && <Badge>{c.leverage ? `Leveraged ${multipleText(c.leverage)}` : 'Leveraged'}</Badge>}
         </span>
       ),
     },
-    { key: 'yield', label: 'Expected yield', align: 'right', cell: (c) => (c.expectedYield === null ? 'Not read' : formatShare(c.expectedYield, 2)) },
+    { key: 'yield', label: 'Expected yield', align: 'right', cell: (c) => (c.expectedYield === null ? (c.kind === 'leverage' ? 'Not stated' : 'Not read') : formatShare(c.expectedYield, 2)) },
     { key: 'tvl', label: 'TVL', align: 'right', cell: (c) => (c.tvl === null ? 'Not read' : formatUSDCCompact(c.tvl)) },
-    { key: 'exit', label: 'Exit liquidity', align: 'right', cell: (c) => (c.exit ? `${formatShare(c.exit.free)} free` : 'Not read') },
+    { key: 'exit', label: 'Exit liquidity', align: 'right', cell: (c) => (c.exit ? `${formatShare(c.exit.free)} free` : c.kind === 'leverage' ? 'Not stated' : 'Not read') },
     { key: 'lines', label: 'Main lines', cell: (c) => mainLines(c.lines) ?? 'None yet' },
   ];
 
@@ -179,7 +179,7 @@ function Market() {
           onWatchedOnly={setWatchedOnly}
         />
 
-        <section aria-label="Vaults and strategies" data-track-section="vaults_table" style={{ marginTop: 24 }} hidden={view === 'leverage'}>
+        <section aria-label="Vaults and strategies" data-track-section="vaults_table" style={{ marginTop: 24 }}>
           {failed ? (
             <LoadError onRetry={() => void addresses.refetch()} />
           ) : loading ? (
@@ -215,49 +215,6 @@ function Market() {
             <NbTable columns={columns} rows={cards} rowKey={(c) => c.address} caption="Vaults and strategies" />
           )}
         </section>
-
-        {view === 'leverage' && !hasMultiply && !hasBorrow && (
-          <div style={{ marginTop: 24 }}>
-            <Empty title="No leveraged product is open on this network" />
-          </div>
-        )}
-
-        {(view === 'leverage' || (view === 'strategies' && !watchedOnly)) && (hasMultiply || hasBorrow) && (
-          <section aria-labelledby="with-leverage" data-track-section="market_leverage" style={{ marginTop: view === 'leverage' ? 32 : 56 }}>
-            <h2 id="with-leverage" className="nb-h2">
-              With leverage
-            </h2>
-            <p className="nb-lead-sm">
-              Two ways to borrow against the shares of a vault. Both raise what you can earn and what you can lose.
-            </p>
-            <div className="nb-grid2">
-              {hasMultiply && (
-                <article className="nb-card nb-lever">
-                  <h3 className="nb-h3">Multiply</h3>
-                  <p>
-                    A leveraged position on one vault, kept at its target for you. It earns the vault&apos;s return on the
-                    whole position, less the interest on the loan, and bears its losses on the whole position too.
-                  </p>
-                  <Link href="/app/multiply" className="nb-btn nb-btn--secondary">
-                    Open Multiply
-                  </Link>
-                </article>
-              )}
-              {hasBorrow && (
-                <article className="nb-card nb-lever">
-                  <h3 className="nb-h3">Borrow</h3>
-                  <p>
-                    Post the shares of a vault as collateral and borrow USDC against them. The shares stay yours; the
-                    loan carries interest and can be liquidated if the shares lose value.
-                  </p>
-                  <Link href="/app/borrow" className="nb-btn nb-btn--secondary">
-                    Open Borrow
-                  </Link>
-                </article>
-              )}
-            </div>
-          </section>
-        )}
 
         <section className="nb-card" style={{ marginTop: 56, padding: 32 }} data-track-section="market_explainer">
           <h2 className="nb-h2" style={{ marginBottom: 20 }}>

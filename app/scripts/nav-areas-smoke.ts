@@ -36,13 +36,16 @@ check('the company pages are the Reinsurer workspace', areaForPath('/app/my-comp
 
 const market = investor[0];
 check(
-  'the Market panel offers vaults, strategies and the two leveraged products',
-  (market.children ?? []).map((c) => c.label).join(', ') === 'Vaults, Strategies, Multiply, Borrow',
+  'the Market panel offers vaults and strategies',
+  (market.children ?? []).map((c) => c.label).join(', ') === 'Vaults, Strategies',
 );
 check('a panel entry says what is there', investor.flatMap((i) => i.children ?? []).every((c) => c.hint.length > 10));
 check('Market is lit on a vault page, and not on Portfolio', isActive(market, '/app/vault/0xabc') && isActive(market, '/app') && !isActive(market, '/app/portfolio'));
-check('Borrowing and Multiply are offered from the Market, not the Portfolio', !isActive(investor[1], '/app/borrow') && !isActive(investor[1], '/app/multiply'));
-check('Multiply belongs with the strategies, under Market', isActive(market, '/app/multiply') && isActive(market, '/app/strategies'));
+check(
+  'borrowing starts from what is held: it is under Portfolio',
+  (investor[1].children ?? []).map((c) => c.label).join(', ') === 'Your positions, Borrow' && isActive(investor[1], '/app/borrow') && !isActive(market, '/app/borrow'),
+);
+check('a leveraged vault belongs with the strategies, under Market', isActive(market, '/app/multiply') && !isActive(investor[1], '/app/multiply'));
 check('Docs is never lit: it is outside the application', !isActive(investor[3], '/docs'));
 
 // Every entry, and every area home, leads to a page that exists.

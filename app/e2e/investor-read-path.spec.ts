@@ -92,10 +92,10 @@ test('a visitor without a role sees the four investor entries, and only those', 
   await expect(nav.locator(':scope > a, :scope > .nb-navgroup > button')).toHaveText(['Market', 'Portfolio', 'Transparency', 'Docs']);
   const market = nav.getByRole('button', { name: 'Market', exact: true });
   await expect(market).toHaveAttribute('data-current', 'true');
-  // Market opens a panel with the places to choose from, the two leveraged products among them.
+  // Market opens a panel with the places to choose from.
   await expect(nav.locator('.nb-navpanel:not([hidden])')).toHaveCount(0);
   await market.click();
-  await expect(nav.locator('.nb-navpanel:not([hidden]) .nb-navpanel__title')).toHaveText(['Vaults', 'Strategies', 'Multiply', 'Borrow']);
+  await expect(nav.locator('.nb-navpanel:not([hidden]) .nb-navpanel__title')).toHaveText(['Vaults', 'Strategies']);
   await page.keyboard.press('Escape');
   await expect(nav.locator('.nb-navpanel:not([hidden])')).toHaveCount(0);
   // What the redesign took out of the menu must not come back.
@@ -106,7 +106,11 @@ test('a visitor without a role sees the four investor entries, and only those', 
 
 test('Portfolio in the menu opens Sign in for a visitor without a wallet', async ({ page }) => {
   await page.goto('/app');
-  await page.locator('header nav').getByRole('link', { name: 'Portfolio', exact: true }).click();
+  const nav = page.locator('header nav');
+  await nav.getByRole('button', { name: 'Portfolio', exact: true }).click();
+  // Borrowing starts from what is held, so it sits beside the positions.
+  await expect(nav.locator('.nb-navpanel:not([hidden]) .nb-navpanel__title')).toHaveText(['Your positions', 'Borrow']);
+  await nav.getByRole('link', { name: /^Your positions/ }).click();
   await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
   await expect(page).toHaveURL(/\/app$/);
 });

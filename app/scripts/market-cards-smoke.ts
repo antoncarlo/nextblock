@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { mainLines, searchCards, sortCards, strategyCard, vaultCard } from '../src/lib/market/cards.ts';
+import { leverageCard, mainLines, multipleText, searchCards, sortCards, strategyCard, targetMultiple, vaultCard } from '../src/lib/market/cards.ts';
 import { coverForLine } from '../src/lib/nb/covers.ts';
 import { formatDay, formatDollars, formatMonth, formatShare, lineList, shortAddress } from '../src/lib/nb/format.ts';
 import type { MarketRow } from '../src/lib/market/figures.ts';
@@ -132,5 +132,28 @@ assert.equal(formatShare(0.0433, 2), '4.33%');
 assert.equal(shortAddress('0x64000000000000000000000000000000000028dB'), '0x64…28dB');
 assert.equal(formatDollars(31_117_870_420_000n), '$31,117,870');
 assert.equal(lineList(['Aviation', 'Casualty', 'Property Cat', 'D&O']), 'Aviation, casualty, property cat, D&O');
+
+// A leveraged vault: the multiple comes from the loan-to-value the position is kept at.
+{
+  assert.equal(targetMultiple(5_000n), 2, 'half borrowed is twice the deposit');
+  assert.equal(targetMultiple(6_000n), 2.5);
+  assert.equal(targetMultiple(null), null);
+  assert.equal(targetMultiple(0n), null, 'no loan is no leverage');
+  assert.equal(targetMultiple(10_000n), null, 'a loan of the whole value has no multiple');
+  assert.equal(multipleText(2), '2x');
+  assert.equal(multipleText(2.5), '2.5x');
+  const under = row({});
+  const c = leverageCard({ address: '0x00000000000000000000000000000000000000aa', vault: under.address, totalAssets: 5_000_000n, targetLtvBps: 5_000n }, [under]);
+  assert.equal(c.kind, 'leverage');
+  assert.equal(c.name, under.name + ' 2x');
+  assert.equal(c.href, '/app/multiply');
+  assert.equal(c.expectedYield, null, 'no yield is stated for the position: none is read');
+  assert.equal(c.tvl, 5_000_000n);
+  assert.deepEqual(c.lines, under.lines, 'the lines are those of the vault under it');
+  const lost = leverageCard({ address: '0x00000000000000000000000000000000000000aa', vault: null, totalAssets: null, targetLtvBps: null }, [under]);
+  assert.equal(lost.name, 'Leveraged vault');
+  assert.equal(lost.leverage, null);
+  assert.equal(lost.tvl, null);
+}
 
 console.log('market-cards smoke: ok');

@@ -81,30 +81,6 @@ export default function StrategiesPage() {
           </div>
         )}
         <StrategyCatalogue status={status} sortBy={sortBy} watchedOnly={watchedOnly} />
-        <section className="nb-card nb-card--row">
-          <div>
-            <h2 className="nb-h2">Multiply</h2>
-            <p className="nb-card__lead">
-              A leveraged position on one vault, kept at its target for you. It earns the vault&apos;s return on the whole
-              position, less the interest on the loan, and bears its losses on the whole position too.
-            </p>
-          </div>
-          <Link href="/app/multiply" className="nb-btn nb-btn--secondary">
-            Open Multiply
-          </Link>
-        </section>
-        <section className="nb-card nb-card--row">
-          <div>
-            <h2 className="nb-h2">Borrow</h2>
-            <p className="nb-card__lead">
-              Post the shares of a vault as collateral and borrow USDC against them. The shares stay yours; the loan
-              carries interest and can be liquidated if the shares lose value.
-            </p>
-          </div>
-          <Link href="/app/borrow" className="nb-btn nb-btn--secondary">
-            Open Borrow
-          </Link>
-        </section>
       </div>
     </>
   );

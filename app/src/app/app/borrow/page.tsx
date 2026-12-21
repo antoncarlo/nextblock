@@ -8,7 +8,7 @@ export default function BorrowPage() {
   return (
     <>
       <Intro>
-        <BackLink href="/app">Back to Market</BackLink>
+        <BackLink href="/app/portfolio">Back to Portfolio</BackLink>
         <h1 className="nb-title">Borrow</h1>
         <p className="nb-lead">
           Post the shares of a vault as collateral and borrow USDC against them, in a market open only to verified
