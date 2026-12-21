@@ -107,7 +107,8 @@ test('Portfolio in the menu opens Sign in for a visitor without a wallet', async
 test('portfolio gates on wallet and offers the market as the next step', async ({ page }) => {
   await page.goto('/app/portfolio');
   await expect(page.getByRole('heading', { name: 'Your positions' })).toBeVisible();
-  await expect(page.getByText(/connect your wallet to see your positions/i)).toBeVisible();
+  await expect(page.getByText(/sign in to see your positions/i)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Browse the market' })).toBeVisible();
 });
 
 test('legacy redeem and money-flow URLs redirect to their new homes', async ({ page }) => {

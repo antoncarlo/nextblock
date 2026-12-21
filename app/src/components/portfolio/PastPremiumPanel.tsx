@@ -7,6 +7,8 @@ import { usePastPremiumPool } from '@/hooks/usePremiumStanding';
 import { useTxOutcome } from '@/hooks/useTxOutcome';
 import { firstIdToRead, owedSetAsides } from '@/lib/premium/owed';
 import { formatUSDC } from '@/lib/formatting';
+import { formatDay } from '@/lib/nb/format';
+import { plainTxError } from '@/lib/nb/tx';
 
 /**
  * Premium for days already covered, owed to this wallet.
@@ -65,64 +67,64 @@ export function PastPremiumPanel() {
   const busy = isPending || outcome.pending;
 
   return (
-    <section className="p-5 glass" aria-label="Premium for days already covered">
-      <h3 className="text-sm font-semibold text-gray-900">Premium for days already covered</h3>
-      <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
-        A premium paid late belongs to who held the shares on the days it pays for. Your part is
-        paid in USDC to this wallet. Payments are started automatically; you can also start yours
-        here.
+    <section className="nb-card" aria-labelledby="late-premium">
+      <h2 id="late-premium" className="nb-h2 nb-h2--side">
+        Late premium owed to you
+      </h2>
+      <p className="nb-sheet__note" style={{ marginTop: 8 }}>
+        A premium paid late belongs to whoever held the shares on the days it covers. Your part is paid in USDC to this wallet.
       </p>
 
       {owed.length > 0 && (
-        <>
-          <p className="mt-3 text-xs text-gray-600">
-            Waiting for you: <strong className="font-mono-num text-gray-900">{formatUSDC(total)}</strong>
-          </p>
-          <ul className="mt-2 space-y-2">
-            {owed.map((s) => (
-              <li key={s.id.toString()} className="flex items-center justify-between gap-3 p-3 text-xs glass-tile">
-                <span className="text-gray-600">
-                  Portfolio #{s.portfolioId.toString()} · cover from {formatDay(s.from)} to {formatDay(s.to)}
-                </span>
-                <span className="flex items-center gap-3">
-                  <strong className="font-mono-num text-gray-900">{formatUSDC(s.owed)}</strong>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      writeContract({
-                        address: pool,
-                        abi: PAST_PREMIUM_POOL_ABI,
-                        functionName: 'pay',
-                        args: [s.id, address],
-                      })
-                    }
-                    className="glass-btn glass-btn-secondary glass-btn-sm disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    {busy ? 'Paying…' : 'Receive'}
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="nb-exits" style={{ marginTop: 16 }}>
+          {owed.map((s) => (
+            <li key={s.id.toString()}>
+              <div>
+                <strong className="nb-num">{s.owed < 10_000n ? 'Less than $0.01' : formatUSDC(s.owed)}</strong>
+                <p className="nb-hint nb-num">
+                  Cover from {formatDay(s.from)} to {formatDay(s.to)}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  writeContract({
+                    address: pool,
+                    abi: PAST_PREMIUM_POOL_ABI,
+                    functionName: 'pay',
+                    args: [s.id, address],
+                  })
+                }
+                className="nb-btn nb-btn--secondary nb-btn--sm"
+              >
+                {busy ? 'Paying' : 'Receive'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {owed.length > 1 && (
+        <p className="nb-hint nb-num" style={{ marginTop: 12 }}>
+          Waiting for you in total: {formatUSDC(total)}
+        </p>
       )}
 
       {outcome.confirmed && (
-        <p className="mt-3 text-xs font-medium text-emerald-700" role="status">
+        <p className="nb-notice" role="status" style={{ marginTop: 16 }}>
           Paid to your wallet.
         </p>
       )}
       {outcome.reverted && (
-        <p className="mt-3 p-2 text-xs glass-note glass-note-error" role="status">
-          The contract refused the transaction: nothing was paid.
+        <p className="nb-notice nb-notice--danger" role="status" style={{ marginTop: 16 }}>
+          The payment was refused on chain. Nothing was paid.
         </p>
       )}
-      {error && <p className="mt-3 p-2 text-xs glass-note glass-note-error">{error.message.slice(0, 180)}</p>}
+      {error && (
+        <p className="nb-notice nb-notice--danger" role="alert" style={{ marginTop: 16 }}>
+          {plainTxError(error.message, 'Nothing was paid.')}
+        </p>
+      )}
     </section>
   );
-}
-
-function formatDay(seconds: bigint): string {
-  return new Date(Number(seconds) * 1000).toISOString().slice(0, 10);
 }

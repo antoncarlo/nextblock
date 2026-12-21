@@ -25,16 +25,16 @@ export function WalletButton() {
         }
         if (chain.unsupported) {
           return (
-            <button type="button" className="nb-wallet-chip" data-state="wrong" onClick={openChainModal}>
+            <button type="button" className="nb-wallet-chip" data-state="wrong" onClick={openChainModal} aria-label="Wrong network">
               <span className="nb-wallet-chip__dot" aria-hidden="true" />
-              Wrong network
+              <span className="nb-wallet-chip__text">Wrong network</span>
             </button>
           );
         }
         return (
           <button type="button" className="nb-wallet-chip" onClick={openAccountModal} aria-label={`Wallet ${account.address}, connected`}>
             <span className="nb-wallet-chip__dot" aria-hidden="true" />
-            {short(account.address)}
+            <span className="nb-wallet-chip__text">{short(account.address)}</span>
           </button>
         );
       }}
