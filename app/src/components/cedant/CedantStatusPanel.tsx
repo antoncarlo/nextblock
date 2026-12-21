@@ -86,21 +86,21 @@ export function CedantStatusPanel({
   return (
     <div className="mt-6 space-y-4">
       {record.stale && (
-        <button type="button" onClick={() => void unlock()} disabled={signing} className="text-xs font-semibold text-[#1B3A6B] underline disabled:opacity-50">
+        <button type="button" onClick={() => void unlock()} disabled={signing} className="text-[13px] font-semibold text-[#1B3A6B] underline disabled:opacity-50">
           {signing ? 'Check your wallet…' : 'Sign again to refresh'}
         </button>
       )}
-      <div className="p-4 glass">
-        <div className="text-xs uppercase tracking-wide text-gray-400">Application</div>
+      <div className="nb-card">
+        <div className="nb-label">Application</div>
         <div className="mt-1 text-sm font-medium text-gray-900">{state.application.companyName}</div>
-        <div className="text-xs text-gray-500">
+        <div className="text-[13px] text-gray-500">
           {state.application.jurisdiction} · ID {state.application.id.slice(0, 8)}
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <StatusBadge status={s} />
           {state.sanctions && (
             <span
-              className={`glass-pill text-[11px] font-medium ${
+              className={`glass-pill text-[13px] font-medium ${
                 state.sanctions.result_code === 'clear'
                   ? 'text-emerald-800'
                   : state.sanctions.result_code === 'match'
@@ -125,7 +125,7 @@ export function CedantStatusPanel({
 
       {s === 'rejected' && (
         <Step n={2} title="Rejected" body="Your application was not approved. Write to NextBlock for the next steps.">
-          <p className="text-xs text-red-700">No further action available here.</p>
+          <p className="text-[13px] text-red-700">No further action available here.</p>
         </Step>
       )}
 
@@ -148,7 +148,7 @@ export function CedantStatusPanel({
       {/* Step 4: vault provisioned */}
       {s === 'approved' && state.vaultProvisioned && state.profile?.primary_vault_address && (
         <Step n={4} title="Onboarding complete" body="Your dedicated vault is live. You can now register policies and pay premiums.">
-          <div className="space-y-2 text-xs">
+          <div className="space-y-2 text-[13px]">
             <div>
               Vault: <code className="text-[#1B3A6B]">{state.profile.primary_vault_address}</code>
             </div>
@@ -161,7 +161,7 @@ export function CedantStatusPanel({
             )}
             <Link
               href={`/app/vault/${state.profile.primary_vault_address}/manage`}
-              className="text-xs glass-btn glass-btn-primary glass-btn-sm"
+              className="nb-btn nb-btn--primary nb-btn--sm"
             >
               Go to vault management
             </Link>
@@ -181,7 +181,7 @@ function StatusBadge({ status }: { status: string }) {
         : status === 'needs_info'
           ? 'text-amber-800'
           : 'text-blue-800';
-  return <span className={`glass-pill text-[11px] font-medium ${color}`}>{status}</span>;
+  return <span className={`glass-pill text-[13px] font-medium ${color}`}>{status}</span>;
 }
 
 function Step({
@@ -196,12 +196,12 @@ function Step({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="p-4 glass">
+    <div className="nb-card">
       <div className="flex items-baseline gap-2">
-        <span className="text-xs font-semibold text-gray-400">Step {n}</span>
-        <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+        <span className="text-[13px] font-semibold text-gray-400">Step {n}</span>
+        <h3 className="nb-h3">{title}</h3>
       </div>
-      <p className="mt-1 text-xs text-gray-600">{body}</p>
+      <p className="mt-1 text-[13px] text-gray-600">{body}</p>
       {children && <div className="mt-3">{children}</div>}
     </div>
   );
@@ -258,27 +258,27 @@ function VaultProvisioningRecorder({
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-gray-500">
+      <p className="text-[13px] text-gray-500">
         Recording the address of the vault is signed by the Syndicate or by governance. Another wallet is refused.
       </p>
       <input
         value={vault}
         onChange={(e) => setVault(e.target.value)}
         placeholder="Vault address (0x…)"
-        className="w-full rounded-md border border-gray-200 px-2 py-1 text-xs"
+        className="nb-input"
       />
       <input
         value={txHash}
         onChange={(e) => setTxHash(e.target.value)}
         placeholder="createVault tx hash (optional)"
-        className="w-full rounded-md border border-gray-200 px-2 py-1 text-xs"
+        className="nb-input"
       />
-      {err && <p className="text-xs text-red-600">{err}</p>}
+      {err && <p className="text-[13px] text-red-600">{err}</p>}
       <button
         type="button"
         onClick={() => void submit()}
         disabled={busy}
-        className="text-xs glass-btn glass-btn-primary glass-btn-sm"
+        className="nb-btn nb-btn--primary nb-btn--sm"
       >
         {busy ? 'Recording…' : 'Sign & record vault'}
       </button>

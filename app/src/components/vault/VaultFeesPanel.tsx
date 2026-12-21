@@ -67,54 +67,54 @@ export function VaultFeesPanel({
   const feePct = (Number(managementFeeBps) / 100).toFixed(2);
 
   return (
-    <div className="p-5 glass">
-      <h3 className="text-sm font-semibold text-gray-900">Management fee</h3>
-      <p className="mt-0.5 text-xs text-gray-500">
+    <div className="nb-card">
+      <h3 className="nb-h3">Management fee</h3>
+      <p className="mt-0.5 text-[13px] text-gray-500">
         {feePct}% a year on the assets of the vault, accrued continuously.
       </p>
 
-      <p className="mt-3 text-xs leading-5 text-gray-600">{managementFeeNote(treasury)}</p>
+      <p className="mt-3 text-[13px] leading-5 text-gray-600">{managementFeeNote(treasury)}</p>
       {treasury.kind === 'named' && (
-        <p className="mt-1 text-xs text-gray-500">
-          Treasury: <span className="font-mono">{shortenAddress(treasury.address)}</span>
+        <p className="mt-1 text-[13px] text-gray-500">
+          Treasury: <span className="nb-num">{shortenAddress(treasury.address)}</span>
         </p>
       )}
 
       <div className="mt-4 flex flex-wrap items-baseline gap-2">
-        <span className="font-mono-num text-2xl font-semibold text-gray-900">
+        <span className="nb-num text-2xl font-semibold text-gray-900">
           {formatUSDC(booked)}
         </span>
-        <span className="text-xs text-gray-500">{heldFeesLabel(treasury)}</span>
+        <span className="text-[13px] text-gray-500">{heldFeesLabel(treasury)}</span>
       </div>
-      <p className="mt-1 text-xs text-gray-400">
+      <p className="mt-1 text-[13px] text-gray-400">
         Fees accrued since the vault&apos;s last operation are not counted here yet; they are booked
         on the next one.
       </p>
 
       {managementFeeBps === 0n && (
-        <p className="mt-3 p-2 text-xs text-gray-600 glass-tile">
+        <p className="mt-3 p-2 text-[13px] text-gray-600 glass-tile">
           This vault charges no management fee, so nothing will ever accrue.
         </p>
       )}
 
       {!isOwner ? (
-        <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
+        <p className="mt-3 p-3 nb-notice">
           Collecting what is held here is governance&apos;s task: this
           wallet cannot. The fee belongs to the protocol, not to the Syndicate of the vault.
         </p>
       ) : (
         <div className="mt-4 space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">
+            <label className="nb-label mb-1 block">
               Collect to
             </label>
             <input
               value={recipient || fallback || ''}
               onChange={(e) => setRecipient(e.target.value)}
               placeholder="0x…"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-xs focus:border-gray-400 focus:outline-none"
+              className="nb-input"
             />
-            <p className="mt-1 text-xs text-gray-400">
+            <p className="mt-1 text-[13px] text-gray-400">
               {treasury.kind === 'named'
                 ? 'Defaults to the treasury.'
                 : 'Defaults to the connected wallet.'}{' '}
@@ -124,7 +124,7 @@ export function VaultFeesPanel({
           </div>
 
           {error && (
-            <p className="p-2 text-xs glass-note glass-note-error">
+            <p className="p-2 nb-notice nb-notice--danger">
               {error.message.slice(0, 180)}
             </p>
           )}
@@ -140,15 +140,15 @@ export function VaultFeesPanel({
                 args: [effectiveRecipient],
               })
             }
-            className="rounded-full px-5 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-            style={{ background: '#1B3A6B' }}
+            className="nb-btn nb-btn--primary nb-btn--sm"
+           
           >
             {isPending ? 'Confirm in wallet…' : booked === 0n ? 'Nothing to collect' : 'Collect what is held'}
           </button>
 
-          {collected && <p className="text-xs font-medium text-emerald-700">Fees collected.</p>}
+          {collected && <p className="text-[13px] font-medium text-emerald-700">Fees collected.</p>}
           {refused && (
-            <p className="p-2 text-xs glass-note glass-note-error">
+            <p className="p-2 nb-notice nb-notice--danger">
               The contract refused the transaction: nothing was collected. The vault may have no free
               cash, or be paused.
             </p>

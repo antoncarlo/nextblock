@@ -111,13 +111,13 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
   }
 
   return (
-    <div className="mt-6 space-y-6 p-6 glass">
+    <div className="nb-card mt-6 space-y-6">
       <FieldGroup title="Legal entity">
         <Field label="Company name" required>
           <input
             value={companyName}
             onChange={(e) => setCompanyName(e.target.value)}
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
         <Field label="Legal entity type" required>
@@ -125,7 +125,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             value={legalEntityType}
             onChange={(e) => setLegalEntityType(e.target.value)}
             placeholder="e.g. SpA, AG, Ltd, Insurance Company"
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
         <Field label="Jurisdiction" required>
@@ -133,14 +133,14 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             value={jurisdiction}
             onChange={(e) => setJurisdiction(e.target.value)}
             placeholder="e.g. Italy, Switzerland, Bermuda"
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
         <Field label="Regulatory license #">
           <input
             value={licenseNumber}
             onChange={(e) => setLicenseNumber(e.target.value)}
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
       </FieldGroup>
@@ -151,7 +151,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             {POLICY_TYPES.map((t) => (
               <label
                 key={t}
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs ${
+                className={`cursor-pointer rounded-full px-3 py-1 text-[13px] ${
                   policyTypes.includes(t)
                     ? 'glass-btn-primary'
                     : 'border border-gray-200 text-gray-700'
@@ -173,14 +173,14 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             value={geoScopeRaw}
             onChange={(e) => setGeoScopeRaw(e.target.value)}
             placeholder="IT, DE, FR"
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
         <Field label="Annual ceded premium band (USDC)" required>
           <select
             value={annualPremiumBand}
             onChange={(e) => setAnnualPremiumBand(e.target.value as PremiumBand)}
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           >
             <option value="">Select…</option>
             {PREMIUM_BANDS.map((b) => (
@@ -197,7 +197,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             value={expectedCapacity}
             onChange={(e) => setExpectedCapacity(e.target.value)}
             placeholder="e.g. 25000000"
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
       </FieldGroup>
@@ -207,7 +207,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
           <input
             value={contactName}
             onChange={(e) => setContactName(e.target.value)}
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
         <Field label="Contact email" required>
@@ -215,7 +215,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             type="email"
             value={contactEmail}
             onChange={(e) => setContactEmail(e.target.value)}
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
         <Field label="Website">
@@ -224,7 +224,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
             placeholder="https://"
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
         <Field label="Notes for the Syndicate">
@@ -232,24 +232,24 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            className="w-full rounded-md border border-gray-200 px-2 py-1 text-sm"
+            className="nb-input"
           />
         </Field>
       </FieldGroup>
 
       <Field label="Wallet">
-        <code className="text-xs text-gray-500">{walletAddress}</code>
+        <code className="text-[13px] text-gray-500">{walletAddress}</code>
       </Field>
 
       {error && (
-        <div className="p-3 text-sm glass-note glass-note-error">{error}</div>
+        <div className="p-3 nb-notice nb-notice--danger">{error}</div>
       )}
 
       <button
         type="button"
         onClick={() => void submit()}
         disabled={submitting}
-        className="text-sm glass-btn glass-btn-primary"
+        className="nb-btn nb-btn--primary"
       >
         {submitting ? 'Submitting…' : 'Submit application'}
       </button>
@@ -260,7 +260,7 @@ export function CedantIntakeForm({ walletAddress, onSubmitted }: Props) {
 function FieldGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="mb-2 text-sm font-semibold text-gray-900">{title}</h2>
+      <h2 className="nb-h3 mb-2">{title}</h2>
       <div className="space-y-3">{children}</div>
     </div>
   );
@@ -276,7 +276,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-xs">
+    <label className="block text-[13px]">
       <div className="mb-1 font-medium text-gray-700">
         {label}
         {required && <span className="ml-1 text-red-600">*</span>}

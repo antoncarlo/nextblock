@@ -125,12 +125,12 @@ export default function MePage() {
             type="button"
             onClick={() => void load()}
             disabled={!isConnected}
-            className="text-sm glass-btn glass-btn-primary glass-btn-sm"
+            className="nb-btn nb-btn--primary nb-btn--sm"
           >
             {isConnected ? 'Sign and load' : 'Sign in to load'}
           </button>
           {phase.kind === 'error' && (
-            <p className="mt-3 p-3 text-sm glass-note glass-note-error">
+            <p className="mt-3 p-3 nb-notice nb-notice--danger">
               {phase.message}
             </p>
           )}
@@ -158,7 +158,7 @@ function PrefsForm({
   const [email, setEmail] = useState(prefs.email ?? '');
 
   return (
-    <div className="mt-6 space-y-4 p-4 glass">
+    <div className="nb-card mt-6 space-y-4">
       <Toggle
         label="In-app notifications"
         description="The bell icon in the header surfaces claim status changes and evidence uploads."
@@ -177,7 +177,7 @@ function PrefsForm({
           await onSave({ emailEnabled: v, email: v ? email : prefs.email });
         }}
       />
-      <label className="block text-xs">
+      <label className="block text-[13px]">
         <span className="text-gray-600">Email address</span>
         <input
           type="email"
@@ -185,9 +185,9 @@ function PrefsForm({
           onChange={(e) => setEmail(e.target.value)}
           placeholder="ops@yourcompany.com"
           disabled={!prefs.email_enabled}
-          className="mt-0.5 w-full rounded-md border border-gray-200 px-2 py-1 disabled:bg-gray-50 disabled:text-gray-400"
+          className="nb-input mt-1"
         />
-        <span className="mt-0.5 block text-[10px] text-gray-400">
+        <span className="mt-0.5 block text-[12px] text-gray-400">
           Used only for notification delivery. Change requires re-signing.
         </span>
       </label>
@@ -196,12 +196,12 @@ function PrefsForm({
           type="button"
           onClick={() => void onSave({ email })}
           disabled={!prefs.email_enabled || email === (prefs.email ?? '')}
-          className="text-xs glass-btn glass-btn-primary glass-btn-sm"
+          className="nb-btn nb-btn--primary nb-btn--sm"
         >
           Update email address
         </button>
       </div>
-      <p className="text-[10px] text-gray-400">Last updated: {new Date(prefs.updated_at).toLocaleString()}</p>
+      <p className="text-[12px] text-gray-400">Last updated: {new Date(prefs.updated_at).toLocaleString()}</p>
     </div>
   );
 }
@@ -221,7 +221,7 @@ function Toggle({
     <div className="flex items-start justify-between gap-3">
       <div>
         <div className="text-sm font-medium text-gray-900">{label}</div>
-        <p className="text-xs text-gray-500">{description}</p>
+        <p className="text-[13px] text-gray-500">{description}</p>
       </div>
       <button
         type="button"

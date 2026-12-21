@@ -45,13 +45,17 @@ for (const [line, file] of [
   ['D&O', 'directors-officers'],
   ['Directors and officers', 'directors-officers'],
   ['Cyber', 'cyber'],
-  ['Property Cat', 'property'],
+  ['Property', 'property'],
+  ['Property Cat', 'catastrophe'],
+  ['Catastrophe', 'catastrophe'],
+  ['Casualty', 'casualty'],
+  ['Agriculture', 'agriculture'],
 ] as const) {
   const cover = coverForLine(line);
   assert.equal(cover?.src, `/nb/covers/${file}.webp`, line);
   assert.ok(existsSync(publicDir + cover!.src), `${cover!.src} is shipped`);
 }
-assert.equal(coverForLine('Casualty'), null, 'no cover is made up for a line without one');
+assert.equal(coverForLine('Motor'), null, 'no cover is made up for a line without one');
 assert.equal(coverForLine(''), null);
 assert.equal(coverForLine(null), null);
 assert.equal(coverForLine('Cyber')?.position, 'right center');
