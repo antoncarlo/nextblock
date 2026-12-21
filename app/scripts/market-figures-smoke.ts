@@ -37,6 +37,9 @@ const row = (o: Partial<MarketRow>): MarketRow => ({
   dedicatedCedant: '0x0000000000000000000000000000000000000000',
   expectedYield: null,
   verification: null,
+  premiumReceived: null,
+  premiumEarned: null,
+  coverUntil: null,
   ...o,
 });
 
@@ -207,7 +210,7 @@ assert.equal(whitelistedLabel(1000, 1000), '1000+');
 // Search, sort and "held by".
 {
   const mk = (name: string, address: string, tvl: bigint | null, freeBuffer: bigint | null) =>
-    ({ address, name, status: 'live', tvl, entry: null, cap: null, freeBuffer, bufferBps: null, lines: [], jurisdictions: [], portfolios: 0, manager: null, dedicatedCedant: null, expectedYield: null, verification: null }) as MarketRow;
+    ({ address, name, status: 'live', tvl, entry: null, cap: null, freeBuffer, bufferBps: null, lines: [], jurisdictions: [], portfolios: 0, manager: null, dedicatedCedant: null, expectedYield: null, verification: null, premiumReceived: null, premiumEarned: null, coverUntil: null }) as MarketRow;
   const rs = [mk('Beta', '0xb', 5n, 9n), mk('Alpha', '0xa', null, 1n), mk('Gamma', '0xc', 7n, null)];
   assert.deepEqual(filterMarket(rs, {}).map((r) => r.name), ['Gamma', 'Beta', 'Alpha'], 'TVL first, unread last');
   assert.deepEqual(filterMarket(rs, { sort: 'name' }).map((r) => r.name), ['Alpha', 'Beta', 'Gamma']);

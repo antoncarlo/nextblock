@@ -100,9 +100,10 @@ check('and it is mounted once for the whole site', source('app/layout.tsx').incl
 // --- the market filters show where the keyboard is ---------------------------------------
 {
   const controls = source('components/market/MarketControls.tsx');
+  const material = source('app/nb.css');
   check(
-    'the market filters keep a visible focus',
-    !/(?<![\w:-])outline-none/.test(controls) && /focus-within:ring/.test(controls),
+    'the market search keeps a visible focus',
+    !/(?<![\w:-])outline-none/.test(controls) && controls.includes('nb-control--search') && /\.nb-control--search:focus-within\s*\{[^}]*outline: 2px solid/.test(material),
   );
 }
 

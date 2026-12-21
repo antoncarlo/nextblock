@@ -12,19 +12,24 @@ import { test, expect } from '@playwright/test';
 test('vault list renders real vaults from Base Sepolia', async ({ page }) => {
   await page.goto('/app');
 
-  // The hero renders immediately; its figures are counted on-chain by the lens, so
-  // they appear once the read lands rather than being fixed text.
-  await expect(page.getByText('Syndicate-Managed Reinsurance Vaults')).toBeVisible();
-  // The word is both a hero figure and, once the vault reads land, a table column.
-  await expect(page.getByText('Portfolios', { exact: true }).first()).toBeVisible({ timeout: 45_000 });
+  // The title is there at once, with nothing above the products but the title and its facts.
+  await expect(page.getByRole('heading', { level: 1, name: 'Reinsurance vaults' })).toBeVisible();
+  await expect(page.getByText(/how to read this market/i)).toHaveCount(0);
 
-  // Real chain read: at least one vault row links to its detail page.
-  const vaultLinks = page.locator('tbody a[href^="/app/vault/0x"]');
+  // Real chain read: at least one card links to its vault, and every card states its yield.
+  const vaultLinks = page.locator('article h3 a[href^="/app/vault/0x"]');
   await expect(vaultLinks.first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('article').first().getByText('Expected yield')).toBeVisible();
+  // The totals appear only when every vault was read.
+  await expect(page.getByText(/vaults? live/)).toBeVisible({ timeout: 45_000 });
 
-  // The silent-fallback ban: the explicit failure card must NOT be shown
-  // alongside rendered rows.
-  await expect(page.getByText('Failed to load vaults')).toHaveCount(0);
+  // The silent-fallback ban: the failure line must NOT be shown alongside cards.
+  await expect(page.getByText('We could not load this.')).toHaveCount(0);
+
+  // The same products as a list, in the standard table.
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page.locator('tbody a[href^="/app/vault/0x"]').first()).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Exit liquidity' })).toBeVisible();
 
   // Only real data is on screen: no invented yield, no placeholder or test wording.
   await expect(page.getByText(/illustrative|not published|mock/i)).toHaveCount(0);
@@ -32,7 +37,7 @@ test('vault list renders real vaults from Base Sepolia', async ({ page }) => {
 
 test('vault detail shows labeled metadata and the deposit sidebar gate', async ({ page }) => {
   await page.goto('/app');
-  const firstVault = page.locator('tbody a[href^="/app/vault/0x"]').first();
+  const firstVault = page.locator('article h3 a[href^="/app/vault/0x"]').first();
   await expect(firstVault).toBeVisible({ timeout: 45_000 });
   await firstVault.click();
 
@@ -46,7 +51,7 @@ test('vault detail shows labeled metadata and the deposit sidebar gate', async (
 
 test('vault Policies and Activity tabs read the registry and the index, not a placeholder', async ({ page }) => {
   await page.goto('/app');
-  const firstVault = page.locator('tbody a[href^="/app/vault/0x"]').first();
+  const firstVault = page.locator('article h3 a[href^="/app/vault/0x"]').first();
   await expect(firstVault).toBeVisible({ timeout: 45_000 });
   const href = await firstVault.getAttribute('href');
 

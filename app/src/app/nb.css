@@ -1283,6 +1283,225 @@
     }
   }
 
+  /* ── Market: command bar, grid, vault card ──────────────────────────────────── */
+  .nb-mbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .nb-mbar__side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nb-mbar .nb-control--search {
+    width: 300px;
+    cursor: text;
+  }
+
+  .nb-control select {
+    field-sizing: content;
+    padding: 0;
+  }
+
+  .nb-control[aria-pressed='true'] {
+    border-color: var(--nb-navy);
+    background: var(--nb-lavender);
+  }
+
+  .nb-mbar__filters {
+    position: relative;
+  }
+
+  .nb-mbar__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 21;
+    display: grid;
+    gap: 16px;
+    width: 300px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(4, 17, 49, 0.18);
+    animation: nb-rise 180ms var(--nb-ease);
+  }
+
+  .nb-vgrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .nb-vcard {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--nb-line);
+    border-radius: 8px;
+    background: var(--nb-surface);
+    overflow: hidden;
+    transition: border-color 120ms var(--nb-ease);
+  }
+
+  .nb-vcard:hover,
+  .nb-vcard:focus-within {
+    border-color: var(--nb-navy);
+  }
+
+  .nb-vcard__cover {
+    position: relative;
+    height: 160px;
+    background: var(--nb-lavender);
+  }
+
+  .nb-vcard__cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .nb-vcard__watch {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    border-radius: 999px;
+    background: #ffffff;
+  }
+
+  .nb-vcard__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 24px;
+  }
+
+  .nb-vcard__badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nb-vcard__name {
+    margin: 20px 0 0;
+    font: 600 18px/24px var(--nb-sans);
+    color: var(--nb-ink);
+  }
+
+  .nb-vcard__name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nb-vcard__sub {
+    min-height: 20px;
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-vcard__yield {
+    display: flex;
+    flex-direction: column;
+    margin: 24px 0 20px;
+  }
+
+  .nb-vcard__yield strong {
+    font: 600 36px/40px var(--nb-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .nb-vcard__yield span {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-vcard__rows {
+    margin: 0 0 12px;
+  }
+
+  .nb-vcard__rows > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 39px;
+    border-top: 1px solid var(--nb-line);
+    font-size: 14px;
+  }
+
+  .nb-vcard__rows dt {
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-vcard__rows dd {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nb-vcard__meter {
+    margin-top: 16px;
+  }
+
+  .nb-vcard__meter p {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-vcard__meter p strong {
+    font-weight: 600;
+    color: var(--nb-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nb-vcard__foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--nb-line);
+    font: 500 14px/18px var(--nb-sans);
+    color: var(--nb-ink);
+    text-decoration: none;
+  }
+
+  .nb-vcard__foot svg {
+    transition: transform 120ms var(--nb-ease);
+  }
+
+  .nb-vcard__foot:hover svg {
+    transform: translateX(2px);
+  }
+
+  .nb-vcard--skeleton {
+    min-height: 284px;
+  }
+
+  .nb-vcard--skeleton .nb-vcard__body {
+    display: block;
+  }
+
   /* ── Scroll reveal: once, 12px, staggered by the element's own --nb-i ───────── */
   .nb-reveal {
     opacity: 0;
@@ -1485,13 +1704,17 @@
   }
 
   /* The older pages paint a flat ground of their own: the app ground must show. */
-  .nb-app > main > * {
+  .nb-app > main > *:not([class*='nb-']) {
     background-color: transparent !important;
   }
 }
 
 /* ── Other widths ─────────────────────────────────────────────────────────────── */
 @media (max-width: 1199px) {
+  .nb-vgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   :root {
     --nb-pad-x: 32px;
   }
@@ -1523,6 +1746,24 @@
 }
 
 @media (max-width: 767px) {
+  .nb-vgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nb-mbar .nb-control--search {
+    width: 100%;
+  }
+
+  .nb-mbar__side--end {
+    width: 100%;
+  }
+
+  .nb-mbar__panel {
+    position: fixed;
+    inset: auto 12px 12px;
+    width: auto;
+  }
+
   :root {
     --nb-pad-x: 20px;
   }
