@@ -67,7 +67,7 @@ export default function CedantDashboardPage() {
 
   if (!isConnected) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
+      <div className="nb-wrap nb-body nb-narrow">
         <p className="text-sm text-gray-500">Sign in with the company&apos;s wallet to see its record.</p>
       </div>
     );
@@ -75,14 +75,14 @@ export default function CedantDashboardPage() {
 
   if (record.state === 'locked') {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
+      <div className="nb-wrap nb-body nb-narrow">
         <CedantRecordGate message={record.message} signing={signing} onUnlock={() => void unlock()} />
       </div>
     );
   }
   if (record.state === 'none') {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
+      <div className="nb-wrap nb-body nb-narrow">
         <div className="card-institutional p-5 text-sm text-gray-700">
           No cedant application found for this wallet.{' '}
           <Link href="/app/cedant/onboard" className="font-medium underline">
@@ -132,7 +132,7 @@ export default function CedantDashboardPage() {
         <Card title="Vault">
           {vaultAddress ? (
             <>
-              <div className="break-all text-[11px] text-gray-600">{vaultAddress}</div>
+              <div className="break-all text-[13px] text-gray-600">{vaultAddress}</div>
               {vaultInfo ? (
                 <>
                   {/* getVaultInfo tuple: [name, manager, assets, shares, sharePrice, bufferBps, feeBps, …]. */}
@@ -141,11 +141,11 @@ export default function CedantDashboardPage() {
                   <Metric label="Buffer ratio" value={`${Number(vaultInfo[5]) / 100}%`} />
                 </>
               ) : (
-                <p className="mt-1 text-xs text-gray-400">Reading on-chain…</p>
+                <p className="mt-1 text-[13px] text-gray-400">Reading on-chain…</p>
               )}
             </>
           ) : (
-            <p className="text-xs text-gray-500">
+            <p className="text-[13px] text-gray-500">
               No vault opened yet. Once a Syndicate opens it, the address appears here.
             </p>
           )}
@@ -153,28 +153,28 @@ export default function CedantDashboardPage() {
 
         <Card title="Quick actions">
           {vaultAddress ? (
-            <ul className="space-y-1.5 text-xs">
+            <ul className="space-y-1.5 text-[13px]">
               <li>
-                <Link href="/app/my-company" className="text-[#1B3A6B] hover:underline">
+                <Link href="/app/my-company" className="nb-link">
                   Submit a portfolio
                 </Link>
               </li>
               <li>
                 <Link
                   href={`/app/vault/${vaultAddress}`}
-                  className="text-[#1B3A6B] hover:underline"
+                  className="nb-link"
                 >
                   View vault page
                 </Link>
               </li>
               <li>
-                <Link href="/app/claims" className="text-[#1B3A6B] hover:underline">
+                <Link href="/app/claims" className="nb-link">
                   Claims control room
                 </Link>
               </li>
             </ul>
           ) : (
-            <p className="text-xs text-gray-500">
+            <p className="text-[13px] text-gray-500">
               <Link href="/app/cedant/onboard" className="font-medium text-[#1B3A6B] underline">
                 Complete onboarding
               </Link>
@@ -188,17 +188,17 @@ export default function CedantDashboardPage() {
 
       <Card title="Recent activity">
         {payload.auditFeed.length === 0 ? (
-          <p className="text-xs text-gray-500">No recorded activity yet.</p>
+          <p className="text-[13px] text-gray-500">No recorded activity yet.</p>
         ) : (
           <ul className="space-y-1.5">
             {payload.auditFeed.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-2 text-[11px]">
+              <li key={r.id} className="flex items-center justify-between gap-2 text-[13px]">
                 <span className="font-medium text-gray-900">{r.event_name}</span>
                 <a
                   href={`https://sepolia.basescan.org/tx/${r.tx_hash}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#1B3A6B] hover:underline"
+                  className="nb-link"
                 >
                   block {r.block_number} · {new Date(r.ts).toLocaleString()} <AppIcon name="externalLink" size={12} color="6D28D9" />
                 </a>
@@ -210,7 +210,7 @@ export default function CedantDashboardPage() {
 
       {p && (
         <Card title="Underwriting profile">
-          <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-2 gap-3 text-[13px]">
             <Metric label="Lines of business" value={p.policy_types.join(', ') || '—'} />
             <Metric label="Geo scope" value={p.geo_scope.join(', ') || '—'} />
             <Metric label="Annual premium band" value={p.annual_premium_band ?? '—'} />
@@ -223,7 +223,7 @@ export default function CedantDashboardPage() {
               }
             />
           </div>
-          {p.notes && <p className="mt-2 text-[11px] text-gray-500">Notes: {p.notes}</p>}
+          {p.notes && <p className="mt-2 text-[13px] text-gray-500">Notes: {p.notes}</p>}
         </Card>
       )}
     </div>
@@ -232,8 +232,8 @@ export default function CedantDashboardPage() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="p-4 glass">
-      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">{title}</h2>
+    <section className="nb-card">
+      <h2 className="nb-h3 mb-2">{title}</h2>
       {children}
     </section>
   );
@@ -250,7 +250,7 @@ function StatusRow({
 }) {
   const color = severity === 'ok' ? 'text-emerald-700' : severity === 'bad' ? 'text-red-700' : 'text-amber-700';
   return (
-    <div className="flex items-center justify-between text-xs">
+    <div className="flex items-center justify-between text-[13px]">
       <span className="text-gray-500">{label}</span>
       <span className={`font-medium ${color}`}>{value}</span>
     </div>
@@ -260,7 +260,7 @@ function StatusRow({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div data-track-section="cedant_dashboard">
-      <div className="text-[10px] uppercase tracking-wide text-gray-400">{label}</div>
+      <div className="nb-label">{label}</div>
       <div className="text-sm font-medium text-gray-900">{value}</div>
     </div>
   );

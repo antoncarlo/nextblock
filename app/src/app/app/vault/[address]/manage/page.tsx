@@ -11,10 +11,10 @@ import { VaultLinesPanel } from '@/components/vault/VaultLinesPanel';
 import { VaultFeesPanel } from '@/components/vault/VaultFeesPanel';
 import { ConcentrationPanel } from '@/components/vault/ConcentrationPanel';
 import { PremiumRoutePanel } from '@/components/portfolio/PremiumRoutePanel';
-import { DataSourceBadge } from '@/components/shared/DataSourceBadge';
+import { Figures, Intro } from '@/components/nb/Intro';
+import { useSignIn } from '@/components/nb/SignIn';
+import { BackLink, Empty } from '@/components/nb/ui';
 import { formatUSDCRaw } from '@/lib/formatting';
-
-const serif = "'Playfair Display', Georgia, serif";
 
 /**
  * The working page of a vault: the lines it holds on ceded portfolios, the premium routed
@@ -31,6 +31,7 @@ export default function ManageVaultPage() {
   const vaultAddress = params.address as `0x${string}`;
   const { address, isConnected } = useAccount();
   const access = useProtocolAccess();
+  const { openSignIn } = useSignIn();
 
   const { data: vaultInfoRaw } = useVaultInfo(vaultAddress);
   const vaultInfo = vaultInfoRaw as unknown as
@@ -56,144 +57,95 @@ export default function ManageVaultPage() {
 
   if (!isConnected) {
     return (
-      <Notice title="Connect your wallet" body="Connect the wallet that works on this vault to open its management page.">
-        <Link className="text-sm glass-btn glass-btn-secondary" href={`/app/vault/${vaultAddress}`}>
-          Back to the vault
-        </Link>
-      </Notice>
+      <>
+        <Head vaultAddress={vaultAddress} title={`Manage ${vaultName}`} />
+        <div className="nb-wrap nb-body nb-narrow">
+          <Empty title="Sign in with the wallet that works on this vault">
+            <button type="button" className="nb-btn nb-btn--primary" onClick={() => openSignIn()}>
+              Sign in
+            </button>
+          </Empty>
+        </div>
+      </>
     );
   }
 
   if (!mayWork) {
     return (
-      <Notice
-        title="This page is for those who work on the vault"
-        body="The Syndicate of the vault, the wallet that places its capital and governance work here. The public page of the vault shows the same lines and figures."
-      >
-        {vaultManager && (
-          <p className="mb-5 break-all text-xs text-gray-500">
-            Syndicate of this vault: <code>{vaultManager}</code>
-          </p>
-        )}
-        <Link className="text-sm glass-btn glass-btn-primary" href={`/app/vault/${vaultAddress}`}>
-          Back to the vault
-        </Link>
-      </Notice>
+      <>
+        <Head vaultAddress={vaultAddress} title={`Manage ${vaultName}`} />
+        <div className="nb-wrap nb-body nb-narrow">
+          <Empty title="This page is for those who work on the vault">
+            The Syndicate of the vault, the wallet that places its capital and governance work here. The page of the
+            vault shows the same lines and figures.
+            {vaultManager && <span className="nb-break">Syndicate of this vault: {vaultManager}</span>}
+          </Empty>
+        </div>
+      </>
     );
   }
 
+  const who = isSyndicate ? 'You are the Syndicate of this vault.' : access.isAllocator ? 'You place capital for this vault.' : 'You act for governance.';
+
   return (
-    <div className="mx-auto grid gap-6 px-4 py-10 sm:px-8" style={{ maxWidth: 960 }}>
-      <nav aria-label="Breadcrumb" className="text-xs text-gray-500">
-        <Link href="/app" className="hover:underline">
-          Vaults
-        </Link>
-        <span aria-hidden="true" className="mx-2">
-          /
-        </span>
-        <Link href={`/app/vault/${vaultAddress}`} className="hover:underline">
-          {vaultName}
-        </Link>
-        <span aria-hidden="true" className="mx-2">
-          /
-        </span>
-        <span aria-current="page" className="font-semibold" style={{ color: 'var(--accent-navy)' }}>
-          Manage
-        </span>
-      </nav>
+    <>
+      <Head
+        vaultAddress={vaultAddress}
+        title={`Manage ${vaultName}`}
+        lead={`The lines this vault holds on portfolios, the premium that flows to it, its fees and how concentrated its book is. ${who}`}
+        figures={[
+          ...(lensVaultAvailable
+            ? [
+                { label: 'Value of the vault', value: `${formatUSDCRaw(vaultDash.totalAssets)} USDC` },
+                { label: 'Premium not yet earned', value: `${formatUSDCRaw(vaultDash.unearnedPremiums)} USDC` },
+                { label: 'Claims approved, not yet paid', value: `${formatUSDCRaw(vaultDash.pendingClaims)} USDC` },
+              ]
+            : []),
+          { label: 'Free cash kept', value: `${(Number(bufferBps) / 100).toFixed(1)}%` },
+          { label: 'Yearly fee', value: `${(Number(feeBps) / 100).toFixed(1)}%` },
+          { label: 'Portfolios', value: lines.isUnavailable ? 'Not read' : String(lines.held.length) },
+        ]}
+      />
+      <div className="nb-wrap nb-body nb-stack">
+        <VaultLinesPanel vaultAddress={vaultAddress} withConsole />
 
-      <header>
-        <h1 style={{ fontFamily: serif, fontSize: 28, fontWeight: 400, color: 'var(--text-heading)' }}>
-          Manage {vaultName}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
-          The lines this vault holds on ceded portfolios, the premium routed to it, its fees and the
-          concentration of its book.
-          {isSyndicate
-            ? ' You are the Syndicate of this vault.'
-            : access.isAllocator
-              ? ' You place capital for this vault.'
-              : ' You hold the governance role.'}
-        </p>
-      </header>
+        {/* Binding a portfolio to its vault is the Syndicate's half of the premium route. */}
+        {(isSyndicate || access.isCurator) && <PremiumRoutePanel mode="curator" />}
 
-      <section className="p-5 glass sm:p-6" aria-labelledby="vault-summary-title">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="vault-summary-title" className="text-sm font-semibold text-gray-900">
-            Vault summary
-          </h2>
-          <DataSourceBadge source={lensVaultAvailable ? 'onchain' : 'unavailable'} />
-        </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-3">
-          {lensVaultAvailable && (
-            <>
-              <Figure label="Net assets" value={`${formatUSDCRaw(vaultDash.totalAssets)} USDC`} note="What the shares are worth" />
-              <Figure label="Unearned premium" value={`${formatUSDCRaw(vaultDash.unearnedPremiums)} USDC`} note="Collected, not yet earned" />
-              <Figure label="Claim reserves" value={`${formatUSDCRaw(vaultDash.pendingClaims)} USDC`} note="Approved claims not yet paid" />
-            </>
-          )}
-          <Figure label="Liquidity buffer" value={`${(Number(bufferBps) / 100).toFixed(1)}%`} note="Kept liquid, never committed" />
-          <Figure label="Management fee" value={`${(Number(feeBps) / 100).toFixed(1)}%`} note="Per year, on net assets" />
-          <Figure
-            label="Portfolios"
-            value={lines.isUnavailable ? 'not read' : String(lines.held.length)}
-            note="On which the vault is on risk"
-          />
-        </dl>
-      </section>
+        {/* Fees accrue for the life of the vault; collecting them is governance's. */}
+        <VaultFeesPanel vaultAddress={vaultAddress} managementFeeBps={feeBps} isOwner={access.isOwner} />
 
-      <VaultLinesPanel vaultAddress={vaultAddress} withConsole />
+        <ConcentrationPanel vaultAddress={vaultAddress} />
 
-      {/* Binding a portfolio to its vault is the Syndicate's half of the premium route. */}
-      {(isSyndicate || access.isCurator) && <PremiumRoutePanel mode="curator" />}
-
-      {/* Fees accrue for the life of the vault; collecting them is governance's. */}
-      <VaultFeesPanel vaultAddress={vaultAddress} managementFeeBps={feeBps} isOwner={access.isOwner} />
-
-      <ConcentrationPanel vaultAddress={vaultAddress} />
-
-      <p className="text-sm">
-        <Link href={`/app/vault/${vaultAddress}`} className="hover:underline" style={{ color: 'var(--accent-navy)' }}>
-          Back to the vault
-        </Link>
         {(isSyndicate || access.isCurator) && (
-          <>
-            <span aria-hidden="true" className="mx-2 text-gray-400">
-              ·
-            </span>
-            <Link href="/app/syndicates/dashboard" className="hover:underline" style={{ color: 'var(--accent-navy)' }}>
+          <p>
+            <Link href="/app/syndicates/dashboard" className="nb-link">
               Review submitted portfolios
             </Link>
-          </>
+          </p>
         )}
-      </p>
-    </div>
-  );
-}
-
-function Figure({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div style={{ minWidth: 0 }}>
-      <dt className="text-xs font-medium text-gray-500">{label}</dt>
-      <dd
-        className="mt-1"
-        style={{ fontFamily: serif, fontSize: 22, color: 'var(--text-heading)', fontVariantNumeric: 'tabular-nums' }}
-      >
-        {value}
-      </dd>
-      <dd className="mt-0.5 text-xs text-gray-400">{note}</dd>
-    </div>
-  );
-}
-
-function Notice({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
-  return (
-    <div className="mx-auto px-4 py-16 sm:px-8" style={{ maxWidth: 640 }}>
-      <div className="px-6 py-8 text-center glass">
-        <h1 style={{ fontFamily: serif, fontSize: 24, fontWeight: 400, color: 'var(--text-heading)' }}>{title}</h1>
-        <p className="mx-auto mb-6 mt-2 max-w-md text-sm leading-6 text-gray-600">{body}</p>
-        {children}
       </div>
-    </div>
+    </>
+  );
+}
+
+function Head({
+  vaultAddress,
+  title,
+  lead,
+  figures,
+}: {
+  vaultAddress: string;
+  title: string;
+  lead?: string;
+  figures?: { label: string; value: string }[];
+}) {
+  return (
+    <Intro>
+      <BackLink href={`/app/vault/${vaultAddress}`}>Back to the vault</BackLink>
+      <h1 className="nb-title">{title}</h1>
+      {lead && <p className="nb-lead">{lead}</p>}
+      {figures && figures.length > 0 && <Figures items={figures} />}
+    </Intro>
   );
 }

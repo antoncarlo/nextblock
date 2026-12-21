@@ -129,31 +129,31 @@ export function BordereauUploadPanel() {
 
   if (available === false) {
     return (
-      <section className="p-4 glass">
-        <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Bordereau upload</h2>
-        <p className="text-[11px] text-gray-400">Bordereau backend not configured on this deployment.</p>
+      <section className="nb-card">
+        <h2 className="nb-h3 mb-1">Bordereau upload</h2>
+        <p className="text-[13px] text-gray-400">Bordereau backend not configured on this deployment.</p>
       </section>
     );
   }
 
   return (
-    <section className="p-4 glass">
-      <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Bordereau upload</h2>
-      <p className="mb-3 text-xs text-gray-500">
+    <section className="nb-card">
+      <h2 className="nb-h3 mb-1">Bordereau upload</h2>
+      <p className="mb-3 text-[13px] text-gray-500">
         Upload the bordereau file. The file is stored in private Storage; only its{' '}
         <code>keccak256</code> hash is committed on-chain by the Sentinel via{' '}
         <code>BordereauOracle.proposeAssertion</code>. Where the oracle is bonded, the wallet that proposes puts
         up a USDC bond, which comes back if the assertion stands.
       </p>
 
-      <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 text-[13px] sm:grid-cols-2">
         <label className="block">
           <span className="text-gray-600">Portfolio ID</span>
           <input
             value={portfolioId}
             onChange={(e) => setPortfolioId(e.target.value)}
             placeholder="e.g. 42"
-            className="mt-0.5 w-full rounded-md border border-gray-200 px-2 py-1"
+            className="nb-input mt-1"
           />
         </label>
         <label className="block">
@@ -161,7 +161,7 @@ export function BordereauUploadPanel() {
           <select
             value={assertionType}
             onChange={(e) => setAssertionType(Number(e.target.value))}
-            className="mt-0.5 w-full rounded-md border border-gray-200 px-2 py-1"
+            className="nb-input mt-1"
           >
             {ASSERTION_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -179,7 +179,7 @@ export function BordereauUploadPanel() {
             value={declaredAmount}
             onChange={(e) => setDeclaredAmount(e.target.value)}
             placeholder="125000.00"
-            className="mt-0.5 w-full rounded-md border border-gray-200 px-2 py-1"
+            className="nb-input mt-1"
           />
         </label>
         <label className="block sm:col-span-2">
@@ -187,7 +187,7 @@ export function BordereauUploadPanel() {
           <input
             type="file"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="mt-0.5 w-full text-[11px] text-gray-700"
+            className="mt-0.5 w-full text-[13px] text-gray-700"
           />
         </label>
       </div>
@@ -197,20 +197,20 @@ export function BordereauUploadPanel() {
           type="button"
           onClick={() => void submit()}
           disabled={phase.kind === 'uploading' || !isConnected}
-          className="text-xs glass-btn glass-btn-primary glass-btn-sm"
+          className="nb-btn nb-btn--primary nb-btn--sm"
         >
           {phase.kind === 'uploading' ? 'Signing & uploading…' : 'Sign & upload'}
         </button>
         {phase.kind === 'ok' && (
-          <span className="px-2 py-0.5 text-[10px] text-emerald-800 glass-pill">
+          <span className="nb-source">
             Uploaded ✓ — assertion {phase.assertionId.slice(0, 8)}…
           </span>
         )}
       </div>
 
-      {phase.kind === 'error' && <p className="mt-2 text-xs text-red-700">{phase.message}</p>}
+      {phase.kind === 'error' && <p className="mt-2 text-[13px] text-red-700">{phase.message}</p>}
       {phase.kind === 'ok' && (
-        <p className="mt-2 break-all text-[10px] text-gray-400">contentHash: {phase.contentHash}</p>
+        <p className="mt-2 break-all text-[12px] text-gray-400">contentHash: {phase.contentHash}</p>
       )}
     </section>
   );

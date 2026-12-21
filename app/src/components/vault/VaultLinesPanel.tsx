@@ -63,11 +63,11 @@ export function VaultLinesPanel({
   const now = useNowSeconds();
 
   return (
-    <section className="p-5 glass sm:p-6" aria-labelledby="vault-lines-title">
-      <h3 id="vault-lines-title" className="text-sm font-semibold text-gray-900">
+    <section className="nb-card" aria-labelledby="vault-lines-title">
+      <h3 id="vault-lines-title" className="nb-h3">
         Lines on portfolios
       </h3>
-      <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
+      <p className="mt-0.5 max-w-2xl text-[13px] leading-5 text-gray-500">
         A line is the capital this vault has committed to a ceded portfolio, and the most it answers for on
         that portfolio&apos;s claims.
         {data.capacity !== undefined && (
@@ -80,7 +80,7 @@ export function VaultLinesPanel({
       </p>
 
       {data.isUnavailable && (
-        <p className="mt-3 p-3 text-xs glass-note glass-note-warn" role="status">
+        <p className="mt-3 p-3 nb-notice" role="status">
           The lines could not be read. This is a connection problem, not a statement about the vault.
         </p>
       )}
@@ -109,19 +109,19 @@ function LineRow({ line }: { line: VaultLine }) {
   return (
     <li className="px-4 py-3 glass-tile">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-sm font-semibold text-gray-900">
+        <p className="nb-h3">
           #{p.portfolioId.toString()} · {p.name}
         </p>
-        <span className="text-xs text-gray-500">{PORTFOLIO_STATUS_LABEL[p.status]}</span>
+        <span className="text-[13px] text-gray-500">{PORTFOLIO_STATUS_LABEL[p.status]}</span>
       </div>
-      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-gray-600 sm:grid-cols-4">
+      <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[13px] text-gray-600 sm:grid-cols-4">
         <Fact label="Line of this vault" value={`${formatUSDCRaw(line.line)} USDC`} />
         <Fact label="Cover of the portfolio" value={`${formatUSDCRaw(p.coverageLimit)} USDC`} />
         <Fact label="Premium received" value={`${formatUSDCRaw(line.premium)} USDC`} />
         <Fact label="Cover period" value={`${formatDate(p.inceptionTime)} to ${formatDate(p.expiryTime)}`} />
       </dl>
       {line.line === 0n && line.underwrites && (
-        <p className="mt-2 text-[11px] leading-snug text-gray-500">
+        <p className="mt-2 text-[13px] leading-snug text-gray-500">
           No capital is committed now. The vault stays on risk for losses that happened while it held a line.
         </p>
       )}
@@ -237,29 +237,29 @@ function AllocationConsole({
 
   return (
     <div className="mt-6 border-t border-gray-200/70 pt-5">
-      <h4 className="text-sm font-semibold text-gray-900">Write a line</h4>
+      <h4 className="nb-h3">Write a line</h4>
 
       {!allocator ? (
-        <p className="mt-2 text-xs leading-5 text-gray-500">Lines cannot be placed on this network yet.</p>
+        <p className="mt-2 text-[13px] leading-5 text-gray-500">Lines cannot be placed on this network yet.</p>
       ) : !access.isAllocator ? (
-        <p className="mt-2 max-w-2xl text-xs leading-5 text-gray-500">
+        <p className="mt-2 max-w-2xl text-[13px] leading-5 text-gray-500">
           Lines are proposed and executed by the wallet entitled to place capital, within the concentration limits of the protocol.
           The connected wallet does not hold that role, so this page shows the lines and the proposals and
           offers no action.
         </p>
       ) : allocatable.length === 0 ? (
-        <p className="mt-2 text-xs leading-5 text-gray-500">
+        <p className="mt-2 text-[13px] leading-5 text-gray-500">
           No portfolio is approved or active. A line can be written once the Syndicate has approved one.
         </p>
       ) : (
         <>
-          <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
+          <p className="mt-0.5 max-w-2xl text-[13px] leading-5 text-gray-500">
             Two transactions, run one after the other: the proposal, then its execution. The limits are
             checked on-chain both times.
           </p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-gray-600">Portfolio</span>
+              <span className="nb-label mb-1 block">Portfolio</span>
               <select
                 value={chosen?.portfolio.portfolioId.toString() ?? ''}
                 onChange={(e) => {
@@ -267,7 +267,7 @@ function AllocationConsole({
                   setStep('idle');
                 }}
                 disabled={busy}
-                className="w-full rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm"
+                className="nb-input"
               >
                 {allocatable.map((l) => (
                   <option key={l.portfolio.portfolioId.toString()} value={l.portfolio.portfolioId.toString()}>
@@ -277,7 +277,7 @@ function AllocationConsole({
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-gray-600">Amount to add (USDC)</span>
+              <span className="nb-label mb-1 block">Amount to add (USDC)</span>
               <span className="flex gap-2">
                 <input
                   type="text"
@@ -289,13 +289,13 @@ function AllocationConsole({
                   }}
                   disabled={busy}
                   placeholder="0.00"
-                  className="w-full rounded-lg border border-gray-200 bg-white/70 px-3 py-2 text-sm"
+                  className="nb-input"
                 />
                 <button
                   type="button"
                   disabled={busy || most === 0n}
                   onClick={() => setAmountText(usdcAmountText(most))}
-                  className="shrink-0 text-xs glass-btn glass-btn-secondary glass-btn-sm"
+                  className="shrink-0 nb-btn nb-btn--secondary nb-btn--sm"
                 >
                   Max
                 </button>
@@ -304,18 +304,18 @@ function AllocationConsole({
           </div>
 
           {chosen && (
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-[13px] text-gray-500">
               Current line {formatUSDCRaw(chosen.line)} USDC of a {formatUSDCRaw(chosen.portfolio.coverageLimit)} USDC cover.
               At most {formatUSDCRaw(most)} USDC can be added now.
             </p>
           )}
           {amountText.trim() !== '' && amount === null && (
-            <p className="mt-2 text-xs text-red-700">Enter a number with at most six decimals.</p>
+            <p className="mt-2 text-[13px] text-red-700">Enter a number with at most six decimals.</p>
           )}
-          {refusal && amountText.trim() !== '' && <p className="mt-2 text-xs text-red-700">{REFUSAL_TEXT[refusal]}</p>}
+          {refusal && amountText.trim() !== '' && <p className="mt-2 text-[13px] text-red-700">{REFUSAL_TEXT[refusal]}</p>}
 
           {wrongChain && (
-            <p className="mt-3 p-2 text-xs font-medium glass-note glass-note-warn">
+            <p className="mt-3 p-2 nb-notice">
               Switch to Base Sepolia (chain {REQUIRED_CHAIN_ID}) to continue.
             </p>
           )}
@@ -324,7 +324,7 @@ function AllocationConsole({
             type="button"
             disabled={busy || wrongChain || !chosen || amount === null || refusal !== null}
             onClick={() => chosen && amount !== null && proposeAndExecute('proposeAllocation', chosen.portfolio.portfolioId, amount)}
-            className="mt-4 text-sm glass-btn glass-btn-primary"
+            className="mt-4 nb-btn nb-btn--primary"
           >
             {busy ? 'In progress…' : 'Propose and execute the line'}
           </button>
@@ -332,24 +332,24 @@ function AllocationConsole({
       )}
 
       {busy && (
-        <p className="mt-3 p-2 text-xs glass-note glass-note-info" role="status">
+        <p className="mt-3 p-2 nb-notice" role="status">
           {STEP_TEXT[step as Exclude<Step, 'idle' | 'done'>]}
         </p>
       )}
       {step === 'done' && (
-        <p className="mt-3 p-2 text-xs glass-note glass-note-ok" role="status">
+        <p className="mt-3 p-2 nb-notice" role="status">
           Done. The lines above show the new state.
         </p>
       )}
       {error && (
-        <p className="mt-3 p-2 text-xs glass-note glass-note-error" role="alert">
+        <p className="mt-3 p-2 nb-notice nb-notice--danger" role="alert">
           {error}
         </p>
       )}
 
       {/* A proposal left unexecuted is never silent: it says what remains to be done. */}
       {pending.length > 0 && (
-        <p className="mt-4 p-3 text-xs leading-5 glass-note glass-note-warn" role="status">
+        <p className="mt-4 p-3 nb-notice" role="status">
           {pending.length === 1 ? 'One proposal is' : `${pending.length} proposals are`} awaiting execution.
           {access.isAllocator
             ? ' Execute or cancel below: a proposal lapses when its time is up.'
@@ -359,15 +359,15 @@ function AllocationConsole({
 
       {access.isAllocator && releasable.length > 0 && (
         <div className="mt-5">
-          <h4 className="text-sm font-semibold text-gray-900">Release a line whose cover has ended</h4>
-          <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
+          <h4 className="nb-h3">Release a line whose cover has ended</h4>
+          <p className="mt-0.5 max-w-2xl text-[13px] leading-5 text-gray-500">
             Once a cover has run off, its line backs nothing and can go back to the buffer. A line on a cover
             still running is not released from here.
           </p>
           <ul className="mt-3 grid gap-2" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {releasable.map((l) => (
               <li key={l.portfolio.portfolioId.toString()} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 glass-tile">
-                <span className="text-xs text-gray-700">
+                <span className="text-[13px] text-gray-700">
                   #{l.portfolio.portfolioId.toString()} · {l.portfolio.name} · {formatUSDCRaw(l.line)} USDC, cover ended{' '}
                   {formatDate(l.portfolio.expiryTime)}
                 </span>
@@ -375,7 +375,7 @@ function AllocationConsole({
                   type="button"
                   disabled={busy || wrongChain}
                   onClick={() => proposeAndExecute('proposeDeallocation', l.portfolio.portfolioId, l.line)}
-                  className="text-xs glass-btn glass-btn-secondary glass-btn-sm"
+                  className="nb-btn nb-btn--secondary nb-btn--sm"
                 >
                   Release the line
                 </button>
@@ -385,9 +385,9 @@ function AllocationConsole({
         </div>
       )}
 
-      <h4 className="mt-6 text-sm font-semibold text-gray-900">Proposals for this vault</h4>
+      <h4 className="nb-h3 mt-6">Proposals for this vault</h4>
       {data.proposals.length === 0 ? (
-        <p className="mt-2 text-xs text-gray-500">No proposal has been made for this vault.</p>
+        <p className="mt-2 text-[13px] text-gray-500">No proposal has been made for this vault.</p>
       ) : (
         <ul className="mt-3 grid gap-2" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {data.proposals.map((p) => (
@@ -429,7 +429,7 @@ function ProposalRow({
   const state = now > 0n ? proposalState(p, now) : undefined;
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 glass-tile">
-      <span className="text-xs leading-5 text-gray-700" style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <span className="text-[13px] leading-5 text-gray-700" style={{ fontVariantNumeric: 'tabular-nums' }}>
         <strong>#{p.proposalId.toString()}</strong> · portfolio #{p.portfolioId.toString()} ·{' '}
         {p.isDeallocation ? 'release' : 'add'} {formatUSDCRaw(p.amount)} USDC
         <span className="block text-gray-500">
@@ -440,12 +440,12 @@ function ProposalRow({
       {state === 'pending' && (canExecute || canCancel) && (
         <span className="flex gap-2">
           {canExecute && (
-            <button type="button" disabled={disabled} onClick={onExecute} className="text-xs glass-btn glass-btn-primary glass-btn-sm">
+            <button type="button" disabled={disabled} onClick={onExecute} className="nb-btn nb-btn--primary nb-btn--sm">
               Execute
             </button>
           )}
           {canCancel && (
-            <button type="button" disabled={disabled} onClick={onCancel} className="text-xs glass-btn glass-btn-secondary glass-btn-sm">
+            <button type="button" disabled={disabled} onClick={onCancel} className="nb-btn nb-btn--secondary nb-btn--sm">
               Cancel
             </button>
           )}

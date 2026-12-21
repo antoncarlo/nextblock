@@ -26,9 +26,9 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
   // saying "within thresholds" there would read as a protection it does not have.
   if (dedication.kind === 'dedicated') {
     return (
-      <div className="glass" style={cardStyle}>
-        <h3 style={titleStyle}>Concentration</h3>
-        <p style={mutedStyle}>
+      <div className="nb-card">
+        <h3 className="nb-h2">Concentration</h3>
+        <p className="nb-card__lead nb-card__lead--last">
           This vault is dedicated to one company, so the percentage limits per portfolio and per company do not
           apply to it. Its exposure is bounded by the absolute ceilings set by governance, which the allocation
           is checked against every time a line is written.
@@ -39,9 +39,9 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
 
   if (isLoading) {
     return (
-      <div className="glass" style={cardStyle}>
-        <h3 style={titleStyle}>Concentration</h3>
-        <p style={mutedStyle}>Reading the allocated book…</p>
+      <div className="nb-card">
+        <h3 className="nb-h2">Concentration</h3>
+        <p className="nb-card__lead nb-card__lead--last">Reading the allocated book…</p>
       </div>
     );
   }
@@ -51,9 +51,9 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
   // on the strength of a failed call is the more expensive mistake.
   if (isUnavailable) {
     return (
-      <div className="glass" style={cardStyle}>
-        <h3 style={titleStyle}>Concentration</h3>
-        <p style={mutedStyle}>
+      <div className="nb-card">
+        <h3 className="nb-h2">Concentration</h3>
+        <p className="nb-card__lead nb-card__lead--last">
           Concentration could not be read. This is a connection problem, not a statement about the book.
         </p>
       </div>
@@ -62,18 +62,18 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
 
   if (checked.length === 0) {
     return (
-      <div className="glass" style={cardStyle}>
-        <h3 style={titleStyle}>Concentration</h3>
-        <p style={mutedStyle}>No capital is allocated to a portfolio yet.</p>
+      <div className="nb-card">
+        <h3 className="nb-h2">Concentration</h3>
+        <p className="nb-card__lead nb-card__lead--last">No capital is allocated to a portfolio yet.</p>
       </div>
     );
   }
 
   if (breaches.length === 0) {
     return (
-      <div className="glass" style={cardStyle}>
-        <h3 style={titleStyle}>Concentration</h3>
-        <p style={{ ...mutedStyle, color: '#1B7A4B' }}>
+      <div className="nb-card">
+        <h3 className="nb-h2">Concentration</h3>
+        <p className="nb-card__lead nb-card__lead--last">
           All {checked.length} allocated {checked.length === 1 ? 'portfolio is' : 'portfolios are'} within their
           concentration thresholds.
         </p>
@@ -82,39 +82,39 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
   }
 
   return (
-    <div className="glass" style={{ ...cardStyle, borderColor: '#C9A227' }}>
-      <h3 style={titleStyle}>Concentration</h3>
-      <p style={{ ...mutedStyle, marginBottom: '12px' }}>
+    <div className="nb-card">
+      <h3 className="nb-h2">Concentration</h3>
+      <p className="nb-card__lead">
         {breaches.length} {breaches.length === 1 ? 'bucket sits' : 'buckets sit'} above the monitored threshold. The
         threshold is a share of the vault&apos;s investable base, and that base falls when investors redeem — so a
         position can pass this line without anything having been allocated to it.
       </p>
-      <p style={{ ...mutedStyle, marginBottom: '16px' }}>
+      <p className="nb-card__lead">
         No further capital can be written to these buckets. Existing cover stays in place and runs to expiry; unwinding
         it would withdraw the collateral behind cover already sold.
       </p>
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+      <div className="nb-table-wrap nb-table-wrap--scroll">
+        <table className="nb-table nb-table--keep">
           <thead>
             <tr>
-              <th style={thStyle}>Portfolio</th>
-              <th style={thStyle}>Bucket</th>
-              <th style={{ ...thStyle, textAlign: 'right' }}>Above threshold by</th>
+              <th>Portfolio</th>
+              <th>Bucket</th>
+              <th className="nb-right">Above threshold by</th>
             </tr>
           </thead>
           <tbody>
             {breaches.map((b) => (
               <tr key={b.portfolioId.toString()}>
-                <td style={tdStyle}>#{b.portfolioId.toString()}</td>
-                <td style={tdStyle}>
+                <td>#{b.portfolioId.toString()}</td>
+                <td>
                   {b.portfolioBreached && b.cedantBreached
                     ? 'Portfolio and Reinsurer'
                     : b.portfolioBreached
                       ? 'Portfolio'
                       : 'Cedant'}
                 </td>
-                <td style={{ ...tdStyle, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                <td className="nb-right nb-num">
                   {formatUSDC(b.portfolioExcess > b.cedantExcess ? b.portfolioExcess : b.cedantExcess)}
                 </td>
               </tr>
@@ -127,36 +127,3 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
 }
 
 /** Used with the glass class, which paints the surface. */
-const cardStyle: React.CSSProperties = {
-  padding: '20px',
-  marginBottom: '24px',
-};
-
-const titleStyle: React.CSSProperties = {
-  fontFamily: "'Playfair Display', serif",
-  fontSize: '18px',
-  color: '#1B3A6B',
-  marginBottom: '8px',
-};
-
-const mutedStyle: React.CSSProperties = {
-  fontSize: '14px',
-  color: '#4B5563',
-  lineHeight: 1.6,
-  margin: 0,
-};
-
-const thStyle: React.CSSProperties = {
-  textAlign: 'left',
-  padding: '8px 12px',
-  borderBottom: '1px solid #E5E7EB',
-  color: '#6B7280',
-  fontWeight: 500,
-  whiteSpace: 'nowrap',
-};
-
-const tdStyle: React.CSSProperties = {
-  padding: '10px 12px',
-  borderBottom: '1px solid #F3F4F6',
-  color: '#111827',
-};

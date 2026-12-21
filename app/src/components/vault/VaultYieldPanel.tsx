@@ -100,11 +100,10 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
   ];
 
   return (
-    <section className="glass p-5">
+    <section className="nb-card">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="section-label">Yield</p>
-          <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
+          <h2 className="nb-h2">
             What this vault earns
           </h2>
         </div>
@@ -114,11 +113,11 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
         {headline.map((h) => (
           <div key={h.label} className="glass-tile p-4">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-gray-500">{h.label}</p>
+              <p className="nb-label">{h.label}</p>
               <OriginChip origin={h.origin} />
             </div>
-            <p className="font-mono-num mt-1 text-2xl font-semibold text-gray-900">{h.value}</p>
-            <p className="mt-1 text-xs leading-relaxed text-gray-500">{h.how}</p>
+            <p className="nb-num mt-1 text-2xl font-semibold text-gray-900">{h.value}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-gray-500">{h.how}</p>
           </div>
         ))}
       </div>
@@ -129,9 +128,9 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
             <tr key={d.label} style={{ borderTop: '1px solid rgba(15,18,24,0.06)' }}>
               <td className="py-3 pr-3 align-top">
                 <p className="text-gray-800">{d.label}</p>
-                <p className="mt-0.5 text-xs text-gray-500">{d.how}</p>
+                <p className="mt-0.5 text-[13px] text-gray-500">{d.how}</p>
               </td>
-              <td className="py-3 pr-3 text-right align-top font-mono">{d.value}</td>
+              <td className="py-3 pr-3 text-right align-top nb-num">{d.value}</td>
               <td className="py-3 text-right align-top">
                 <OriginChip origin={d.origin} />
               </td>
@@ -143,7 +142,7 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
       {withLines && live.length > 0 && (
         <div className="mt-5 overflow-x-auto">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Premium still to earn, by line</p>
+            <p className="nb-label">Premium still to earn, by line</p>
             <OriginChip
               origin="COMPUTED"
               title={
@@ -155,7 +154,7 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
           </div>
           <table className="mt-2 w-full min-w-[520px] text-sm">
             <thead>
-              <tr className="text-left text-xs text-gray-500">
+              <tr className="text-left text-[13px] text-gray-500">
                 <th className="py-2 pr-3 font-medium">Portfolio</th>
                 <th className="py-2 pr-3 text-right font-medium">Line</th>
                 <th className="py-2 pr-3 text-right font-medium">To earn</th>
@@ -167,10 +166,10 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
               {live.map((l) => (
                 <tr key={l.portfolioId.toString()} style={{ borderTop: '1px solid rgba(15,18,24,0.06)' }}>
                   <td className="py-2 pr-3 text-gray-800">{v.names.get(l.portfolioId) || `Portfolio #${l.portfolioId.toString()}`}</td>
-                  <td className="py-2 pr-3 text-right font-mono">{formatUSDC(l.line)}</td>
-                  <td className="py-2 pr-3 text-right font-mono">{formatUSDC(l.toEarn)}</td>
-                  <td className="py-2 pr-3 text-right font-mono">{days(l.daysLeft)}</td>
-                  <td className="py-2 text-right font-mono">{pct(l.annualizedContribution)}</td>
+                  <td className="py-2 pr-3 text-right nb-num">{formatUSDC(l.line)}</td>
+                  <td className="py-2 pr-3 text-right nb-num">{formatUSDC(l.toEarn)}</td>
+                  <td className="py-2 pr-3 text-right nb-num">{days(l.daysLeft)}</td>
+                  <td className="py-2 text-right nb-num">{pct(l.annualizedContribution)}</td>
                 </tr>
               ))}
             </tbody>
@@ -178,7 +177,7 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
         </div>
       )}
 
-      <p className="mt-4 text-xs leading-relaxed text-gray-500">
+      <p className="mt-4 text-[13px] leading-relaxed text-gray-500">
         Premium is booked as unearned when it is paid and enters the share price as it is earned, in a straight line to the end of
         each cover. A vault that has just been paid therefore shows a flat share price while it is earning. Expected yield assumes no
         claim: a claim paid on a line reduces the value of the shares.

@@ -55,18 +55,18 @@ export function CurationBook() {
   return (
     <div className="space-y-6">
       {/* What this syndicate curates */}
-      <section className="rounded-xl border border-gray-200 bg-white">
+      <section className="nb-card nb-card--flush">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-3">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Vaults you manage</h3>
-            <p className="mt-0.5 text-xs text-gray-500">
-              You set the risk parameters and allocation strategy for these.
+            <h3 className="nb-h3">Vaults you manage</h3>
+            <p className="mt-0.5 text-[13px] text-gray-500">
+              You approve the portfolios these vaults take on.
             </p>
           </div>
           {mine.length > 0 && (
-            <p className="text-xs text-gray-500">
-              <strong className="text-gray-900">{formatUSDCCompact(myTvl)}</strong> under curation ·{' '}
-              {fmtBps(bpsOf(myTvl, totals.tvl))} of protocol TVL
+            <p className="text-[13px] text-gray-500">
+              <strong className="text-gray-900">{formatUSDCCompact(myTvl)}</strong> in your vaults,{' '}
+              {fmtBps(bpsOf(myTvl, totals.tvl))} of all vaults
             </p>
           )}
         </div>
@@ -74,26 +74,26 @@ export function CurationBook() {
         {mine.length === 0 ? (
           <div className="px-5 py-8 text-center">
             <p className="text-sm text-gray-600">This wallet manages no vault yet.</p>
-            <p className="mx-auto mt-2 max-w-lg text-xs leading-5 text-gray-500">
+            <p className="mx-auto mt-2 max-w-lg text-[13px] leading-5 text-gray-500">
               {awaiting.length > 0 ? (
                 <>
-                  {awaiting.length} deployed vault{awaiting.length === 1 ? ' has' : 's have'} no
+                  {awaiting.length} vault{awaiting.length === 1 ? ' has' : 's have'} no
                   Syndicate yet. You can ask to take {awaiting.length === 1 ? 'it' : 'one'} on below,
                   or create a new vault of your own.
                 </>
               ) : (
                 <>
-                  Every deployed vault already has a syndicate. To manage one, a new vault must be
+                  Every vault already has a Syndicate. To manage one, a new vault must be
                   created with your wallet as its Syndicate. A Syndicate in place is never replaced.
                 </>
               )}
             </p>
             <Link
               href="/app/create-vault"
-              className="mt-4 inline-block rounded-full px-5 py-2 text-xs font-semibold text-white"
-              style={{ background: '#1B3A6B' }}
+              className="nb-btn nb-btn--primary nb-btn--sm mt-4"
+             
             >
-              Set up a vault under your curation
+              Open a vault of your own
             </Link>
           </div>
         ) : (
@@ -103,10 +103,10 @@ export function CurationBook() {
 
       {/* Free vaults: the only ones assignSyndicate will accept */}
       {awaiting.length > 0 && (
-        <section className="rounded-xl border border-gray-200 bg-white">
+        <section className="nb-card nb-card--flush">
           <div className="border-b border-gray-100 px-5 py-3">
-            <h3 className="text-sm font-semibold text-gray-900">Vaults without a Syndicate</h3>
-            <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
+            <h3 className="nb-h3">Vaults without a Syndicate</h3>
+            <p className="mt-0.5 max-w-2xl text-[13px] leading-5 text-gray-500">
               Vaults with no Syndicate on record. Asking for one prepares the request and hands it to
               protocol governance, which decides after a waiting period: no wallet can take a vault on its
               own. Once assigned, a vault cannot be moved away with a single transaction.
@@ -121,35 +121,35 @@ export function CurationBook() {
                 <div className="min-w-0">
                   <Link
                     href={`/app/vault/${v.address}`}
-                    className="text-sm font-medium text-gray-900 hover:underline"
+                    className="nb-link"
                   >
                     {v.name}
                   </Link>
-                  <p className="mt-0.5 text-xs text-gray-400">
+                  <p className="mt-0.5 text-[13px] text-gray-400">
                     {shortenAddress(v.address)} · no syndicate
                   </p>
                 </div>
                 <div className="flex items-center gap-5 text-right">
                   <div>
-                    <p className="text-xs text-gray-400">TVL</p>
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-[13px] text-gray-400">Value</p>
+                    <p className="nb-h3">
                       {formatUSDCCompact(v.totalAssets)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-400">Portfolios</p>
-                    <p className="text-sm font-semibold text-gray-900">{v.portfolioCount}</p>
+                    <p className="text-[13px] text-gray-400">Portfolios</p>
+                    <p className="nb-h3">{v.portfolioCount}</p>
                   </div>
                   {address ? (
                     <Link
                       href={curationConsoleHref(v.address as `0x${string}`, address)}
-                      className="rounded-full px-4 py-1.5 text-xs font-semibold text-white"
-                      style={{ background: '#1B3A6B' }}
+                      className="nb-btn nb-btn--primary nb-btn--sm"
+                     
                     >
-                      Request curation
+                      Ask to manage it
                     </Link>
                   ) : (
-                    <span className="text-xs text-gray-400">Connect to request</span>
+                    <span className="text-[13px] text-gray-400">Connect to request</span>
                   )}
                 </div>
               </div>
@@ -159,16 +159,16 @@ export function CurationBook() {
       )}
 
       {/* Everything else on the protocol, read-only */}
-      <section className="rounded-xl border border-gray-200 bg-white">
+      <section className="nb-card nb-card--flush">
         <div className="border-b border-gray-100 px-5 py-3">
-          <h3 className="text-sm font-semibold text-gray-900">Managed by other Syndicates</h3>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <h3 className="nb-h3">Managed by other Syndicates</h3>
+          <p className="mt-0.5 text-[13px] text-gray-500">
             The rest of the protocol. Everyone sees them; only their own Syndicate manages them.
           </p>
         </div>
         {others.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-gray-400">
-            No other vaults are deployed on this network.
+            There are no other vaults on this network.
           </p>
         ) : (
           <VaultLines vaults={others} tvl={totals.tvl} managerOf={managerOf} />
@@ -197,34 +197,34 @@ function VaultLines({
           className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-50 px-5 py-4 last:border-b-0"
         >
           <div className="min-w-0">
-            <Link href={`/app/vault/${v.address}`} className="text-sm font-medium text-gray-900 hover:underline">
+            <Link href={`/app/vault/${v.address}`} className="nb-link">
               {v.name}
             </Link>
-            <p className="mt-0.5 text-xs text-gray-400">
+            <p className="mt-0.5 text-[13px] text-gray-400">
               {shortenAddress(v.address)}
               {managerOf && ` · syndicate ${shortenAddress((managerOf.get(v.address.toLowerCase()) ?? '') as `0x${string}`)}`}
             </p>
           </div>
           <div className="flex items-center gap-5 text-right">
             <div>
-              <p className="text-xs text-gray-400">TVL</p>
-              <p className="text-sm font-semibold text-gray-900">{formatUSDCCompact(v.totalAssets)}</p>
+              <p className="text-[13px] text-gray-400">Value</p>
+              <p className="nb-h3">{formatUSDCCompact(v.totalAssets)}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-400">Share of protocol</p>
-              <p className="text-sm font-semibold text-gray-900">{fmtBps(bpsOf(v.totalAssets, tvl))}</p>
+              <p className="text-[13px] text-gray-400">Share of protocol</p>
+              <p className="nb-h3">{fmtBps(bpsOf(v.totalAssets, tvl))}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-400">Portfolios</p>
-              <p className="text-sm font-semibold text-gray-900">{v.portfolioCount}</p>
+              <p className="text-[13px] text-gray-400">Portfolios</p>
+              <p className="nb-h3">{v.portfolioCount}</p>
             </div>
             {manage && (
               <Link
                 href={`/app/vault/${v.address}/manage`}
-                className="rounded-full border px-4 py-1.5 text-xs font-semibold"
-                style={{ borderColor: 'rgba(27,58,107,0.25)', color: '#1B3A6B' }}
+                className="nb-btn nb-btn--secondary nb-btn--sm"
+               
               >
-                Curate
+                Manage
               </Link>
             )}
           </div>

@@ -529,6 +529,95 @@
     margin: 8px 0 0;
   }
 
+  /* A few ways to start, each a button that fills the fields below. */
+  .nb-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .nb-choice {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--nb-line);
+    border-radius: 8px;
+    background: #ffffff;
+    font: 400 14px/1.45 var(--nb-sans);
+    color: var(--nb-ink-muted);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 120ms var(--nb-ease), background-color 120ms var(--nb-ease);
+  }
+
+  .nb-choice strong {
+    font-weight: 600;
+    color: var(--nb-ink);
+  }
+
+  .nb-choice:hover {
+    border-color: var(--nb-navy);
+  }
+
+  .nb-choice[aria-pressed='true'] {
+    border-color: var(--nb-navy);
+    background: var(--nb-lavender);
+    color: var(--nb-ink);
+  }
+
+  .nb-numbered {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 24px;
+    padding-left: 22px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-numbered strong {
+    font-weight: 600;
+    color: var(--nb-ink);
+  }
+
+  .nb-actions--end {
+    justify-content: flex-end;
+  }
+
+  .nb-actions--between {
+    justify-content: space-between;
+  }
+
+  .nb-card__lead--last {
+    margin-bottom: 0;
+  }
+
+  .nb-card > :is(.nb-h2, .nb-h3) + .nb-card__lead {
+    margin-top: 8px;
+  }
+
+  .nb-card--flush {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .nb-bullets {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding-left: 20px;
+    list-style: disc;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--nb-ink-muted);
+  }
+
+  .nb-selectable {
+    user-select: all;
+    color: var(--nb-ink);
+  }
+
   /* Conditions and disclaimers under a page: small, never grey on grey. */
   .nb-fineprint {
     display: grid;
@@ -1975,6 +2064,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px 16px;
+    align-items: start;
   }
 
   .nb-field--wide {
@@ -3684,6 +3774,12 @@
   letter-spacing: 0;
   text-transform: none;
   color: var(--nb-ink-muted);
+}
+
+/* Addresses and references are set in the text face, with figures of equal width. */
+.nb-app :is(code, .font-mono) {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
