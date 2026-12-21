@@ -182,6 +182,28 @@ test('transparency and the market state the same total', async ({ page }) => {
   await expect(page.locator('.nb-intro')).toContainText(here, { timeout: 45_000 });
 });
 
+test('a workspace asks to sign in, with no dead end', async ({ page }) => {
+  for (const [path, name] of [
+    ['/app/syndicates/dashboard', 'Syndicate workspace'],
+    ['/app/syndicates/portfolios', 'Syndicate workspace'],
+    ['/app/my-company', 'Reinsurer workspace'],
+    ['/app/my-company/portfolios/new', 'Reinsurer workspace'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+    await expect(page.getByText('Sign in to open the ' + name)).toBeVisible();
+    await expect(page.locator('main').getByRole('button', { name: 'Sign in' })).toBeVisible();
+  }
+  // Without the role, the workspace menu is not shown: the visitor keeps the investor's four entries.
+  await expect(page.locator('header nav').getByRole('link', { name: 'Market' })).toBeVisible();
+  await expect(page.locator('header nav').getByRole('link', { name: 'Premium' })).toHaveCount(0);
+});
+
+test('the old grid of syndicates leads to the market', async ({ page }) => {
+  await page.goto('/app/syndicates');
+  await expect(page).toHaveURL(/\/app$/);
+});
+
 test('apply presents the three roles side by side', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/app/apply');

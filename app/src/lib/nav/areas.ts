@@ -41,12 +41,16 @@ const MENUS: Record<Area, readonly MenuItem[]> = {
   ],
   syndicate: [
     { label: 'Overview', href: '/app/syndicates/dashboard' },
-    { label: 'Vaults', href: '/app/create-vault' },
+    { label: 'Portfolios', href: '/app/syndicates/portfolios' },
+    { label: 'Vaults', href: '/app/syndicates/vaults', also: ['/app/create-vault', '/app/vault'] },
     { label: 'Strategies', href: '/app/syndicate' },
+    { label: 'Claims', href: '/app/syndicates/claims' },
   ],
   reinsurer: [
-    { label: 'Overview', href: '/app/my-company' },
-    { label: 'Portfolios', href: '/app/cedant/dashboard', also: ['/app/cedant'] },
+    { label: 'Overview', href: '/app/my-company', exact: true, also: ['/app/cedant'] },
+    { label: 'Portfolios', href: '/app/my-company/portfolios' },
+    { label: 'Premium', href: '/app/my-company/premium' },
+    { label: 'Claims', href: '/app/my-company/claims' },
   ],
 };
 

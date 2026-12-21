@@ -33,8 +33,8 @@ export function CedantDedicatedVaults() {
       </h3>
       <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
         Dedicated to your company: only your portfolios are bound to it and only you pay premium into it.
-        The capital belongs to the investors. Your portfolios and claims are still approved by the curators
-        and the claims committee.
+        The capital belongs to the investors. Your portfolios are still approved by a Syndicate, and your
+        claims go through the same steps as any other.
       </p>
       <ul className="mt-3 space-y-2">
         {mine.map((v) => {

@@ -28,12 +28,12 @@ export function ClaimTimeline({ claim }: { claim: ClaimLike }) {
           <div className="min-w-0">
             <p className={`text-xs ${s.reached ? 'font-medium text-gray-900' : 'text-gray-400'}`}>{s.label}</p>
             {s.timestamp && s.timestamp > 0n && (
-              <p className="text-[11px] text-gray-400">{fmtTs(s.timestamp)}</p>
+              <p className="text-xs text-gray-400">{fmtTs(s.timestamp)}</p>
             )}
           </div>
         </li>
       ))}
-      <li className="pt-1 text-[11px] text-gray-400">Per-state actor/tx history requires the event ledger.</li>
+      <li className="pt-1 text-xs text-gray-400">Per-state actor/tx history requires the event ledger.</li>
     </ol>
   );
 }
