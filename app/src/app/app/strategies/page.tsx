@@ -93,6 +93,18 @@ export default function StrategiesPage() {
             Open Multiply
           </Link>
         </section>
+        <section className="nb-card nb-card--row">
+          <div>
+            <h2 className="nb-h2">Borrow</h2>
+            <p className="nb-card__lead">
+              Post the shares of a vault as collateral and borrow USDC against them. The shares stay yours; the loan
+              carries interest and can be liquidated if the shares lose value.
+            </p>
+          </div>
+          <Link href="/app/borrow" className="nb-btn nb-btn--secondary">
+            Open Borrow
+          </Link>
+        </section>
       </div>
     </>
   );

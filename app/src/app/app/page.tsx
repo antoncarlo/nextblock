@@ -19,6 +19,8 @@ import { mainLines, searchCards, sortCards, strategyCard, vaultCard, type Market
 import { verifiedFigures } from '@/lib/strategy/sheet';
 import { formatShare, shortAddress } from '@/lib/nb/format';
 import { formatUSDCCompact } from '@/lib/formatting';
+import { getLendingMarketAddress } from '@/config/lending';
+import { getMultiplyAddress } from '@/config/multiply';
 
 const HOW_IT_WORKS = [
   {
@@ -77,6 +79,10 @@ function Market() {
   const { list } = useWatchlist();
   const [filter, setFilter] = useState<MarketFilter>({});
   const [watchedOnly, setWatchedOnly] = useState(false);
+
+  // Offered only where the deployment the app reads has them.
+  const hasMultiply = Boolean(getMultiplyAddress());
+  const hasBorrow = Boolean(getLendingMarketAddress());
 
   const loading = addresses.isLoading || rowsLoading;
   const failed = Boolean(addresses.error);
@@ -209,6 +215,43 @@ function Market() {
             <NbTable columns={columns} rows={cards} rowKey={(c) => c.address} caption="Vaults and strategies" />
           )}
         </section>
+
+        {view !== 'vaults' && !watchedOnly && (hasMultiply || hasBorrow) && (
+          <section aria-labelledby="with-leverage" data-track-section="market_leverage" style={{ marginTop: 56 }}>
+            <h2 id="with-leverage" className="nb-h2">
+              With leverage
+            </h2>
+            <p className="nb-lead-sm">
+              Two ways to borrow against the shares of a vault. Both raise what you can earn and what you can lose.
+            </p>
+            <div className="nb-grid2">
+              {hasMultiply && (
+                <article className="nb-card nb-lever">
+                  <h3 className="nb-h3">Multiply</h3>
+                  <p>
+                    A leveraged position on one vault, kept at its target for you. It earns the vault&apos;s return on the
+                    whole position, less the interest on the loan, and bears its losses on the whole position too.
+                  </p>
+                  <Link href="/app/multiply" className="nb-btn nb-btn--secondary">
+                    Open Multiply
+                  </Link>
+                </article>
+              )}
+              {hasBorrow && (
+                <article className="nb-card nb-lever">
+                  <h3 className="nb-h3">Borrow</h3>
+                  <p>
+                    Post the shares of a vault as collateral and borrow USDC against them. The shares stay yours; the
+                    loan carries interest and can be liquidated if the shares lose value.
+                  </p>
+                  <Link href="/app/borrow" className="nb-btn nb-btn--secondary">
+                    Open Borrow
+                  </Link>
+                </article>
+              )}
+            </div>
+          </section>
+        )}
 
         <section className="nb-card" style={{ marginTop: 56, padding: 32 }} data-track-section="market_explainer">
           <h2 className="nb-h2" style={{ marginBottom: 20 }}>
