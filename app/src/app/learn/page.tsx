@@ -6,7 +6,7 @@ import { addressOf, LEARN_HREF } from '@/lib/site/topics';
 
 const TITLE = 'Learn about NextBlock';
 const DESCRIPTION =
-  'Every page of the NextBlock documentation, by subject: the protocol, vaults, reinsurers, Liquidity Providers, the reinsurance framework, security and legal.';
+  'Every page of the NextBlock documentation, by subject: the protocol, vaults, reinsurers, Investors, the reinsurance framework, security and legal.';
 
 export const metadata = siteMetadata({ href: LEARN_HREF, title: TITLE, description: DESCRIPTION });
 
