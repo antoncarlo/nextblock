@@ -1,0 +1,854 @@
+{
+ "day": "2026-12-20",
+ "fromBlock": "73996658",
+ "toBlock": "74428657",
+ "platform": 2100000.734024,
+ "target": 100000000,
+ "gas": {
+  "roster": 0.10968084692694992,
+  "swarm": 0.02531971750221662,
+  "richest": 0.005527829387038217
+ },
+ "lending": {
+  "supplied": 0,
+  "borrowed": 0,
+  "utilization": 0,
+  "aprBorrow": 0,
+  "collateralShares": "0",
+  "collateralToken": "0x250ea57372fB3CeEfC02050b328B8C7745F0E16f",
+  "lltvBps": 7000,
+  "liqLtvBps": 8000,
+  "positions": [],
+  "day": {}
+ },
+ "economics": {
+  "platform": {
+   "premiumFees": 4585.041,
+   "lendingFees": 0,
+   "vaultManagementFees": 0.010739000000000002,
+   "claimsFees": 0
+  },
+  "syndicates": {
+   "underwritingFees": 30566.94,
+   "bySyndicate": {
+    "0xbdee4a8b7e23243de2113cfaa5ae6f5622fb5907": 30566.940000000002
+   },
+   "strategyFees": []
+  }
+ },
+ "ledger": {
+  "toBlock": "74428657",
+  "coverage": {
+   "NavOracle.GuardsUpdated": 1,
+   "AIAssessor.AnomalyThresholdUpdated": 1,
+   "PremiumDistributor.PremiumSplitUpdated": 1,
+   "VaultAllocator.ProposalTtlUpdated": 1,
+   "VaultAllocator.ConcentrationLimitsUpdated": 1,
+   "VaultAllocator.NavOracleSet": 1,
+   "ClaimManager.DisputeWindowUpdated": 1,
+   "VaultFactory.OwnershipTransferred": 1,
+   "VaultFactory.FeeDefaultsSet": 1,
+   "PremiumDistributor.VaultFactorySet": 1,
+   "PremiumDistributor.PastPremiumPoolSet": 1,
+   "PremiumDistributor.ClaimManagerSet": 1,
+   "ClaimManager.PremiumDistributorSet": 1,
+   "ClaimManager.ClaimsFeeSet": 1,
+   "InsuranceVault.ClaimManagerUpdated": 10,
+   "VaultFactory.VaultCreated": 9,
+   "InsuranceVault.VaultAllocatorUpdated": 9,
+   "ClaimReceipt.MinterUpdated": 1,
+   "ComplianceRegistry.ApprovedVenueUpdated": 2,
+   "ComplianceRegistry.ExitQueueSet": 1,
+   "ComplianceRegistry.WhitelistUpdated": 12,
+   "ComplianceRegistry.KycExpiryUpdated": 12,
+   "VaultFactory.DedicatedVaultCreated": 8,
+   "InsuranceVault.SyndicateAssigned": 8,
+   "PortfolioRegistry.PortfolioSubmitted": 8,
+   "PortfolioRegistry.PortfolioReviewStarted": 8,
+   "PortfolioRegistry.PortfolioApproved": 8,
+   "PortfolioRegistry.PortfolioActivated": 8,
+   "PremiumDistributor.PortfolioVaultSet": 8,
+   "InsuranceVault.Transfer": 14,
+   "InsuranceVault.Deposit": 14,
+   "InsuranceVault.FeesCollected": 21,
+   "VaultAllocator.AllocationProposed": 8,
+   "InsuranceVault.PortfolioUnderwritten": 7,
+   "InsuranceVault.PortfolioAllocated": 7,
+   "VaultAllocator.AllocationExecuted": 7,
+   "PremiumDistributor.PremiumReceived": 7,
+   "PremiumDistributor.ProtocolFeeAccrued": 7,
+   "PremiumDistributor.UnderwritingFeeAccrued": 7,
+   "PremiumDistributor.ProtocolFeePaid": 7,
+   "PremiumDistributor.UnderwritingFeePaid": 7,
+   "PastPremiumPool.PremiumSetAside": 7,
+   "PremiumDistributor.PastPremiumSetAside": 7,
+   "InsuranceVault.PortfolioPremiumRecorded": 7,
+   "PremiumDistributor.PremiumAllocated": 7
+  },
+  "investors": {
+   "0x619127ee379c68b20d5e99c96f2e97aa3d5ed48f": {
+    "in": 450000,
+    "out": 0
+   },
+   "0xb8e54ebf893a666ae277ab1305a10b6134d78d5d": {
+    "in": 450000.000047,
+    "out": 0
+   },
+   "0x1c769d05968a97c101fb1a9972dac0aea371546b": {
+    "in": 150000,
+    "out": 0
+   },
+   "0x6bc562a3ca970f98183f42f09fe46f49d2ce1266": {
+    "in": 150000.000047,
+    "out": 0
+   },
+   "0x924c31ecdc7391d7be6d808747940682e1ec3390": {
+    "in": 150000,
+    "out": 0
+   },
+   "0x87bea92633085da2a206faa9bc1e86b82432562e": {
+    "in": 150000,
+    "out": 0
+   },
+   "0x3e9f5c72ad51a18956d458e69810b7608648c1d6": {
+    "in": 150000,
+    "out": 0
+   },
+   "0x271dd3ab2d6d3fd05e7e81291ce2f151bbbc6bdf": {
+    "in": 150000,
+    "out": 0
+   },
+   "0x85b8f09d69df44bd4f4803eaf6d741990a38353e": {
+    "in": 150000,
+    "out": 0
+   },
+   "0x9b5b5f63d2580ca723a395cf4ef251f30a4d356f": {
+    "in": 150000,
+    "out": 0
+   }
+  },
+  "lenders": {},
+  "cedants": {
+   "0xbf0b13e1319857f0f537bf024125b5e525ffce4d": {
+    "premium": 13169.4,
+    "claims": 0
+   },
+   "0x1087dc5a96fb1751f12f8b0ee354d96db2b17163": {
+    "premium": 292500,
+    "claims": 0
+   }
+  },
+  "exitsOpen": {},
+  "exitWaits": [],
+  "depositsOpen": {},
+  "depositWaits": [],
+  "generation": "0x9a08851f0354a085700efa97beb69a9566e42f11",
+  "vaultFeesPaid": 0.010739000000000002,
+  "claimsFeesPaid": 0
+ },
+ "coverageToday": {
+  "NavOracle.GuardsUpdated": 1,
+  "AIAssessor.AnomalyThresholdUpdated": 1,
+  "PremiumDistributor.PremiumSplitUpdated": 1,
+  "VaultAllocator.ProposalTtlUpdated": 1,
+  "VaultAllocator.ConcentrationLimitsUpdated": 1,
+  "VaultAllocator.NavOracleSet": 1,
+  "ClaimManager.DisputeWindowUpdated": 1,
+  "VaultFactory.OwnershipTransferred": 1,
+  "VaultFactory.FeeDefaultsSet": 1,
+  "PremiumDistributor.VaultFactorySet": 1,
+  "PremiumDistributor.PastPremiumPoolSet": 1,
+  "PremiumDistributor.ClaimManagerSet": 1,
+  "ClaimManager.PremiumDistributorSet": 1,
+  "ClaimManager.ClaimsFeeSet": 1,
+  "InsuranceVault.ClaimManagerUpdated": 10,
+  "VaultFactory.VaultCreated": 9,
+  "InsuranceVault.VaultAllocatorUpdated": 9,
+  "ClaimReceipt.MinterUpdated": 1,
+  "ComplianceRegistry.ApprovedVenueUpdated": 2,
+  "ComplianceRegistry.ExitQueueSet": 1,
+  "ComplianceRegistry.WhitelistUpdated": 12,
+  "ComplianceRegistry.KycExpiryUpdated": 12,
+  "VaultFactory.DedicatedVaultCreated": 8,
+  "InsuranceVault.SyndicateAssigned": 8,
+  "PortfolioRegistry.PortfolioSubmitted": 8,
+  "PortfolioRegistry.PortfolioReviewStarted": 8,
+  "PortfolioRegistry.PortfolioApproved": 8,
+  "PortfolioRegistry.PortfolioActivated": 8,
+  "PremiumDistributor.PortfolioVaultSet": 8,
+  "InsuranceVault.Transfer": 14,
+  "InsuranceVault.Deposit": 14,
+  "InsuranceVault.FeesCollected": 21,
+  "VaultAllocator.AllocationProposed": 8,
+  "InsuranceVault.PortfolioUnderwritten": 7,
+  "InsuranceVault.PortfolioAllocated": 7,
+  "VaultAllocator.AllocationExecuted": 7,
+  "PremiumDistributor.PremiumReceived": 7,
+  "PremiumDistributor.ProtocolFeeAccrued": 7,
+  "PremiumDistributor.UnderwritingFeeAccrued": 7,
+  "PremiumDistributor.ProtocolFeePaid": 7,
+  "PremiumDistributor.UnderwritingFeePaid": 7,
+  "PastPremiumPool.PremiumSetAside": 7,
+  "PremiumDistributor.PastPremiumSetAside": 7,
+  "InsuranceVault.PortfolioPremiumRecorded": 7,
+  "PremiumDistributor.PremiumAllocated": 7
+ },
+ "investorPnl": [
+  {
+   "who": "0x619127ee379c68b20d5e99c96f2e97aa3d5ed48f",
+   "label": "lp-holder-1 0x6191…d48f",
+   "in": 450000,
+   "out": 0,
+   "now": 450000.213883,
+   "pnl": 0.21388300001854077
+  },
+  {
+   "who": "0xb8e54ebf893a666ae277ab1305a10b6134d78d5d",
+   "label": "lp-holder-2 0xb8e5…8d5d",
+   "in": 450000.000047,
+   "out": 0,
+   "now": 450000.214643,
+   "pnl": 0.21459599997615442
+  },
+  {
+   "who": "0x1c769d05968a97c101fb1a9972dac0aea371546b",
+   "label": "lp-recurring-1 0x1c76…546b",
+   "in": 150000,
+   "out": 0,
+   "now": 150000.056224,
+   "pnl": 0.05622399999992922
+  },
+  {
+   "who": "0x6bc562a3ca970f98183f42f09fe46f49d2ce1266",
+   "label": "lp-recurring-2 0x6bc5…1266",
+   "in": 150000.000047,
+   "out": 0,
+   "now": 150000.056652,
+   "pnl": 0.05660499999066815
+  },
+  {
+   "who": "0x924c31ecdc7391d7be6d808747940682e1ec3390",
+   "label": "lp-panic-1 0x924c…3390",
+   "in": 150000,
+   "out": 0,
+   "now": 150000.006092,
+   "pnl": 0.006091999995987862
+  },
+  {
+   "who": "0x87bea92633085da2a206faa9bc1e86b82432562e",
+   "label": "lp-panic-2 0x87be…562e",
+   "in": 150000,
+   "out": 0,
+   "now": 150000.006472,
+   "pnl": 0.006472000008216128
+  },
+  {
+   "who": "0x3e9f5c72ad51a18956d458e69810b7608648c1d6",
+   "label": "lp-whale 0x3e9f…c1d6",
+   "in": 150000,
+   "out": 0,
+   "now": 150000.07358,
+   "pnl": 0.07357999999658205
+  },
+  {
+   "who": "0x271dd3ab2d6d3fd05e7e81291ce2f151bbbc6bdf",
+   "label": "lp-levered 0x271d…6bdf",
+   "in": 150000,
+   "out": 0,
+   "now": 150000.073912,
+   "pnl": 0.0739119999925606
+  },
+  {
+   "who": "0x85b8f09d69df44bd4f4803eaf6d741990a38353e",
+   "label": "lp-smart-owner-1 0x85b8…353e",
+   "in": 150000,
+   "out": 0,
+   "now": 150000.016089,
+   "pnl": 0.01608900001156144
+  },
+  {
+   "who": "0x9b5b5f63d2580ca723a395cf4ef251f30a4d356f",
+   "label": "lp-smart-owner-2 0x9b5b…356f",
+   "in": 150000,
+   "out": 0,
+   "now": 150000.01647,
+   "pnl": 0.016470000002300367
+  }
+ ],
+ "vaults": [
+  {
+   "address": "0x250ea57372fB3CeEfC02050b328B8C7745F0E16f",
+   "name": "Balanced Core",
+   "assets": 0,
+   "supply": "0",
+   "price": 1,
+   "lent": 0
+  },
+  {
+   "address": "0x44959CD489F370Fd29FDF87e76cc3fBcE7cE49Cc",
+   "name": "Surety 2016, excess of loss 8M xs 2M",
+   "assets": 300000.056675,
+   "supply": "300000000332000000732613",
+   "price": 1,
+   "lent": 0
+  },
+  {
+   "address": "0x3DC6c3e5048c357F869c3C6f6058E59279c75bcb",
+   "name": "Italy catastrophe 2023, tranche A",
+   "assets": 300000.34645,
+   "supply": "300000000190000000239400",
+   "price": 1.000001,
+   "lent": 0
+  },
+  {
+   "address": "0x022f2d3225b7360EE6a051A0728057c65bcEfFE3",
+   "name": "Italy catastrophe 2023, tranche B",
+   "assets": 300000.112877,
+   "supply": "300000000427000001079200",
+   "price": 1,
+   "lent": 0
+  },
+  {
+   "address": "0x3c3B8fE948b2096C003A49768c5F74A07C1d22E2",
+   "name": "Italy catastrophe 2023, tranche C",
+   "assets": 300000.012565,
+   "supply": "300000000380000000960133",
+   "price": 1,
+   "lent": 0
+  },
+  {
+   "address": "0x0a33AEa45666a5f7B37548c4136d547F42d5e073",
+   "name": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "assets": 300000.147493,
+   "supply": "300000000332000000732613",
+   "price": 1,
+   "lent": 0
+  },
+  {
+   "address": "0xFAFF3A0Ddf8e3dCB2aCCE69084CdE952013d8D41",
+   "name": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "assets": 300000.03256,
+   "supply": "300000000380000000960133",
+   "price": 1,
+   "lent": 0
+  },
+  {
+   "address": "0x820C00CC1CaCdE3fA11EecC35d1ce6035DCf3A2D",
+   "name": "Marine, Baltimore bridge 2024, tranche A",
+   "assets": 300000.025404,
+   "supply": "300000000237000000298933",
+   "price": 1,
+   "lent": 0
+  },
+  {
+   "address": "0xCc82FD7d96a155d5561D1D7Af5813b5B096e51c6",
+   "name": "Marine, Baltimore bridge 2024, tranche B",
+   "assets": 0,
+   "supply": "0",
+   "price": 1,
+   "lent": 0
+  }
+ ],
+ "strategies": [],
+ "ladder": [
+  {
+   "term": 3,
+   "vaults": 0,
+   "current": null,
+   "book": null
+  },
+  {
+   "term": 5,
+   "vaults": 0,
+   "current": null,
+   "book": null
+  },
+  {
+   "term": 10,
+   "vaults": 0,
+   "current": null,
+   "book": null
+  },
+  {
+   "term": 15,
+   "vaults": 0,
+   "current": null,
+   "book": null
+  }
+ ],
+ "books": [
+  {
+   "pid": 0,
+   "name": "Surety 2016, excess of loss 8M xs 2M",
+   "cedant": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 13169.4,
+   "owed": 0,
+   "line": 269729.996366,
+   "start": 1797807300,
+   "end": 1829343300,
+   "vault": "0x44959CD489F370Fd29FDF87e76cc3fBcE7cE49Cc"
+  },
+  {
+   "pid": 1,
+   "name": "Italy catastrophe 2023, tranche A",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 75000,
+   "owed": 0,
+   "line": 269729.999744,
+   "start": 1797807367,
+   "end": 1829343367,
+   "vault": "0x3DC6c3e5048c357F869c3C6f6058E59279c75bcb"
+  },
+  {
+   "pid": 2,
+   "name": "Italy catastrophe 2023, tranche B",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 30000,
+   "owed": 0,
+   "line": 269729.999615,
+   "start": 1797807367,
+   "end": 1829343367,
+   "vault": "0x022f2d3225b7360EE6a051A0728057c65bcEfFE3"
+  },
+  {
+   "pid": 3,
+   "name": "Italy catastrophe 2023, tranche C",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 7500,
+   "owed": 0,
+   "line": 269729.999659,
+   "start": 1797807367,
+   "end": 1829343367,
+   "vault": "0x3c3B8fE948b2096C003A49768c5F74A07C1d22E2"
+  },
+  {
+   "pid": 4,
+   "name": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 75000,
+   "owed": 0,
+   "line": 269729.999616,
+   "start": 1797807367,
+   "end": 1829343367,
+   "vault": "0x0a33AEa45666a5f7B37548c4136d547F42d5e073"
+  },
+  {
+   "pid": 5,
+   "name": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 30000,
+   "owed": 0,
+   "line": 269729.999659,
+   "start": 1797807367,
+   "end": 1829343367,
+   "vault": "0xFAFF3A0Ddf8e3dCB2aCCE69084CdE952013d8D41"
+  },
+  {
+   "pid": 6,
+   "name": "Marine, Baltimore bridge 2024, tranche A",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 75000,
+   "owed": 0,
+   "line": 269729.999786,
+   "start": 1797807367,
+   "end": 1829343367,
+   "vault": "0x820C00CC1CaCdE3fA11EecC35d1ce6035DCf3A2D"
+  },
+  {
+   "pid": 7,
+   "name": "Marine, Baltimore bridge 2024, tranche B",
+   "cedant": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "status": 3,
+   "coverage": 300000,
+   "premium": 30000,
+   "owed": 30000,
+   "line": 0,
+   "start": 1797807367,
+   "end": 1829343367,
+   "vault": "0xCc82FD7d96a155d5561D1D7Af5813b5B096e51c6"
+  }
+ ],
+ "claims": [],
+ "premiums": [
+  {
+   "at": 1797807376324,
+   "book": 0,
+   "from": "0xbF0b13e1319857f0f537bF024125B5e525fFce4D",
+   "amount": 13169.4,
+   "tx": "0x9a1a23730f45708b9853013d88f42900a7e204a75f2033be8199e96594a20d7d"
+  },
+  {
+   "at": 1797807407535,
+   "book": 1,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 75000,
+   "tx": "0xa6ce75e224fce80822fd6672a1d257a89aba1a99cfbcaee969c144b962bb777e"
+  },
+  {
+   "at": 1797807444147,
+   "book": 2,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 30000,
+   "tx": "0xe0fa2baa9ef12d11cf58980e7be2366ba2504b8b5e8047a5fd8f2fca226ecc42"
+  },
+  {
+   "at": 1797807481760,
+   "book": 3,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 7500,
+   "tx": "0x66123e12056f0be2bdf1d0944f6f8313d2785bb17c2ddfc7502469994117c2e2"
+  },
+  {
+   "at": 1797807517772,
+   "book": 4,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 75000,
+   "tx": "0x5b2a77af1918d4420c0ca6f308fb5a34927d11e273d89f0c901a685518847636"
+  },
+  {
+   "at": 1797807555185,
+   "book": 5,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 30000,
+   "tx": "0xb6da6435be8a0c77696c6de627eb18e761593bbb08eb6b3161b7a57ccf3daf9d"
+  },
+  {
+   "at": 1797807586195,
+   "book": 6,
+   "from": "0x1087DC5A96Fb1751F12F8B0EE354D96DB2B17163",
+   "amount": 75000,
+   "tx": "0x969bbd14434baa503c16392f92bbc2ea94680e667613570069784923acf49a9e"
+  }
+ ],
+ "moves": [
+  {
+   "at": 1797807322106,
+   "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
+   "label": "lp-holder-1 0x6191…d48f",
+   "what": "deposito",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 150000,
+   "tx": "0xbf9090d98c598080415e1d5ecef3b416da895535e8913e922a09e0c93a42072d"
+  },
+  {
+   "at": 1797807329508,
+   "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
+   "label": "lp-holder-2 0xb8e5…8D5D",
+   "what": "deposito",
+   "product": "Surety 2016, excess of loss 8M xs 2M",
+   "amount": 150000,
+   "tx": "0x6b1b81836743a7d7a49b724df237459f92161b739892cd213cab343d2d2fa8ba"
+  },
+  {
+   "at": 1797807395331,
+   "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
+   "label": "lp-holder-1 0x6191…d48f",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche A",
+   "amount": 150000,
+   "tx": "0x25b9347ec78521def074e16b0bb815ee881e47a21fa2b49110fb72c4e1277c0f"
+  },
+  {
+   "at": 1797807399532,
+   "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
+   "label": "lp-holder-2 0xb8e5…8D5D",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche A",
+   "amount": 150000,
+   "tx": "0x6e621a27494edb9cdfa5b79e16bdd5577461694295a83bbbf0ecbf8db28b36a1"
+  },
+  {
+   "at": 1797807428942,
+   "who": "0x1C769d05968A97C101fb1a9972DaC0aeA371546B",
+   "label": "lp-recurring-1 0x1C76…546B",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 150000,
+   "tx": "0x1c572d7dc2492e135d354e8b7d28616380f1ff6aae87754846868605402d09b0"
+  },
+  {
+   "at": 1797807436945,
+   "who": "0x6BC562a3ca970f98183F42f09fE46F49d2cE1266",
+   "label": "lp-recurring-2 0x6BC5…1266",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche B",
+   "amount": 150000.000047,
+   "tx": "0x0778c75e74c9f19c3ee27d8439fd51a40d326931331aacfffb9fdb8a18af6245"
+  },
+  {
+   "at": 1797807466755,
+   "who": "0x924C31ecDc7391D7bE6D808747940682E1ec3390",
+   "label": "lp-panic-1 0x924C…3390",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche C",
+   "amount": 150000,
+   "tx": "0x09cd79da0cc06e5c1a3193720def3b66e99261166e4cb82f9ffef601d4c08f37"
+  },
+  {
+   "at": 1797807475158,
+   "who": "0x87BEA92633085DA2A206FaA9Bc1e86B82432562E",
+   "label": "lp-panic-2 0x87BE…562E",
+   "what": "deposito",
+   "product": "Italy catastrophe 2023, tranche C",
+   "amount": 150000,
+   "tx": "0xd1ad8b6290e62cfc7db34bc1f68672a3eaface1d9ebb2fe42a238f5f79e0d624"
+  },
+  {
+   "at": 1797807503767,
+   "who": "0x3E9F5c72AD51A18956d458E69810b7608648c1d6",
+   "label": "lp-whale 0x3E9F…c1d6",
+   "what": "deposito",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 150000,
+   "tx": "0x1daace46b83de2c29ac8e8fd1299ddd7c42a770934a05c3441509a32b4f2494b"
+  },
+  {
+   "at": 1797807511170,
+   "who": "0x271dD3Ab2D6d3Fd05e7E81291CE2F151bbBc6bDF",
+   "label": "lp-levered 0x271d…6bDF",
+   "what": "deposito",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche A",
+   "amount": 150000,
+   "tx": "0x4f9d1f8492afaf5eaf1f1e9d84e897cf8c7e05168ad3e7e59ff6afd11577bae7"
+  },
+  {
+   "at": 1797807540180,
+   "who": "0x85B8f09D69Df44Bd4f4803eAF6D741990A38353e",
+   "label": "lp-smart-owner-1 0x85B8…353e",
+   "what": "deposito",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "amount": 150000,
+   "tx": "0xc3230a5ef1984ad361cefd0bf2e0801db5fca1cfc29e4b5796228a3bebffa56f"
+  },
+  {
+   "at": 1797807548182,
+   "who": "0x9B5b5F63d2580CA723A395Cf4eF251F30a4d356f",
+   "label": "lp-smart-owner-2 0x9B5b…356f",
+   "what": "deposito",
+   "product": "US catastrophe 2022, Hurricane Ian, tranche B",
+   "amount": 150000,
+   "tx": "0xb0ada0094678a90cb439df41c96cead5c15a97d09ebfab944d919760749dccff"
+  },
+  {
+   "at": 1797807575392,
+   "who": "0x619127EE379C68B20D5e99c96F2E97AA3d5ed48f",
+   "label": "lp-holder-1 0x6191…d48f",
+   "what": "deposito",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 150000,
+   "tx": "0x740c2ff62872ed943969bc19f6dcb8cc85b008b5e3c12502b25d2a07e7425e9f"
+  },
+  {
+   "at": 1797807579593,
+   "who": "0xb8e54EBf893A666Ae277ab1305A10b6134D78D5D",
+   "label": "lp-holder-2 0xb8e5…8D5D",
+   "what": "deposito",
+   "product": "Marine, Baltimore bridge 2024, tranche A",
+   "amount": 150000.000047,
+   "tx": "0x70dc65d78afc90e1c8068ba5523698c4b9d30e1bdb58fa6ec6f8fc7348eb1991"
+  }
+ ],
+ "agent": {
+  "runs": 30,
+  "ok": 2080,
+  "refused": 3411,
+  "byAction": {
+   "allocate": {
+    "ok": 50,
+    "refused": 673
+   },
+   "mint": {
+    "ok": 292,
+    "refused": 4
+   },
+   "premium": {
+    "ok": 19,
+    "refused": 0
+   },
+   "new-book": {
+    "ok": 63,
+    "refused": 0
+   },
+   "review": {
+    "ok": 63,
+    "refused": 0
+   },
+   "approve-book": {
+    "ok": 59,
+    "refused": 0
+   },
+   "activate-book": {
+    "ok": 57,
+    "refused": 2
+   },
+   "bind-book": {
+    "ok": 57,
+    "refused": 0
+   },
+   "premium-instalment": {
+    "ok": 27,
+    "refused": 0
+   },
+   "idle-invest": {
+    "ok": 99,
+    "refused": 5
+   },
+   "claim-file": {
+    "ok": 77,
+    "refused": 0
+   },
+   "approve": {
+    "ok": 269,
+    "refused": 3
+   },
+   "enter-vault": {
+    "ok": 126,
+    "refused": 5
+   },
+   "new-vault": {
+    "ok": 20,
+    "refused": 0
+   },
+   "new-queue": {
+    "ok": 20,
+    "refused": 0
+   },
+   "collateral-out": {
+    "ok": 3,
+    "refused": 1
+   },
+   "enter-multiply": {
+    "ok": 10,
+    "refused": 0
+   },
+   "syndicate-buy": {
+    "ok": 0,
+    "refused": 38
+   },
+   "lend-supply": {
+    "ok": 40,
+    "refused": 1
+   },
+   "reject-book": {
+    "ok": 4,
+    "refused": 0
+   },
+   "loan-borrow": {
+    "ok": 28,
+    "refused": 17
+   },
+   "queue-vault": {
+    "ok": 295,
+    "refused": 1
+   },
+   "claim-assess": {
+    "ok": 152,
+    "refused": 2
+   },
+   "claim-dispute": {
+    "ok": 17,
+    "refused": 0
+   },
+   "lend-accrue": {
+    "ok": 111,
+    "refused": 4
+   },
+   "settle-epoch": {
+    "ok": 4,
+    "refused": 2195
+   },
+   "tranche-claim": {
+    "ok": 0,
+    "refused": 230
+   },
+   "tranche-invest": {
+    "ok": 0,
+    "refused": 230
+   },
+   "leave-vault": {
+    "ok": 14,
+    "refused": 0
+   },
+   "queue-junior": {
+    "ok": 17,
+    "refused": 0
+   },
+   "claim-reject": {
+    "ok": 17,
+    "refused": 0
+   },
+   "lend-withdraw": {
+    "ok": 23,
+    "refused": 0
+   },
+   "queue-strategy": {
+    "ok": 4,
+    "refused": 0
+   },
+   "loan-repay": {
+    "ok": 23,
+    "refused": 0
+   },
+   "collateral-in": {
+    "ok": 4,
+    "refused": 0
+   },
+   "claim-queue": {
+    "ok": 5,
+    "refused": 0
+   },
+   "claim-flight": {
+    "ok": 1,
+    "refused": 0
+   },
+   "claim-approve": {
+    "ok": 5,
+    "refused": 0
+   },
+   "claim-pay": {
+    "ok": 5,
+    "refused": 0
+   }
+  },
+  "attacks": 121,
+  "held": 121,
+  "findings": [],
+  "reasons": {
+   "allocate: InsuranceVault__AllocationExceedsCapacity(N N)": 667,
+   "idle-invest: HTTP request failed.": 4,
+   "allocate: nothing the limits allow": 6,
+   "syndicate-buy: Strategy__ExitsHeld(Nx…)": 38,
+   "approve: HTTP request failed.": 3,
+   "enter-vault: ERCNInsufficientAllowance(Nx…, N N)": 3,
+   "settle-epoch: RQ__ExitsHeld()": 2195,
+   "tranche-claim: RQ__NotSettled(N)": 230,
+   "tranche-invest: TranchePool__Held()": 230,
+   "idle-invest: reverted on chain Nx…": 1,
+   "activate-book: HTTP request failed.": 2,
+   "lend-accrue: reverted on chain Nx…": 4,
+   "loan-borrow: nothing the market can lend now": 16,
+   "collateral-out: HTTP request failed.": 1,
+   "mint: HTTP request failed.": 4,
+   "enter-vault: ERCNInsufficientBalance(Nx…, N N)": 2,
+   "lend-supply: HTTP request failed.": 1,
+   "loan-borrow: HTTP request failed.": 1,
+   "claim-assess: approve: HTTP request failed.": 1,
+   "claim-assess: ClaimManager__AssessmentMissing(N)": 1,
+   "queue-vault: HTTP request failed.": 1
+  }
+ }
+}
