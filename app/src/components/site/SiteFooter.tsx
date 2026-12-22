@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import '@/app/site-footer.css';
 import { CONTACT_EMAIL, FOUNDER_CONTACT } from '@/lib/contact';
 import { SITE_FOOTER, SITE_SOCIAL } from '@/lib/site/nav';
+import { SiteLink } from './SiteLink';
 
 /**
  * The footer of every page, on the public site and in the application: the wordmark, what
@@ -38,11 +38,11 @@ export function SiteFooter({ credit }: { /** A line the page owes, such as the c
       <div className="nbf__wrap">
         <div className="nbf__top">
           <div className="nbf__lead">
-            <Link className="nbf__brand" href="/" aria-label="NextBlock, home">
+            <SiteLink className="nbf__brand" href="/" aria-label="NextBlock, home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/nb/wordmark.svg" alt="NextBlock" width={155} height={22} loading="lazy" />
               <span className="nbf__by">Powered by Wavenure</span>
-            </Link>
+            </SiteLink>
             <p className="nbf__say">Institutional capital for reinsurance, onchain. Permissioned vaults on Base, funded in USDC.</p>
             <ul className="nbf__soc">
               {SITE_SOCIAL.map((item) => (
@@ -65,7 +65,7 @@ export function SiteFooter({ credit }: { /** A line the page owes, such as the c
               <ul>
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href}>{link.label}</Link>
+                    <SiteLink href={link.href}>{link.label}</SiteLink>
                   </li>
                 ))}
               </ul>
@@ -94,7 +94,6 @@ export function SiteFooter({ credit }: { /** A line the page owes, such as the c
       {/* The scene that closes the page: the same engraving as the ship of the home, light lines on navy. */}
       <picture className="nbf__scene">
         <source type="image/avif" srcSet="/site/img/footer-828.avif 828w, /site/img/footer-1440.avif 1440w" sizes="(max-width: 700px) 190vw, 100vw" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/site/img/footer-1440.webp"
           srcSet="/site/img/footer-828.webp 828w, /site/img/footer-1440.webp 1440w"

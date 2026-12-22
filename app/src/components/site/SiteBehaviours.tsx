@@ -35,6 +35,22 @@ export function SiteBehaviours({ path }: { path: string }) {
     main.addEventListener('click', onClick);
     cleanups.push(() => main.removeEventListener('click', onClick));
 
+    // The page behind a written link is fetched when the pointer or the keyboard reaches it, once.
+    const fetched = new Set<string>();
+    const onReach = (event: Event) => {
+      const anchor = (event.target as Element | null)?.closest?.('a');
+      const href = anchor?.target ? null : anchor?.getAttribute('href')?.split('#')[0];
+      if (!href || !href.startsWith('/') || href.startsWith('//') || href === path || fetched.has(href)) return;
+      fetched.add(href);
+      router.prefetch(href);
+    };
+    main.addEventListener('pointerover', onReach, { passive: true });
+    main.addEventListener('focusin', onReach);
+    cleanups.push(() => {
+      main.removeEventListener('pointerover', onReach);
+      main.removeEventListener('focusin', onReach);
+    });
+
     const engraving = main.querySelector<HTMLElement>('.hero .eng');
     if (engraving) {
       // On a phone the drawing is a third as wide: a map at half size looks the same and is a quarter of the weight.

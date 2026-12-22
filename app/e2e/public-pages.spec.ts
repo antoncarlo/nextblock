@@ -252,3 +252,19 @@ test('a field shows one contour when it is written in', async ({ page }) => {
   await first.focus();
   expect(await first.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 });
+
+test('the home does not fetch the pages behind its links until one is reached', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('_rsc=')) fetched.push(new URL(request.url()).pathname);
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'load' });
+  await page.locator('footer.nbf').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  expect(fetched).toEqual([]);
+  await page.locator('footer a[href="/status"]').hover();
+  await expect.poll(() => fetched.includes('/status')).toBe(true);
+  await page.locator('main a[href="/app"]').first().hover();
+  await expect.poll(() => fetched.includes('/app')).toBe(true);
+});
