@@ -109,7 +109,7 @@ export default function AdminPage() {
       {/* Operator consoles — every admin sub-surface is reachable from here
           (discoverability: no console should require typing a URL by hand). */}
       <div className="mb-8">
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500">Consoles</h3>
+        <h3 className="mb-3 text-sm font-medium uppercase tracking-wider text-gray-500">Consoles</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { href: '/app/admin/offering-terms', title: 'Offering terms', desc: 'Publish curator terms per vault (manager, strategy, target APY)' },
@@ -127,7 +127,7 @@ export default function AdminPage() {
               className="p-4 glass glass-hover"
               style={{ textDecoration: 'none' }}
             >
-              <p className="text-sm font-semibold text-gray-900">{c.title}</p>
+              <p className="text-sm font-medium text-gray-900">{c.title}</p>
               <p className="mt-1 text-xs leading-5 text-gray-500">{c.desc}</p>
             </Link>
           ))}
@@ -155,10 +155,10 @@ export default function AdminPage() {
       {/* Role Management (on-chain) */}
       <div className="mt-6">
         <div className="glass" style={{ padding: '28px' }}>
-          <h3 style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '12px' }}>
+          <h3 style={{ fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#1B3A6B', marginBottom: '12px' }}>
             Role &amp; Compliance Management — On-chain
           </h3>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', color: '#5A5A5A', lineHeight: 1.7, margin: 0 }}>
+          <p style={{ fontFamily: 'inherit', fontSize: '13px', color: '#5A5A5A', lineHeight: 1.7, margin: 0 }}>
             Phase 9: frontend whitelists were removed. Authorization is managed exclusively
             on-chain via <code style={{ background: '#F3F4F6', padding: '1px 4px', borderRadius: '3px' }}>ProtocolRoles</code> (Underwriting
             Curator, Cedant/Reinsurer, Claims Committee, Sentinel, Allocator, Oracle, KYC Operator)
@@ -173,7 +173,7 @@ export default function AdminPage() {
       {(vaults.length > 0 || totals.unreadableCount > 0) && (
         <div className="mt-6">
           <div className="p-6 glass">
-            <h3 className="mb-4 text-sm font-semibold text-gray-900">Vault Overview</h3>
+            <h3 className="mb-4 text-sm font-medium text-gray-900">Vault Overview</h3>
             {totals.unreadableCount > 0 && (
               <p className="mb-4 p-3 text-xs glass-note glass-note-warn">
                 {totals.unreadableCount} vault{totals.unreadableCount === 1 ? '' : 's'} could not be read and{' '}

@@ -1,0 +1,63 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/quay-640.avif 640w, /site/img/quay-720.avif 720w, /site/img/quay-828.avif 828w, /site/img/quay-1080.avif 1080w, /site/img/quay-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/quay-1080.webp" srcset="/site/img/quay-640.webp 640w, /site/img/quay-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Which documents do you need?</span></nav><h1>Which documents do you need?</h1><p class="ans">A reinsurer provides seven sets of documents: treaty and terms, exposure, loss history and reserves, operational accounts, solvency, the vehicle, and compliance. NextBlock checks each set and stores the files privately. Only a fingerprint of the bundle is recorded onchain.</p></div></div><div class="wrap doc"><aside class="toc"></aside><article class="rich"><p>Every document a reinsurer provides has a precise destination in the protocol. The table below lists what NextBlock requests, what it checks and where the result lands.</p>
+<div class="tb c"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Documents requested</th>
+<th>What we verify</th>
+<th>Where it lands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Area">Treaty and terms</td>
+<td data-l="Documents requested">Slip and cover note, full wording with schedules and endorsements, cession percentage, attachment basis, limits, reinstatements, exclusions, hours clause, follow the settlements, offset and netting, governing law and arbitration</td>
+<td data-l="What we verify">Consistency between slip and wording; structure the registry can represent; limits compatible with vault caps</td>
+<td data-l="Where it lands">Portfolio structure, coverage limit, inception, expiry, document hash</td>
+</tr>
+<tr>
+<td data-l="Area">Exposure and risk</td>
+<td data-l="Documents requested">Underwriting submission, schedule of values, exposure coded by area and peril, catastrophe model output (AEP, OEP, PML), rate adequacy and pricing memo, accumulation limits</td>
+<td data-l="What we verify">Concentration by area and peril; consistency between exposure and premium</td>
+<td data-l="Where it lands">Wavenure inputs; expected loss at approval; allocator limits</td>
+</tr>
+<tr>
+<td data-l="Area">History and reserves</td>
+<td data-l="Documents requested">Loss runs by policy and claim, paid and incurred triangles over five to ten years, case and IBNR reserves with methodology, recoveries, commutations, audit findings</td>
+<td data-l="What we verify">Claims development, reserve adequacy, loss ratio stability; run-off profile</td>
+<td data-l="Where it lands">Risk model; buffer and redemption window settings</td>
+</tr>
+<tr>
+<td data-l="Area">Operational accounting</td>
+<td data-l="Documents requested">Premium and claims bordereaux with defined frequency and format, statements of account, cession statements, remittance calendar</td>
+<td data-l="What we verify">Format and frequency compatible with periodic attestation; bordereau-to-cash reconciliation</td>
+<td data-l="Where it lands">Bordereau attestations and premium distribution</td>
+</tr>
+<tr>
+<td data-l="Area">Counterparty and solvency</td>
+<td data-l="Documents requested">Licence and good standing, financial statements for three years, rating, solvency ratio and own funds or local equivalent, ORSA summary, organisation chart and beneficial owners</td>
+<td data-l="What we verify">Ability to meet obligations; credit for reinsurance under its regime</td>
+<td data-l="Where it lands">Offchain KYB; cedent role onchain</td>
+</tr>
+<tr>
+<td data-l="Area">Collateral and vehicle</td>
+<td data-l="Documents requested">SPV constitutional documents, administration agreement, trust or funds withheld terms where relevant, custody and wallet policy, legal opinion on enforceability</td>
+<td data-l="What we verify">Clear ownership of the vehicle; whether the regulator recognises vault capital as collateral</td>
+<td data-l="Where it lands">Vault terms; multisig roles</td>
+</tr>
+<tr>
+<td data-l="Area">Compliance and data</td>
+<td data-l="Documents requested">KYB pack, sanctions screening, data processing agreement, document-to-hash map, confirmation that no personal data is in onchain metadata</td>
+<td data-l="What we verify">AML and privacy perimeter; onchain hash matches the document bundle</td>
+<td data-l="Where it lands">Private metadata pointer, public document hash, KYB audit trail</td>
+</tr>
+</tbody>
+</table></div>
+<p>Documents are stored in private storage. The protocol records only a keccak256 fingerprint of the document bundle onchain, so any party holding the documents can prove they match what was registered.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/reinsurers/eligibility">Which portfolios fit</a></li>
+<li><a href="/learn/reinsurers/onboarding">The seven steps</a></li>
+<li><a href="/learn/technical/dataprivacy">What goes onchain</a></li>
+<li><a href="/reinsurers">Overview for reinsurers</a></li>
+</ul></article></div>

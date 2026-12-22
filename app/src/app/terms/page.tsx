@@ -1,18 +1,22 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/legal/LegalPage';
+import { pageMetadata } from '@/lib/site/page-metadata';
 
 /** Live rendering of docs/TERMS.md — keep the two in sync. */
 
-export const metadata: Metadata = {
-  title: 'Terms of Service | NextBlock',
-  description: 'Terms governing access to the NextBlock application and the associated smart contracts on Base Sepolia.',
-};
+const TITLE = 'Terms of Service for the NextBlock App and Site';
+const DESCRIPTION =
+  'The terms for using the NextBlock website and app on the Base Sepolia test network: who can use it, verification, risks, no offer, liability and governing law.';
+
+export const metadata: Metadata = pageMetadata('/terms', TITLE, DESCRIPTION);
 
 export default function TermsPage() {
   return (
     <LegalPage
-      title="Terms of Service"
-      updated="2026-06-13"
+      path="/terms"
+      title="Terms of service"
+      description={DESCRIPTION}
+      updated="2026-12-22"
       intro={[
         'These Terms govern access to the NextBlock application at nextblock.finance and the associated smart contracts deployed on Base Sepolia (chain id 84532). By connecting a wallet, submitting a KYB application or otherwise using the platform you accept these Terms. This document is maintained in the public repository and is subject to review by qualified counsel before any mainnet release; material changes take effect when published with a new date.',
       ]}
@@ -20,8 +24,8 @@ export default function TermsPage() {
         {
           heading: '1. What NextBlock is',
           body: [
-            'NextBlock is an institutional protocol for tokenizing reinsurance portfolios: a reinsurance yield layer in which whitelisted cedants transfer premium flows into ERC-4626-style USDC vaults whose restricted shares (nbRV) are held by whitelisted institutional liquidity providers.',
-            'The vault share is a NAV-bearing token; not a stablecoin; not legal tender; not redeemable at a fixed 1:1 value; subject to eligibility, vault terms, NAV, fees, claims, liquidity and risk of loss (production symbol nbRV). Underwriting decisions, capital allocation, claim handling and emergency response are separated into distinct on-chain roles bounded by a timelock.',
+            'NextBlock is an institutional protocol for tokenizing reinsurance portfolios: a reinsurance yield layer in which whitelisted cedants transfer premium flows into ERC-4626-style USDC vaults whose restricted shares (nbUSDC) are held by approved institutional investors.',
+            'The vault share is a NAV-bearing token; not a stablecoin; not legal tender; not redeemable at a fixed 1:1 value; subject to eligibility, vault terms, NAV, fees, claims, liquidity and risk of loss (symbol nbUSDC). Underwriting decisions, capital allocation, claim handling and emergency response are separated into distinct on-chain roles bounded by a timelock.',
             'NextBlock is a technology platform; it is not itself an insurer, reinsurer, broker, investment adviser or custodian.',
           ],
         },
@@ -29,7 +33,7 @@ export default function TermsPage() {
           heading: '2. Staging scope — no mainnet, no real value',
           body: [
             '• All contracts run exclusively on the Base Sepolia test network. There is no mainnet deployment and no token sale.',
-            '• The settlement asset is the testnet USDC issued by Circle, which has no monetary value. Nothing in the staging environment constitutes real funds, deposits, premiums or payouts, and no real value can be put at risk through the staging contracts.',
+            '• The settlement asset is a test dollar that anyone can mint. It is not issued by Circle and has no monetary value. Nothing in the staging environment constitutes real funds, deposits, premiums or payouts, and no real value can be put at risk through the staging contracts.',
             '• The protocol has not undergone an external security audit. Do not send real assets of any kind to the staging addresses; anything sent to them is unrecoverable by design of the test network.',
             '• The staging environment, including its database of KYB applications, may be modified, paused, redeployed or wiped at any time without notice.',
           ],
@@ -56,7 +60,7 @@ export default function TermsPage() {
             'By using the platform you acknowledge and accept, without limitation:',
             '• Smart contract risk: contracts may contain defects; the protocol is unaudited at this stage; on-chain transactions are irreversible.',
             '• Oracle and AI risk: NAV figures, risk scores and claim assessments are advisory inputs produced by oracles and AI systems behind adapters; they may be stale, wrong or unavailable, and never carry unilateral business authority.',
-            '• Governance risk: protocol parameters can change through the timelock process; during the staging phase the deployer key retains elevated permissions until the governance handover completes (see the in-app warning).',
+            '• Governance risk: protocol parameters can change through the timelock process; the version shown in the app is controlled by one test key. A version governed by a multisig and a timelock is deployed and not yet in use (see the in-app warning).',
             '• Liquidity risk: capital allocated to active underwriting is not instantly redeemable beyond the configured buffer; redemptions above the buffer are restricted by design.',
             '• Regulatory risk: the legal treatment of tokenized reinsurance instruments is evolving and may affect availability of the platform.',
             'A risk summary is also displayed inside the application. Reading any disclosure does not reduce the underlying risks.',

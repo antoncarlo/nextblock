@@ -1,0 +1,33 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How is the protocol protected?</span></nav><h1>How is the protocol protected?</h1><p class="ans">NextBlock separates the power to choose risk, confirm claims and move money, and limits every amount in the contracts. Vault code cannot be replaced behind the same address. The protocol is tested automatically on every change. It has not been audited by an outside firm, so it accepts no real money.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-is-in-place">What is in place?</a></li><li><a href="#what-are-the-principles">What are the principles?</a></li><li><a href="#how-do-the-contracts-protect-funds">How do the contracts protect funds?</a></li></ul></aside><article class="rich"><h2 id="what-is-in-place">What is in place?</h2>
+<ul>
+<li>Contracts: Solidity modules on OpenZeppelin v5, Solidity 0.8.24, no upgradeable proxies</li>
+<li>Testing: unit, fuzz, integration, fork and invariant tests, run on every change</li>
+<li>Continuous integration: 95% coverage floor, static analysis failing on high findings, gas regression checks, full NatSpec coverage</li>
+<li>Governance: a version with timelock and multisig is deployed on the test network. The version shown in the app is run by one test key</li>
+<li>Compliance: onchain transfer hook on every share movement</li>
+<li>External audit: planned before mainnet, not yet performed</li>
+</ul>
+<h2 id="what-are-the-principles">What are the principles?</h2>
+<p>NextBlock is designed so that one failed key, data feed or operator cannot reach investors' capital. Three constraints hold the design together.</p>
+<h3>No single point of control</h3>
+<p>On mainnet, every change that raises risk will be scheduled through a timelock and signed by a multisig. This is a condition for launch and is not true of today's test version.</p>
+<h3>Separation of judgement and money</h3>
+<p>The roles that assess, confirm and pay are held by different parties. The risk engine advises, the Syndicate approves portfolios, a separate wallet confirms that claim documents are in order and the vault pays. Emergency powers only reduce risk.</p>
+<h3>Accounting that cannot be declared</h3>
+<p>Share price, premium earning and claim reserves derive from contract logic and the block clock. No outside service can set the value of a share.</p>
+<h2 id="how-do-the-contracts-protect-funds">How do the contracts protect funds?</h2>
+<h3>Non-custodial vaults</h3>
+<p>USDC sits in vault contracts and moves only through defined paths. NextBlock does not hold investor funds in its own accounts, and the registries, allocator and oracles hold no funds.</p>
+<h3>Immutable contracts</h3>
+<p>Contracts are not upgradeable through proxies. A change of logic means deploying a new generation through the factory under the timelock, with a published runbook, rather than silently replacing code behind an existing address.</p>
+<h3>Compliance in the contract</h3>
+<p>The whitelist, KYC expiry, block flags and venue approvals are checked by the ComplianceRegistry on every mint, transfer and burn. Interface checks are cosmetic and are never treated as security boundaries.</p>
+<h3>Bounded emergency powers</h3>
+<p>The Sentinel can pause modules, dispute attestations and claims and block addresses. It cannot move funds, and its actions are intentionally not delayed by the timelock so it can act quickly.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/security/audits">Audit plan</a></li>
+<li><a href="/learn/security/governance">Governance and roles</a></li>
+<li><a href="/learn/security/disclosure">Report a vulnerability</a></li>
+<li><a href="/status">Current status</a></li>
+</ul></article></div>

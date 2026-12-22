@@ -233,7 +233,7 @@ function StatusBody({ payload }: { payload: StatusPayload }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="p-4 glass">
-      <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-400">{title}</h2>
+      <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wide text-gray-400">{title}</h2>
       {children}
     </section>
   );

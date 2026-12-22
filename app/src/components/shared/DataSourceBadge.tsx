@@ -46,7 +46,7 @@ export function DataSourceBadge({
         alignItems: 'center',
         gap: 4,
         fontSize: 11,
-        fontWeight: 600,
+        fontWeight: 500,
         letterSpacing: '0.06em',
         textTransform: 'uppercase',
         padding: '2px 8px',

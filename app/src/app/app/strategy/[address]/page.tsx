@@ -313,7 +313,7 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
             <AmountInput value={amount} onChange={setAmount} maxAmount={room} maxLabel="Open to you" />
             {waits && (
               <p className="mt-2 text-[13px] text-gray-600">
-                A claim on a vault the strategy holds is being decided. Your USDC waits apart and becomes nbST at the price after
+                A claim on a vault the strategy holds is open. Your USDC waits apart and becomes nbST at the price after
                 the decision: the claim is not yours.
               </p>
             )}

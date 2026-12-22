@@ -132,7 +132,7 @@ export function RoleHandoffPanel() {
           {/* KYB-approved applicants. */}
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-xs font-semibold text-gray-700">KYB-approved applicants</p>
+              <p className="text-xs font-medium text-gray-700">KYB-approved applicants</p>
               {queue.kind === 'ready' ? (
                 <button type="button" onClick={loadQueue} className="text-xs font-medium text-blue-700 hover:text-blue-900">
                   Refresh
@@ -182,7 +182,7 @@ function Card({ children }: { children: React.ReactNode }) {
 function Header() {
   return (
     <div className="mb-1 flex items-center justify-between">
-      <h3 className="text-sm font-semibold text-gray-900">Role Handoff (KYB → on-chain)</h3>
+      <h3 className="text-sm font-medium text-gray-900">Role Handoff (KYB → on-chain)</h3>
       <DataSourceBadge source="onchain" title="Role membership read from ProtocolRoles" />
     </div>
   );
@@ -222,7 +222,7 @@ function ManualGrantCard({
 
   return (
     <div className="mb-4 p-4 glass-tile">
-      <p className="mb-2 text-xs font-semibold text-gray-700">Grant a role to any wallet</p>
+      <p className="mb-2 text-xs font-medium text-gray-700">Grant a role to any wallet</p>
       <input
         value={wallet}
         onChange={e => setWallet(e.target.value.trim())}
@@ -268,7 +268,7 @@ function GrantRow({
   return (
     <div className="mb-2 rounded-lg border border-gray-100 p-4">
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-semibold text-gray-900">{app.company_name}</span>
+        <span className="text-sm font-medium text-gray-900">{app.company_name}</span>
         <span className="text-xs text-gray-400">
           {app.applicant_type} · <code>{app.wallet_address.slice(0, 6)}...{app.wallet_address.slice(-4)}</code>
         </span>
@@ -445,7 +445,7 @@ function GrantControls({
       {/* Safe-ready calldata (always available; the only path for non-owners) */}
       {calldata && safe && (
         <details className="p-2 text-xs glass-tile">
-          <summary className="cursor-pointer font-semibold text-gray-700">
+          <summary className="cursor-pointer font-medium text-gray-700">
             Safe / Timelock calldata (post-handover route)
           </summary>
           <p className="mt-1 break-all font-mono text-gray-700">to: {safe.to}</p>
@@ -466,7 +466,7 @@ function GrantControls({
 
 function Chip({ text, bg, color }: { text: string; bg: string; color: string }) {
   return (
-    <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: bg, color }}>
+    <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: bg, color }}>
       {text}
     </span>
   );

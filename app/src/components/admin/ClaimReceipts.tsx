@@ -18,7 +18,7 @@ export function ClaimReceipts() {
 
   return (
     <div className="p-6 glass">
-      <h3 className="mb-1 text-sm font-semibold text-gray-900">
+      <h3 className="mb-1 text-sm font-medium text-gray-900">
         Claim Receipts
       </h3>
       <p className="mb-4 text-xs text-gray-500">
@@ -83,7 +83,7 @@ export function ClaimReceipts() {
                         <span>Vault: {shortenAddress(receipt.vault)}</span>
                       </div>
                     </div>
-<span title="Removed in Phase 9.5 — receipts are settled by ClaimManager.executeClaim" style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', fontWeight: 600, color: '#7F1D1D', background: 'rgba(127,29,29,0.08)', border: '1px solid rgba(127,29,29,0.25)', borderRadius: '6px', padding: '4px 10px' }}>
+<span title="Removed in Phase 9.5 — receipts are settled by ClaimManager.executeClaim" style={{ fontFamily: 'inherit', fontSize: '11px', fontWeight: 500, color: '#7F1D1D', background: 'rgba(127,29,29,0.08)', border: '1px solid rgba(127,29,29,0.25)', borderRadius: '6px', padding: '4px 10px' }}>
                       Exercise removed (9.5)
                     </span>
                   </div>

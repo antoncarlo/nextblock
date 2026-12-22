@@ -1,0 +1,43 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://www.nextblock.finance/blog/cat-bond-funds-concentration#article",
+   "headline": "A record year for cat bond funds, and still no room for a $5m treaty",
+   "description": "Artemis counted 21 UCITS cat bond funds holding $21.06bn, with about $16bn in five of them. Why record inflows do not add capacity for a small treaty.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/cat-bond-funds-concentration",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "datePublished": "2026-09-20"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "A record year for cat bond funds, and still no room for a $5m treaty",
+     "item": "https://www.nextblock.finance/blog/cat-bond-funds-concentration"
+    }
+   ]
+  }
+ ]
+}

@@ -25,14 +25,16 @@ function walk(directory: string): string[] {
   });
 }
 
-/** Addresses on the documentation page are written as character references: read them as a visitor does. */
+/** Addresses on a page can be written as character references: read them as a visitor does. */
 const decode = (text: string) =>
   text
     .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)));
 
 const published = [
-  join(root, 'app/public/docs/index.html'),
+  // The written pages of the public site, and the summary given to assistants.
+  ...walk(join(root, 'app/content/site')).filter((path) => /\.(html|json)$/.test(path)),
+  join(root, 'app/public/llms.txt'),
   join(root, 'README.md'),
   join(root, 'contracts/README.md'),
   ...walk(join(root, 'app/src')).filter((path) => /\.(ts|tsx)$/.test(path)),
@@ -50,8 +52,8 @@ check('no operation presented as already regulated', filesMatching(/(?<!will )\b
 check('no banking partner is named', filesMatching(/Equity Bank|NextBlock['’]s banking partner|the banking partner/i));
 check('terms agreed with suppliers are not published', filesMatching(/under (a )?licen[cs]e\b|licen[cs]e agreement that covers/i));
 
-const documentation = published.find((file) => file.name === 'app/public/docs/index.html')?.text ?? '';
-check('the plan to operate in The Bahamas is stated as a plan', /will operate in The Bahamas/.test(documentation) ? [] : ['missing']);
+const documentation = published.filter((file) => file.name.startsWith('app/content/site/')).map((file) => file.text).join('\n');
+check('the plan to operate in The Bahamas is stated as a plan', /are planned under the Digital Assets and Registered Exchanges Act of The Bahamas/.test(documentation) ? [] : ['missing']);
 check('and says that nothing has been granted', /holds no registration/i.test(documentation) ? [] : ['missing']);
 
 console.log(failures === 0 ? '\npublic claims smoke: all checks passed' : `\npublic claims smoke: ${failures} FAILED`);

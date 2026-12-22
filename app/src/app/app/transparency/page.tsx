@@ -65,13 +65,20 @@ export default function TransparencyPage() {
   const proofs = [
     { title: 'Contracts', note: 'Addresses on ' + (chain === 8453 ? 'Base' : 'Base Sepolia'), href: vaultFactory ? explorerAddress(chain, vaultFactory) : null, external: true },
     {
-      title: 'NAV attestations',
-      note: attestations.isLoading ? 'Reading' : attested === 0 ? 'None published yet' : attested + ' of ' + vaults.length + ' vaults attested',
+      // With no attestation the honest statement is where the share value comes from.
+      title: !attestations.isLoading && attested === 0 ? 'Share value' : 'NAV attestations',
+      note: attestations.isLoading
+        ? 'Reading'
+        : attested === 0
+          ? "Computed from the vault's own accounts. No independent attestation yet."
+          : attested + ' of ' + vaults.length + ' vaults attested',
       href: navOracle ? explorerAddress(chain, navOracle) : null,
       external: true,
     },
-    { title: 'Security audits', note: 'Not audited yet', href: '/terms#risk', external: false },
+    { title: 'Security audits', note: 'Not audited yet', href: '/learn/security/audits', external: false },
     { title: 'Network', note: NETWORKS[chain]!, href: claimManager ? explorerAddress(chain, claimManager)?.replace(/\/address\/.*$/, '') ?? null : null, external: true },
+    { title: 'Status of the protocol', note: 'What is live today and what is not', href: '/status', external: false },
+    { title: 'NAV methodology', note: 'How the share value is computed', href: '/learn/framework/nav', external: false },
   ];
 
   return (

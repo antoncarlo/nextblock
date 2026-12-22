@@ -34,7 +34,7 @@ row counts only) and the providers' published documents.
 | Public record on IPFS | `lib/ipfs/pinata.ts`, `lib/portfolio/manifest.ts` |
 | Request counters and single-use codes | `lib/rate-limit.ts`, tables `kyb_rate_limit_windows`, `kyb_operator_nonces` |
 | Cookie and browser storage | `app/src/middleware.ts`; `localStorage` and `sessionStorage` uses in `app/src` |
-| Typefaces from Google Fonts | `app/src/app/globals.css` |
+| Typefaces served from our own address, no outside font host | `app/src/lib/site/fonts.ts` (next/font), `app/next.config.ts` (font-src) |
 | Database in Frankfurt | Supabase project region `eu-central-1` |
 | What a browser can reach | row-level security on every public table; policies exist for the waitlist, a user's own account rows and the administrator role |
 | 13 months, then deletion; temporary rows after a day | `api/admin/retention`, daily job `data-retention` (needs the `CRON_SECRET` repository secret) |

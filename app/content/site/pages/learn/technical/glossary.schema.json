@@ -1,0 +1,171 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "DefinedTermSet",
+   "@id": "https://www.nextblock.finance/learn/technical/glossary#page",
+   "url": "https://www.nextblock.finance/learn/technical/glossary",
+   "name": "Glossary",
+   "description": "Plain definitions of the reinsurance and blockchain words used on NextBlock, from bordereau and quota share to net asset value, liquidity buffer and vault.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   },
+   "hasDefinedTerm": [
+    {
+     "@type": "DefinedTerm",
+     "name": "Allocated capacity",
+     "description": "Vault capital ring-fenced to pay claims in a specific portfolio"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Bordereau",
+     "description": "Periodic report listing premiums, policies or claims in a portfolio"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Cedent",
+     "description": "The insurer or reinsurer transferring risk"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Claims check",
+     "description": "Confirmation, after the dispute window, that a claim file is complete and in order"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "DARE Act",
+     "description": "Digital Assets and Registered Exchanges Act of The Bahamas"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Excess of loss",
+     "description": "Treaty where the reinsurer pays losses above an attachment point, up to a limit"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "High water mark",
+     "description": "Previous peak value below which no performance fee is charged"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Hurdle",
+     "description": "Minimum annual return, set in the vault terms, before a performance fee applies"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "GWP",
+     "description": "Gross written premium: premium before deductions, the basis of the origination fee"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "IBNR",
+     "description": "Incurred But Not Reported: losses that have occurred but are not yet reported"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "KYB",
+     "description": "Know Your Business: verification of a legal entity, its owners and status"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Liquidity buffer",
+     "description": "Share of vault capital never allocated to risk, used for redemptions"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Liquidity provider",
+     "description": "Technical name for an investor that deposits USDC into a vault"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Liveness window",
+     "description": "Period during which an attestation or claim can be disputed"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "NAV",
+     "description": "Net asset value of a vault after reserves and fees"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "nbUSDC",
+     "description": "NextBlock vault share, restricted and NAV-priced"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Quota share",
+     "description": "Proportional treaty where premium and losses are shared at a fixed percentage"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Retrocession",
+     "description": "Reinsurance bought by a reinsurer"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Run-off",
+     "description": "Portfolio that no longer writes new business and is managed until its liabilities expire"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "SCR",
+     "description": "Solvency Capital Requirement: capital needed to withstand a severe year"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Sentinel",
+     "description": "Emergency role that can pause and block but never move funds"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "SPV",
+     "description": "Special purpose vehicle owned by the reinsurer and financed by the vault"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Syndicate",
+     "description": "Sets the strategy of a vault: which portfolios it accepts and within which limits. It does not underwrite the policies"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Timelock",
+     "description": "Contract that delays governance actions so they are visible before execution"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Unearned premium",
+     "description": "Premium received for cover not yet provided"
+    },
+    {
+     "@type": "DefinedTerm",
+     "name": "Wavenure",
+     "description": "Risk engine developed by a separate company. It gives an opinion and cannot move funds"
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Glossary",
+     "item": "https://www.nextblock.finance/learn/technical/glossary"
+    }
+   ]
+  }
+ ]
+}

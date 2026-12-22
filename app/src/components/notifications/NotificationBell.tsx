@@ -209,7 +209,7 @@ export function NotificationBell({ showOperatorAlerts = false }: { showOperatorA
                 </span>
                 <span className="flex flex-col gap-1">
                   <span className="text-[13px] leading-snug text-[color:var(--ink)]">{kycExpirySummary(kycAlerts)}</span>
-                  <span className="text-[13px] font-semibold text-[color:var(--tint)]">Review verification expiry</span>
+                  <span className="text-[13px] font-medium text-[color:var(--tint)]">Review verification expiry</span>
                 </span>
               </Link>
             )}
@@ -225,7 +225,7 @@ export function NotificationBell({ showOperatorAlerts = false }: { showOperatorA
                 </span>
                 <span className="flex flex-col gap-1">
                   <span className="text-[13px] leading-snug text-[color:var(--ink)]">{verificationReminder(item)}</span>
-                  <span className="text-[13px] font-semibold text-[color:var(--tint)]">
+                  <span className="text-[13px] font-medium text-[color:var(--tint)]">
                     {VERIFICATION_ACTION_LABELS[item.action]}
                   </span>
                 </span>
@@ -239,7 +239,7 @@ export function NotificationBell({ showOperatorAlerts = false }: { showOperatorA
                 <button
                   type="button"
                   onClick={() => void loadList()}
-                  style={{ fontSize: 12, fontWeight: 600, color: '#1B3A6B', background: 'none', border: '1px solid rgba(27,58,107,0.25)', borderRadius: 8, padding: '6px 10px', cursor: 'pointer' }}
+                  style={{ fontSize: 12, fontWeight: 500, color: '#1B3A6B', background: 'none', border: '1px solid rgba(27,58,107,0.25)', borderRadius: 8, padding: '6px 10px', cursor: 'pointer' }}
                 >
                   Show claim notifications
                 </button>

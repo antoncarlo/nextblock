@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://www.nextblock.finance/learn/technical/treatygateway#article",
+   "headline": "What is the Treaty Gateway?",
+   "description": "The Treaty Gateway is the planned second version of NextBlock: a live reinsurance treaty connected to a vault and settled once a day. Design only, not built.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/technical/treatygateway",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What is the Treaty Gateway?",
+     "item": "https://www.nextblock.finance/learn/technical/treatygateway"
+    }
+   ]
+  }
+ ]
+}

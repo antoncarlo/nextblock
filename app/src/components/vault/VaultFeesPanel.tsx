@@ -81,7 +81,7 @@ export function VaultFeesPanel({
       )}
 
       <div className="mt-4 flex flex-wrap items-baseline gap-2">
-        <span className="nb-num text-2xl font-semibold text-gray-900">
+        <span className="nb-num text-2xl font-medium text-gray-900">
           {formatUSDC(booked)}
         </span>
         <span className="text-[13px] text-gray-500">{heldFeesLabel(treasury)}</span>

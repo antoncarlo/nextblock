@@ -5,9 +5,9 @@
  * An investor sees four entries, a workspace never more than five, and a wallet sees a
  * workspace only when it holds that role. Every entry leads to a page that exists.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { areaForPath, availableAreas, isActive, menuFor, AREA_HOME, type Area } from '../src/lib/nav/areas.ts';
+import { areaForPath, availableAreas, childrenOf, isActive, menuFor, AREA_HOME, type Area } from '../src/lib/nav/areas.ts';
 
 let failures = 0;
 function check(name: string, cond: boolean, detail = ''): void {
@@ -19,6 +19,7 @@ const investor = menuFor('investor');
 check('the investor menu is Market, Portfolio, Transparency, Docs', investor.map((i) => i.label).join(', ') === 'Market, Portfolio, Transparency, Docs');
 for (const area of ['syndicate', 'reinsurer'] as const) {
   check(`the ${area} workspace has at most five entries`, menuFor(area).length >= 1 && menuFor(area).length <= 5);
+  check(`a ${area} panel always offers a choice`, menuFor(area).filter((i) => i.groups).every((i) => childrenOf(i).length > 1));
 }
 
 const gone = ['Get started', 'Apply', 'Testnet', 'Claims', 'Borrow', 'Multiply', 'Syndicates', 'Admin', 'My Company', 'My Dashboard'];
@@ -36,27 +37,42 @@ check('the company pages are the Reinsurer workspace', areaForPath('/app/my-comp
 
 const market = investor[0];
 check(
-  'the Market panel offers vaults and strategies',
-  (market.children ?? []).map((c) => c.label).join(', ') === 'Vaults, Strategies',
+  'the Market panel offers vaults, strategies and the way in',
+  childrenOf(market).map((c) => c.label).join(', ') === 'Vaults, Strategies, Get access' && childrenOf(market).every((c) => c.image && c.action),
 );
-check('a panel entry says what is there', investor.flatMap((i) => i.children ?? []).every((c) => c.hint.length > 10));
+check('a panel entry says what is there', investor.flatMap(childrenOf).every((c) => c.hint.length > 10));
 check('Market is lit on a vault page, and not on Portfolio', isActive(market, '/app/vault/0xabc') && isActive(market, '/app') && !isActive(market, '/app/portfolio'));
 check(
   'borrowing starts from what is held: it is under Portfolio',
-  (investor[1].children ?? []).map((c) => c.label).join(', ') === 'Your positions, Borrow' && isActive(investor[1], '/app/borrow') && !isActive(market, '/app/borrow'),
+  childrenOf(investor[1]).some((c) => c.href === '/app/borrow') && !childrenOf(market).some((c) => c.href === '/app/borrow') && isActive(investor[1], '/app/borrow') && !isActive(market, '/app/borrow'),
 );
 check('a leveraged vault belongs with the strategies, under Market', isActive(market, '/app/multiply') && !isActive(investor[1], '/app/multiply'));
-check('Docs is never lit: it is outside the application', !isActive(investor[3], '/docs'));
+check('Docs is never lit: it is outside the application', !isActive(investor[3], '/learn'));
 
 // Every entry, and every area home, leads to a page that exists.
 const appDir = fileURLToPath(new URL('../src/app/', import.meta.url));
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
+// The pages of the public site are listed in content/site/index.json.
+const sitePages = new Set(
+  (JSON.parse(readFileSync(fileURLToPath(new URL('../content/site/index.json', import.meta.url)), 'utf8')) as { path: string }[]).map((p) => p.path),
+);
 const exists = (href: string) =>
-  existsSync(`${appDir}${href.slice(1)}/page.tsx`) || existsSync(`${publicDir}${href.slice(1)}/index.html`);
+  existsSync(`${appDir}${href.slice(1)}/page.tsx`) ||
+  existsSync(`${publicDir}${href.slice(1)}/index.html`) ||
+  sitePages.has(href);
+
+// A link to a section leads to a section that exists: its id is written in the page or in a component.
+const sources = [`${appDir}app`, fileURLToPath(new URL('../src/components/', import.meta.url))].flatMap((dir) =>
+  readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.tsx')).map((f) => readFileSync(`${dir}/${f}`, 'utf8')),
+);
 for (const area of ['investor', 'syndicate', 'reinsurer'] as Area[]) {
-  const children = menuFor(area).flatMap((i) => (i.children ?? []).map((c) => c.href.split('?')[0]));
+  const children = menuFor(area).flatMap((i) => childrenOf(i).map((c) => c.href.split(/[?#]/)[0]));
   const dead = [...menuFor(area).map((i) => i.href), ...children, AREA_HOME[area]].filter((href) => !exists(href));
   check(`every ${area} entry leads to a page`, dead.length === 0, dead.join(' '));
+  const lost = menuFor(area).flatMap(childrenOf).map((c) => c.href.split('#')[1]).filter((id) => id && !sources.some((text) => text.includes(`id="${id}"`)));
+  check(`every ${area} link to a section finds it`, lost.length === 0, lost.join(' '));
+  const pictures = menuFor(area).flatMap(childrenOf).map((c) => c.image).filter((src) => src && !existsSync(`${publicDir}${src.slice(1)}`));
+  check(`every ${area} picture exists`, pictures.length === 0, pictures.join(' '));
 }
 
 console.log(failures === 0 ? '\nnav areas smoke: all checks passed' : `\nnav areas smoke: ${failures} FAILED`);

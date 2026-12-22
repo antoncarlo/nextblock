@@ -1,0 +1,43 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://www.nextblock.finance/blog/run-off-part-vii-mid-market-cost#article",
+   "headline": "A 1983 reinsurance book took 24 months to leave a balance sheet",
+   "description": "A run-off book from 1983 took 24 months and a court process to transfer less than $25m. Why small legacy portfolios stay where they are, and what is missing.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/run-off-part-vii-mid-market-cost",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "datePublished": "2026-08-31"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "A 1983 reinsurance book took 24 months to leave a balance sheet",
+     "item": "https://www.nextblock.finance/blog/run-off-part-vii-mid-market-cost"
+    }
+   ]
+  }
+ ]
+}

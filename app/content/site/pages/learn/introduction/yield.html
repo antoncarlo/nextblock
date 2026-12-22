@@ -1,0 +1,22 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/library-640.avif 640w, /site/img/library-720.avif 720w, /site/img/library-828.avif 828w, /site/img/library-1080.avif 1080w, /site/img/library-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/library-1080.webp" srcset="/site/img/library-640.webp 640w, /site/img/library-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Where does the return come from?</span></nav><h1>Where does the return come from?</h1><p class="ans">The return of a reinsurance vault is the premium earned over the cover period, minus claims, minus fees. Reinsurers pay the premium to transfer risk. When claims are low, investors keep most of it. When claims are high, the return can be negative and capital can be lost.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#how-is-premium-earned">How is premium earned?</a></li><li><a href="#how-do-claims-reduce-the-return">How do claims reduce the return?</a></li><li><a href="#what-do-fees-take">What do fees take?</a></li><li><a href="#how-do-the-parts-add-up">How do the parts add up?</a></li><li><a href="#why-do-allocators-look-at-it">Why do allocators look at it?</a></li></ul></aside><article class="rich"><h2 id="how-is-premium-earned">How is premium earned?</h2>
+<p>The core of a NextBlock vault's return is ceded premium. When a reinsurer cedes part of a portfolio to a vault, it pays the corresponding premium in USDC. The vault records that premium as unearned and earns it linearly over the coverage period. As premium is earned, it moves from the reserve into the vault's net assets and the share price rises.</p>
+<p>Premium is contractual. Its amount and timing are defined by the treaty before the vault allocates capacity, which makes the income side of the vault predictable.</p>
+<h2 id="how-do-claims-reduce-the-return">How do claims reduce the return?</h2>
+<p>Claims reduce the return. When a covered loss occurs in a portfolio financed by the vault, the vault pays its ceded share of that loss in USDC, up to the capacity allocated to that portfolio. A claim is reserved when its documents are confirmed and then paid. Net asset value falls at the reserve.</p>
+<p>A vault with a good loss experience keeps most of its earned premium. A vault hit by a severe event can lose part of its capital. An expected loss is recorded for each portfolio at approval, and the protocol limits the exposure through allocation caps and concentration limits.</p>
+<h2 id="what-do-fees-take">What do fees take?</h2>
+<p>The vault pays a management fee, a performance fee above a hurdle, an origination fee on ceded premium and a fee on settled claims. The share value is already net of them. See <a href="/learn/liquidityproviders/fees">Fees</a>.</p>
+<h2 id="how-do-the-parts-add-up">How do the parts add up?</h2>
+<p>The yield of a vault is simple arithmetic:</p>
+<p>Net yield = earned premium minus claims paid and reserved minus fees</p>
+<p>No token is issued to raise the rate, and the vault itself does not borrow. The margin is the technical margin of an insurance portfolio, the same source of return the reinsurance industry has relied on for more than a century.</p>
+<p>NextBlock publishes no expected return. Results will depend on loss experience, the portfolios chosen and the terms of each vault, and they can be negative.</p>
+<h2 id="why-do-allocators-look-at-it">Why do allocators look at it?</h2>
+<p>Because the return depends on insured events. A motor or property portfolio does not lose money because credit spreads widen or crypto prices fall. That low correlation has limits: a large loss can still coincide with a market fall, and the USDC held by the vault carries its own risk.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/framework/nav">How share value is calculated</a></li>
+<li><a href="/learn/framework/claims">What happens when a claim is paid</a></li>
+<li><a href="/learn/liquidityproviders/fees">How fees work</a></li>
+<li><a href="/market">How reinsurance is funded</a></li>
+</ul></article></div>

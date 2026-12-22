@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/reinsurers/eligibility#article",
+   "headline": "Which portfolios fit?",
+   "description": "Criteria for ceding a reinsurance portfolio to a NextBlock vault: structure, size, data quality, loss history and lines of business, and what is not financed.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/reinsurers/eligibility",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Which portfolios fit?",
+     "item": "https://www.nextblock.finance/learn/reinsurers/eligibility"
+    }
+   ]
+  }
+ ]
+}

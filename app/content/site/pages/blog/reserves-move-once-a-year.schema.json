@@ -1,0 +1,43 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://www.nextblock.finance/blog/reserves-move-once-a-year#article",
+   "headline": "Reserves move once a year, and in 2024 they moved $7.8bn",
+   "description": "US liability reserves were raised by a net $7.8bn in 2024, and casualty alone by $15.8bn. Why a yearly correction leaves both sides of a quota share waiting.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/reserves-move-once-a-year",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "datePublished": "2026-09-19"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Reserves move once a year, and in 2024 they moved $7.8bn",
+     "item": "https://www.nextblock.finance/blog/reserves-move-once-a-year"
+    }
+   ]
+  }
+ ]
+}

@@ -91,7 +91,7 @@ export function WalletRoleIndicator() {
         style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px',
           borderRadius: '50px', padding: '3px 10px',
-          fontSize: '11px', fontWeight: 600, fontFamily: "'Inter', sans-serif",
+          fontSize: '11px', fontWeight: 500, fontFamily: 'inherit',
           background: 'rgba(127,29,29,0.06)', color: '#7F1D1D', border: '1px solid rgba(127,29,29,0.2)',
           userSelect: 'none',
         }}
@@ -114,7 +114,7 @@ export function WalletRoleIndicator() {
       <span style={{
         display: 'inline-flex', alignItems: 'center', gap: '6px',
         borderRadius: '50px', padding: '3px 10px',
-        fontSize: '11px', fontWeight: 600, fontFamily: "'Inter', sans-serif",
+        fontSize: '11px', fontWeight: 500, fontFamily: 'inherit',
         background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
         userSelect: 'none',
       }}>
@@ -131,7 +131,7 @@ export function WalletRoleIndicator() {
         style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px',
           borderRadius: '50px', padding: '3px 10px',
-          fontSize: '11px', fontWeight: 600, fontFamily: "'Inter', sans-serif",
+          fontSize: '11px', fontWeight: 500, fontFamily: 'inherit',
           background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}`,
           cursor: 'pointer', userSelect: 'none',
           transition: 'opacity 0.15s',
@@ -149,7 +149,7 @@ export function WalletRoleIndicator() {
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 998 }} onClick={() => setOpen(false)} />
           <div className="glass-panel" style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 999, padding: '6px', minWidth: '200px' }}>
-            <p style={{ fontSize: '10px', fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '6px 10px 8px', margin: 0, fontFamily: "'Inter', sans-serif" }}>
+            <p style={{ fontSize: '10px', fontWeight: 500, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '6px 10px 8px', margin: 0, fontFamily: 'inherit' }}>
               Switch View
             </p>
             {availableRoles.map((r) => {
@@ -163,8 +163,8 @@ export function WalletRoleIndicator() {
                     display: 'flex', alignItems: 'center', gap: '8px', width: '100%',
                     padding: '8px 10px', borderRadius: '8px', border: 'none',
                     background: isActive ? rc.bg : 'transparent',
-                    color: rc.color, fontSize: '12px', fontWeight: 600,
-                    fontFamily: "'Inter', sans-serif", cursor: 'pointer', textAlign: 'left',
+                    color: rc.color, fontSize: '12px', fontWeight: 500,
+                    fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left',
                   }}
                 >
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: rc.dot }} />

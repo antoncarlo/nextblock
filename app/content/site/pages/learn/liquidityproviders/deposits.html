@@ -1,0 +1,25 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/merchants-640.avif 640w, /site/img/merchants-720.avif 720w, /site/img/merchants-828.avif 828w, /site/img/merchants-1080.avif 1080w, /site/img/merchants-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/merchants-1080.webp" srcset="/site/img/merchants-640.webp 640w, /site/img/merchants-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How do deposits work?</span></nav><h1>How do deposits work?</h1><p class="ans">A verified investor sends USDC to a vault and receives nbUSDC in the same transaction, at the current net asset value per share. The price and number of shares are known before signing. The vault refuses deposits above its cap or from a wallet that is not approved.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-steps">What are the steps?</a></li><li><a href="#which-assets-are-accepted">Which assets are accepted?</a></li><li><a href="#is-there-a-maximum">Is there a maximum?</a></li><li><a href="#what-does-a-deposit-cost">What does a deposit cost?</a></li></ul></aside><article class="rich"><p>A deposit converts USDC into nbUSDC at the vault's current net asset value per share. Deposits are synchronous: the investor knows the price and the number of shares it receives in the same transaction.</p>
+<h2 id="what-are-the-steps">What are the steps?</h2>
+<h3>Verification</h3>
+<p>The institution completes KYB and the KYC Operator whitelists its wallet in the ComplianceRegistry through a multisig transaction. Approval in the onboarding database alone never grants access. Only the onchain whitelist does.</p>
+<h3>Vault selection</h3>
+<p>The investor reviews the vaults it is eligible for, comparing net asset value, terms, deposit cap and the composition of the underlying portfolios.</p>
+<h3>USDC deposit</h3>
+<p>The investor deposits USDC. The vault checks the compliance status of the receiver, checks the vault deposit cap and any per-investor limit, then mints nbUSDC at net asset value per share.</p>
+<h3>Capital at work</h3>
+<p>Deposited USDC becomes capacity the Syndicate can allocate to approved portfolios, within the vault's allocation caps and above its liquidity buffer.</p>
+<h3>Yield accrual</h3>
+<p>As ceded premium is earned, net asset value per share rises. The investor follows its position, the vault's premium and claims history and its per-portfolio statements from the dashboard.</p>
+<h2 id="which-assets-are-accepted">Which assets are accepted?</h2>
+<p>Vaults accept USDC only. On the test network this is a test dollar with no value. On mainnet this is native USDC on Base. Institutions that start from fiat convert it to USDC before depositing.</p>
+<h2 id="is-there-a-maximum">Is there a maximum?</h2>
+<p>Each vault has a total deposit cap set by governance, and may apply per-investor limits recorded in the ComplianceRegistry. A deposit that would exceed either limit reverts.</p>
+<h2 id="what-does-a-deposit-cost">What does a deposit cost?</h2>
+<p>NextBlock charges no fee to deposit. Investors pay Base network fees. Protocol fees accrue at vault level, see <a href="/learn/liquidityproviders/fees">Fees</a>.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/introduction/nbrv">What nbUSDC is</a></li>
+<li><a href="/learn/liquidityproviders/redemptions">How redemptions work</a></li>
+<li><a href="/learn/liquidityproviders/capitalstructure">How vault capital is divided</a></li>
+<li><a href="/learn/liquidityproviders/access">Who can invest</a></li>
+</ul></article></div>

@@ -1,0 +1,39 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://www.nextblock.finance/app/transparency#page",
+   "url": "https://www.nextblock.finance/app/transparency",
+   "name": "Transparency",
+   "description": "Balances, share value, capital set aside, claims and contract addresses for every NextBlock vault, read directly from the Base Sepolia test network.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "App",
+     "item": "https://www.nextblock.finance/app"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Transparency",
+     "item": "https://www.nextblock.finance/app/transparency"
+    }
+   ]
+  }
+ ]
+}

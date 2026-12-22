@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://www.nextblock.finance/learn/security/governance#article",
+   "headline": "Who controls the protocol?",
+   "description": "Who can do what in the NextBlock protocol: each role, its powers and its limits, how changes are delayed, and which test version is in use today.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/security/governance",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Who controls the protocol?",
+     "item": "https://www.nextblock.finance/learn/security/governance"
+    }
+   ]
+  }
+ ]
+}

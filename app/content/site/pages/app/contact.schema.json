@@ -1,0 +1,39 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://www.nextblock.finance/app/contact#page",
+   "url": "https://www.nextblock.finance/app/contact",
+   "name": "Contact us",
+   "description": "Write to NextBlock about a reinsurance portfolio, an investment, a Syndicate application, security or press. Messages reach info@nextblock.finance.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "App",
+     "item": "https://www.nextblock.finance/app"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Contact us",
+     "item": "https://www.nextblock.finance/app/contact"
+    }
+   ]
+  }
+ ]
+}

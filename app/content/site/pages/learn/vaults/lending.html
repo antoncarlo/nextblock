@@ -1,0 +1,16 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/shipyard-1080.webp" srcset="/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">What are Borrow and Multiply?</span></nav><h1>What are Borrow and Multiply?</h1><p class="ans">Borrow lets an approved investor use vault shares as collateral for a USDC loan, without waiting for a redemption window. Multiply holds a leveraged position on one vault. Both increase what an investor can gain and lose. They run on the test network and are separate from the vaults.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#how-does-borrow-work">How does Borrow work?</a></li><li><a href="#how-does-multiply-work">How does Multiply work?</a></li><li><a href="#what-can-go-wrong">What can go wrong?</a></li></ul></aside><article class="rich"><p>Redemptions in a NextBlock vault settle at periodic windows. For an investor that needs liquidity between windows without giving up its position, the protocol includes a permissioned lending market that accepts nbUSDC as collateral.</p>
+<h2 id="how-does-borrow-work">How does Borrow work?</h2>
+<p>The lending market is an isolated market. A whitelisted investor deposits nbUSDC as collateral and borrows USDC up to a loan-to-value limit set in the market parameters. Collateral is valued through a guarded net asset value per share that checks for stale or abnormal data before it is used.</p>
+<p>Markets are created through a factory with explicit parameters. Every participant, lender and borrower, must pass the same compliance checks as the vault, because nbUSDC cannot move to a wallet that is not whitelisted.</p>
+<h2 id="how-does-multiply-work">How does Multiply work?</h2>
+<p>Multiply takes USDC, buys shares of one vault, uses them as collateral, borrows USDC and buys more shares, up to a fixed loan-to-value. At 2x, a 20% loss of the vault is about a 40% loss of the position, before interest. An exit can wait if the vault has no free cash.</p>
+<h2 id="what-can-go-wrong">What can go wrong?</h2>
+<p>If the value of nbUSDC falls, for example after a large claim, the loan-to-value of a position rises and the position can breach the market collateral limit and be closed out under the market rules. Borrowing adds leverage to an underwriting exposure. Investors should size positions with that in mind.</p>
+<p>Borrow and Multiply run on the test network. They are not part of the first mainnet pilot unless the vault terms say so.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/liquidityproviders/redemptions">How redemptions work</a></li>
+<li><a href="/learn/legal/risks">Risk disclosures</a></li>
+<li><a href="/learn/framework/nav">How share value is calculated</a></li>
+<li><a href="/liquidity-providers">Overview for investors</a></li>
+</ul></article></div>

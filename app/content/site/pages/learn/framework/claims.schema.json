@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/framework/claims#article",
+   "headline": "What happens when a claim is paid?",
+   "description": "What investors in a reinsurance vault experience when a claim arrives: notification, documents, dispute window, reserve, payment and the fall in share value.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/framework/claims",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What happens when a claim is paid?",
+     "item": "https://www.nextblock.finance/learn/framework/claims"
+    }
+   ]
+  }
+ ]
+}

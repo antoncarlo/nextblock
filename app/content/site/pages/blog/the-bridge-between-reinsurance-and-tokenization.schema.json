@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/blog/the-bridge-between-reinsurance-and-tokenization#article",
+   "headline": "How a reinsurance portfolio is tokenized",
+   "description": "A step by step guide to tokenizing a reinsurance portfolio: how reinsurance works, the five phases of the model, a worked example, the risks and a glossary.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/the-bridge-between-reinsurance-and-tokenization",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "How a reinsurance portfolio is tokenized",
+     "item": "https://www.nextblock.finance/blog/the-bridge-between-reinsurance-and-tokenization"
+    }
+   ]
+  }
+ ]
+}

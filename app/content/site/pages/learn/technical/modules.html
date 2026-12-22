@@ -1,0 +1,145 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/shipyard-1080.webp" srcset="/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Which contracts make up the protocol?</span></nav><h1>Which contracts make up the protocol?</h1><p class="ans">The protocol is a set of Solidity contracts on Base, each with one job. The vault holds the money, the registries record portfolios and approved wallets, and separate contracts handle claims, premium, redemptions and lending. Contracts that do not need to hold funds hold none.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#roles-and-compliance">Roles and compliance</a></li><li><a href="#registries">Registries</a></li><li><a href="#vaults-and-capital">Vaults and capital</a></li><li><a href="#claims-and-data">Claims and data</a></li><li><a href="#lending-and-read-layer">Lending and read layer</a></li><li><a href="#offchain-components">Offchain components</a></li></ul></aside><article class="rich"><p>The V1 protocol is written in Solidity 0.8.24 on OpenZeppelin v5, built and tested with Foundry. Each module has a single responsibility. Modules that do not need to hold funds hold none.</p>
+<h2 id="roles-and-compliance">Roles and compliance</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProtocolRoles</td>
+<td>Central role-based access control, the only source of authorization</td>
+</tr>
+<tr>
+<td>ComplianceRegistry</td>
+<td>Whitelist, KYC expiry, jurisdiction codes, block flags and investor limits, checked on every share mint, transfer and burn</td>
+</tr>
+<tr>
+<td>ProtocolTimelock</td>
+<td>Timelock controller for the governed version, with a multisig as proposer</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="registries">Registries</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PortfolioRegistry</td>
+<td>Ceded portfolios and treaties: cedent, structure, coverage, ceded premium, document hash and lifecycle status. Holds no funds</td>
+</tr>
+<tr>
+<td>PolicyRegistry</td>
+<td>Policy records and the protocol clock, with a one-way switch that locks the protocol to real block time</td>
+</tr>
+<tr>
+<td>AdapterRegistry</td>
+<td>Allowlist of optional external risk pool adapters and their interface</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="vaults-and-capital">Vaults and capital</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VaultFactory</td>
+<td>Permissioned deployment of independent vaults, wired to registries and roles</td>
+</tr>
+<tr>
+<td>VaultDeployer</td>
+<td>Holds the vault creation code on behalf of the factory, bound once to it</td>
+</tr>
+<tr>
+<td>InsuranceVault</td>
+<td>ERC-4626 USDC vault issuing nbUSDC: compliance hooks, deposit cap, unearned premium accounting, liquidity buffer, allocations, claim reserves and payouts. The final solvency check</td>
+</tr>
+<tr>
+<td>VaultAllocator</td>
+<td>Allocation proposals with expiry, portfolio and cedent concentration limits, advisory oracle guard</td>
+</tr>
+<tr>
+<td>PremiumDistributor</td>
+<td>Receives ceded premium in USDC and routes it to the vault with exact conservation</td>
+</tr>
+<tr>
+<td>RedemptionQueue</td>
+<td>Periodic-window, pro rata exit queue with escrowed shares</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="claims-and-data">Claims and data</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ClaimManager</td>
+<td>Claim lifecycle: submission, advisory assessment, dispute window, document check, payout through the vault</td>
+</tr>
+<tr>
+<td>ClaimReceipt</td>
+<td>Soulbound ERC-721 receipts minted when a claim is confirmed and burned at payout</td>
+</tr>
+<tr>
+<td>NavOracle</td>
+<td>Attested NAV and risk inputs with staleness and deviation guards</td>
+</tr>
+<tr>
+<td>BordereauOracle</td>
+<td>Optimistic attestations of premium, policy and claims bordereaux</td>
+</tr>
+<tr>
+<td>AIAssessor</td>
+<td>Advisory claim assessment store, unable to approve or pay</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="lending-and-read-layer">Lending and read layer</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LendingMarket, LendingMarketFactory, LendingSupplyVault</td>
+<td>Permissioned isolated lending markets using nbUSDC as collateral</td>
+</tr>
+<tr>
+<td>NavShareOracle</td>
+<td>Guarded NAV per share source for the lending market</td>
+</tr>
+<tr>
+<td>MultiplyVault, NextBlockLens</td>
+<td>MultiplyVault: leveraged position on one vault. NextBlockLens: read model with dashboards for protocol, vault, investor, portfolio, premium, claim, oracle, bordereau and adapter state</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="offchain-components">Offchain components</h2>
+<p>A Next.js application with server routes for onboarding, claims evidence and notifications; a subgraph indexing protocol events; scheduled keepers that settle redemption windows and finalize valid claims; and a database with row level security denying access by default.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/technical/standards">Token standards</a></li>
+<li><a href="/learn/security/governance">Governance and roles</a></li>
+<li><a href="/learn/security/audits">Audit plan</a></li>
+<li><a href="/protocol">The protocol in short</a></li>
+</ul></article></div>

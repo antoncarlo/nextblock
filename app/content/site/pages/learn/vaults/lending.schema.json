@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/vaults/lending#article",
+   "headline": "What are Borrow and Multiply?",
+   "description": "Two optional products on the test network: Borrow, a USDC loan against vault shares, and Multiply, a leveraged position on one vault. How they work and the risks.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/vaults/lending",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What are Borrow and Multiply?",
+     "item": "https://www.nextblock.finance/learn/vaults/lending"
+    }
+   ]
+  }
+ ]
+}

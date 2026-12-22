@@ -25,14 +25,14 @@ export function IdentityVerificationPanel({
 
   return (
     <div className="mb-3 rounded-lg border border-gray-200 p-3">
-      <p className="mb-1 font-semibold text-gray-700">Company verification (Didit)</p>
+      <p className="mb-1 font-medium text-gray-700">Company verification (Didit)</p>
       {identity.state === 'misconfigured' && (
         <p className="text-red-700">Misconfigured: approvals are blocked until the Didit settings are complete.</p>
       )}
       {identity.state === 'ready' && (
         <p className="mb-1 text-gray-500">
           {identity.environment === 'sandbox' && (
-            <span className="font-semibold text-amber-700">Test mode: results are simulated and are not evidence. </span>
+            <span className="font-medium text-amber-700">Test mode: results are simulated and are not evidence. </span>
           )}
           {identity.enforced
             ? 'Approval requires an approved verification, re-read from Didit when you approve.'
@@ -60,12 +60,12 @@ export function IdentityVerificationPanel({
             </div>
           )}
           {company?.name && !sameCompanyName(declaredName, company.name) && (
-            <p className="mt-1 font-semibold text-amber-700">
+            <p className="mt-1 font-medium text-amber-700">
               The names differ: confirm this is the company that applied.
             </p>
           )}
           {company?.name && company.fromRegistry === false && (
-            <p className="mt-1 font-semibold text-amber-700">
+            <p className="mt-1 font-medium text-amber-700">
               This company data was typed in by the applicant, not read from a register.
             </p>
           )}

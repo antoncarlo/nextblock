@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://www.nextblock.finance/learn/technical/modules#article",
+   "headline": "Which contracts make up the protocol?",
+   "description": "Reference list of the NextBlock smart contracts: roles, compliance, registries, vault, premium, claims, oracles, lending and the read layer, one line for each.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/technical/modules",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Which contracts make up the protocol?",
+     "item": "https://www.nextblock.finance/learn/technical/modules"
+    }
+   ]
+  }
+ ]
+}

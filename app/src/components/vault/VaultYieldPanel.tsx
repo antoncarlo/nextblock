@@ -116,7 +116,7 @@ export function VaultYieldPanel({ vault, withLines = false }: { vault: `0x${stri
               <p className="nb-label">{h.label}</p>
               <OriginChip origin={h.origin} />
             </div>
-            <p className="nb-num mt-1 text-2xl font-semibold text-gray-900">{h.value}</p>
+            <p className="nb-num mt-1 text-2xl font-medium text-gray-900">{h.value}</p>
             <p className="mt-1 text-[13px] leading-relaxed text-gray-500">{h.how}</p>
           </div>
         ))}

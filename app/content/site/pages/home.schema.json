@@ -1,0 +1,28 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://www.nextblock.finance/#organization",
+   "name": "NextBlock",
+   "url": "https://www.nextblock.finance/",
+   "email": "info@nextblock.finance",
+   "description": "Protocol on Base that connects reinsurers with institutional investors through permissioned vaults in USDC.",
+   "sameAs": [
+    "https://x.com/NextBlockRWA",
+    "https://www.linkedin.com/company/next-block",
+    "https://github.com/antoncarlo/nextblock"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://www.nextblock.finance/#website",
+   "url": "https://www.nextblock.finance/",
+   "name": "NextBlock",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "inLanguage": "en"
+  }
+ ]
+}

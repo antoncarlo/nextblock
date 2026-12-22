@@ -31,7 +31,7 @@ export function KycExpiryPanel({
     <section id="kyc-expiry" className="glass p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-gray-900">Verification expiry</h2>
+          <h2 className="text-sm font-medium text-gray-900">Verification expiry</h2>
           <p className="mt-1 text-xs leading-5 text-gray-500">
             Whitelisted wallets whose KYC date on the ComplianceRegistry has passed or falls within the next{' '}
             {KYC_ALERT_WINDOW_DAYS} days. A wallet past its date can no longer receive vault shares until the date is renewed.
@@ -43,7 +43,7 @@ export function KycExpiryPanel({
             type="button"
             disabled={alerts.length === 0}
             onClick={() => downloadCsv(`kyc-expiry-${csvDateStamp()}.csv`, kycExpiryCsv(alerts, labelOf))}
-            className="glass-pill px-3 py-1.5 text-xs font-semibold text-[color:var(--tint)] disabled:opacity-40"
+            className="glass-pill px-3 py-1.5 text-xs font-medium text-[color:var(--tint)] disabled:opacity-40"
           >
             Export CSV
           </button>
@@ -100,11 +100,11 @@ export function KycExpiryPanel({
                       <td className="py-2 pr-3 font-mono">{new Date(a.expiry * 1000).toISOString().slice(0, 10)}</td>
                       <td className="py-2 pr-3">
                         {a.state === 'expired' ? (
-                          <span className="font-semibold text-red-700">
+                          <span className="font-medium text-red-700">
                             Expired {Math.abs(a.days)} day{Math.abs(a.days) === 1 ? '' : 's'} ago
                           </span>
                         ) : (
-                          <span className="font-semibold text-amber-700">
+                          <span className="font-medium text-amber-700">
                             Expires in {a.days} day{a.days === 1 ? '' : 's'}
                           </span>
                         )}

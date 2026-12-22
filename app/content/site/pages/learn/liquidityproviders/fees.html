@@ -1,0 +1,54 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/merchants-640.avif 640w, /site/img/merchants-720.avif 720w, /site/img/merchants-828.avif 828w, /site/img/merchants-1080.avif 1080w, /site/img/merchants-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/merchants-1080.webp" srcset="/site/img/merchants-640.webp 640w, /site/img/merchants-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">What are the fees?</span></nav><h1>What are the fees?</h1><p class="ans">Four fees apply to a vault: a management fee on its value, a performance fee on returns above a minimum, an origination fee on ceded premium and a fee on settled claims. There is no deposit or redemption fee. The rates are set out in each vault's documents, which approved investors receive before they deposit.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#how-does-the-management-fee-work">How does the management fee work?</a></li><li><a href="#when-is-a-performance-fee-charged">When is a performance fee charged?</a></li><li><a href="#what-is-the-origination-fee">What is the origination fee?</a></li><li><a href="#what-is-the-claims-fee">What is the claims fee?</a></li><li><a href="#who-pays-the-fees">Who pays the fees?</a></li><li><a href="#are-there-network-fees">Are there network fees?</a></li></ul></aside><article class="rich"><p>NextBlock plans four protocol fees. Two are charged on the vault's capital and performance, two on the flows that pass through the protocol.</p>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Fee</th>
+<th>Charged on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Management fee</td>
+<td>Value of the vault, accrued continuously</td>
+</tr>
+<tr>
+<td>Performance fee</td>
+<td>Net return above an annual minimum, subject to a high water mark</td>
+</tr>
+<tr>
+<td>Origination fee</td>
+<td>Gross written premium ceded into the vault</td>
+</tr>
+<tr>
+<td>Claims fee</td>
+<td>Amount of each claim settled through the protocol</td>
+</tr>
+<tr>
+<td>Deposit fee</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Redemption fee</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-does-the-management-fee-work">How does the management fee work?</h2>
+<p>The management fee accrues continuously on the total value locked in the vault and is recorded in vault accounting as an accrued fee. It is already reflected in the share price.</p>
+<h2 id="when-is-a-performance-fee-charged">When is a performance fee charged?</h2>
+<p>The performance fee applies only to the part of the net return above an annual minimum, called the hurdle. The high water mark means that after a loss, no performance fee is charged until the vault recovers its previous peak. Crystallization dates are defined in the terms of each vault.</p>
+<h2 id="what-is-the-origination-fee">What is the origination fee?</h2>
+<p>The origination fee is a share of the gross written premium ceded into the vault. It is withheld when ceded premium is routed through the PremiumDistributor, so the reinsurer pays the premium agreed in the treaty and nothing on top.</p>
+<h2 id="what-is-the-claims-fee">What is the claims fee?</h2>
+<p>The claims fee is a small share of each claim settled through the ClaimManager. It is charged to the vault at settlement, so the reinsurer receives the full amount due under the treaty.</p>
+<h2 id="who-pays-the-fees">Who pays the fees?</h2>
+<p>All protocol fees reduce the vault's net assets and are borne by its investors. NextBlock bears the cost of setting up and administering the reinsurer's vehicle. It also pays the Syndicate, through the contract. When a reinsurer's premium arrives, the contract splits it in the same transaction: NextBlock's fee, the Syndicate's fee and the part that goes to the vault.</p>
+<h2 id="are-there-network-fees">Are there network fees?</h2>
+<p>Deposits, redemption requests and claims are onchain transactions on Base and carry network fees paid by the sender.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/introduction/yield">Where the return comes from</a></li>
+<li><a href="/learn/framework/nav">How share value is calculated</a></li>
+<li><a href="/liquidity-providers">Overview for investors</a></li>
+<li><a href="/learn/legal/notice">Important notice</a></li>
+</ul></article></div>

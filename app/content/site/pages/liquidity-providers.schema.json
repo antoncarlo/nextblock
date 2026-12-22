@@ -1,0 +1,33 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://www.nextblock.finance/liquidity-providers#page",
+   "url": "https://www.nextblock.finance/liquidity-providers",
+   "name": "Fund reinsurance with USDC.",
+   "description": "How institutional investors access reinsurance onchain: verify the entity, deposit USDC in a permissioned vault, hold NAV-priced shares and redeem in windows.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Fund reinsurance with USDC.",
+     "item": "https://www.nextblock.finance/liquidity-providers"
+    }
+   ]
+  }
+ ]
+}

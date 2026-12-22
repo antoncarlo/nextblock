@@ -68,6 +68,7 @@ export default function CedantDashboardPage() {
   if (!isConnected) {
     return (
       <div className="nb-wrap nb-body nb-narrow">
+        <h1 className="nb-title mb-3">Company record</h1>
         <p className="text-sm text-gray-500">Sign in with the company&apos;s wallet to see its record.</p>
       </div>
     );
@@ -76,6 +77,7 @@ export default function CedantDashboardPage() {
   if (record.state === 'locked') {
     return (
       <div className="nb-wrap nb-body nb-narrow">
+        <h1 className="nb-title mb-3">Company record</h1>
         <CedantRecordGate message={record.message} signing={signing} onUnlock={() => void unlock()} />
       </div>
     );
@@ -83,6 +85,7 @@ export default function CedantDashboardPage() {
   if (record.state === 'none') {
     return (
       <div className="nb-wrap nb-body nb-narrow">
+        <h1 className="nb-title mb-3">Company record</h1>
         <div className="card-institutional p-5 text-sm text-gray-700">
           No cedant application found for this wallet.{' '}
           <Link href="/app/cedant/onboard" className="font-medium underline">

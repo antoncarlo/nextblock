@@ -53,7 +53,7 @@
 
   .nb-app :where(h1, h2, h3, h4, h5, h6) {
     font-family: var(--nb-sans);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0;
     color: var(--nb-ink);
   }
@@ -127,7 +127,7 @@
   }
 
   .nb-meter strong {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
     font-variant-numeric: tabular-nums;
   }
@@ -142,13 +142,13 @@
 
   .nb-h3 {
     margin: 0;
-    font: 600 16px/1.4 var(--nb-sans);
+    font: 500 16px/1.4 var(--nb-sans);
     color: var(--nb-ink);
   }
 
   .nb-h4 {
     margin: 0;
-    font: 600 14px/1.4 var(--nb-sans);
+    font: 500 14px/1.4 var(--nb-sans);
     color: var(--nb-ink);
   }
 
@@ -306,6 +306,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     width: min(460px, 100%);
+    margin-inline: auto;
     padding: 28px 36px 32px;
   }
 
@@ -552,7 +553,7 @@
   }
 
   .nb-choice strong {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
   }
 
@@ -577,7 +578,7 @@
   }
 
   .nb-numbered strong {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
   }
 
@@ -935,7 +936,7 @@
 
   .nb-facts strong {
     margin-right: 6px;
-    font-weight: 600;
+    font-weight: 500;
     color: #ffffff;
     font-variant-numeric: tabular-nums;
   }
@@ -955,7 +956,7 @@
   .nb-figures dd {
     margin: 4px 0 0;
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.3;
     color: #ffffff;
     font-variant-numeric: tabular-nums;
@@ -1109,7 +1110,7 @@
     padding: 0 9px;
     border: 1px solid var(--nb-line);
     border-radius: 999px;
-    font: 600 11px/1 var(--nb-sans);
+    font: 500 11px/1 var(--nb-sans);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--nb-ink-muted);
@@ -1141,12 +1142,13 @@
 
   .nb-h2 {
     margin: 0;
-    font: 600 20px/1.4 var(--nb-sans);
+    font: 400 26px/34px var(--nb-serif);
     color: var(--nb-ink);
   }
 
   .nb-h2--side {
-    font-size: 18px;
+    font-size: 24px;
+    line-height: 32px;
   }
 
   .nb-tile {
@@ -1249,7 +1251,7 @@
   }
 
   .nb-tabs__row button[aria-selected='true'] {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
   }
 
@@ -1534,7 +1536,7 @@
 
   .nb-option strong {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
   }
 
@@ -1677,7 +1679,7 @@
 
   .nb-empty strong {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* ── Window and side sheet: the two panels that sit over the page ───────────── */
@@ -1925,7 +1927,7 @@
 
   .nb-vcard__name {
     margin: 20px 0 0;
-    font: 600 18px/24px var(--nb-sans);
+    font: 500 18px/24px var(--nb-sans);
     color: var(--nb-ink);
   }
 
@@ -1949,7 +1951,7 @@
   }
 
   .nb-vcard__yield strong {
-    font: 600 36px/40px var(--nb-sans);
+    font: 500 36px/40px var(--nb-sans);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
@@ -2004,7 +2006,7 @@
   }
 
   .nb-vcard__meter p strong {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
     font-variant-numeric: tabular-nums;
   }
@@ -2050,7 +2052,7 @@
   }
 
   .nb-option strong {
-    font: 600 16px/1.3 var(--nb-sans);
+    font: 500 16px/1.3 var(--nb-sans);
     color: var(--nb-ink);
   }
 
@@ -2143,7 +2145,7 @@
     gap: 14px;
     padding-block: 16px;
     border-top: 1px solid var(--nb-line);
-    font: 600 16px/1.3 var(--nb-sans);
+    font: 500 16px/1.3 var(--nb-sans);
     color: var(--nb-ink-muted);
   }
 
@@ -2166,7 +2168,7 @@
     border: 1px solid var(--nb-line);
     border-radius: 50%;
     background: var(--nb-ground);
-    font: 600 13px/1 var(--nb-sans);
+    font: 500 13px/1 var(--nb-sans);
     font-variant-numeric: tabular-nums;
     color: var(--nb-ink-muted);
   }
@@ -2206,7 +2208,7 @@
     border: 0;
     background: none;
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
   }
 
@@ -2221,7 +2223,7 @@
 
   .nb-verify__title {
     margin: 0;
-    font: 600 16px/1.3 var(--nb-sans);
+    font: 500 16px/1.3 var(--nb-sans);
     color: var(--nb-ink);
   }
 
@@ -2271,7 +2273,7 @@
 
   .nb-tl__facts dd {
     margin: 6px 0 0;
-    font: 600 18px/1.3 var(--nb-sans);
+    font: 500 18px/1.3 var(--nb-sans);
     font-variant-numeric: tabular-nums;
   }
 
@@ -2350,7 +2352,7 @@
 
   .nb-tl__amount {
     text-align: right;
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 
@@ -2382,7 +2384,7 @@
   }
 
   .nb-tl__tick--today {
-    font-weight: 600;
+    font-weight: 500;
     color: #d2ab58;
   }
 
@@ -2425,7 +2427,7 @@
   }
 
   .nb-legend strong {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
     font-variant-numeric: tabular-nums;
   }
@@ -2454,7 +2456,7 @@
 
   .nb-tile__value {
     margin: 12px 0 0;
-    font: 600 28px/1.2 var(--nb-sans);
+    font: 500 28px/1.2 var(--nb-sans);
     font-variant-numeric: tabular-nums;
   }
 
@@ -2477,7 +2479,7 @@
 
   .nb-risks strong {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .nb-risks span {
@@ -2503,7 +2505,7 @@
   }
 
   .nb-exposure strong {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
     font-variant-numeric: tabular-nums;
   }
@@ -2561,7 +2563,7 @@
 
   .nb-pos__figs dd {
     margin: 6px 0 0;
-    font: 600 18px/1.3 var(--nb-sans);
+    font: 500 18px/1.3 var(--nb-sans);
     font-variant-numeric: tabular-nums;
   }
 
@@ -2665,7 +2667,7 @@
   }
 
   .nb-proofs strong {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 15px;
   }
 
@@ -2696,7 +2698,7 @@
   }
 
   .nb-pos__name--sans {
-    font: 600 16px/1.35 var(--nb-sans);
+    font: 500 16px/1.35 var(--nb-sans);
   }
 
   .nb-pos__figs--pair {
@@ -2735,7 +2737,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    font: 600 15px/1.35 var(--nb-sans);
+    font: 500 15px/1.35 var(--nb-sans);
   }
 
   .nb-vaultlines__head a {
@@ -2773,12 +2775,12 @@
     padding: 16px;
     border-radius: 8px;
     background: var(--nb-ground);
-    font: 600 15px/1.4 var(--nb-sans);
+    font: 500 15px/1.4 var(--nb-sans);
     color: var(--nb-ink);
   }
 
   .nb-howto li > span {
-    font: 600 13px/1 var(--nb-sans);
+    font: 500 13px/1 var(--nb-sans);
     color: #7a5c1c;
     font-variant-numeric: tabular-nums;
   }
@@ -2830,7 +2832,7 @@
   }
 
   .nb-upload strong {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 15px;
   }
 
@@ -2886,7 +2888,7 @@
   }
 
   .nb-sheet__meter strong {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--nb-ink);
     font-variant-numeric: tabular-nums;
   }
@@ -2966,7 +2968,7 @@
   }
 
   .nb-dsheet__sum strong {
-    font: 600 22px/1.2 var(--nb-sans);
+    font: 500 22px/1.2 var(--nb-sans);
     font-variant-numeric: tabular-nums;
   }
 
@@ -2995,7 +2997,7 @@
 
   .nb-dsheet__risks strong {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .nb-dsheet__risks li > span:last-child > span {
@@ -3052,7 +3054,7 @@
     height: 28px;
     border-radius: 50%;
     border: 1px solid var(--nb-line);
-    font: 600 13px/1 var(--nb-sans);
+    font: 500 13px/1 var(--nb-sans);
     color: var(--nb-ink-muted);
   }
 
@@ -3082,7 +3084,7 @@
   }
 
   .nb-tx__text strong {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .nb-tx__text span {
@@ -3775,7 +3777,7 @@
 .nb-app .section-label {
   font-family: var(--nb-sans);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
   color: var(--nb-ink-muted);
@@ -3873,8 +3875,10 @@
     transition: opacity 140ms var(--nb-ease), translate 140ms var(--nb-ease);
   }
 
+  /* No :popover-open here: the CSS parser of the dev server refuses a state after ::picker(). The list is
+     not rendered while closed, so its starting style applies exactly when it opens. */
   @starting-style {
-    .nb-app select::picker(select):popover-open {
+    .nb-app select::picker(select) {
       opacity: 0;
       translate: 0 -4px;
     }
@@ -3901,7 +3905,7 @@
 
   .nb-app select option:checked {
     background: var(--nb-lavender);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .nb-app select option::checkmark {
@@ -3989,197 +3993,373 @@
   .nb-app .nb-nav:not(.nb-nav--plain)[data-open='true'] {
     display: flex;
   }
-
-  .nb-app .nb-nav:not(.nb-nav--plain) > a {
-    padding-block: 14px;
-    font-size: 16px;
-  }
-
-  .nb-app .nb-nav:not(.nb-nav--plain) > a[aria-current='page']::after {
-    left: 0;
-    bottom: 8px;
-    margin-left: 0;
-  }
 }
 
-.nb-app .nb-navgroup {
+/*
+ * The menu with panels. Pass over an entry and its panel opens: a white frame with picture
+ * cards, or columns of links with an icon, a name and one line. Same frame as the website.
+ */
+.nb-app :where([id]) {
+  scroll-margin-top: 88px;
+}
+
+.nb-app .nb-navgroup[data-near='true'] {
   position: relative;
 }
 
-.nb-app .nb-navgroup__button {
+.nb-app .nb-navgroup__button,
+.nb-app .nb-nav > a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 0;
+  margin: 0 -8px;
+  padding: 12px 8px;
   border: 0;
+  border-radius: 4px;
   background: transparent;
-  color: var(--nb-on-navy-muted);
-  font: 500 15px/1.5 var(--nb-sans);
+  color: #ffffff;
+  font: 500 15px/20px var(--nb-sans);
   white-space: nowrap;
   cursor: pointer;
-  border-radius: 6px;
-  outline-offset: 4px;
-  transition: color 120ms var(--nb-ease);
+  transition: color 200ms var(--nb-ease);
 }
 
-.nb-app .nb-navgroup__button:hover,
-.nb-app .nb-navgroup__button[aria-expanded='true'],
-.nb-app .nb-navgroup__button[data-current='true'] {
-  color: #ffffff;
+.nb-app .nb-nav .nb-navgroup__button:focus-visible,
+.nb-app .nb-nav > a:focus-visible {
+  outline-offset: -2px;
 }
 
-.nb-app .nb-navgroup__button svg {
-  transition: transform 160ms var(--nb-ease);
+.nb-app .nb-nav[data-any='true'] .nb-navgroup:not([data-open='true']) .nb-navgroup__button,
+.nb-app .nb-nav[data-any='true'] > a {
+  color: var(--nb-on-navy-muted);
 }
 
-.nb-app .nb-navgroup__button[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-
-.nb-app .nb-navgroup__button[data-current='true']::after {
+.nb-app .nb-navgroup__button[data-current='true']::after,
+.nb-app .nb-nav > a[aria-current='page']::after {
   content: '';
   position: absolute;
-  left: 0;
-  bottom: 0;
+  left: 50%;
+  bottom: 4px;
   width: 24px;
   height: 2px;
-  border-radius: 1px;
+  margin-left: -12px;
+  border-radius: 0;
   background: var(--nb-gold);
 }
 
-.nb-app .nb-navpanel {
-  position: absolute;
-  top: calc(100% + 14px);
-  left: 50%;
-  z-index: 60;
-  width: min(560px, calc(100vw - 48px));
+.nb-app .nb-navpanel__frame {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 352px);
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
   padding: 8px;
   border: 1px solid var(--nb-line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--nb-surface);
-  box-shadow: var(--nb-shadow-window);
   color: var(--nb-ink);
-  transform: translateX(-50%);
-  animation: nb-navpanel-in 160ms var(--nb-ease);
 }
 
-.nb-app .nb-navpanel[hidden] {
-  display: none;
+.nb-app .nb-navpanel__frame[data-cards='true'] {
+  grid-auto-columns: minmax(0, 340px);
 }
 
-@keyframes nb-navpanel-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -6px);
-  }
+.nb-app .nb-navcol {
+  width: 352px;
+  max-width: 100%;
+  padding: 22px 24px 14px;
+  border: 1px solid var(--nb-line);
+  border-radius: 6px;
 }
 
-.nb-app .nb-navpanel__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
+.nb-app .nb-navgroup[data-near='true'] .nb-navpanel__frame {
+  display: block;
+}
+
+.nb-app .nb-navgroup[data-near='true'] .nb-navcol {
+  width: 336px;
+  padding: 8px 24px;
+}
+
+.nb-app .nb-navcol p {
+  margin: 0 0 26px;
+  color: var(--nb-ink-muted);
+  font: 400 14px/20px var(--nb-sans);
+}
+
+.nb-app .nb-navcol ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.nb-app .nb-nav .nb-navpanel__item {
-  display: grid;
-  gap: 2px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  color: var(--nb-ink);
-  font-size: 15px;
-  white-space: normal;
-  text-decoration: none;
+.nb-app .nb-navcol li + li {
+  border-top: 1px solid var(--nb-line);
 }
 
-.nb-app .nb-nav .nb-navpanel__item:hover,
-.nb-app .nb-nav .nb-navpanel__item:focus-visible {
-  background: var(--nb-ground);
+.nb-app .nb-navcol .nb-navpanel__item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  padding: 15px 0;
+  border: 0;
+  background: none;
   color: var(--nb-ink);
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.nb-app .nb-navpanel__item svg {
+  margin-top: 1px;
+}
+
+.nb-app .nb-navpanel__item::after {
+  content: none !important;
+}
+
+.nb-app .nb-navpanel__title,
+.nb-app .nb-navpanel__hint {
+  display: block;
 }
 
 .nb-app .nb-navpanel__title {
-  font-weight: 600;
+  font: 500 17px/24px var(--nb-sans);
 }
 
 .nb-app .nb-navpanel__hint {
+  margin-top: 2px;
   color: var(--nb-ink-muted);
-  font-size: 13.5px;
-  font-weight: 400;
-  line-height: 1.45;
+  font: 400 14px/21px var(--nb-sans);
 }
 
-.nb-app .nb-nav .nb-navpanel__all {
+.nb-app .nb-navpanel__item:is(:hover, [aria-current]) .nb-navpanel__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.nb-app .nb-nav .nb-navpanel__item:focus-visible,
+.nb-app .nb-area .nb-navpanel__item:focus-visible {
+  outline-color: var(--nb-navy);
+}
+
+.nb-app .nb-nav .nb-navcard {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 6px;
-  padding: 12px 14px;
-  border-top: 1px solid var(--nb-line);
-  border-radius: 0 0 8px 8px;
-  color: var(--nb-ink);
-  font-size: 14px;
-  font-weight: 600;
+  flex-direction: column;
+  width: 340px;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--nb-navy);
+  color: #ffffff;
   text-decoration: none;
+  white-space: normal;
 }
 
-.nb-app .nb-nav .nb-navpanel__all:hover {
-  background: var(--nb-ground);
-  color: var(--nb-ink);
+/* The three pictures are one scene cut in three, 8px apart: the proportion keeps the cuts in line. */
+.nb-app .nb-navcard img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 340 / 220;
+  object-fit: cover;
 }
 
-/* On a phone the menu is a list: a panel opens in place, under its entry. */
+.nb-app .nb-navcard__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px;
+}
+
+.nb-app .nb-navcard__title {
+  font: 400 28px/36px var(--nb-serif);
+}
+
+.nb-app .nb-navcard__hint {
+  margin: 4px 0 22px;
+  color: var(--nb-on-navy-muted);
+  font: 400 15px/22px var(--nb-sans);
+}
+
+.nb-app .nb-navcard__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-top: auto;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--nb-navy);
+  font: 500 14px/18px var(--nb-sans);
+  transition: background-color 200ms var(--nb-ease);
+}
+
+.nb-app .nb-navcard:hover .nb-navcard__action {
+  background: var(--nb-lavender);
+}
+
+.nb-app .nb-area__button svg {
+  transition: transform 200ms var(--nb-ease);
+}
+
+.nb-app .nb-area__button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* Over the page: always for the area selector, from 1024px for the menu. */
+.nb-app .nb-area .nb-navpanel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 60;
+  padding-top: 12px;
+}
+
+.nb-app .nb-navpanel {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 200ms var(--nb-ease), transform 280ms var(--nb-ease), visibility 0s 200ms;
+}
+
+.nb-app .nb-navgroup[data-open='true'] > .nb-navpanel {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 200ms var(--nb-ease), transform 280ms var(--nb-ease), visibility 0s;
+}
+
+@media (min-width: 1024px) {
+  .nb-app .nb-navgroup__plus {
+    display: none;
+  }
+
+  .nb-app .nb-nav .nb-navpanel {
+    position: absolute;
+    top: calc(100% - 8px);
+    left: 0;
+    right: 0;
+    z-index: 60;
+    padding: 12px var(--nb-pad-x) 0;
+  }
+
+  .nb-app .nb-nav .nb-navgroup[data-near='true'] .nb-navpanel {
+    top: 100%;
+    left: -24px;
+    right: auto;
+    padding-inline: 0;
+  }
+}
+
+/* On a phone the menu is a list in large type: an entry opens in place, under its name. */
 @media (max-width: 1023px) {
-  .nb-app .nb-navgroup__button {
+  .nb-app .nb-nav:not(.nb-nav--plain)[data-open='true'] {
+    min-height: calc(100dvh - var(--nb-header-h));
+  }
+
+  .nb-app .nb-nav:not(.nb-nav--plain) > *,
+  .nb-app .nb-nav:not(.nb-nav--plain) > a {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .nb-app .nb-navgroup__button,
+  .nb-app .nb-nav:not(.nb-nav--plain) > a {
     justify-content: space-between;
     width: 100%;
-    padding: 14px 0;
-    font-size: 16px;
+    margin: 0;
+    padding: 18px 0;
+    border-radius: 0;
+    color: #ffffff !important;
+    font: 400 32px/40px var(--nb-serif);
   }
 
-  .nb-app .nb-navgroup__button[data-current='true']::after {
-    bottom: 8px;
+  .nb-app .nb-nav .nb-navgroup__button[data-current='true']::after,
+  .nb-app .nb-nav > a[aria-current='page']::after {
+    left: 0;
+    bottom: 12px;
+    margin-left: 0;
   }
 
-  .nb-app .nb-navpanel {
-    position: static;
-    width: auto;
-    margin: 0 0 8px;
-    padding: 4px;
-    border-color: rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.06);
-    box-shadow: none;
-    color: #ffffff;
-    transform: none;
-    animation: none;
+  .nb-app .nb-navgroup__plus {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    transition: transform 280ms var(--nb-ease);
   }
 
-  .nb-app .nb-navpanel__list {
-    grid-template-columns: minmax(0, 1fr);
+  .nb-app .nb-navgroup__plus::before,
+  .nb-app .nb-navgroup__plus::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 0;
+    width: 16px;
+    height: 1.5px;
+    background: currentColor;
   }
 
-  .nb-app .nb-nav .nb-navpanel__item,
-  .nb-app .nb-nav .nb-navpanel__all {
-    color: #ffffff;
+  .nb-app .nb-navgroup__plus::after {
+    transform: rotate(90deg);
   }
 
-  .nb-app .nb-navpanel__hint {
-    color: var(--nb-on-navy-muted);
+  .nb-app .nb-navgroup[data-open='true'] .nb-navgroup__plus {
+    transform: rotate(45deg);
   }
 
-  .nb-app .nb-nav .nb-navpanel__item:hover,
-  .nb-app .nb-nav .nb-navpanel__item:focus-visible,
-  .nb-app .nb-nav .nb-navpanel__all:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+  .nb-app .nb-nav .nb-navpanel {
+    display: none;
+    padding: 0 0 18px;
   }
 
-  .nb-app .nb-nav .nb-navpanel__all {
-    border-top-color: rgba(255, 255, 255, 0.14);
+  .nb-app .nb-nav .nb-navgroup[data-open='true'] > .nb-navpanel {
+    display: block;
+  }
+
+  .nb-app .nb-nav .nb-navpanel__frame,
+  .nb-app .nb-nav .nb-navcol {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #dfe3f4;
+  }
+
+  .nb-app .nb-nav :is(.nb-navcol p, .nb-navcol svg, .nb-navpanel__hint, .nb-navcard img, .nb-navcard__hint, .nb-navcard__action) {
+    display: none;
+  }
+
+  .nb-app .nb-nav .nb-navcol li + li {
+    border-top: 0;
+  }
+
+  .nb-app .nb-nav :is(.nb-navpanel__item, .nb-navcard) {
+    display: block;
+    width: 100%;
+    padding: 11px 0;
+    border-radius: 0;
+    background: none;
+    color: #dfe3f4;
+  }
+
+  .nb-app .nb-nav .nb-navcard__text {
+    padding: 0;
+  }
+
+  .nb-app .nb-nav :is(.nb-navpanel__title, .nb-navcard__title) {
+    font: 400 18px/26px var(--nb-sans);
   }
 }
 
@@ -4238,7 +4418,7 @@
 }
 
 .nb-app .nb-reinsurer__name {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--nb-ink);
 }
 

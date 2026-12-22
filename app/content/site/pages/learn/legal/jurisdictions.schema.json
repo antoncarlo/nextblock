@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/legal/jurisdictions#article",
+   "headline": "Where are vault shares not offered?",
+   "description": "Where NextBlock vault shares are not offered, how US accredited investors could take part, and the position in the European Union and the United Kingdom today.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/legal/jurisdictions",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Where are vault shares not offered?",
+     "item": "https://www.nextblock.finance/learn/legal/jurisdictions"
+    }
+   ]
+  }
+ ]
+}

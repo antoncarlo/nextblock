@@ -29,9 +29,9 @@ const SAFE_APP_URL = `https://app.safe.global/apps/open?safe=basesep:${NEXTBLOCK
 
 const labelStyle: React.CSSProperties = {
   display: 'block',
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: 'inherit',
   fontSize: 11,
-  fontWeight: 600,
+  fontWeight: 500,
   letterSpacing: '0.08em',
   textTransform: 'uppercase',
   color: '#6B7280',
@@ -158,14 +158,14 @@ function GovernanceConsole() {
           </div>
         )}
         <p className="section-label" style={{ marginBottom: 4 }}>Governance console</p>
-        <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 26, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
+        <h1 style={{ fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif", fontSize: 26, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
           Safe → timelock execution
         </h1>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#6B7280', marginBottom: 28, lineHeight: 1.6 }}>
+        <p style={{ fontFamily: 'inherit', fontSize: 13, color: '#6B7280', marginBottom: 28, lineHeight: 1.6 }}>
           Owner-gated actions run through the timelock: <strong>schedule</strong> from the Safe now,
           wait the delay, then <strong>execute</strong>. This console encodes both steps as
           Transaction-Builder batches — upload them in the{' '}
-          <a href={SAFE_APP_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#1B3A6B', fontWeight: 600 }}>
+          <a href={SAFE_APP_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#1B3A6B', fontWeight: 500 }}>
             Safe app
           </a>. It cannot execute anything by itself: only timelock proposers can schedule.
         </p>
@@ -221,12 +221,12 @@ function GovernanceConsole() {
           )}
 
           {error && (
-            <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#991B1B', margin: 0 }}>{error}</p>
+            <p style={{ fontFamily: 'inherit', fontSize: 13, color: '#991B1B', margin: 0 }}>{error}</p>
           )}
 
           {operationId && delaySeconds != null && (
             <div style={{ borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#6B7280', margin: 0, wordBreak: 'break-all' }}>
+              <p style={{ fontFamily: 'inherit', fontSize: 12, color: '#6B7280', margin: 0, wordBreak: 'break-all' }}>
                 <strong>Operation id:</strong> {operationId}
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -245,12 +245,12 @@ function GovernanceConsole() {
                     const batches = buildBatches();
                     if (batches) downloadJson('timelock-execute.json', batches.execute);
                   }}
-                  style={{ padding: '10px 22px', background: 'rgba(27,58,107,0.08)', color: '#1B3A6B', borderRadius: 50, fontFamily: "'Inter', sans-serif", fontSize: 13, fontWeight: 600, border: '1px solid rgba(27,58,107,0.25)', cursor: 'pointer' }}
+                  style={{ padding: '10px 22px', background: 'rgba(27,58,107,0.08)', color: '#1B3A6B', borderRadius: 50, fontFamily: 'inherit', fontSize: 13, fontWeight: 500, border: '1px solid rgba(27,58,107,0.25)', cursor: 'pointer' }}
                 >
                   Download execute batch
                 </button>
               </div>
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#9A9A9A', margin: 0, lineHeight: 1.6 }}>
+              <p style={{ fontFamily: 'inherit', fontSize: 12, color: '#9A9A9A', margin: 0, lineHeight: 1.6 }}>
                 1. Upload <em>schedule</em> in the Safe Transaction Builder and collect signatures. 2. After the
                 delay matures, upload <em>execute</em>. Track readiness with the operation id on the timelock
                 (`isOperationReady`).

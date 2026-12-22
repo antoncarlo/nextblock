@@ -1,0 +1,77 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Who controls the protocol?</span></nav><h1>Who controls the protocol?</h1><p class="ans">Each power belongs to a separate role, and the contracts check it on every action. On mainnet, administrative changes will need a multisig and a waiting period. Today the app shows a simulation run by one test key. A second version, with a two of three multisig and a 24-hour delay, is deployed and not yet used.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-roles">What are the roles?</a></li><li><a href="#how-will-changes-be-made">How will changes be made?</a></li><li><a href="#where-are-we-today">Where are we today?</a></li></ul></aside><article class="rich"><p>Authorization in NextBlock lives in one contract, ProtocolRoles. Every module checks permissions against it. Nothing in the website or the database can grant a power.</p>
+<h2 id="what-are-the-roles">What are the roles?</h2>
+<div class="tb c"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Powers</th>
+<th>Bounded by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Role">Owner</td>
+<td data-l="Powers">Risk-increasing configuration: caps, premium splits, dispute windows, adapter activation, fee collection, role grants</td>
+<td data-l="Bounded by">Timelock and multisig Safe</td>
+</tr>
+<tr>
+<td data-l="Role">Syndicate</td>
+<td data-l="Powers">Vault strategy, portfolio review and approval</td>
+<td data-l="Bounded by">Caps and registries</td>
+</tr>
+<tr>
+<td data-l="Role">Allocator</td>
+<td data-l="Powers">Capacity allocation within approved limits</td>
+<td data-l="Bounded by">Caps, concentration limits, proposal expiry</td>
+</tr>
+<tr>
+<td data-l="Role">Sentinel</td>
+<td data-l="Powers">Pause, dispute, block flags, risk reduction</td>
+<td data-l="Bounded by">Cannot move funds</td>
+</tr>
+<tr>
+<td data-l="Role">Claims check</td>
+<td data-l="Powers">Confirms that claim files are in order after the dispute window</td>
+<td data-l="Bounded by">Dispute window cannot be skipped</td>
+</tr>
+<tr>
+<td data-l="Role">KYC Operator</td>
+<td data-l="Powers">Whitelist, jurisdiction codes, KYC expiry, venue approval</td>
+<td data-l="Bounded by">Cannot move funds</td>
+</tr>
+<tr>
+<td data-l="Role">Oracle</td>
+<td data-l="Powers">Publication of attested NAV and risk inputs</td>
+<td data-l="Bounded by">Staleness and deviation guards</td>
+</tr>
+<tr>
+<td data-l="Role">Reinsurer</td>
+<td data-l="Powers">Portfolio and claim submission, ceded premium transfer</td>
+<td data-l="Bounded by">Vault accounting</td>
+</tr>
+<tr>
+<td data-l="Role">Premium Depositor</td>
+<td data-l="Powers">Deposit of premium into the distribution path</td>
+<td data-l="Bounded by">Exact conservation checks</td>
+</tr>
+<tr>
+<td data-l="Role">Vault Factory</td>
+<td data-l="Powers">Deployment and wiring of new vaults</td>
+<td data-l="Bounded by">Syndicate gating</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-will-changes-be-made">How will changes be made?</h2>
+<p>In the governed version the Owner role and the role administrator are held by a timelock contract. A multisig Safe is its proposer, executor and canceller. Every risk-increasing action follows the same sequence: schedule, wait for the delay, execute. Pending operations are visible onchain during the delay.</p>
+<h2 id="where-are-we-today">Where are we today?</h2>
+<h3>Today, on the test network</h3>
+<p>The app shows a simulation version owned by one test key. The governed version has a multisig that needs two of three signatures and a 24-hour timelock. Test identities still hold the operating roles in both.</p>
+<h3>Before mainnet</h3>
+<p>The app moves to the governed version. Each operating role goes to a named holder with its own key. The final delay is fixed and published before launch.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/security/overview">Security overview</a></li>
+<li><a href="/status">Current status</a></li>
+<li><a href="/learn/vaults/allocation">Allocation and limits</a></li>
+<li><a href="/protocol">The protocol in short</a></li>
+</ul></article></div>

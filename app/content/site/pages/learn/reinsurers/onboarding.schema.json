@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/reinsurers/onboarding#article",
+   "headline": "How does onboarding work?",
+   "description": "The seven steps from first contact to live settlement for a reinsurer: submission, assessment, term sheet, legal work, setup, registration and operation.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/reinsurers/onboarding",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "How does onboarding work?",
+     "item": "https://www.nextblock.finance/learn/reinsurers/onboarding"
+    }
+   ]
+  }
+ ]
+}

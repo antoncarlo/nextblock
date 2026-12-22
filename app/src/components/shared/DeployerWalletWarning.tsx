@@ -46,12 +46,12 @@ export function DeployerWalletWarning() {
         fontSize: 13,
       }}
     >
-      <span className="font-semibold">Deployer key connected</span>
+      <span className="font-medium">Deployer key connected</span>
       <span style={{ opacity: 0.85 }}>Full control, timelock bypassed — not for production use.</span>
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="text-xs font-semibold underline"
+        className="text-xs font-medium underline"
       >
         {expanded ? 'Less' : 'Why this matters'}
       </button>

@@ -39,7 +39,7 @@ export function AmountInput({
             onChange(cleaned);
           }}
           disabled={disabled}
-          className="font-mono-num w-full rounded-lg bg-transparent px-4 py-3 text-lg font-semibold text-gray-900 outline-none placeholder:text-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+          className="font-mono-num w-full rounded-lg bg-transparent px-4 py-3 text-lg font-medium text-gray-900 outline-none placeholder:text-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
         />
         <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
           <span className="text-sm font-medium text-gray-400">USDC</span>

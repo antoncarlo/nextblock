@@ -8,6 +8,7 @@ import { DeployerWalletWarning } from '@/components/shared/DeployerWalletWarning
 import { VerificationReminder } from '@/components/kyb/VerificationReminder';
 import { IconsCredit } from '@/components/shared/IconsCredit';
 import { SignInProvider } from '@/components/nb/SignIn';
+import { WalletFrame } from '@/components/shared/WalletFrame';
 
 // Served from our own address: the two families of the application.
 const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' });
@@ -22,6 +23,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
+    <WalletFrame>
     <ActiveRoleProvider>
       <div className={`nb-app ${plex.variable} ${playfair.variable}`}>
         <SignInProvider>
@@ -33,7 +35,7 @@ export default function AppLayout({
           <main>{children}</main>
           <footer className="nb-footer nb-on-navy">
             <div className="nb-wrap nb-footer__row">
-              <p style={{ margin: 0 }}>© {COPYRIGHT_YEAR} NextBlock · Bahamas DARE Act</p>
+              <p style={{ margin: 0 }}>© {COPYRIGHT_YEAR} NextBlock</p>
               <ul>
                 <li>
                   <Link href="/terms">Terms</Link>
@@ -56,5 +58,6 @@ export default function AppLayout({
         </SignInProvider>
       </div>
     </ActiveRoleProvider>
+    </WalletFrame>
   );
 }

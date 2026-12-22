@@ -69,7 +69,7 @@ export function UserLogDetail({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-wider text-gray-400">User</p>
-          <h2 className="mt-1 text-lg font-semibold text-gray-900">{user.label}</h2>
+          <h2 className="mt-1 text-lg font-medium text-gray-900">{user.label}</h2>
           {user.account && (
             <p className="mt-1 text-xs text-gray-500">
               {user.account.email} · account {user.account.status} · roles {user.account.roles.join(', ') || 'none'} · since{' '}
@@ -83,7 +83,7 @@ export function UserLogDetail({
             type="button"
             onClick={() => downloadCsv(fileName, userLogCsv(log))}
             disabled={log.length === 0}
-            className="glass-pill px-3 py-1.5 text-xs font-semibold text-[color:var(--tint)] disabled:opacity-40"
+            className="glass-pill px-3 py-1.5 text-xs font-medium text-[color:var(--tint)] disabled:opacity-40"
           >
             Export log CSV
           </button>
@@ -95,7 +95,7 @@ export function UserLogDetail({
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <div>
-          <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <h3 className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-gray-500">
             Wallets <DataSourceBadge source="onchain" />
           </h3>
           {user.wallets.length === 0 ? (
@@ -123,7 +123,7 @@ export function UserLogDetail({
         </div>
 
         <div>
-          <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <h3 className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-gray-500">
             Applications <DataSourceBadge source="backend" />
           </h3>
           {user.applications.length === 0 ? (
@@ -134,7 +134,7 @@ export function UserLogDetail({
                 const checks = user.identity.filter((i) => i.applicationId === a.id);
                 return (
                   <li key={a.id} className="rounded-lg border border-gray-100 p-3 text-xs">
-                    <p className="font-semibold text-gray-900">
+                    <p className="font-medium text-gray-900">
                       {a.companyName} <span className="font-normal text-gray-500">({a.applicantType})</span>
                     </p>
                     <p className="mt-1 text-gray-600">
@@ -145,7 +145,7 @@ export function UserLogDetail({
                       Contact {a.contactName} ({a.contactEmail})
                     </p>
                     <p className="mt-1 text-gray-600">
-                      Status <span className="font-semibold">{a.status}</span> · submitted {day(a.createdAt)} · updated {day(a.updatedAt)}
+                      Status <span className="font-medium">{a.status}</span> · submitted {day(a.createdAt)} · updated {day(a.updatedAt)}
                     </p>
                     {checks.length > 0 && (
                       <p className="mt-1 text-gray-600">
@@ -161,7 +161,7 @@ export function UserLogDetail({
       </div>
 
       <div className="mt-6">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Log</h3>
+        <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">Log</h3>
         {activity.state === 'unavailable' && user.wallets.length > 0 && (
           <p className="mb-2 p-3 text-xs glass-note glass-note-warn">
             The indexer is not answering: on-chain deposits, withdrawals and exit requests are not listed. The records below are
@@ -195,7 +195,7 @@ export function UserLogDetail({
                   <tr key={`${e.reference}-${e.category}-${i}`} className="border-t border-gray-100 align-top">
                     <td className="whitespace-nowrap py-1.5 pr-3 font-mono">{when(e.timestamp)}</td>
                     <td className="py-1.5 pr-3 text-gray-500">{e.source === 'on-chain' ? 'On-chain' : 'Backend'}</td>
-                    <td className="py-1.5 pr-3 font-semibold text-gray-800">{e.category}</td>
+                    <td className="py-1.5 pr-3 font-medium text-gray-800">{e.category}</td>
                     <td className="py-1.5 pr-3 text-gray-600">
                       {e.detail}
                       {e.wallet && user.wallets.length > 1 ? <span className="ml-1 font-mono text-gray-400">{short(e.wallet)}</span> : null}

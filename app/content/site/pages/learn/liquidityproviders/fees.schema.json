@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/liquidityproviders/fees#article",
+   "headline": "What are the fees?",
+   "description": "The four fees of a NextBlock reinsurance vault: management, performance, origination and claims. What each one is charged on, who pays it and when it applies.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/liquidityproviders/fees",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What are the fees?",
+     "item": "https://www.nextblock.finance/learn/liquidityproviders/fees"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "FAQPage",
+   "@id": "https://www.nextblock.finance/faq#page",
+   "url": "https://www.nextblock.finance/faq",
+   "name": "Questions, answered.",
+   "description": "Short answers on NextBlock: what the vault share is, who can invest, how claims and redemptions work, which risks investors bear and what is live today.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   },
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What is NextBlock?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "NextBlock is a protocol on Base that connects reinsurers with institutional investors. Reinsurers cede part of a portfolio, and investors fund it in USDC through permissioned vaults."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is NextBlock a reinsurer?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. NextBlock is a technology platform. Underwriting and claims handling stay with the licensed reinsurer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I invest real money today?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. NextBlock runs on a test network with test money. Status"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is nbUSDC?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "nbUSDC is the share of a NextBlock vault. It is priced at net asset value and only approved wallets can hold it. More on nbUSDC"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is nbUSDC a stablecoin?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It is not pegged to the dollar. Its value moves with premium, claims and fees."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Who can invest?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Institutions and other qualified investors that pass entity verification. Retail investors and individuals in their own name are not admitted. Eligibility"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where does the return come from?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "From reinsurance premium earned over the cover period, minus claims and fees. How it is built"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What return should I expect?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "NextBlock publishes no expected return. Each vault's documents will set out its assumptions, and a year with large claims can end in a loss."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What are the fees?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A management fee, a performance fee above a hurdle, an origination fee on ceded premium and a fee on settled claims, all charged to the vault. The Syndicate is paid out of the premium, split automatically when it arrives. There is no deposit or redemption fee. Rates are in each vault's documents. How fees work"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I redeem?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "You send a request and it settles at the next window, from the cash the vault keeps liquid. If requests exceed it, all are paid in the same proportion. Redemptions"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Who pays when there is a claim?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The vault pays, from the capital set aside for that portfolio, and investors bear the loss. There is no external backstop. Claims"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do the vaults use leverage?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Two separate optional products, Borrow and Multiply, let an investor borrow against vault shares. They increase both gains and losses, and they run on the test network only. Borrow and Multiply"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What size of portfolio fits?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "There is no minimum and no maximum. Several small portfolios can share one vault and add up to a larger one. Eligibility"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I keep control of claims?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. You assess each loss and file it with its documents. NextBlock does not judge the loss. After a dispute window, if everything is in order, the vault pays."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can artificial intelligence pay a claim or move funds?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Wavenure is built to give an opinion. It cannot approve a portfolio, move capital or pay a claim. What Wavenure does"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can NextBlock move my funds?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "On mainnet, administrative changes will need several signatures and a waiting period. On today's test version one test key holds control, which is why no real money is accepted. Who controls the contracts"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What happens if NextBlock stops operating?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The contracts keep running on Base without our servers. The portfolio belongs to the reinsurer's own vehicle. The wind-down terms will be written into each vault's documents."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Has the protocol been audited?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. An external audit is required before any mainnet deposit. Audit plan"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What data goes onchain?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Economic terms and document fingerprints. No policyholder data and no treaty text. Onchain data"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why Base?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "USDC is native there, and network fees are low enough to update accounts often and to settle redemptions in windows."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Questions, answered.",
+     "item": "https://www.nextblock.finance/faq"
+    }
+   ]
+  }
+ ]
+}
