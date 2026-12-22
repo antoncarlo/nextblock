@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent, MouseEvent, PointerEvent } from 'react';
-import Link from 'next/link';
 import {
   Activity,
   ArrowRight,
@@ -24,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { SITE_NAV, type SiteIcon } from '@/lib/site/nav';
+import { SiteLink } from './SiteLink';
 import type { SiteSection } from '@/lib/site/pages';
 
 const ICONS: Record<SiteIcon, LucideIcon> = {
@@ -136,10 +136,10 @@ export function SiteHeader({ current, path }: { current: SiteSection | null; pat
   return (
     <header className="hd">
       <div className="wrap">
-        <Link className="brand" href="/" aria-label="NextBlock, home">
+        <SiteLink className="brand" href="/" aria-label="NextBlock, home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/nb/wordmark.svg" alt="NextBlock" width={141} height={20} />
-        </Link>
+        </SiteLink>
         <nav ref={navRef} className={`nav${scripted ? ' js' : ''}${open ? ' any' : ''}`} aria-label="Main">
           <ul>
             {SITE_NAV.map((entry) => (
@@ -163,7 +163,7 @@ export function SiteHeader({ current, path }: { current: SiteSection | null; pat
                   {entry.cards ? (
                     <div className="mg cards">
                       {entry.cards.map((card) => (
-                        <Link key={card.href} href={card.href} onClick={close} aria-current={path === card.href ? 'page' : undefined}>
+                        <SiteLink key={card.href} href={card.href} onClick={close} aria-current={path === card.href ? 'page' : undefined}>
                           <picture>
                             <source type="image/avif" srcSet={`/site/img/${card.image}-640.avif`} />
                             <img src={`/site/img/${card.image}-640.webp`} alt="" loading="lazy" decoding="async" />
@@ -176,7 +176,7 @@ export function SiteHeader({ current, path }: { current: SiteSection | null; pat
                               <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
                             </i>
                           </span>
-                        </Link>
+                        </SiteLink>
                       ))}
                     </div>
                   ) : (
@@ -189,13 +189,13 @@ export function SiteHeader({ current, path }: { current: SiteSection | null; pat
                               const Icon = ICONS[link.icon];
                               return (
                                 <li key={link.href}>
-                                  <Link href={link.href} onClick={close} aria-current={path === link.href ? 'page' : undefined}>
+                                  <SiteLink href={link.href} onClick={close} aria-current={path === link.href ? 'page' : undefined}>
                                     <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
                                     <span>
                                       <b>{link.label}</b>
                                       <span>{link.hint}</span>
                                     </span>
-                                  </Link>
+                                  </SiteLink>
                                 </li>
                               );
                             })}
@@ -210,12 +210,12 @@ export function SiteHeader({ current, path }: { current: SiteSection | null; pat
           </ul>
         </nav>
         <div className="acts">
-          <Link className="btn t" href="/app">
+          <SiteLink className="btn t" href="/app">
             Open app
-          </Link>
-          <Link className="btn w" href="/app/apply">
+          </SiteLink>
+          <SiteLink className="btn w" href="/app/apply">
             Request access
-          </Link>
+          </SiteLink>
           <button
             ref={menuRef}
             type="button"
@@ -248,17 +248,17 @@ export function SiteHeader({ current, path }: { current: SiteSection | null; pat
             <ul>
               {(entry.cards ?? entry.groups?.flatMap((group) => group.links) ?? []).map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} onClick={close} aria-current={path === link.href ? 'page' : undefined}>
+                  <SiteLink href={link.href} onClick={close} aria-current={path === link.href ? 'page' : undefined}>
                     {link.label}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
           </details>
         ))}
-        <Link className="btn o" href="/app" onClick={close}>
+        <SiteLink className="btn o" href="/app" onClick={close}>
           Open app
-        </Link>
+        </SiteLink>
       </nav>
     </header>
   );
