@@ -12,13 +12,16 @@ const EMAIL_SHAPE = /^[^ @]+@[^ @]+[.][^ @]+$/;
 
 /**
  * Contact form of the public site. It sends the message through the site and says plainly whether
- * it left: a confirmation when it did, and the direct address when it did not.
+ * it left: a confirmation when it did; when it did not, the same message ready in the visitor's own
+ * mail program, and the direct address.
  * Author: Anton Carlo Santoro
  */
 export function ContactForm({ email }: { email: string }) {
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [sentTo, setSentTo] = useState('');
+  // When the site could not send it, the same message is handed to the visitor's own mail program.
+  const [byMail, setByMail] = useState(`mailto:${email}`);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,6 +41,11 @@ export function ContactForm({ email }: { email: string }) {
     }
 
     setStatus('sending');
+    setByMail(
+      `mailto:${email}?subject=${encodeURIComponent(`Website contact: ${value('subject')} (${value('company')})`)}&body=${encodeURIComponent(
+        [`Name: ${value('name')}`, `Company: ${value('company')}`, '', value('message')].join(String.fromCharCode(10)),
+      )}`,
+    );
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
@@ -119,7 +127,8 @@ export function ContactForm({ email }: { email: string }) {
         {status === 'sent' && <p className="note ok">Message sent. We will reply to {sentTo}.</p>}
         {status === 'failed' && (
           <p className="note err">
-            Your message was not sent. Please write to <a href={`mailto:${email}`}>{email}</a>.
+            Your message was not sent from this page. <a href={byMail}>Send it from your mail program</a>, already written, or
+            write to <a href={`mailto:${email}`}>{email}</a>.
           </p>
         )}
         {status === 'limited' && (

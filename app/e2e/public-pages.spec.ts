@@ -92,6 +92,23 @@ test('the contact form checks what is written before sending', async ({ page }) 
   await expect(page.locator('.form').getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
 });
 
+test('when the site cannot send a message, the form hands it to the mail program', async ({ page }) => {
+  await page.route('**/api/contact', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"not_sent"}' }));
+  await page.goto('/app/contact');
+  await page.locator('[name="name"]').fill('Ada Rossi');
+  await page.locator('[name="company"]').fill('Example Re');
+  await page.locator('[name="email"]').fill('ada@example.com');
+  await page.locator('[name="message"]').fill('We hold a marine portfolio and would like to talk.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  const link = page.locator('.form .note.err').getByRole('link', { name: 'Send it from your mail program' });
+  await expect(link).toBeVisible();
+  const href = (await link.getAttribute('href')) ?? '';
+  expect(href.startsWith('mailto:info@nextblock.finance?subject=')).toBe(true);
+  expect(decodeURIComponent(href)).toContain('We hold a marine portfolio and would like to talk.');
+  // What was written stays in the form.
+  await expect(page.locator('[name="message"]')).toHaveValue('We hold a marine portfolio and would like to talk.');
+});
+
 test('privacy policy is live and discloses analytics', async ({ page }) => {
   await page.goto('/privacy');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy policy');
