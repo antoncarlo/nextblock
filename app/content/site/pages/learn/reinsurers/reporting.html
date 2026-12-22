@@ -3,7 +3,7 @@
 <p>Premium, policy and claims bordereaux are submitted at the frequency agreed in the term sheet. The file is parsed, stored privately and fingerprinted, and the submission is recorded as an optimistic attestation in the BordereauOracle.</p>
 <p>An attestation opens a liveness window of two days. During the window the Sentinel can dispute it. A disputed attestation is resolved by an authorised operator who is separate from the reinsurer and the Syndicate. An undisputed attestation is finalized at the end of the window and becomes part of the portfolio's record.</p>
 <h2 id="how-is-premium-accounted-for">How is premium accounted for?</h2>
-<p>Ceded premium is transferred in USDC through the PremiumDistributor into the vault, where it is recorded as unearned premium and earned linearly over the coverage period. Every transfer is exact to the unit: the protocol checks that the USDC received equals the USDC allocated.</p>
+<p>Ceded premium is transferred in USDC through the PremiumDistributor into the vault, where it is recorded as unearned premium and earned linearly over the coverage period. Every transfer is exact to the unit. The protocol checks that the USDC received equals the USDC allocated.</p>
 <h2 id="what-can-the-reinsurer-see">What can the reinsurer see?</h2>
 <ul>
 <li>Capital allocated to its portfolio and capacity still available</li>
@@ -12,7 +12,7 @@
 <li>Per-portfolio settlement statements built from indexed onchain history</li>
 </ul>
 <h2 id="how-are-accounts-reconciled">How are accounts reconciled?</h2>
-<p>At agreed intervals, typically quarterly, NextBlock and the reinsurer reconcile the accounts: premium transferred against premium due, and claims paid against claims due under the treaty. Any difference is settled with a balancing payment and recorded, so the onchain history and the reinsurer's ledgers close on the same figures.</p>
+<p>At agreed intervals, typically quarterly, NextBlock and the reinsurer reconcile the accounts, premium transferred against premium due, and claims paid against claims due under the treaty. Any difference is settled with a balancing payment and recorded, so the onchain history and the reinsurer's ledgers close on the same figures.</p>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/learn/security/oracles">How external data is protected</a></li>

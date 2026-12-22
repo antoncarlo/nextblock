@@ -25,7 +25,7 @@ export default function NotFound() {
           <nav className="crumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link> / <span aria-current="page">Page not found</span>
           </nav>
-          <h1>This page does not exist.</h1>
+          <h1>This page does not exist</h1>
           <p className="ans">The address may be old or mistyped. These pages answer most questions.</p>
           <div className="cta">
             <Link className="btn w" href="/">

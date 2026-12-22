@@ -5,7 +5,7 @@
    "@type": "WebPage",
    "@id": "https://www.nextblock.finance/market#page",
    "url": "https://www.nextblock.finance/market",
-   "name": "How reinsurance is funded.",
+   "name": "How reinsurance is funded",
    "description": "What reinsurance is, how risk moves from insurers to reinsurers and investors, how large the market is, and why small portfolios rarely reach outside capital.",
    "inLanguage": "en",
    "isPartOf": {
@@ -24,7 +24,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "How reinsurance is funded.",
+     "name": "How reinsurance is funded",
      "item": "https://www.nextblock.finance/market"
     }
    ]

@@ -30,7 +30,7 @@ export default function TermsPage() {
           ],
         },
         {
-          heading: '2. Staging scope — no mainnet, no real value',
+          heading: '2. Staging scope, no mainnet, no real value',
           body: [
             '• All contracts run exclusively on the Base Sepolia test network. There is no mainnet deployment and no token sale.',
             '• The settlement asset is a test dollar that anyone can mint. It is not issued by Circle and has no monetary value. Nothing in the staging environment constitutes real funds, deposits, premiums or payouts, and no real value can be put at risk through the staging contracts.',
@@ -39,7 +39,7 @@ export default function TermsPage() {
           ],
         },
         {
-          heading: '3. Eligibility — institutional only',
+          heading: '3. Eligibility, institutional only',
           body: [
             '• The platform is intended exclusively for institutional entities: reinsurers and ceding entities (cedants), professional underwriting organizations and institutional liquidity providers. It is not offered to, designed for, or appropriate for retail consumers, and no consumer insurance product is offered through it.',
             '• You represent that you act for an entity (not as a private individual), that you are duly authorized to bind that entity, and that neither the entity nor its beneficial owners are subject to sanctions or located in a jurisdiction where use of the platform would be unlawful.',

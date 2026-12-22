@@ -63,6 +63,31 @@
     outline-offset: 2px;
   }
 
+  /* A field already has a border: on focus that border turns navy and thickens, with no second ring around it. */
+  .nb-app :where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea):focus-visible {
+    outline: none;
+    border-color: var(--nb-navy);
+    box-shadow: 0 0 0 1px var(--nb-navy);
+  }
+
+  .nb-app :where(h2, h3, section)[id] {
+    scroll-margin-top: 112px;
+  }
+
+  .nb-app .nb-flash {
+    animation: nb-flash 1.6s ease-out;
+  }
+
+  @keyframes nb-flash {
+    0%,
+    35% {
+      box-shadow: 0 0 0 2px var(--nb-navy);
+    }
+    100% {
+      box-shadow: 0 0 0 2px transparent;
+    }
+  }
+
   .nb-app :where(.nb-on-navy) :where(a, button, input, select, summary, [tabindex]):focus-visible {
     outline-color: #ffffff;
   }
@@ -4449,4 +4474,16 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* A field already has a border: on focus that border turns navy and thickens. No second ring is
+   drawn around it. Where the border belongs to a frame around the field, the frame shows the focus. */
+.nb-app :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--nb-navy);
+  box-shadow: 0 0 0 1px var(--nb-navy);
+}
+
+.nb-app :is(.nb-control--search, .nb-amount) input:focus-visible {
+  box-shadow: none;
 }

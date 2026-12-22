@@ -5,7 +5,7 @@
    "@type": "Article",
    "@id": "https://www.nextblock.finance/learn/liquidityproviders/deposits#article",
    "headline": "How do deposits work?",
-   "description": "Deposit USDC in a NextBlock vault in five steps: verification, vault choice, deposit, allocation and earned premium. Limits, accepted assets and costs explained.",
+   "description": "Deposit USDC in a NextBlock vault in five steps, verification, vault choice, deposit, allocation and earned premium. Limits, accepted assets and costs explained.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/liquidityproviders/deposits",
    "inLanguage": "en",
    "publisher": {

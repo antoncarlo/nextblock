@@ -34,7 +34,7 @@
 </table></div>
 <p>Sending USDC directly to the vault does not raise the share value, and no outside service can set it.</p>
 <h2 id="what-do-external-estimates-add">What do external estimates add?</h2>
-<p>Alongside the accounting value, the protocol is built to store estimates from Wavenure: a second view of the vault's value, risk scores and reserve estimates such as Incurred But Not Reported losses. The oracle accepts updates only from the Oracle role and applies two guards:</p>
+<p>Alongside the accounting value, the protocol is built to store estimates from Wavenure, a second view of the vault's value, risk scores and reserve estimates such as Incurred But Not Reported losses. The oracle accepts updates only from the Oracle role and applies two guards.</p>
 <ul>
 <li>Staleness guard. Inputs older than the configured window are rejected, and modules that depend on them stop acting on them.</li>
 <li>Deviation guard. If an attested value moves beyond the configured bound, the oracle pauses automatically and the Sentinel reviews the anomaly before activity resumes.</li>

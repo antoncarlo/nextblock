@@ -5,7 +5,7 @@
    "@type": "Article",
    "@id": "https://www.nextblock.finance/learn/framework/segregation#article",
    "headline": "How is capital kept separate?",
-   "description": "Three levels of capital segregation in a reinsurance vault: between vaults, between portfolios, and between risk capital and cash. What each one prevents.",
+   "description": "Three levels of capital segregation in a reinsurance vault, between vaults, between portfolios, and between risk capital and cash. What each one prevents.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/framework/segregation",
    "inLanguage": "en",
    "publisher": {

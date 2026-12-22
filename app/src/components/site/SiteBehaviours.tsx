@@ -7,8 +7,8 @@ import { engraveShip } from '@/components/home/engraving';
 /**
  * What moves on the public site, and nothing else: on the first visit of a session the ship of the
  * home engraves itself and its lanterns light, without ever covering the page; it then drifts a
- * little slower than the page, and the three steps of "How does NextBlock work?" change with the scroll while
- * the section stays in place. Links inside the written pages move between pages without a reload.
+ * little slower than the page, and the three steps of "How does NextBlock work?" change as the section
+ * passes, at the same pace as the rest of the page. A page reached by a link opens from its top. Links inside the written pages move between pages without a reload.
  * With reduced motion everything stays still and readable.
  * Author: Anton Carlo Santoro
  */
@@ -71,17 +71,15 @@ export function SiteBehaviours({ path }: { path: string }) {
         cleanups.push(() => item.removeEventListener('mouseenter', onEnter));
       });
       if (!calm && window.innerWidth > 900) {
-        run.classList.add('live');
+        // The section scrolls like every other: the page never holds still. The step shown follows
+        // how far the section has travelled up the window.
         const onScroll = () => {
           const rect = run.getBoundingClientRect();
-          const progress = -rect.top / (rect.height - window.innerHeight);
+          const progress = (window.innerHeight * 0.8 - rect.top) / (rect.height * 0.75);
           if (progress >= 0 && progress <= 1) set(Math.min(items.length - 1, Math.floor(progress * items.length)));
         };
         window.addEventListener('scroll', onScroll, { passive: true });
-        cleanups.push(() => {
-          window.removeEventListener('scroll', onScroll);
-          run.classList.remove('live');
-        });
+        cleanups.push(() => window.removeEventListener('scroll', onScroll));
       }
     }
 

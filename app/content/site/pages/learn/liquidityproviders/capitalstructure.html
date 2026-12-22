@@ -1,6 +1,6 @@
 <div class="intro"><picture><source type="image/avif" srcset="/site/img/merchants-640.avif 640w, /site/img/merchants-720.avif 720w, /site/img/merchants-828.avif 828w, /site/img/merchants-1080.avif 1080w, /site/img/merchants-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/merchants-1080.webp" srcset="/site/img/merchants-640.webp 640w, /site/img/merchants-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How is vault capital divided?</span></nav><h1>How is vault capital divided?</h1><p class="ans">A vault holds only USDC and divides it in two. Most of it is set aside for approved reinsurance portfolios. The rest, typically 20% and never less than 10%, stays liquid for redemptions. Unearned premium, claim reserves and accrued fees are deducted before the share value is calculated.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-is-allocated-capacity">What is allocated capacity?</a></li><li><a href="#what-is-the-liquidity-buffer-for">What is the liquidity buffer for?</a></li><li><a href="#which-reserves-are-deducted">Which reserves are deducted?</a></li><li><a href="#does-the-vault-invest-or-lend-the-money">Does the vault invest or lend the money?</a></li></ul></aside><article class="rich"><p>Every vault holds a single asset, USDC, and divides its capital into two parts with different jobs.</p>
 <h2 id="what-is-allocated-capacity">What is allocated capacity?</h2>
-<p>The largest part of a vault's capital is allocated to approved reinsurance portfolios. Allocated capacity is the amount the vault stands ready to pay on claims in each portfolio. It is ring-fenced per portfolio: a claim in one portfolio can only be paid up to the capacity allocated to that portfolio.</p>
+<p>The largest part of a vault's capital is allocated to approved reinsurance portfolios. Allocated capacity is the amount the vault stands ready to pay on claims in each portfolio. It is ring-fenced per portfolio. A claim in one portfolio can only be paid up to the capacity allocated to that portfolio.</p>
 <p>The Allocator proposes allocations inside the Syndicate's limits and the caps in the contract. See <a href="/learn/vaults/allocation">Allocation and limits</a>.</p>
 <h2 id="what-is-the-liquidity-buffer-for">What is the liquidity buffer for?</h2>
 <p>A share of the vault is never allocated to risk. This liquidity buffer settles redemption windows and absorbs operational flows. A typical vault keeps 20% of its assets in the buffer, and the protocol does not allow the buffer to fall below 10%.</p>
@@ -26,7 +26,7 @@
 </tbody>
 </table></div>
 <h2 id="which-reserves-are-deducted">Which reserves are deducted?</h2>
-<p>Vault accounting separates three reserve items from free capital:</p>
+<p>Vault accounting separates three reserve items from free capital.</p>
 <ul>
 <li>Unearned premium reserve. Premium received for cover not yet provided, earned linearly over the coverage period.</li>
 <li>Claim reserves. Amounts set aside for claims that are confirmed and not yet paid.</li>

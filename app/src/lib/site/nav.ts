@@ -40,9 +40,9 @@ export const SITE_NAV: SiteNavEntry[] = [
     id: 'solutions',
     label: 'Solutions',
     cards: [
-      { label: 'Investors', href: '/liquidity-providers', hint: 'Fund reinsurance with USDC.', image: 'merchants' },
-      { label: 'Reinsurers', href: '/reinsurers', hint: 'Find capacity for portfolios you already hold.', image: 'quay' },
-      { label: 'Syndicates', href: '/syndicates', hint: 'Run a vault and set its limits.', image: 'helmsman' },
+      { label: 'Investors', href: '/liquidity-providers', hint: 'Fund reinsurance with USDC', image: 'merchants' },
+      { label: 'Reinsurers', href: '/reinsurers', hint: 'Find capacity for portfolios you already hold', image: 'quay' },
+      { label: 'Syndicates', href: '/syndicates', hint: 'Run a vault and set its limits', image: 'helmsman' },
     ],
   },
   {
@@ -122,6 +122,12 @@ export interface SiteFooterColumn {
   links: { label: string; href: string }[];
 }
 
+/** Where NextBlock can be followed. The handle is NextBlockRWA, with those capitals. */
+export const SITE_SOCIAL = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/next-block' },
+  { label: 'X', href: 'https://x.com/NextBlockRWA' },
+] as const;
+
 export const SITE_FOOTER: SiteFooterColumn[] = [
   {
     heading: 'Product',
@@ -147,8 +153,8 @@ export const SITE_FOOTER: SiteFooterColumn[] = [
     links: [
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/app/contact' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/company/next-block' },
-      { label: 'X', href: 'https://x.com/NextBlockRWA' },
+      { label: 'Request access', href: '/app/apply' },
+      { label: 'Open app', href: '/app' },
     ],
   },
   {

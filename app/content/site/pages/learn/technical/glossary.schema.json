@@ -55,17 +55,17 @@
     {
      "@type": "DefinedTerm",
      "name": "GWP",
-     "description": "Gross written premium: premium before deductions, the basis of the origination fee"
+     "description": "Gross written premium, premium before deductions, the basis of the origination fee"
     },
     {
      "@type": "DefinedTerm",
      "name": "IBNR",
-     "description": "Incurred But Not Reported: losses that have occurred but are not yet reported"
+     "description": "Incurred But Not Reported, losses that have occurred but are not yet reported"
     },
     {
      "@type": "DefinedTerm",
      "name": "KYB",
-     "description": "Know Your Business: verification of a legal entity, its owners and status"
+     "description": "Know Your Business, verification of a legal entity, its owners and status"
     },
     {
      "@type": "DefinedTerm",
@@ -110,7 +110,7 @@
     {
      "@type": "DefinedTerm",
      "name": "SCR",
-     "description": "Solvency Capital Requirement: capital needed to withstand a severe year"
+     "description": "Solvency Capital Requirement, capital needed to withstand a severe year"
     },
     {
      "@type": "DefinedTerm",
@@ -125,7 +125,7 @@
     {
      "@type": "DefinedTerm",
      "name": "Syndicate",
-     "description": "Sets the strategy of a vault: which portfolios it accepts and within which limits. It does not underwrite the policies"
+     "description": "Sets the strategy of a vault, which portfolios it accepts and within which limits. It does not underwrite the policies"
     },
     {
      "@type": "DefinedTerm",

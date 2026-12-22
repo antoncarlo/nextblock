@@ -6,11 +6,11 @@
 <h2 id="between-risk-and-cash">Between risk and cash</h2>
 <p>The liquidity buffer is never allocated to risk. It exists to settle redemptions and cannot be drawn below its floor by allocation.</p>
 <h2 id="between-the-protocol-and-nextblock">Between the protocol and NextBlock</h2>
-<p>The protocol is non-custodial. NextBlock does not hold investor funds in accounts of its own. USDC sits in the vault contracts and moves only along paths the contracts define: deposit, allocation, premium, claim payout, fee collection and redemption. The PortfolioRegistry, the allocator and the oracles hold no funds at all.</p>
+<p>The protocol is non-custodial. NextBlock does not hold investor funds in accounts of its own. USDC sits in the vault contracts and moves only along paths the contracts define, deposit, allocation, premium, claim payout, fee collection and redemption. The PortfolioRegistry, the allocator and the oracles hold no funds at all.</p>
 <h2 id="what-enforces-it">What enforces it?</h2>
 <ul>
 <li>Automated tests check on every build that USDC is conserved, no share is minted without backing, unearned premium stays within bounds, allocations respect caps and claim reserves remain solvent</li>
-<li>The vault is the final solvency check: it refuses any payout that its accounting cannot cover</li>
+<li>The vault is the final solvency check. It refuses any payout that its accounting cannot cover</li>
 <li>In the governed version, changes that raise risk pass through a timelock and a multisig. See <a href="/status">Status</a> for the version in use</li>
 <li>The Sentinel can pause modules and block addresses but has no power to move funds</li>
 </ul>

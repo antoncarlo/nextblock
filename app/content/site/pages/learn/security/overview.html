@@ -1,11 +1,11 @@
 <div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How is the protocol protected?</span></nav><h1>How is the protocol protected?</h1><p class="ans">NextBlock separates the power to choose risk, confirm claims and move money, and limits every amount in the contracts. Vault code cannot be replaced behind the same address. The protocol is tested automatically on every change. It has not been audited by an outside firm, so it accepts no real money.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-is-in-place">What is in place?</a></li><li><a href="#what-are-the-principles">What are the principles?</a></li><li><a href="#how-do-the-contracts-protect-funds">How do the contracts protect funds?</a></li></ul></aside><article class="rich"><h2 id="what-is-in-place">What is in place?</h2>
 <ul>
-<li>Contracts: Solidity modules on OpenZeppelin v5, Solidity 0.8.24, no upgradeable proxies</li>
-<li>Testing: unit, fuzz, integration, fork and invariant tests, run on every change</li>
-<li>Continuous integration: 95% coverage floor, static analysis failing on high findings, gas regression checks, full NatSpec coverage</li>
-<li>Governance: a version with timelock and multisig is deployed on the test network. The version shown in the app is run by one test key</li>
-<li>Compliance: onchain transfer hook on every share movement</li>
-<li>External audit: planned before mainnet, not yet performed</li>
+<li>Contracts. Solidity modules on OpenZeppelin v5, Solidity 0.8.24, no upgradeable proxies</li>
+<li>Testing. Unit, fuzz, integration, fork and invariant tests, run on every change</li>
+<li>Continuous integration. 95% coverage floor, static analysis failing on high findings, gas regression checks, full NatSpec coverage</li>
+<li>Governance. A version with timelock and multisig is deployed on the test network. The version shown in the app is run by one test key</li>
+<li>Compliance. Onchain transfer hook on every share movement</li>
+<li>External audit. Planned before mainnet, not yet performed</li>
 </ul>
 <h2 id="what-are-the-principles">What are the principles?</h2>
 <p>NextBlock is designed so that one failed key, data feed or operator cannot reach investors' capital. Three constraints hold the design together.</p>

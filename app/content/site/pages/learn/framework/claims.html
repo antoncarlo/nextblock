@@ -1,5 +1,5 @@
 <div class="intro"><picture><source type="image/avif" srcset="/site/img/cutaway-640.avif 640w, /site/img/cutaway-720.avif 720w, /site/img/cutaway-828.avif 828w, /site/img/cutaway-1080.avif 1080w, /site/img/cutaway-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/cutaway-1080.webp" srcset="/site/img/cutaway-640.webp 640w, /site/img/cutaway-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">What happens when a claim is paid?</span></nav><h1>What happens when a claim is paid?</h1><p class="ans">The reinsurer files the claim with its supporting documents. When everything is in order, the vault reserves the amount and pays it in USDC, up to the capital set aside for that portfolio. The share value falls at the reserve. Investors bear the loss, and there is no external backstop. Other vaults are not affected.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-steps">What are the steps?</a></li><li><a href="#what-limits-the-loss">What limits the loss?</a></li></ul></aside><article class="rich"><h2 id="what-are-the-steps">What are the steps?</h2>
-<p>The reinsurer assesses the loss. NextBlock is the infrastructure: it does not judge the loss. The protocol records each step, leaves time to dispute the claim and pays it when the documents are in order.</p>
+<p>The reinsurer assesses the loss. NextBlock is the infrastructure. It does not judge the loss. The protocol records each step, leaves time to dispute the claim and pays it when the documents are in order.</p>
 <h3>Notification</h3>
 <p>The reinsurer submits the claim through the ClaimManager with the claimed amount and the hash of its evidence file. The evidence is stored privately and linked to the portfolio.</p>
 <h3>Advisory assessment</h3>
@@ -7,11 +7,11 @@
 <h3>Dispute window</h3>
 <p>For every claim that is not purely parametric, a dispute window of at least 24 hours opens. During the window the Sentinel can freeze or dispute the claim.</p>
 <h3>Document check</h3>
-<p>After the window, the claim file is checked: the documents are complete, and the claim falls within the cover and the capital set aside. If everything is in order, the claim is confirmed. If something is missing or wrong, it is not paid. The Syndicate, the investors and the Wavenure engine have no say. On the test network a test wallet records the confirmation. The claim amount is then reserved in vault accounting and a soulbound ClaimReceipt is minted.</p>
+<p>After the window, the claim file is checked. The documents are complete, and the claim falls within the cover and the capital set aside. If everything is in order, the claim is confirmed. If something is missing or wrong, it is not paid. The Syndicate, the investors and the Wavenure engine have no say. On the test network a test wallet records the confirmation. The claim amount is then reserved in vault accounting and a soulbound ClaimReceipt is minted.</p>
 <h3>Payment</h3>
 <p>The vault pays the confirmed amount in USDC to the reinsurer, capped by the capacity allocated to the portfolio, with a design target of 24 hours from confirmation. The ClaimReceipt is burned at payout.</p>
 <h3>Record</h3>
-<p>Every claim leaves a permanent trail: the portfolio registration, the evidence hash, the assessment, any dispute, the confirmation, the receipt and the payout transaction.</p>
+<p>Every claim leaves a permanent trail, the portfolio registration, the evidence hash, the assessment, any dispute, the confirmation, the receipt and the payout transaction.</p>
 <h3>Dispute resolution</h3>
 <p>Disagreements about coverage or quantum follow the dispute resolution clause of the reinsurance agreement, including arbitration where agreed.</p>
 <h2 id="what-limits-the-loss">What limits the loss?</h2>

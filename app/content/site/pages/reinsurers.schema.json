@@ -5,8 +5,8 @@
    "@type": "WebPage",
    "@id": "https://www.nextblock.finance/reinsurers#page",
    "url": "https://www.nextblock.finance/reinsurers",
-   "name": "Capacity for the portfolios you hold.",
-   "description": "How a small or mid-sized reinsurer can raise collateral for a treaty: cede a share of a portfolio to a vault funded in USDC and keep underwriting and claims.",
+   "name": "Capacity for the portfolios you hold",
+   "description": "How a small or mid-sized reinsurer can raise collateral for a treaty. Cede a share of a portfolio to a vault funded in USDC and keep underwriting and claims.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://www.nextblock.finance/#website"
@@ -24,7 +24,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "Capacity for the portfolios you hold.",
+     "name": "Capacity for the portfolios you hold",
      "item": "https://www.nextblock.finance/reinsurers"
     }
    ]

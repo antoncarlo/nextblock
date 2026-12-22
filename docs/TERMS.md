@@ -25,7 +25,7 @@ emergency response are separated into distinct on-chain roles bounded by a
 timelock. NextBlock is a technology platform; it is not itself an insurer,
 reinsurer, broker, investment adviser or custodian.
 
-## 2. Staging scope - no mainnet, no real value
+## 2. Staging scope, no mainnet, no real value
 
 - All contracts run exclusively on the Base Sepolia test network. There is
   no mainnet deployment and no token sale.
@@ -41,7 +41,7 @@ reinsurer, broker, investment adviser or custodian.
 - The staging environment, including its database of KYB applications, may
   be modified, paused, redeployed or wiped at any time without notice.
 
-## 3. Eligibility - institutional only
+## 3. Eligibility, institutional only
 
 - The platform is intended exclusively for institutional entities:
   reinsurers and ceding entities (cedants), professional underwriting

@@ -5,7 +5,7 @@
    "@type": "TechArticle",
    "@id": "https://www.nextblock.finance/learn/technical/dataprivacy#article",
    "headline": "What goes onchain?",
-   "description": "What a reinsurance portfolio records on a public blockchain and what never leaves private storage: economic terms, fingerprints, policyholder data and KYB files.",
+   "description": "What a reinsurance portfolio records on a public blockchain and what never leaves private storage, economic terms, fingerprints, policyholder data and KYB files.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/technical/dataprivacy",
    "inLanguage": "en",
    "publisher": {

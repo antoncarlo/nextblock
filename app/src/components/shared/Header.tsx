@@ -22,7 +22,15 @@ const AREA_PANEL = 'area';
 /** A section may still be reading its figures when its page opens: wait for it, then go to it. */
 function scrollWhenReady(id: string, tries = 40) {
   const target = document.getElementById(id);
-  if (target) target.scrollIntoView({ block: 'start' });
+  if (target) {
+    target.scrollIntoView({ block: 'start' });
+    // The section may already be on screen: mark it for a moment so the click is seen to land.
+    const card = (target.closest('.nb-card') as HTMLElement | null) ?? target;
+    card.classList.remove('nb-flash');
+    void card.offsetWidth;
+    card.classList.add('nb-flash');
+    setTimeout(() => card.classList.remove('nb-flash'), 1800);
+  }
   else if (tries > 0) setTimeout(() => scrollWhenReady(id, tries - 1), 100);
 }
 
