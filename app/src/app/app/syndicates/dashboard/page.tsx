@@ -40,7 +40,7 @@ function Overview() {
             { label: 'Vaults managed', value: book.loading ? 'Reading' : String(book.mine.length) },
             { label: 'Capital managed', value: book.loading ? 'Reading' : book.capital === null ? (book.mine.length === 0 ? '$0' : 'Not read') : formatUSDCCompact(book.capital) },
             { label: 'Portfolios to review', value: book.portfoliosLoading ? 'Reading' : String(book.toReview.length) },
-            { label: 'Claims awaiting decision', value: book.claimsLoading ? 'Reading' : String(book.awaitingDecision) },
+            { label: 'Open claims', value: book.claimsLoading ? 'Reading' : String(book.awaitingDecision) },
           ]}
         />
       </Intro>

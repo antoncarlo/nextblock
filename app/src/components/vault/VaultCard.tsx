@@ -39,7 +39,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
   if (error || !vaultInfo) {
     return (
       <div className="p-6 shadow-sm glass-note glass-note-error">
-        <h3 className="text-sm font-semibold text-red-800">
+        <h3 className="text-sm font-medium text-red-800">
           Vault {shortenAddress(vaultAddress)}
         </h3>
         <p className="mt-1 text-xs text-red-600">
@@ -79,7 +79,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
         {/* Header */}
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">{name}</h3>
+            <h3 className="text-lg font-medium text-gray-900">{name}</h3>
             {display.manager && <p className="mt-0.5 text-sm text-gray-500">{display.manager}</p>}
           </div>
           {/* The shared config carries the grade colour as a hex, not as Tailwind
@@ -104,7 +104,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
               <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
                 Target APY
               </p>
-              <p className="font-mono-num mt-0.5 text-xl font-semibold text-gray-900">
+              <p className="font-mono-num mt-0.5 text-xl font-medium text-gray-900">
                 {display.targetApy}
               </p>
             </div>
@@ -113,7 +113,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
             <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
               TVL
             </p>
-            <p className="font-mono-num mt-0.5 text-xl font-semibold text-gray-900">
+            <p className="font-mono-num mt-0.5 text-xl font-medium text-gray-900">
               {formatUSDCCompact(assets)}
             </p>
           </div>
@@ -160,7 +160,7 @@ export function VaultCard({ vaultAddress }: VaultCardProps) {
               <span className="text-xs font-medium text-blue-700">
                 Your position
               </span>
-              <span className="font-mono-num text-sm font-semibold text-blue-900">
+              <span className="font-mono-num text-sm font-medium text-blue-900">
                 $
                 {((Number(userShares) * sharePrice) / 1e18).toLocaleString(
                   "en-US",

@@ -1,0 +1,33 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://www.nextblock.finance/protocol#page",
+   "url": "https://www.nextblock.finance/protocol",
+   "name": "One protocol, four separate powers.",
+   "description": "The NextBlock protocol explained for technical and risk teams: the roles, the vault standard, the transfer checks, the limits and who controls the contracts.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "One protocol, four separate powers.",
+     "item": "https://www.nextblock.finance/protocol"
+    }
+   ]
+  }
+ ]
+}

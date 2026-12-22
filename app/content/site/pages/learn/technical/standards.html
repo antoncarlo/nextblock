@@ -1,0 +1,61 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/shipyard-1080.webp" srcset="/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Which token standards are used?</span></nav><h1>Which token standards are used?</h1><p class="ans">Vault shares follow ERC-4626, the common standard for tokenized vaults. Transfers follow the pattern of ERC-3643, which lets only approved holders receive a token. Claim receipts are ERC-721. B20, the native token standard of Base, is planned as a second layer of transfer controls.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-does-each-standard-do">What does each standard do?</a></li><li><a href="#why-does-erc-4626-need-a-queue">Why does ERC-4626 need a queue?</a></li><li><a href="#what-is-b20">What is B20?</a></li><li><a href="#how-would-b20-be-adopted">How would B20 be adopted?</a></li><li><a href="#what-stays-in-nextblock-contracts">What stays in NextBlock contracts?</a></li></ul></aside><article class="rich"><h2 id="what-does-each-standard-do">What does each standard do?</h2>
+<div class="tb c"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Use in NextBlock</th>
+<th>Phase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Standard">ERC-4626</td>
+<td data-l="Use in NextBlock">Vault share: deposits, redemptions, NAV-priced shares</td>
+<td data-l="Phase">V1 onward</td>
+</tr>
+<tr>
+<td data-l="Standard">ERC-3643 pattern</td>
+<td data-l="Use in NextBlock">Transfer restrictions through the ComplianceRegistry hook</td>
+<td data-l="Phase">V1</td>
+</tr>
+<tr>
+<td data-l="Standard">ERC-721</td>
+<td data-l="Use in NextBlock">Soulbound ClaimReceipt</td>
+<td data-l="Phase">V1 onward</td>
+</tr>
+<tr>
+<td data-l="Standard">ERC-20 (USDC)</td>
+<td data-l="Use in NextBlock">Settlement asset</td>
+<td data-l="Phase">All phases</td>
+</tr>
+<tr>
+<td data-l="Standard">B20</td>
+<td data-l="Use in NextBlock">Network-level compliance policies on Base</td>
+<td data-l="Phase">Two-step adoption</td>
+</tr>
+<tr>
+<td data-l="Standard">ERC-7540</td>
+<td data-l="Use in NextBlock">Asynchronous deposit and redemption for treaty flows</td>
+<td data-l="Phase">V2 Treaty Gateway</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="why-does-erc-4626-need-a-queue">Why does ERC-4626 need a queue?</h2>
+<p>Deposits are synchronous because an institutional investor wants certainty on entry price and share count. Redemptions are asynchronous because capital deployed on risk cannot be returned instantly. NextBlock handles this with a dedicated redemption queue rather than changing the vault standard. ERC-7540 is reserved for V2, where treaty-level flows are asynchronous by nature.</p>
+<h2 id="what-is-b20">What is B20?</h2>
+<p>B20 is the native token standard of Base. It moves allowlists, blocklists, freeze and seize into the network itself rather than into each token's contract code. For a regulated issuer that means less custom compliance code to audit and the same policy semantics across every asset.</p>
+<h2 id="how-would-b20-be-adopted">How would B20 be adopted?</h2>
+<h3>Wrapper</h3>
+<p>The ComplianceRegistry would remain the source of truth. A synchronization contract would mirror its decisions into two B20 policies, an allowlist for receivers and a blocklist for senders, and a B20 wrapper holds vault shares one-to-one for compliant transfers between institutions and approved venues. Seizure, if ever used, is restricted to a dedicated legal Safe acting on a court order or regulatory directive, after a Sentinel block.</p>
+<h3>Native share</h3>
+<p>After the audit, the vault share itself could become a B20 asset minted and burned by the vault, separating the share token from the vault logic.</p>
+<h2 id="what-stays-in-nextblock-contracts">What stays in NextBlock contracts?</h2>
+<p>B20 does not replace everything. KYC expiry, per-investor limits, the vault deposit cap and the separation between the KYC Operator and the Sentinel remain enforced by NextBlock's own contracts.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/introduction/nbrv">What nbUSDC is</a></li>
+<li><a href="/learn/technical/treatygateway">The Treaty Gateway design</a></li>
+<li><a href="/learn/technical/modules">Contract modules</a></li>
+<li><a href="/learn/liquidityproviders/redemptions">How redemptions work</a></li>
+<li><a href="/learn/legal/compliance">How compliance is enforced</a></li>
+</ul></article></div>

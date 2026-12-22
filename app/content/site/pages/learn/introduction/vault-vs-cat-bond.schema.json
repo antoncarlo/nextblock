@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/introduction/vault-vs-cat-bond#article",
+   "headline": "Reinsurance vault or cat bond?",
+   "description": "How a tokenized reinsurance vault differs from a catastrophe bond: the risk covered, deal size, term, exit, valuation and proof of collateral, side by side.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/introduction/vault-vs-cat-bond",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Reinsurance vault or cat bond?",
+     "item": "https://www.nextblock.finance/learn/introduction/vault-vs-cat-bond"
+    }
+   ]
+  }
+ ]
+}

@@ -92,12 +92,24 @@ test('a visitor without a role sees the four investor entries, and only those', 
   await expect(nav.locator(':scope > a, :scope > .nb-navgroup > button')).toHaveText(['Market', 'Portfolio', 'Transparency', 'Docs']);
   const market = nav.getByRole('button', { name: 'Market', exact: true });
   await expect(market).toHaveAttribute('data-current', 'true');
-  // Market opens a panel with the places to choose from.
-  await expect(nav.locator('.nb-navpanel:not([hidden])')).toHaveCount(0);
-  await market.click();
-  await expect(nav.locator('.nb-navpanel:not([hidden]) .nb-navpanel__title')).toHaveText(['Vaults', 'Strategies']);
+  // Passing over an entry opens its panel, and the next one takes its place.
+  const open = nav.locator('.nb-navgroup[data-open="true"]');
+  await expect(open).toHaveCount(0);
+  await market.hover();
+  await expect(open.locator('.nb-navcard__title')).toHaveText(['Vaults', 'Strategies', 'Get access']);
+  await nav.getByRole('button', { name: 'Transparency', exact: true }).hover();
+  await expect(open).toHaveCount(1);
+  await expect(open.locator('.nb-navpanel__title')).toHaveText(['Vaults', 'Claims', 'Contracts and audits', 'How to read the labels']);
+  await page.mouse.move(5, 700);
+  await expect(open).toHaveCount(0);
+  // The keyboard opens it too, and Escape gives the focus back.
+  await market.focus();
+  await page.keyboard.press('Enter');
+  await expect(open).toHaveCount(1);
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Escape');
-  await expect(nav.locator('.nb-navpanel:not([hidden])')).toHaveCount(0);
+  await expect(open).toHaveCount(0);
+  await expect(market).toBeFocused();
   // What the redesign took out of the menu must not come back.
   for (const gone of ['Get started', 'Apply', 'Admin', 'Testnet', 'Syndicates']) {
     await expect(nav.getByRole('link', { name: gone, exact: true })).toHaveCount(0);
@@ -107,9 +119,9 @@ test('a visitor without a role sees the four investor entries, and only those', 
 test('Portfolio in the menu opens Sign in for a visitor without a wallet', async ({ page }) => {
   await page.goto('/app');
   const nav = page.locator('header nav');
-  await nav.getByRole('button', { name: 'Portfolio', exact: true }).click();
+  await nav.getByRole('button', { name: 'Portfolio', exact: true }).hover();
   // Borrowing starts from what is held, so it sits beside the positions.
-  await expect(nav.locator('.nb-navpanel:not([hidden]) .nb-navpanel__title')).toHaveText(['Your positions', 'Borrow']);
+  await expect(nav.locator('.nb-navgroup[data-open="true"] .nb-navpanel__title')).toHaveText(['Your positions', 'Exit requests', 'Borrow', 'Statements', 'Your access']);
   await nav.getByRole('link', { name: /^Your positions/ }).click();
   await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
   await expect(page).toHaveURL(/\/app$/);

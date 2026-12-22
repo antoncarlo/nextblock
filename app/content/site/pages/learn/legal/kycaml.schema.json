@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/legal/kycaml#article",
+   "headline": "What do we check?",
+   "description": "What NextBlock verifies before an institution can use a vault: legal existence, owners, investor status, source of funds and sanctions, and how it is renewed.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/legal/kycaml",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What do we check?",
+     "item": "https://www.nextblock.finance/learn/legal/kycaml"
+    }
+   ]
+  }
+ ]
+}

@@ -43,7 +43,7 @@ export default function SyndicateHome() {
   return (
     <>
       <StrategyHero
-        crumbs={[{ label: "the workspace", href: "/app/syndicates" }, { label: "My strategies" }]}
+        crumbs={[{ label: "the workspace", href: "/app/syndicates/dashboard" }, { label: "My strategies" }]}
         title="My strategies"
         subtitle="Each strategy holds vaults under its own terms, fixed when it is created. Different terms are a new strategy: copy one and change what differs."
         stats={

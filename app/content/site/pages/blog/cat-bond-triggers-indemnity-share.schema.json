@@ -1,0 +1,43 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://www.nextblock.finance/blog/cat-bond-triggers-indemnity-share#article",
+   "headline": "Cat bond buyers keep choosing the slower payout trigger",
+   "description": "78% of catastrophe bond limit issued this year uses an indemnity trigger. What each trigger pays on, why sponsors accept a slower payout, and what the wait costs.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/cat-bond-triggers-indemnity-share",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "datePublished": "2026-09-13"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Cat bond buyers keep choosing the slower payout trigger",
+     "item": "https://www.nextblock.finance/blog/cat-bond-triggers-indemnity-share"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/liquidityproviders/capitalstructure#article",
+   "headline": "How is vault capital divided?",
+   "description": "How a reinsurance vault divides its USDC: capital set aside for cover, a liquidity buffer for redemptions, and reserves that are left out of the share value.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/liquidityproviders/capitalstructure",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "How is vault capital divided?",
+     "item": "https://www.nextblock.finance/learn/liquidityproviders/capitalstructure"
+    }
+   ]
+  }
+ ]
+}

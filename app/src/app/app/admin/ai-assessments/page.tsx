@@ -205,8 +205,8 @@ function PendingAssessmentRow({
   return (
     <div className="p-4 glass">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-gray-900">Claim #{row.claim_id}</h3>
-        <span className={`text-xs font-semibold ${rec.color}`}>{rec.label}</span>
+        <h3 className="text-sm font-medium text-gray-900">Claim #{row.claim_id}</h3>
+        <span className={`text-xs font-medium ${rec.color}`}>{rec.label}</span>
       </div>
       <div className="mt-2 grid grid-cols-4 gap-3 text-[11px]">
         <Metric label="Score" value={`${row.score_bps / 100}%`} />

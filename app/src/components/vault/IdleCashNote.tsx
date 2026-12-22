@@ -25,7 +25,7 @@ export function IdleCashNote({ vault }: { vault: `0x${string}` }) {
   if (!venue || venue === ZERO || lent === undefined) return null;
   return (
     <div className="px-4 py-3 text-xs text-gray-600 glass" data-track-section="vault_idle_cash">
-      <p className="font-semibold text-gray-900">Free cash at work: {formatUSDC(lent)} USDC lent</p>
+      <p className="font-medium text-gray-900">Free cash at work: {formatUSDC(lent)} USDC lent</p>
       <p className="mt-1">
         Up to {maxBps === undefined ? '-' : `${Number(maxBps) / 100}%`} of the vault&apos;s free capital is lent in the
         lending market and earns the interest borrowers pay. Capital that backs a cover, claim reserves and premium not

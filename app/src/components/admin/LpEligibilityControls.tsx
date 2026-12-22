@@ -95,7 +95,7 @@ export function LpEligibilityControls({
       )}
 
       {e?.canReceive ? (
-        <p className="text-xs font-semibold text-emerald-700">
+        <p className="text-xs font-medium text-emerald-700">
           Already eligible — no action needed.
         </p>
       ) : (
@@ -141,7 +141,7 @@ export function LpEligibilityControls({
 
 function Chip({ text, bg, color }: { text: string; bg: string; color: string }) {
   return (
-    <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: bg, color }}>
+    <span className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: bg, color }}>
       {text}
     </span>
   );

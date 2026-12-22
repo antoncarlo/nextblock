@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/liquidityproviders/access#article",
+   "headline": "Who can invest?",
+   "description": "Eligibility for NextBlock vaults: institutions and qualified investors only, the checks each entity passes, and the two ways to onboard, onchain or with a custodian.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/liquidityproviders/access",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Who can invest?",
+     "item": "https://www.nextblock.finance/learn/liquidityproviders/access"
+    }
+   ]
+  }
+ ]
+}

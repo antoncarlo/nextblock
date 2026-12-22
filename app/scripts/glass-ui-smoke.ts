@@ -76,7 +76,10 @@ check(
 const glassLight = source('components/shared/GlassLight.tsx');
 check('the pointer position is written on the card under it', glassLight.includes("'--glass-x'") && glassLight.includes("'--glass-y'") && glassLight.includes(".closest<HTMLElement>('.glass, .card-institutional, .glass-dark')"));
 check('it stands down on touch screens and with reduced motion', glassLight.includes('(hover: hover) and (pointer: fine)') && glassLight.includes('(prefers-reduced-motion: reduce)'));
-check('and it is mounted once for the whole site', source('app/layout.tsx').includes('<GlassLight />'));
+check(
+  'and it is mounted once, with the wallet, where glass cards exist',
+  source('components/shared/WalletFrame.tsx').includes('<GlassLight />') && !source('app/layout.tsx').includes('GlassLight') && source('app/app/layout.tsx').includes('<WalletFrame>'),
+);
 
 // --- the icon square is for icons -----------------------------------------------------
 // .glass-chip is a 44px rounded square an icon sits in; a word put in it is squeezed into
@@ -134,9 +137,6 @@ for (const ink of ['ink', 'ink-soft', 'text-muted', 'text-label']) {
 
 // --- on every page ---------------------------------------------------------------------
 const WITH_BACKDROP = {
-  'the home page': 'app/page.tsx',
-  'the legal pages': 'components/legal/LegalPage.tsx',
-  'the blog': 'components/blog/BlogShell.tsx',
   'the error page': 'app/error.tsx',
   'the internal analytics': 'app/admin/analytics/page.tsx',
 } as const;
@@ -148,8 +148,9 @@ check('the sign-in pages are wrapped in the application design', source('app/aut
 for (const [where, path] of Object.entries({ 'the sign-in page': 'app/auth/page.tsx', 'the sign-in return page': 'app/auth/callback/page.tsx' })) {
   check(`${where} is a card of the application, with no older surface class`, source(path).includes('nb-card') && !/app-backdrop|card-institutional|glass/.test(source(path)));
 }
-const docs = readFileSync(fileURLToPath(new URL('../public/docs/index.html', import.meta.url)), 'utf8');
-check('the documentation is drawn plain, like the app it is opened from', !/backdrop-filter/.test(docs) && !/--g-fill/.test(docs) && /\.hdr\{[^}]*background:var\(--navy\)/.test(docs));
+// The public site is flat: navy, lavender and white, with no glass and no blur.
+const siteCss = source('app/site.css');
+check('the public site is drawn plain, with no glass', !/backdrop-filter/.test(siteCss) && !/--g-fill/.test(siteCss) && !source('components/legal/LegalPage.tsx').includes('app-backdrop'));
 check('the critical error screen carries its own glass, without the stylesheet', /borderRadius: 22/.test(source('app/global-error.tsx')) && !source('app/global-error.tsx').includes('className='));
 
 const files: string[] = [];
@@ -200,8 +201,6 @@ const header = source('components/shared/Header.tsx');
 // The application has its own flat material (app/src/app/nb.css, checked by nb-ui-smoke.ts).
 check('the application header is the navy one, with no blur', header.includes('nb-header') && !/backdropFilter|glass-header/.test(header));
 check('the application wraps its pages in the new material', source('app/app/layout.tsx').includes('nb-app') && !source('app/app/layout.tsx').includes('app-backdrop'));
-const landingHeader = source('components/landing/Header.tsx');
-check('the home page menu and its buttons are glass too', landingHeader.includes('glass-nav') && landingHeader.includes('glass-btn glass-btn-primary') && !landingHeader.includes('onMouseEnter'));
 const providers = source('components/shared/Providers.tsx');
 check('the wallet button and window follow the same shapes', /borderRadius: 'large'/.test(providers) && /connectButton: '999px'/.test(providers));
 

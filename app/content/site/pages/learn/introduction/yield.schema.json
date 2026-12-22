@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/introduction/yield#article",
+   "headline": "Where does the return come from?",
+   "description": "The return of a reinsurance vault is premium earned, minus claims, minus fees. How premium is earned over time, what reduces it and when a year ends in a loss.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/introduction/yield",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Where does the return come from?",
+     "item": "https://www.nextblock.finance/learn/introduction/yield"
+    }
+   ]
+  }
+ ]
+}

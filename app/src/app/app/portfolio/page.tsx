@@ -351,7 +351,7 @@ function Portfolio({ wallet }: { wallet: `0x${string}` }) {
           )}
 
           <section className="nb-card">
-            <h2 className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
+            <h2 id="your-access" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
               Your access
             </h2>
             <dl className="nb-rows">

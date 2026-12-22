@@ -165,7 +165,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         <p className="nb-notice" role="status">
           {hold.paused
             ? 'This vault is paused. Nothing moves in or out for now.'
-            : `Exits are paused while a claim is being decided${hold.holdUntil > 0n ? `, until ${formatDay(hold.holdUntil)} at the latest` : ''}.`}
+            : `Exits are paused while a claim is open${hold.holdUntil > 0n ? `, until ${formatDay(hold.holdUntil)} at the latest` : ''}.`}
         </p>
       )}
 

@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/blog/real-cases-strategies-and-concrete-benefits#article",
+   "headline": "Tokenized reinsurance: three operating cases",
+   "description": "Three tokenized reinsurance programmes already operating, with their figures and structure, what an insurer gains, and five checks for an investor before entering.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/real-cases-strategies-and-concrete-benefits",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Tokenized reinsurance: three operating cases",
+     "item": "https://www.nextblock.finance/blog/real-cases-strategies-and-concrete-benefits"
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # NextBlock Terms of Service
 
-Last updated: 2026-06-13
+Last updated: 2026-12-22
 Live version: https://www.nextblock.finance/terms
 Status: applies to the Base Sepolia STAGING deployment. This document is
 maintained in the public repository and is subject to review by qualified
@@ -17,10 +17,9 @@ application or otherwise using the platform you accept these Terms.
 NextBlock is an institutional protocol for tokenizing reinsurance
 portfolios: a reinsurance yield layer in which whitelisted
 cedants transfer premium flows into ERC-4626-style USDC vaults whose
-restricted shares (nbRV) are held by whitelisted institutional liquidity
-providers. The vault share is a NAV-bearing token; not a stablecoin; not legal
+restricted shares (nbUSDC) are held by approved institutional investors. The vault share is a NAV-bearing token; not a stablecoin; not legal
 tender; not redeemable at a fixed 1:1 value; subject to eligibility, vault terms,
-NAV, fees, claims, liquidity and risk of loss (production symbol nbRV).
+NAV, fees, claims, liquidity and risk of loss (symbol nbUSDC).
 Underwriting decisions, capital allocation, claim handling and
 emergency response are separated into distinct on-chain roles bounded by a
 timelock. NextBlock is a technology platform; it is not itself an insurer,
@@ -30,7 +29,8 @@ reinsurer, broker, investment adviser or custodian.
 
 - All contracts run exclusively on the Base Sepolia test network. There is
   no mainnet deployment and no token sale.
-- The settlement asset is a test USDC mock with no monetary value. Nothing
+- The settlement asset is a test dollar that anyone can mint. It is not
+  issued by Circle and has no monetary value. Nothing
   in the staging environment constitutes real funds, deposits, premiums or
   payouts, and no real value can be put at risk through the staging
   contracts.
@@ -78,9 +78,9 @@ By using the platform you acknowledge and accept, without limitation:
   may be stale, wrong or unavailable, and never carry unilateral business
   authority.
 - Governance risk: protocol parameters can change through the timelock
-  process; during the staging phase the deployer key retains elevated
-  permissions until the governance handover completes (see
-  `docs/GOVERNANCE_PHASE2.md` and the in-app warning).
+  process; the version shown in the app is controlled by one test key. A
+  version governed by a multisig and a timelock is deployed and not yet in
+  use (see `docs/GOVERNANCE_PHASE2.md` and the in-app warning).
 - Liquidity risk: capital allocated to active underwriting is not
   instantly redeemable beyond the configured buffer; redemptions above the
   buffer are restricted by design.

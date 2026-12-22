@@ -1,0 +1,43 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://www.nextblock.finance/blog/solvency-ii-article-209-capital-relief#article",
+   "headline": "Treaty capital relief shrinks as the calendar runs down",
+   "description": "Under Article 209 a treaty earns full solvency credit only with 12 months left to run. How relief fades during the year, and what the US test asks instead.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/solvency-ii-article-209-capital-relief",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "datePublished": "2026-09-21"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Treaty capital relief shrinks as the calendar runs down",
+     "item": "https://www.nextblock.finance/blog/solvency-ii-article-209-capital-relief"
+    }
+   ]
+  }
+ ]
+}

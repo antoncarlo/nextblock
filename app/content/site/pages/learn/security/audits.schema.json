@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://www.nextblock.finance/learn/security/audits#article",
+   "headline": "Has NextBlock been audited?",
+   "description": "NextBlock has had no external security audit. The reviews planned before mainnet, the automated tests that already run, and where the reports will be published.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/security/audits",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Has NextBlock been audited?",
+     "item": "https://www.nextblock.finance/learn/security/audits"
+    }
+   ]
+  }
+ ]
+}

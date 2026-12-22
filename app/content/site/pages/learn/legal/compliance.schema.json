@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/legal/compliance#article",
+   "headline": "How is compliance enforced?",
+   "description": "How eligibility rules are enforced on NextBlock vault shares: verification before access, checks on every transfer, monthly screening and an audit trail.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/legal/compliance",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "How is compliance enforced?",
+     "item": "https://www.nextblock.finance/learn/legal/compliance"
+    }
+   ]
+  }
+ ]
+}

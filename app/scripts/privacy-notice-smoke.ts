@@ -38,7 +38,6 @@ for (const [label, needle] of [
   ['welcome e-mail provider', 'Resend'],
   ['database provider and region', 'Frankfurt'],
   ['hosting provider', 'Vercel'],
-  ['web fonts', 'Google Fonts'],
   ['public IPFS manifest', 'IPFS'],
   ['sanctions screening', 'OFAC'],
   ['the session cookie', 'nb_sid'],
@@ -118,7 +117,9 @@ check('and does not dump rows by another route', !/\b(pg_dumpall|COPY\s|--data-o
 const applyPage = repoFile('app/src/app/app/apply/page.tsx');
 check('the application forms link the notice', (applyPage.match(/href="\/privacy"/g) ?? []).length >= 1);
 check('no legal link in the application forms points to the home page', !/<Link href="\/"[^>]*>\s*(Privacy|Terms)/.test(applyPage));
-check('the waitlist form links the notice', repoFile('app/src/components/landing/WaitlistForm.tsx').includes('href="/privacy"'));
+check('the contact form links the notice', repoFile('app/src/components/site/ContactForm.tsx').includes('href="/privacy"'));
+check('and the notice describes the contact form', textOf(without).includes('Contact form'));
+check('no typeface is loaded from an outside host', !/fonts\.(googleapis|gstatic)\.com/.test(repoFile('app/src/app/globals.css') + repoFile('app/next.config.ts')));
 const identityAction = repoFile('app/src/components/kyb/IdentityVerificationAction.tsx');
 const beforeSubmit = repoFile('app/src/components/kyb/VerificationBeforeSubmit.tsx');
 const noticeBox = repoFile('app/src/components/kyb/IdentityNoticeCheckbox.tsx');

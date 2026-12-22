@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/legal/risks#article",
+   "headline": "What are the risks?",
+   "description": "The main risks of a tokenized reinsurance vault: insured losses, models, counterparties, liquidity, smart contracts, oracles, keys, regulation and USDC.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/legal/risks",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What are the risks?",
+     "item": "https://www.nextblock.finance/learn/legal/risks"
+    }
+   ]
+  }
+ ]
+}

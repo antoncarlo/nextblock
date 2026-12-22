@@ -28,7 +28,7 @@ export function YieldTicker({ totalAssets, totalSupply }: YieldTickerProps) {
             Price change since launch
           </p>
           <p
-            className={`font-mono-num mt-1 text-lg font-semibold ${
+            className={`font-mono-num mt-1 text-lg font-medium ${
               isPositive ? 'text-emerald-600' : 'text-red-600'
             }`}
           >

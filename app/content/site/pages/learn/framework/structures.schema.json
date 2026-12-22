@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/framework/structures#article",
+   "headline": "Which structures are supported?",
+   "description": "Quota share, surplus, excess of loss and parametric covers: how each reinsurance structure shares risk, how its claims are verified, and which come first.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/framework/structures",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Which structures are supported?",
+     "item": "https://www.nextblock.finance/learn/framework/structures"
+    }
+   ]
+  }
+ ]
+}

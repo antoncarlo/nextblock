@@ -103,7 +103,15 @@ function Frame({ children }: { children: React.ReactNode }) {
         <BackLink href="/app">Back to Market</BackLink>
         <h1 className="nb-title">Get access</h1>
       </Intro>
-      <div className="nb-wrap nb-body">{children}</div>
+      <div className="nb-wrap nb-body">
+        {children}
+        <p className="nb-muted" style={{ margin: '32px 0 0', fontSize: 15 }}>
+          For institutions only. The review is manual.{' '}
+          <Link href="/learn/legal/kycaml" className="nb-link" style={{ marginLeft: 8, fontWeight: 500 }}>
+            What we check
+          </Link>
+        </p>
+      </div>
     </>
   );
 }

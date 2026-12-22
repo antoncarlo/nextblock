@@ -184,7 +184,7 @@ function WithdrawBody({ titleId, target, onClose, onDone }: { titleId: string; t
             <p className="nb-notice nb-sheet__gap" role="status">
               {hold.paused
                 ? 'This vault is paused. Nothing moves in or out for now.'
-                : 'Exits are paused while a claim is being decided' + (hold.holdUntil > 0n ? ', until ' + formatDay(hold.holdUntil) + ' at the latest.' : '.')}
+                : 'Exits are paused while a claim is open' + (hold.holdUntil > 0n ? ', until ' + formatDay(hold.holdUntil) + ' at the latest.' : '.')}
             </p>
           ) : wrongChain ? (
             <p className="nb-notice nb-sheet__gap" role="status">

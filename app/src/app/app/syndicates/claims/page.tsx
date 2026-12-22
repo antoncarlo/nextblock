@@ -25,7 +25,7 @@ function Claims() {
         <Figures
           items={[
             { label: 'On your vaults', value: book.claimsLoading || book.loading ? 'Reading' : String(book.claims.length) },
-            { label: 'Awaiting decision', value: book.claimsLoading || book.loading ? 'Reading' : String(book.awaitingDecision) },
+            { label: 'Open', value: book.claimsLoading || book.loading ? 'Reading' : String(book.awaitingDecision) },
           ]}
         />
       </Intro>

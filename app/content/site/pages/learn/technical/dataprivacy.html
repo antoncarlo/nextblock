@@ -1,0 +1,22 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/shipyard-1080.webp" srcset="/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">What goes onchain?</span></nav><h1>What goes onchain?</h1><p class="ans">Only the economic terms go onchain: identifiers, limits, premium, dates and a fingerprint of the documents. Policyholder data, treaty wordings, bordereaux and identity files stay in private storage. Anyone who holds a document can check it against its fingerprint.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-is-public">What is public?</a></li><li><a href="#what-stays-private">What stays private?</a></li><li><a href="#how-are-files-handled">How are files handled?</a></li><li><a href="#who-can-reach-the-private-data">Who can reach the private data?</a></li></ul></aside><article class="rich"><p>Reinsurance data includes information about insured parties. NextBlock keeps that data off the blockchain and puts only what is needed to verify the economics onchain.</p>
+<h2 id="what-is-public">What is public?</h2>
+<ul>
+<li>Portfolio identifier, line of business, jurisdiction and structure type</li>
+<li>Coverage limit, ceded premium, inception and expiry dates</li>
+<li>The keccak256 hash of the document bundle and of each claim's evidence file</li>
+<li>A private metadata pointer that reveals nothing without access to NextBlock's private storage</li>
+<li>Whitelist status, KYC expiry and jurisdiction codes for wallets, with no identity data</li>
+</ul>
+<h2 id="what-stays-private">What stays private?</h2>
+<p>Policyholder names or personal data, bordereaux in clear, treaty wordings, KYB documents and any personal identification data of investors or reinsurer staff.</p>
+<h2 id="how-are-files-handled">How are files handled?</h2>
+<p>Bordereaux uploaded as Excel or CSV are parsed on the client side to prefill the onchain submission. The original file is stored in a private bucket and fingerprinted. Where a public record is useful, only a non-sensitive integrity manifest is pinned to IPFS.</p>
+<h2 id="who-can-reach-the-private-data">Who can reach the private data?</h2>
+<p>Onboarding data is stored in a database with row level security that denies all access by default. Server routes use credentials that never reach the browser and fail closed when misconfigured. Operator actions require a wallet signature verified against the operator's onchain role. The only public endpoint returns the status of an application, never its content.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/privacy">Privacy policy</a></li>
+<li><a href="/learn/reinsurers/documentation">Documents required</a></li>
+<li><a href="/learn/reinsurers/reporting">How bordereaux are recorded</a></li>
+<li><a href="/learn/legal/kycaml">KYC and AML policy</a></li>
+</ul></article></div>

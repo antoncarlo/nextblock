@@ -35,7 +35,7 @@ const EMPTY: DedicatedVaultForm = {
 };
 
 const FIELD = 'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm';
-const LABEL = 'mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500';
+const LABEL = 'mb-1 block text-xs font-medium uppercase tracking-wider text-gray-500';
 
 export function DedicatedVaultPanel() {
   const addresses = useAddresses();
@@ -74,7 +74,7 @@ export function DedicatedVaultPanel() {
 
   return (
     <section className="p-5 glass">
-      <h3 className="text-sm font-semibold text-gray-900">Create a vault dedicated to one company</h3>
+      <h3 className="text-sm font-medium text-gray-900">Create a vault dedicated to one company</h3>
       <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
         A dedicated vault takes the portfolios of one company and premium from that company only. It is
         created with no Syndicate. Approving the company&apos;s portfolios and claims stays with the
@@ -134,7 +134,7 @@ export function DedicatedVaultPanel() {
       {href ? (
         <Link
           href={href}
-          className="mt-4 inline-block rounded-full px-5 py-2 text-xs font-semibold text-white"
+          className="mt-4 inline-block rounded-full px-5 py-2 text-xs font-medium text-white"
           style={{ background: '#1B3A6B' }}
         >
           Open in the governance console
@@ -143,7 +143,7 @@ export function DedicatedVaultPanel() {
         <button
           type="button"
           disabled
-          className="mt-4 rounded-full px-5 py-2 text-xs font-semibold text-white opacity-40"
+          className="mt-4 rounded-full px-5 py-2 text-xs font-medium text-white opacity-40"
           style={{ background: '#1B3A6B' }}
         >
           Open in the governance console

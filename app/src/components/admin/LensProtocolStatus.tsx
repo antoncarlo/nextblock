@@ -18,7 +18,7 @@ export function LensProtocolStatus() {
   return (
     <div className="p-6 glass">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-lg font-medium text-gray-900">
           Protocol Status (NextBlockLens)
         </h2>
         <DataSourceBadge source={lensDeployed && data ? 'onchain' : 'unavailable'} />
@@ -62,7 +62,7 @@ function Stat({ label, value }: { label: string; value: bigint }) {
   return (
     <div>
       <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</dt>
-      <dd className="mt-0.5 text-xl font-semibold text-gray-900">{value.toString()}</dd>
+      <dd className="mt-0.5 text-xl font-medium text-gray-900">{value.toString()}</dd>
     </div>
   );
 }

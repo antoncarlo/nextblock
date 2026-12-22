@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/introduction/tokenized-reinsurance#article",
+   "headline": "What is tokenized reinsurance?",
+   "description": "Tokenized reinsurance turns a share of a reinsurance portfolio into digital vault shares. How it works, who bears the loss, and what it does not change.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/introduction/tokenized-reinsurance",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What is tokenized reinsurance?",
+     "item": "https://www.nextblock.finance/learn/introduction/tokenized-reinsurance"
+    }
+   ]
+  }
+ ]
+}

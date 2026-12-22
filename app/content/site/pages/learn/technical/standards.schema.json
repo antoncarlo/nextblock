@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://www.nextblock.finance/learn/technical/standards#article",
+   "headline": "Which token standards are used?",
+   "description": "The token standards behind a reinsurance vault: ERC-4626 for shares, ERC-3643 style transfer checks, ERC-721 receipts and the planned use of B20 on Base.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/technical/standards",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Which token standards are used?",
+     "item": "https://www.nextblock.finance/learn/technical/standards"
+    }
+   ]
+  }
+ ]
+}

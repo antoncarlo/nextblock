@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/reinsurers/regulatory#article",
+   "headline": "Which rules apply?",
+   "description": "Which licences apply to tokenized reinsurance in The Bahamas: who underwrites, who issues the shares, what the DARE Act covers and how Europe and the US are treated.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/reinsurers/regulatory",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Which rules apply?",
+     "item": "https://www.nextblock.finance/learn/reinsurers/regulatory"
+    }
+   ]
+  }
+ ]
+}

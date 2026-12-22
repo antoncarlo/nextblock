@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccount } from 'wagmi';
-import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { AreaPanel, NavPanel } from './NavPanel';
 import { WalletButton } from './WalletButton';
 import { useActiveRole, type AppRole } from './WalletRoleIndicator';
 import { EmailAuthControls } from './EmailAuthControls';
@@ -13,7 +14,17 @@ import { useSignIn } from '@/components/nb/SignIn';
 import { useEmailSession } from '@/hooks/useEmailSession';
 import { useLinkedWalletAccess } from '@/hooks/useLinkedWalletAccess';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
-import { AREA_HOME, AREA_LABELS, areaForPath, availableAreas, isActive, menuFor, type Area } from '@/lib/nav/areas';
+import { AREA_HOME, AREA_LABELS, areaForPath, availableAreas, isActive, menuFor, type Area, type MenuChild, type MenuItem } from '@/lib/nav/areas';
+
+/** The key of the area selector among the panels. */
+const AREA_PANEL = 'area';
+
+/** A section may still be reading its figures when its page opens: wait for it, then go to it. */
+function scrollWhenReady(id: string, tries = 40) {
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({ block: 'start' });
+  else if (tries > 0) setTimeout(() => scrollWhenReady(id, tries - 1), 100);
+}
 
 /** The older pages still read the chosen view from this context. */
 const AREA_ROLE: Record<Area, AppRole | null> = { investor: null, syndicate: 'syndicate', reinsurer: 'insurance' };
@@ -34,7 +45,6 @@ export function Header() {
   const emailSession = useEmailSession();
   const linkedWallet = useLinkedWalletAccess();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [areaOpen, setAreaOpen] = useState(false);
   /** The menu entry whose panel is open, by its href. */
   const [panel, setPanel] = useState<string | null>(null);
   const [compact, setCompact] = useState(false);
@@ -64,34 +74,85 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    if (!areaOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setAreaOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [areaOpen]);
-
-  // A panel closes on Escape and on a press anywhere outside the menu.
+  // A panel closes on Escape, giving the focus back to its entry, and on a press outside.
   useEffect(() => {
     if (!panel) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPanel(null);
+      if (event.key !== 'Escape') return;
+      const group = document.querySelector<HTMLElement>('.nb-navgroup[data-open="true"]');
+      if (group?.contains(document.activeElement)) group.querySelector('button')?.focus();
+      setPanel(null);
     };
-    const onPress = (event: MouseEvent) => {
+    const onPress = (event: PointerEvent) => {
       if (!(event.target as HTMLElement).closest('.nb-navgroup')) setPanel(null);
     };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('mousedown', onPress);
+    window.addEventListener('pointerdown', onPress);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('mousedown', onPress);
+      window.removeEventListener('pointerdown', onPress);
     };
   }, [panel]);
 
+  // On a wide screen a mouse opens the panels by passing over them, and the next one takes
+  // the place of the open one. Leaving gives a moment to come back. Touch and keyboard press.
+  const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hovering = useRef(false);
+  useEffect(() => () => clearTimeout(closing.current), []);
+  const isWide = () => window.matchMedia('(min-width: 1024px)').matches;
+  const hover = (key: string | null) => ({
+    onPointerEnter: (event: React.PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !isWide()) return;
+      clearTimeout(closing.current);
+      hovering.current = key !== null;
+      setPanel(key);
+    },
+    onPointerLeave: (event: React.PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !isWide()) return;
+      hovering.current = false;
+      clearTimeout(closing.current);
+      closing.current = setTimeout(() => setPanel(null), 180);
+    },
+    onBlur: (event: React.FocusEvent) => {
+      // In the phone list an open entry stays open until another is pressed: closing it as the
+      // focus leaves would move the list under the finger, and the press would land elsewhere.
+      if (!isWide()) return;
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setPanel((open) => (open === key ? null : open));
+    },
+  });
+
+  const closeAll = () => {
+    setPanel(null);
+    setMenuOpen(false);
+  };
+
+  /** Opens the page of an entry. Portfolio belongs to a wallet: without one, the way in comes first. */
+  const openEntry = (item: MenuItem) => {
+    closeAll();
+    if (item.external) window.location.assign(item.href);
+    else if (item.href === '/app/portfolio' && !isConnected) openSignIn();
+    else router.push(item.href);
+  };
+
+  const press = (item: MenuItem) => (event: React.MouseEvent) => {
+    // detail is 0 when the press comes from the keyboard.
+    if (hovering.current && event.detail > 0) openEntry(item);
+    else setPanel(panel === item.href ? null : item.href);
+  };
+
+  const pick = (child: MenuChild) => (event: React.MouseEvent) => {
+    closeAll();
+    if (child.wallet && !isConnected) {
+      event.preventDefault();
+      openSignIn();
+      return;
+    }
+    const id = child.href.split('#')[1];
+    if (id) scrollWhenReady(id);
+  };
+
   const chooseArea = (next: Area) => {
-    setAreaOpen(false);
+    closeAll();
     setActiveRole(AREA_ROLE[next]);
     router.push(AREA_HOME[next]);
   };
@@ -111,61 +172,27 @@ export function Header() {
           aria-label="Application"
           className="nb-nav"
           data-open={menuOpen}
-          onClick={(event) => {
-            if ((event.target as HTMLElement).closest('a')) {
-              setMenuOpen(false);
-              setPanel(null);
-            }
-          }}
+          data-any={panel !== null && panel !== AREA_PANEL}
         >
           {menu.map((item) => {
             const active = !onConsole && isActive(item, pathname);
-            if (item.children) {
+            if (item.groups) {
               const open = panel === item.href;
               const panelId = `nav-panel-${item.label.toLowerCase()}`;
               return (
-                <div key={item.href} className="nb-navgroup">
+                <div key={item.href} className="nb-navgroup" data-open={open} data-near={item.groups.length === 1 && !item.groups[0].items[0].image} {...hover(item.href)}>
                   <button
                     type="button"
                     className="nb-navgroup__button"
                     aria-expanded={open}
                     aria-controls={panelId}
                     data-current={active}
-                    onClick={() => setPanel(open ? null : item.href)}
+                    onClick={press(item)}
                   >
                     {item.label}
-                    <ChevronDown size={15} aria-hidden="true" />
+                    <span className="nb-navgroup__plus" aria-hidden="true" />
                   </button>
-                  <div id={panelId} className="nb-navpanel" hidden={!open}>
-                    <ul className="nb-navpanel__list">
-                      {item.children.map((child) => (
-                        <li key={child.href}>
-                          <Link
-                            href={child.href}
-                            className="nb-navpanel__item"
-                            onClick={(event) => {
-                              // Positions belong to a wallet: without one, the way in comes first.
-                              if (child.href === '/app/portfolio' && !isConnected) {
-                                event.preventDefault();
-                                setPanel(null);
-                                setMenuOpen(false);
-                                openSignIn();
-                              }
-                            }}
-                          >
-                            <span className="nb-navpanel__title">{child.label}</span>
-                            <span className="nb-navpanel__hint">{child.hint}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    {item.overview && (
-                      <Link href={item.href} className="nb-navpanel__all">
-                        {item.overview}
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </Link>
-                    )}
-                  </div>
+                  <NavPanel id={panelId} groups={item.groups} onPick={pick} pathname={pathname} />
                 </div>
               );
             }
@@ -181,7 +208,9 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
+                onPointerEnter={hover(null).onPointerEnter}
                 onClick={(event) => {
+                  closeAll();
                   // Portfolio belongs to a wallet: without one, the way in comes first.
                   if (item.href === '/app/portfolio' && !isConnected) {
                     event.preventDefault();
@@ -198,40 +227,22 @@ export function Header() {
         <div className="nb-header__end">
           {isConnected && <NotificationBell showOperatorAlerts={showConsole} />}
           {showAreas && (
-            <div className="nb-area">
+            <div className="nb-navgroup nb-area" data-open={panel === AREA_PANEL} data-near="true" {...hover(AREA_PANEL)}>
               <button
                 type="button"
                 className="nb-area__button"
-                aria-haspopup="menu"
-                aria-expanded={areaOpen}
-                onClick={() => setAreaOpen((open) => !open)}
+                aria-label={`Workspace: ${onConsole ? 'Operator' : AREA_LABELS[area]}`}
+                aria-expanded={panel === AREA_PANEL}
+                aria-controls="nav-panel-area"
+                onClick={(event) => {
+                  if (hovering.current && event.detail > 0) return;
+                  setPanel(panel === AREA_PANEL ? null : AREA_PANEL);
+                }}
               >
                 {onConsole ? 'Operator' : AREA_LABELS[area]}
                 <ChevronDown size={16} aria-hidden="true" />
               </button>
-              {areaOpen && (
-                <>
-                  <div style={{ position: 'fixed', inset: 0, zIndex: 55 }} onClick={() => setAreaOpen(false)} />
-                  <div role="menu" aria-label="Area" className="nb-menu">
-                    {areas.map((entry) => (
-                      <button
-                        key={entry}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={!onConsole && entry === area}
-                        onClick={() => chooseArea(entry)}
-                      >
-                        {AREA_LABELS[entry]}
-                      </button>
-                    ))}
-                    {showConsole && (
-                      <Link href="/app/admin" role="menuitemradio" aria-checked={onConsole} onClick={() => setAreaOpen(false)}>
-                        Operator console
-                      </Link>
-                    )}
-                  </div>
-                </>
-              )}
+              <AreaPanel id="nav-panel-area" areas={areas} current={onConsole ? null : area} console={showConsole} onChoose={chooseArea} onConsole={closeAll} />
             </div>
           )}
           <EmailAuthControls />

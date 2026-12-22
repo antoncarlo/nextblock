@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/introduction/nbrv#article",
+   "headline": "What is nbUSDC?",
+   "description": "nbUSDC is the share of a NextBlock reinsurance vault. How it is priced, why it is not a stablecoin, who can hold it and how each transfer is checked.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/introduction/nbrv",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "What is nbUSDC?",
+     "item": "https://www.nextblock.finance/learn/introduction/nbrv"
+    }
+   ]
+  }
+ ]
+}

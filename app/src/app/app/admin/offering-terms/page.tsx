@@ -30,9 +30,9 @@ type Phase =
 
 const labelStyle: React.CSSProperties = {
   display: 'block',
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: 'inherit',
   fontSize: 11,
-  fontWeight: 600,
+  fontWeight: 500,
   letterSpacing: '0.08em',
   textTransform: 'uppercase',
   color: '#6B7280',
@@ -143,10 +143,10 @@ export default function OfferingTermsPage() {
     <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8', padding: '40px 32px' }}>
       <div className="mx-auto" style={{ maxWidth: 720 }}>
         <p className="section-label" style={{ marginBottom: 4 }}>Curator console</p>
-        <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 26, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
+        <h1 style={{ fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif", fontSize: 26, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
           Vault offering terms
         </h1>
-        <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#6B7280', marginBottom: 28, lineHeight: 1.6 }}>
+        <p style={{ fontFamily: 'inherit', fontSize: 13, color: '#6B7280', marginBottom: 28, lineHeight: 1.6 }}>
           Published terms appear in the vault list and detail page, labeled <strong>Curated</strong>;
           a vault with no published terms shows none. Saving requires the on-chain Syndicate
           (or Owner) role — the API re-verifies the signature and the role on every write.
@@ -190,7 +190,7 @@ export default function OfferingTermsPage() {
               <input id="ot-max" className="nb-input" type="number" min={0} max={50} step={0.5} value={maxPct} onChange={(e) => setMaxPct(e.target.value)} />
             </div>
           </div>
-          <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 12, color: '#9A9A9A', margin: 0 }}>
+          <p style={{ fontFamily: 'inherit', fontSize: 12, color: '#9A9A9A', margin: 0 }}>
             Shown as: <strong>{formatApyRangeBps(Math.round(Number(minPct || '0') * 100), Math.round(Number(maxPct || '0') * 100))}</strong> — the
             curator&apos;s stated target, never presented as promised yield.
           </p>
@@ -205,12 +205,12 @@ export default function OfferingTermsPage() {
               {phase.kind === 'signing' ? 'Sign in wallet…' : phase.kind === 'saving' ? 'Saving…' : 'Sign & publish'}
             </button>
             {phase.kind === 'saved' && (
-              <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#166534' }}>
+              <span style={{ fontFamily: 'inherit', fontSize: 13, color: '#166534' }}>
                 Published for {phase.vault.slice(0, 10)}… — live in the vault list.
               </span>
             )}
             {phase.kind === 'error' && (
-              <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: '#991B1B' }}>{phase.message}</span>
+              <span style={{ fontFamily: 'inherit', fontSize: 13, color: '#991B1B' }}>{phase.message}</span>
             )}
           </div>
         </div>

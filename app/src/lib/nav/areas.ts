@@ -17,17 +17,35 @@ export interface MenuItem {
   exact?: boolean;
   /** A page outside the application router (the static documentation). */
   external?: boolean;
-  /** Where the entry opens a panel instead of a page: the places to choose from. */
-  children?: readonly MenuChild[];
-  /** The link under the panel that opens href itself. */
-  overview?: string;
+  /** What the entry's panel holds. A press on the entry itself still opens href. */
+  groups?: readonly MenuGroup[];
 }
+
+export interface MenuGroup {
+  /** The heading of a column. A panel with a single column has none. */
+  title?: string;
+  items: readonly MenuChild[];
+}
+
+/** The drawings of the menu, mapped to icons by the header. */
+export type MenuIcon =
+  | 'positions' | 'exits' | 'borrow' | 'statements' | 'access' | 'vaults' | 'claims' | 'proofs' | 'labels'
+  | 'how' | 'faq' | 'docs' | 'risks' | 'redemptions' | 'fees' | 'review' | 'decided' | 'new' | 'strategies'
+  | 'investor' | 'syndicate' | 'reinsurer' | 'operator';
 
 export interface MenuChild {
   label: string;
   href: string;
   /** One line on what is there. */
   hint: string;
+  icon?: MenuIcon;
+  /** A card with a picture, for the panel that opens the market. The three are one scene cut in three. */
+  image?: string;
+  action?: string;
+  /** Belongs to a wallet: without one, the way in comes first. */
+  wallet?: boolean;
+  /** A page outside the application router (the static documentation). */
+  external?: boolean;
 }
 
 export const AREA_LABELS: Record<Area, string> = {
@@ -50,46 +68,153 @@ const MENUS: Record<Area, readonly MenuItem[]> = {
       href: '/app',
       exact: true,
       also: ['/app/vault', '/app/strategy', '/app/strategies', '/app/multiply'],
-      overview: 'See the whole market',
-      children: [
-        { label: 'Vaults', href: '/app?view=vaults', hint: 'One book of reinsurance each, run by a Syndicate' },
-        { label: 'Strategies', href: '/app?view=strategies', hint: 'Several vaults through one share, and vaults held with leverage' },
+      groups: [
+        {
+          items: [
+            { label: 'Vaults', href: '/app?view=vaults', hint: 'One book of reinsurance each.', image: '/nb/menu/vaults.webp', action: 'Browse vaults' },
+            { label: 'Strategies', href: '/app?view=strategies', hint: 'Several vaults through one share.', image: '/nb/menu/strategies.webp', action: 'Browse strategies' },
+            { label: 'Get access', href: '/app/apply', hint: 'Four steps to your first deposit.', image: '/nb/menu/get-access.webp', action: 'Start here' },
+          ],
+        },
       ],
     },
     {
       label: 'Portfolio',
       href: '/app/portfolio',
       also: ['/app/borrow'],
-      children: [
-        { label: 'Your positions', href: '/app/portfolio', hint: 'What you hold, what it is worth and how to exit' },
-        { label: 'Borrow', href: '/app/borrow', hint: 'USDC against the vault shares you hold' },
+      groups: [
+        {
+          title: 'Your capital',
+          items: [
+            { label: 'Your positions', href: '/app/portfolio#positions', hint: 'Value, yield and actions', icon: 'positions', wallet: true },
+            { label: 'Exit requests', href: '/app/portfolio#exit-requests', hint: 'The queue and the next settlement', icon: 'exits', wallet: true },
+            { label: 'Borrow', href: '/app/borrow', hint: 'USDC against the shares you hold', icon: 'borrow' },
+          ],
+        },
+        {
+          title: 'Your records',
+          items: [
+            { label: 'Statements', href: '/app/portfolio#statements', hint: 'Every movement, with CSV', icon: 'statements', wallet: true },
+            { label: 'Your access', href: '/app/portfolio#your-access', hint: 'Status and verification date', icon: 'access', wallet: true },
+          ],
+        },
       ],
     },
     {
       label: 'Transparency',
       href: '/app/transparency',
       also: ['/app/claims'],
-      children: [
-        { label: 'Proofs and figures', href: '/app/transparency', hint: 'What the vaults hold, read on chain' },
-        { label: 'Claims', href: '/app/claims', hint: 'Every claim on record and how it was decided' },
+      groups: [
+        {
+          title: 'Records',
+          items: [
+            { label: 'Vaults', href: '/app/transparency#largest-vaults', hint: 'Capital, free cash and floor', icon: 'vaults' },
+            { label: 'Claims', href: '/app/claims', hint: 'Every claim and its status', icon: 'claims' },
+          ],
+        },
+        {
+          title: 'Proofs',
+          items: [
+            { label: 'Contracts and audits', href: '/app/transparency#proofs', hint: 'Addresses on Base and what is missing', icon: 'proofs' },
+            { label: 'How to read the labels', href: '/app/transparency#labels', hint: 'On chain, computed or estimate', icon: 'labels' },
+          ],
+        },
       ],
     },
-    { label: 'Docs', href: '/docs', external: true },
+    {
+      label: 'Docs',
+      href: '/learn',
+      external: true,
+      groups: [
+        {
+          title: 'Learn',
+          items: [
+            { label: 'How it works', href: '/how-it-works', hint: 'From portfolio to payment', icon: 'how' },
+            { label: 'FAQ', href: '/faq', hint: 'The questions we hear most', icon: 'faq' },
+            { label: 'Documentation', href: '/learn', hint: 'Every guide in one place', icon: 'docs', external: true },
+          ],
+        },
+        {
+          title: 'Before you deposit',
+          items: [
+            { label: 'Risks', href: '/learn/legal/risks', hint: 'What can go wrong', icon: 'risks' },
+            { label: 'Exits', href: '/learn/liquidityproviders/redemptions', hint: 'How redemptions work', icon: 'redemptions' },
+            { label: 'Fees', href: '/learn/liquidityproviders/fees', hint: 'What is charged, and on what', icon: 'fees' },
+          ],
+        },
+      ],
+    },
   ],
+  // In a workspace an entry has a panel only where there is more than one place to go.
   syndicate: [
     { label: 'Overview', href: '/app/syndicates/dashboard' },
-    { label: 'Portfolios', href: '/app/syndicates/portfolios' },
-    { label: 'Vaults', href: '/app/syndicates/vaults', also: ['/app/create-vault', '/app/vault'] },
-    { label: 'Strategies', href: '/app/syndicate' },
+    {
+      label: 'Portfolios',
+      href: '/app/syndicates/portfolios',
+      groups: [
+        {
+          items: [
+            { label: 'To review', href: '/app/syndicates/portfolios#to-review', hint: 'Terms and documents to decide on', icon: 'review' },
+            { label: 'Decided', href: '/app/syndicates/portfolios#decided', hint: 'What you approved or turned down', icon: 'decided' },
+          ],
+        },
+      ],
+    },
+    {
+      label: 'Vaults',
+      href: '/app/syndicates/vaults',
+      also: ['/app/create-vault', '/app/vault'],
+      groups: [
+        {
+          items: [
+            { label: 'Your vaults', href: '/app/syndicates/vaults', hint: 'Capital, free cash and floor', icon: 'vaults' },
+            { label: 'Create vault', href: '/app/create-vault', hint: 'Set its name, floor and fee', icon: 'new' },
+          ],
+        },
+      ],
+    },
+    {
+      label: 'Strategies',
+      href: '/app/syndicate',
+      groups: [
+        {
+          items: [
+            { label: 'Your strategies', href: '/app/syndicate', hint: 'What each one holds and its state', icon: 'strategies' },
+            { label: 'New strategy', href: '/app/syndicate/strategy/new', hint: 'Choose the vaults and the terms', icon: 'new' },
+          ],
+        },
+      ],
+    },
     { label: 'Claims', href: '/app/syndicates/claims' },
   ],
   reinsurer: [
     { label: 'Overview', href: '/app/my-company', exact: true, also: ['/app/cedant'] },
-    { label: 'Portfolios', href: '/app/my-company/portfolios' },
+    {
+      label: 'Portfolios',
+      href: '/app/my-company/portfolios',
+      groups: [
+        {
+          items: [
+            { label: 'Your portfolios', href: '/app/my-company/portfolios', hint: 'Status, cover and premium', icon: 'vaults' },
+            { label: 'New portfolio', href: '/app/my-company/portfolios/new', hint: 'Submit terms and documents', icon: 'new' },
+          ],
+        },
+      ],
+    },
     { label: 'Premium', href: '/app/my-company/premium' },
     { label: 'Claims', href: '/app/my-company/claims' },
   ],
 };
+
+/** The panel of the area selector. */
+export const AREA_HINTS: Record<Area, string> = {
+  investor: 'Deposit and follow your capital',
+  syndicate: 'Run your vaults',
+  reinsurer: 'Cede portfolios and file claims',
+};
+
+/** Every place an entry's panel leads to. */
+export const childrenOf = (item: MenuItem): readonly MenuChild[] => (item.groups ?? []).flatMap((group) => group.items);
 
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 

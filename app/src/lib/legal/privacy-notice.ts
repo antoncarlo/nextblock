@@ -79,6 +79,7 @@ export function privacyNotice({
         id: 'data',
         heading: 'What we process, why, and on what basis',
         body: [
+          '• Contact form. The name, company, work e-mail address and message you write on the Contact page, with the topic you choose. The message is sent to our mailbox so that we can reply; the form does not store it in our database. Your IP address is counted for an hour to limit repeated sending. Basis: the steps you ask for, and our legitimate interest in answering.',
           '• Visit data. For the pages you load: your IP address in full, the approximate location derived from it (country, region, city), the referring page, your browser user agent, the page address, the time and a random session identifier. We use it to understand traffic and to fix problems. Basis: our legitimate interest.',
           '• Interaction data. Clicks on buttons and links with their visible label (which can include a shortened wallet address shown on a button), time spent on sections of a page and how far you scroll, with the session identifier and the approximate location. We do not attach your name to it. Basis: our legitimate interest.',
           '• Waitlist. Your name and e-mail address, when you submit the waitlist form. We use them to send you a welcome message and news about NextBlock. Basis: your consent, which you can withdraw at any time by writing to us.',
@@ -114,7 +115,6 @@ export function privacyNotice({
           '• Google (Gmail, Google Workspace): our mailbox and, where enabled, the delivery of notification e-mails.',
           ...(identityDescribed ? ['• Didit: company identity verification, as described above.'] : []),
           '• Pinata: publication of the portfolio document records on IPFS.',
-          '• Google Fonts: your browser loads the typefaces of this site from Google, which receives your IP address and browser details.',
           '• Wallet and blockchain services: the wallet connection services (including WalletConnect), your wallet provider, the nodes of the Base network and the blockchain data indexer. When your browser queries them they see your IP address and the wallet addresses concerned.',
           'We also disclose data where the law or a lawful order requires it. The platform does not pass applicants’ personal data to reinsurance counterparties.',
         ],

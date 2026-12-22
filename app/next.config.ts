@@ -17,14 +17,8 @@ import type { NextConfig } from "next";
 // - Legacy demo chains (Ethereum Sepolia, Arc) use RPC endpoints that are NOT
 //   allow-listed on purpose: their reads fail closed and the UI already
 //   renders them as unavailable/demo-legacy.
-// - style-src allows fonts.googleapis.com and font-src allows fonts.gstatic.com:
-//   globals.css opens with an @import of Playfair Display and Inter from Google
-//   Fonts. Those hosts were never allow-listed, so the browser blocked the
-//   stylesheet on every page load and the whole site silently rendered in
-//   fallback typefaces. There was no font-src at all, which meant it inherited
-//   default-src 'self' and would have blocked the font files even once the
-//   stylesheet was allowed. Self-hosting these two families (as /docs already
-//   does) would let both lines go away again.
+// - The typefaces (IBM Plex Sans, Playfair Display) are served from our own address by
+//   next/font, so no font host is allow-listed.
 // - frame-src allows verify.walletconnect.org and .com: WalletConnect's Verify API
 //   loads a hidden frame from there so a wallet can tell the user which site is
 //   asking to connect. With no frame-src the frame fell under default-src 'self'
@@ -48,8 +42,8 @@ const connectSources = [
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: https:",
   `connect-src ${connectSources.join(" ")}`,
   "frame-src 'self' https://verify.walletconnect.org https://verify.walletconnect.com",
@@ -75,11 +69,16 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "img.icons8.com", pathname: "/" }],
   },
-  // Public protocol documentation: a static build served from
-  // public/docs (index.html + self-hosted fonts, so the CSP above needs no
-  // external font or style host). /docs maps to its index page.
-  async rewrites() {
-    return [{ source: "/docs", destination: "/docs/index.html" }];
+  // Addresses that moved when the documentation became the Learn pages. One hop each, permanent (308).
+  // The old /docs#/group/page anchors never reach the server: /learn sends those visitors on.
+  async redirects() {
+    return [
+      { source: '/docs', destination: '/learn', permanent: true },
+      { source: '/learn/introduction/status', destination: '/status', permanent: true },
+      { source: '/learn/introduction/gettingstarted', destination: '/learn', permanent: true },
+      { source: '/learn/legal/terms', destination: '/terms', permanent: true },
+      { source: '/learn/legal/privacy', destination: '/privacy', permanent: true },
+    ];
   },
   async headers() {
     return [

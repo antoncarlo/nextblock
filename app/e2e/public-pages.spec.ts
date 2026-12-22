@@ -1,22 +1,107 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Public institutional pages — the surface a prospect sees before any wallet.
+ * The public site: the surface a prospect sees before any wallet.
  */
 
-test('landing renders the institutional hero and Launch App', async ({ page }) => {
+test('the home page shows its title and both actions at once', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /launch app/i }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Institutional capital for reinsurance, onchain.');
+  await expect(page.locator('.hero').getByRole('link', { name: 'Open app' })).toBeVisible();
+  await expect(page.locator('.hero').getByRole('link', { name: 'Request access' })).toBeVisible();
+  await expect(page.locator('h1')).toHaveCount(1);
+});
+
+test('the opening plays once per visit and never hides the page', async ({ page }) => {
+  await page.goto('/');
+  // The title is readable while the ship is being drawn.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // The drawing itself must start: a canvas is laid over the ship while it is cut.
+  await expect(page.locator('.hero .eng canvas.cut')).toBeAttached();
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('nb-engraving'))).toBe('1');
+  await expect(page.locator('.hero .eng canvas.cut')).toHaveCount(0);
+  await page.reload();
+  // Second visit: the finished ship, with nothing held back.
+  expect(await page.evaluate(() => document.documentElement.classList.contains('nb-cut'))).toBe(false);
+  await expect(page.locator('.hero .eng img')).toBeVisible();
+});
+
+test('a small device or a slow link gets the finished ship at once', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 }));
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.classList.contains('nb-cut'))).toBe(false);
+  await expect(page.locator('.hero .eng img')).toBeVisible();
+  await expect(page.locator('.hero .eng canvas.cut')).toHaveCount(0);
+});
+
+test('the menu opens with the keyboard and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const solutions = page.getByRole('button', { name: 'Solutions' });
+  await solutions.focus();
+  await page.keyboard.press('Enter');
+  await expect(solutions).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('link', { name: /Investors/ }).first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(solutions).toHaveAttribute('aria-expanded', 'false');
+  await expect(solutions).toBeFocused();
+});
+
+test('on a phone the menu is a sheet that leads to a page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.locator('.sheet summary', { hasText: 'Solutions' }).click();
+  await page.locator('.sheet').getByRole('link', { name: /Reinsurers/ }).click();
+  await expect(page).toHaveURL(/\/reinsurers$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('the old addresses are sent on in one step', async ({ request }) => {
+  for (const [from, to] of [
+    ['/docs', '/learn'],
+    ['/learn/introduction/status', '/status'],
+    ['/learn/introduction/gettingstarted', '/learn'],
+    ['/learn/legal/terms', '/terms'],
+    ['/learn/legal/privacy', '/privacy'],
+  ]) {
+    const first = await request.get(from, { maxRedirects: 0 });
+    expect(first.status(), from).toBe(308);
+    expect(first.headers()['location'], from).toMatch(new RegExp(`${to}$`));
+    const second = await request.get(to, { maxRedirects: 0 });
+    expect(second.status(), to).toBe(200);
+  }
+});
+
+test('an old documentation link with a # lands on its page', async ({ page }) => {
+  await page.goto('/docs#/framework/nav');
+  await expect(page).toHaveURL(/\/learn\/framework\/nav$/);
+});
+
+test('a wrong address says so, with ways on', async ({ page }) => {
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist.');
+  await expect(page.locator('main').getByRole('link', { name: 'Back to home' })).toBeVisible();
+});
+
+test('the contact form checks what is written before sending', async ({ page }) => {
+  await page.goto('/app/contact');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.locator('.form .e').first()).toBeVisible();
+  await expect(page.locator('.form').getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy');
 });
 
 test('privacy policy is live and discloses analytics', async ({ page }) => {
   await page.goto('/privacy');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy policy');
   await expect(page.getByText(/nb_sid|analytics/i).first()).toBeVisible();
 });
 
-test('terms are live', async ({ page }) => {
-  await page.goto('/terms');
-  await expect(page.getByRole('heading').first()).toBeVisible();
+test('terms are live, and the risk section can be linked', async ({ page }) => {
+  await page.goto('/terms#risk');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms of service');
+  await expect(page.locator('#risk')).toBeVisible();
 });
 
 test('the CSP allows the indexer the app actually reads', async ({ page }) => {
@@ -29,26 +114,64 @@ test('the CSP allows the indexer the app actually reads', async ({ page }) => {
   const csp = response?.headers()['content-security-policy'] ?? '';
   const connectSrc = csp.split(';').find((d) => d.trim().startsWith('connect-src')) ?? '';
   expect(connectSrc, 'connect-src must allow the subgraph host').toContain('https://api.goldsky.com');
+  expect(csp, 'no typeface comes from an outside host').not.toContain('fonts.g');
 });
 
-test('the landing states no yield range', async ({ page }) => {
+test('the public site does not load the wallet', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    if (/walletconnect|web3modal|alchemy|base\.org/.test(request.url())) outside.push(request.url());
+  });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(outside, outside.join(', ')).toHaveLength(0);
+});
+
+test('the home page states no yield range', async ({ page }) => {
   // A range on a public page becomes a second source of truth that can
   // contradict the offering documents the moment either one moves — and the
   // page is what reaches people first. Per-vault targets belong on the vault,
-  // labelled illustrative, next to the terms that qualify them.
+  // next to the terms that qualify them.
   await page.goto('/');
   const body = await page.locator('body').innerText();
   const ranges = body.match(/\d{1,2}\s*[-–—]\s*\d{1,2}\s*%/g) ?? [];
-  expect(ranges, `landing must not quote a yield range, found: ${ranges.join(', ')}`).toHaveLength(0);
+  expect(ranges, `the home page must not quote a yield range, found: ${ranges.join(', ')}`).toHaveLength(0);
 });
 
-test('the footer carries the current handle, year and on-site risk link', async ({ page }) => {
+test('the footer carries the current handle, year and the risk page', async ({ page }) => {
   await page.goto('/');
-  // The old handle was reclaimable by a third party; the risk link used to
-  // resolve to a document stamped "DRAFT — not legal advice".
   // Case matters: the handle is NextBlockRWA, not Nextblockrwa.
-  await expect(page.locator('a[href*="x.com"]')).toHaveAttribute('href', 'https://x.com/NextBlockRWA');
-  await expect(page.locator('a[href="/terms#risk"]')).toBeVisible();
-  await expect(page.locator('a[href*="github"]')).toHaveCount(0);
+  await expect(page.locator('footer a[href*="x.com"]')).toHaveAttribute('href', 'https://x.com/NextBlockRWA');
+  await expect(page.locator('footer a[href="/learn/legal/risks"]')).toBeVisible();
+  await expect(page.locator('footer a[href="/privacy"]')).toBeVisible();
+  await expect(page.locator('footer a[href="/terms"]')).toBeVisible();
   await expect(page.getByText(`© ${new Date().getFullYear()} NextBlock`)).toBeVisible();
+});
+
+test('the Market sends its title and the vault names before any script runs', async ({ request }) => {
+  const html = await (await request.get('/app')).text();
+  expect(html).toContain('Reinsurance vaults</h1>');
+  expect(html).toContain('"@type":"WebPage"');
+});
+
+test('in the phone menu of the app a second entry opens while another is open', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto('/app');
+  await page.locator('.nb-header .nb-menu-toggle').tap();
+  const entries = page.locator('.nb-header .nb-navgroup__button');
+  await entries.nth(0).tap();
+  await expect(entries.nth(0)).toHaveAttribute('aria-expanded', 'true');
+  // The first closes and the second opens: the press must not land on a list that has moved.
+  await entries.nth(1).tap();
+  await expect(entries.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(entries.nth(0)).toHaveAttribute('aria-expanded', 'false');
+  await context.close();
+});
+
+test('the e-mail sign-in page fits a phone and has its own title', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/auth');
+  await expect(page).toHaveTitle('Sign In or Register | NextBlock');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });

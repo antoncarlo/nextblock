@@ -261,7 +261,7 @@ function PendingBordereauRow({
   return (
     <div className="p-4 glass">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-gray-900">Portfolio #{row.portfolio_id}</h3>
+        <h3 className="text-sm font-medium text-gray-900">Portfolio #{row.portfolio_id}</h3>
         <span className="px-2 py-0.5 text-[11px] text-gray-700 glass-pill">
           {ASSERTION_LABEL[row.assertion_type] ?? `type ${row.assertion_type}`}
         </span>

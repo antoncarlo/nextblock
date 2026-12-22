@@ -269,7 +269,7 @@ export function KybReviewQueue() {
   return (
     <div className="p-6 glass">
       <div className="mb-1 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-900">KYB Review Queue (KYC Operator)</h3>
+        <h3 className="text-sm font-medium text-gray-900">KYB Review Queue (KYC Operator)</h3>
         <DataSourceBadge source={queue.kind === 'ready' ? 'backend' : queue.kind === 'unavailable' ? 'unavailable' : 'backend'} />
       </div>
       <p className="mb-4 text-xs text-gray-500">
@@ -309,7 +309,7 @@ export function KybReviewQueue() {
         <div className="space-y-3">
           {pendingApps.length > 0 && (
             <div className="px-4 py-3 glass-note glass-note-warn">
-              <p className="text-sm font-semibold text-amber-900">
+              <p className="text-sm font-medium text-amber-900">
                 <AppIcon name="notification" size={18} color="78350F" style={{ marginRight: 6 }} />
                 {pendingApps.length} application{pendingApps.length > 1 ? 's' : ''} awaiting your review
               </p>
@@ -330,7 +330,7 @@ export function KybReviewQueue() {
 
           {awaitingWhitelist.length > 0 && (
             <div className="p-3 text-xs leading-5 glass-note glass-note-warn">
-              <p className="font-semibold">
+              <p className="font-medium">
                 {awaitingWhitelist.length} approved application
                 {awaitingWhitelist.length === 1 ? '' : 's'} still not whitelisted on-chain
               </p>
@@ -359,13 +359,13 @@ export function KybReviewQueue() {
                 >
                   <div className="flex items-center gap-2">
                     <span
-                      className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold"
+                      className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
                       style={{ background: TYPE_BADGE[app.applicant_type].bg, color: TYPE_BADGE[app.applicant_type].color }}
                     >
                       {TYPE_BADGE[app.applicant_type].short}
                     </span>
                     <div>
-                      <span className="text-sm font-semibold text-gray-900">{app.company_name}</span>
+                      <span className="text-sm font-medium text-gray-900">{app.company_name}</span>
                       <span className="ml-2 text-xs text-gray-400">
                         <code>{app.wallet_address.slice(0, 6)}...{app.wallet_address.slice(-4)}</code>
                       </span>
@@ -382,7 +382,7 @@ export function KybReviewQueue() {
                       if (e === undefined) return null;
                       return (
                         <span
-                          className="glass-pill text-[11px] font-semibold"
+                          className="glass-pill text-[11px] font-medium"
                           style={{ color: e.canReceive ? '#047857' : '#92400E' }}
                           title={
                             e.canReceive
@@ -395,7 +395,7 @@ export function KybReviewQueue() {
                       );
                     })()}
                     <span
-                      className="rounded-full px-2 py-0.5 text-xs font-semibold"
+                      className="rounded-full px-2 py-0.5 text-xs font-medium"
                       style={{ background: sc.bg, color: sc.color }}
                     >
                       {app.status.replace('_', ' ')}
@@ -406,7 +406,7 @@ export function KybReviewQueue() {
                 {expanded && (
                   <div className="border-t border-gray-100 px-4 py-3 text-xs text-gray-600">
                     <div className="mb-3 grid grid-cols-2 gap-x-6 gap-y-1">
-                      <span className="col-span-2 font-semibold text-gray-800">
+                      <span className="col-span-2 font-medium text-gray-800">
                         Role: {KYB_APPLICANT_TYPE_LABELS[app.applicant_type]}
                       </span>
                       <span>Entity type: {app.legal_entity_type}</span>
@@ -428,7 +428,7 @@ export function KybReviewQueue() {
 
                     {appEvents.length > 0 && (
                       <div className="mb-3">
-                        <p className="mb-1 font-semibold text-gray-700">Audit trail</p>
+                        <p className="mb-1 font-medium text-gray-700">Audit trail</p>
                         {appEvents.map(e => (
                           <p key={e.id} className="text-gray-500">
                             {new Date(e.created_at).toLocaleString()} — {e.from_status} → {e.to_status} by{' '}
@@ -474,7 +474,7 @@ export function KybReviewQueue() {
                             Saying so is the difference between "approved" and
                             "approved and able to do anything". */}
                         <CompletionGuide applicantType={app.applicant_type} />
-                        <p className="mb-1 font-semibold text-gray-700">Whitelist on ComplianceRegistry</p>
+                        <p className="mb-1 font-medium text-gray-700">Whitelist on ComplianceRegistry</p>
                         <div className="mb-3 flex flex-wrap items-center gap-2">
                           {/* A disabled button gives no feedback at all, so the
                               reason it cannot act goes ON it. Pressing something
@@ -513,7 +513,7 @@ export function KybReviewQueue() {
                           />
                           {whitelistTarget === app.wallet_address.toLowerCase() && whitelist.isSuccess && (
                             <>
-                              <span className="text-xs font-semibold text-emerald-700">Whitelisted ✓ — the applicant can now operate.</span>
+                              <span className="text-xs font-medium text-emerald-700">Whitelisted ✓ — the applicant can now operate.</span>
                               {/* Re-read, or the row badge keeps asserting the
                                   state that was true a moment ago. */}
                               <WhitelistRefresh onSuccess={whitelistStatus.refetch} />
@@ -676,7 +676,7 @@ function KycExpiryButton({
       </button>
       {pressed && kyc.isSuccess && (
         <>
-          <span className="text-xs font-semibold text-emerald-700">
+          <span className="text-xs font-medium text-emerald-700">
             KYC expiry set — the applicant is now eligible.
           </span>
           <WhitelistRefresh onSuccess={onDone} />

@@ -86,7 +86,7 @@ export function CedantStatusPanel({
   return (
     <div className="mt-6 space-y-4">
       {record.stale && (
-        <button type="button" onClick={() => void unlock()} disabled={signing} className="text-[13px] font-semibold text-[#1B3A6B] underline disabled:opacity-50">
+        <button type="button" onClick={() => void unlock()} disabled={signing} className="text-[13px] font-medium text-[#1B3A6B] underline disabled:opacity-50">
           {signing ? 'Check your wallet…' : 'Sign again to refresh'}
         </button>
       )}
@@ -198,7 +198,7 @@ function Step({
   return (
     <div className="nb-card">
       <div className="flex items-baseline gap-2">
-        <span className="text-[13px] font-semibold text-gray-400">Step {n}</span>
+        <span className="text-[13px] font-medium text-gray-400">Step {n}</span>
         <h3 className="nb-h3">{title}</h3>
       </div>
       <p className="mt-1 text-[13px] text-gray-600">{body}</p>

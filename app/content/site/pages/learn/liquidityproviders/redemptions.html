@@ -1,0 +1,61 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/merchants-640.avif 640w, /site/img/merchants-720.avif 720w, /site/img/merchants-828.avif 828w, /site/img/merchants-1080.avif 1080w, /site/img/merchants-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/merchants-1080.webp" srcset="/site/img/merchants-640.webp 640w, /site/img/merchants-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How do redemptions work?</span></nav><h1>How do redemptions work?</h1><p class="ans">An investor asks to redeem, and requests settle together at periodic windows, from the cash the vault keeps liquid. If requests exceed that cash, everyone is paid the same proportion and the rest waits for the next window. Capital that backs live cover cannot be withdrawn on demand.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#how-is-it-different-from-a-deposit">How is it different from a deposit?</a></li><li><a href="#what-are-the-steps">What are the steps?</a></li><li><a href="#which-price-do-you-get">Which price do you get?</a></li><li><a href="#how-often-do-windows-open">How often do windows open?</a></li><li><a href="#can-you-sell-the-shares-instead">Can you sell the shares instead?</a></li></ul></aside><article class="rich"><p>Capital in a NextBlock vault backs real reinsurance cover. It cannot all be withdrawn on demand, because part of it is committed to portfolios whose coverage has not yet expired. Redemptions are therefore asynchronous: an investor submits a request, and the vault settles requests pro rata at periodic windows, within the liquidity the vault has available.</p>
+<h2 id="how-is-it-different-from-a-deposit">How is it different from a deposit?</h2>
+<div class="tb c"><table>
+<thead>
+<tr>
+<th></th>
+<th>Deposit</th>
+<th>Redemption</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="">Mechanism</td>
+<td data-l="Deposit">Direct USDC deposit into the vault</td>
+<td data-l="Redemption">Request in the RedemptionQueue</td>
+</tr>
+<tr>
+<td data-l="">Execution</td>
+<td data-l="Deposit">Synchronous, in one transaction</td>
+<td data-l="Redemption">Asynchronous, settled at the next window</td>
+</tr>
+<tr>
+<td data-l="">Pricing</td>
+<td data-l="Deposit">Net asset value at the time of deposit</td>
+<td data-l="Redemption">Net asset value applied at window settlement</td>
+</tr>
+<tr>
+<td data-l="">Capacity</td>
+<td data-l="Deposit">Up to the vault deposit cap</td>
+<td data-l="Redemption">Bounded by the liquidity buffer available at the window</td>
+</tr>
+<tr>
+<td data-l="">Settlement</td>
+<td data-l="Deposit">Full, immediate</td>
+<td data-l="Redemption">Pro rata, may be partial</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-are-the-steps">What are the steps?</h2>
+<h3>Request</h3>
+<p>The investor submits a redemption request for a number of nbUSDC. The shares move into escrow in the RedemptionQueue and stop being transferable.</p>
+<h3>Window settlement</h3>
+<p>At the end of each redemption window, a keeper settles the epoch. The protocol measures the liquidity available in the vault buffer and the total shares requested.</p>
+<h3>Pro rata fill</h3>
+<p>If available liquidity covers all requests, every request is filled in full. If it does not, every request is filled in the same proportion, so no investor exits ahead of the others.</p>
+<h3>Claim</h3>
+<p>The investor claims its USDC. Any unfilled portion stays in the queue for the following window.</p>
+<h2 id="which-price-do-you-get">Which price do you get?</h2>
+<p>A request does not lock a USD value. Escrowed shares remain exposed to the vault until they are settled, and net asset value can change between submission and settlement, including because of claims.</p>
+<h2 id="how-often-do-windows-open">How often do windows open?</h2>
+<p>Redemption windows are defined in the terms of each vault. As portfolios approach expiry and their allocated capacity is released, more liquidity becomes available to settle requests.</p>
+<h2 id="can-you-sell-the-shares-instead">Can you sell the shares instead?</h2>
+<p>There is no open secondary market for nbUSDC. Shares can be transferred between whitelisted wallets, and a permissioned lending market allows an investor to borrow against its shares instead of redeeming. See <a href="/learn/vaults/lending">Borrowing Against Vault Shares</a>.</p>
+<p>Redemption capacity depends on the liquidity buffer and on the expiry profile of the portfolios. It is not guaranteed at any given window.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/liquidityproviders/capitalstructure">The liquidity buffer</a></li>
+<li><a href="/learn/vaults/lending">Borrowing against vault shares</a></li>
+<li><a href="/learn/framework/nav">How share value is calculated</a></li>
+<li><a href="/liquidity-providers">Overview for investors</a></li>
+</ul></article></div>

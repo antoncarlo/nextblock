@@ -1,0 +1,33 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://www.nextblock.finance/how-it-works#page",
+   "url": "https://www.nextblock.finance/how-it-works",
+   "name": "How a reinsurance vault works.",
+   "description": "How a reinsurance vault works step by step: a portfolio is reviewed, investors deposit USDC, premium is earned, claims are paid and capital is returned.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "How a reinsurance vault works.",
+     "item": "https://www.nextblock.finance/how-it-works"
+    }
+   ]
+  }
+ ]
+}

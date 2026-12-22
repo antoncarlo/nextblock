@@ -567,7 +567,7 @@ function PayPremium({ portfolios }: { portfolios: PortfolioView[] }) {
 
       {split && gross > 0n && (
         <div className="mt-4 p-3 text-[13px] glass-tile">
-          <p className="mb-2 font-semibold text-gray-700">
+          <p className="mb-2 font-medium text-gray-700">
             How {formatUSDC(gross)} would be split, as the contract works it out
           </p>
           <dl className="space-y-1">
@@ -642,7 +642,7 @@ function Row({ label, value, strong }: { label: string; value?: bigint; strong?:
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-gray-600">{label}</dt>
-      <dd className={strong ? 'nb-num font-semibold text-gray-900' : 'nb-num text-gray-700'}>
+      <dd className={strong ? 'nb-num font-medium text-gray-900' : 'nb-num text-gray-700'}>
         {formatUSDC(value ?? 0n)}
       </dd>
     </div>

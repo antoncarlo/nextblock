@@ -101,14 +101,12 @@ const credit = read('src/components/shared/IconsCredit.tsx');
 check('shown as a visible, clickable link', credit.includes('href={ICON_CREDIT.href}') && credit.includes('{ICON_CREDIT.label}'));
 for (const [where, file] of [
   ['every app page', 'src/app/app/layout.tsx'],
-  ['the home page', 'src/components/landing/Footer.tsx'],
 ] as const) {
   check(`the credit is on ${where}`, read(file).includes('<IconsCredit'));
 }
-// Icons may only appear where one of those two footers is.
+// Icons may only appear where that footer is. The public site draws its own (lucide) and needs no credit.
 const covered = (f: string) =>
   f.startsWith('src/app/app/') ||
-  f.startsWith('src/components/landing/') ||
   ['src/components/shared/', 'src/components/admin/', 'src/components/claims/', 'src/components/notifications/', 'src/components/kyb/'].some((p) => f.startsWith(p));
 const uncovered = files('src').filter((f) => f.endsWith('.tsx') && /<AppIcon\b/.test(read(f)) && !covered(f));
 check('and nowhere is an icon used outside the pages that carry it', uncovered.length === 0, uncovered.map((f) => relative('src', f)).join());

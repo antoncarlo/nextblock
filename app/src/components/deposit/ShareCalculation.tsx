@@ -50,7 +50,7 @@ export function ShareCalculation({
       <div className="p-3 glass-tile">
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500">You will receive</span>
-          <span className="font-mono-num text-sm font-semibold text-gray-900">
+          <span className="font-mono-num text-sm font-medium text-gray-900">
             {shares !== undefined
               ? `${shares.toLocaleString('en-US', { maximumFractionDigits: 2 })} shares`
               : quote.isLoading
@@ -73,7 +73,7 @@ export function ShareCalculation({
     <div className="p-3 glass-tile">
       <div className="flex items-center justify-between">
         <span className="text-xs text-gray-500">You will receive</span>
-        <span className="font-mono-num text-sm font-semibold text-gray-900">
+        <span className="font-mono-num text-sm font-medium text-gray-900">
           ~${amountUSDC.toLocaleString('en-US', { maximumFractionDigits: 2 })} USDC
         </span>
       </div>

@@ -1,0 +1,48 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/shipyard-1080.webp" srcset="/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How are limits enforced?</span></nav><h1>How are limits enforced?</h1><p class="ans">Capital is placed behind a portfolio only if it passes the limits written in the contract. The Syndicate sets the strategy, the Allocator proposes amounts, and the contract refuses any proposal above the cap for one portfolio or one cedent, or below the liquidity buffer.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-steps">What are the steps?</a></li><li><a href="#which-limits-apply">Which limits apply?</a></li><li><a href="#why-are-the-roles-separate">Why are the roles separate?</a></li></ul></aside><article class="rich"><p>Allocation decides how much of a vault's capital stands behind each portfolio. NextBlock separates the decision into roles and bounds each of them with limits enforced by the VaultAllocator contract.</p>
+<h2 id="what-are-the-steps">What are the steps?</h2>
+<h3>Proposal</h3>
+<p>The Allocator proposes an allocation, or a split of capacity across several portfolios, using the parameters the Syndicate has set. Every proposal carries a time-to-live and lapses if it is not executed in time.</p>
+<h3>Checks</h3>
+<p>The contract checks the proposal against the portfolio's approved coverage, the vault's free capital above the liquidity buffer, the concentration limits and an advisory guard based on the latest attested value, once that feed is active.</p>
+<h3>Execution</h3>
+<p>If every check passes, the allocation is recorded and the capacity becomes ring-fenced for that portfolio.</p>
+<h2 id="which-limits-apply">Which limits apply?</h2>
+<div class="tb"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>What it prevents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portfolio coverage cap</td>
+<td>Allocating more than the ceded limit of a portfolio</td>
+</tr>
+<tr>
+<td>Portfolio concentration limit</td>
+<td>One portfolio dominating the vault</td>
+</tr>
+<tr>
+<td>Cedent concentration limit</td>
+<td>Several portfolios from the same reinsurer adding up to excessive exposure</td>
+</tr>
+<tr>
+<td>Liquidity buffer floor</td>
+<td>Allocating capital needed for redemptions</td>
+</tr>
+<tr>
+<td>Advisory oracle guard</td>
+<td>Allocating while risk inputs are stale or anomalous</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="why-are-the-roles-separate">Why are the roles separate?</h2>
+<p>The Syndicate sets strategy but does not execute allocations. The Allocator executes but only inside the Syndicate's parameters and the protocol's caps. The Sentinel can pause allocation if something looks wrong but cannot move funds. No single role can take a vault's capital and place it on a risk that has not been approved.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/syndicates">What a Syndicate does</a></li>
+<li><a href="/learn/liquidityproviders/capitalstructure">How vault capital is divided</a></li>
+<li><a href="/learn/security/governance">Governance and roles</a></li>
+<li><a href="/learn/framework/segregation">Capital segregation</a></li>
+</ul></article></div>

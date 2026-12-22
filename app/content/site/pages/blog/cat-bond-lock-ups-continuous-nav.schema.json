@@ -1,0 +1,43 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://www.nextblock.finance/blog/cat-bond-lock-ups-continuous-nav#article",
+   "headline": "Cat bond lock-ups are deliberate, and they have a price",
+   "description": "Why catastrophe bond capital stays tied up for three to five years, what that costs an investor, and what a daily share value in a vault would and would not change.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/cat-bond-lock-ups-continuous-nav",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "datePublished": "2026-08-30"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Cat bond lock-ups are deliberate, and they have a price",
+     "item": "https://www.nextblock.finance/blog/cat-bond-lock-ups-continuous-nav"
+    }
+   ]
+  }
+ ]
+}

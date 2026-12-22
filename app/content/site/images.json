@@ -1,0 +1,122 @@
+{
+ "anchor": {
+  "avif": "/site/img/anchor-640.avif 640w, /site/img/anchor-720.avif 720w, /site/img/anchor-828.avif 828w, /site/img/anchor-1080.avif 1080w, /site/img/anchor-1440.avif 1440w",
+  "webp": "/site/img/anchor-640.webp 640w, /site/img/anchor-1080.webp 1080w",
+  "w": 3000,
+  "h": 3000
+ },
+ "arrival": {
+  "avif": "/site/img/arrival-640.avif 640w, /site/img/arrival-720.avif 720w, /site/img/arrival-828.avif 828w, /site/img/arrival-1080.avif 1080w, /site/img/arrival-1440.avif 1440w",
+  "webp": "/site/img/arrival-640.webp 640w, /site/img/arrival-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "cutaway": {
+  "avif": "/site/img/cutaway-640.avif 640w, /site/img/cutaway-720.avif 720w, /site/img/cutaway-828.avif 828w, /site/img/cutaway-1080.avif 1080w, /site/img/cutaway-1440.avif 1440w",
+  "webp": "/site/img/cutaway-640.webp 640w, /site/img/cutaway-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "fleet": {
+  "avif": "/site/img/fleet-640.avif 640w, /site/img/fleet-720.avif 720w, /site/img/fleet-828.avif 828w, /site/img/fleet-1080.avif 1080w, /site/img/fleet-1440.avif 1440w",
+  "webp": "/site/img/fleet-640.webp 640w, /site/img/fleet-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "helmsman": {
+  "avif": "/site/img/helmsman-640.avif 640w, /site/img/helmsman-720.avif 720w, /site/img/helmsman-828.avif 828w, /site/img/helmsman-1080.avif 1080w, /site/img/helmsman-1440.avif 1440w",
+  "webp": "/site/img/helmsman-640.webp 640w, /site/img/helmsman-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "hero-ship": {
+  "avif": "/site/img/hero-ship-640.avif 640w, /site/img/hero-ship-720.avif 720w, /site/img/hero-ship-828.avif 828w, /site/img/hero-ship-1080.avif 1080w, /site/img/hero-ship-1440.avif 1440w, /site/img/hero-ship-2200.avif 2200w",
+  "webp": "/site/img/hero-ship-640.webp 640w, /site/img/hero-ship-1080.webp 1080w, /site/img/hero-ship-2200.webp 2200w",
+  "w": 3600,
+  "h": 2025
+ },
+ "letter": {
+  "avif": "/site/img/letter-640.avif 640w, /site/img/letter-720.avif 720w, /site/img/letter-828.avif 828w, /site/img/letter-1080.avif 1080w, /site/img/letter-1440.avif 1440w",
+  "webp": "/site/img/letter-640.webp 640w, /site/img/letter-1080.webp 1080w",
+  "w": 3000,
+  "h": 3000
+ },
+ "library": {
+  "avif": "/site/img/library-640.avif 640w, /site/img/library-720.avif 720w, /site/img/library-828.avif 828w, /site/img/library-1080.avif 1080w, /site/img/library-1440.avif 1440w",
+  "webp": "/site/img/library-640.webp 640w, /site/img/library-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "lighthouse": {
+  "avif": "/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w",
+  "webp": "/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "logbook": {
+  "avif": "/site/img/logbook-640.avif 640w, /site/img/logbook-720.avif 720w, /site/img/logbook-828.avif 828w, /site/img/logbook-1080.avif 1080w, /site/img/logbook-1440.avif 1440w",
+  "webp": "/site/img/logbook-640.webp 640w, /site/img/logbook-1080.webp 1080w",
+  "w": 3000,
+  "h": 3000
+ },
+ "merchants": {
+  "avif": "/site/img/merchants-640.avif 640w, /site/img/merchants-720.avif 720w, /site/img/merchants-828.avif 828w, /site/img/merchants-1080.avif 1080w, /site/img/merchants-1440.avif 1440w",
+  "webp": "/site/img/merchants-640.webp 640w, /site/img/merchants-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "navigator": {
+  "avif": "/site/img/navigator-640.avif 640w, /site/img/navigator-720.avif 720w, /site/img/navigator-828.avif 828w, /site/img/navigator-1080.avif 1080w, /site/img/navigator-1440.avif 1440w",
+  "webp": "/site/img/navigator-640.webp 640w, /site/img/navigator-1080.webp 1080w",
+  "w": 3000,
+  "h": 2399
+ },
+ "port": {
+  "avif": "/site/img/port-640.avif 640w, /site/img/port-720.avif 720w, /site/img/port-828.avif 828w, /site/img/port-1080.avif 1080w, /site/img/port-1440.avif 1440w",
+  "webp": "/site/img/port-640.webp 640w, /site/img/port-1080.webp 1080w",
+  "w": 3000,
+  "h": 1286
+ },
+ "port-1": {
+  "avif": "/site/img/port-1-640.avif 640w, /site/img/port-1-720.avif 720w, /site/img/port-1-828.avif 828w, /site/img/port-1-1080.avif 1080w, /site/img/port-1-1440.avif 1440w",
+  "webp": "/site/img/port-1-640.webp 640w, /site/img/port-1-1080.webp 1080w",
+  "w": 1968,
+  "h": 2624
+ },
+ "port-2": {
+  "avif": "/site/img/port-2-640.avif 640w, /site/img/port-2-720.avif 720w, /site/img/port-2-828.avif 828w, /site/img/port-2-1080.avif 1080w, /site/img/port-2-1440.avif 1440w",
+  "webp": "/site/img/port-2-640.webp 640w, /site/img/port-2-1080.webp 1080w",
+  "w": 1968,
+  "h": 2624
+ },
+ "port-3": {
+  "avif": "/site/img/port-3-640.avif 640w, /site/img/port-3-720.avif 720w, /site/img/port-3-828.avif 828w, /site/img/port-3-1080.avif 1080w, /site/img/port-3-1440.avif 1440w",
+  "webp": "/site/img/port-3-640.webp 640w, /site/img/port-3-1080.webp 1080w",
+  "w": 1968,
+  "h": 2624
+ },
+ "quay": {
+  "avif": "/site/img/quay-640.avif 640w, /site/img/quay-720.avif 720w, /site/img/quay-828.avif 828w, /site/img/quay-1080.avif 1080w, /site/img/quay-1440.avif 1440w",
+  "webp": "/site/img/quay-640.webp 640w, /site/img/quay-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "shipyard": {
+  "avif": "/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w",
+  "webp": "/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w",
+  "w": 2048,
+  "h": 2048
+ },
+ "telescope": {
+  "avif": "/site/img/telescope-640.avif 640w, /site/img/telescope-720.avif 720w, /site/img/telescope-828.avif 828w, /site/img/telescope-1080.avif 1080w, /site/img/telescope-1440.avif 1440w",
+  "webp": "/site/img/telescope-640.webp 640w, /site/img/telescope-1080.webp 1080w",
+  "w": 3000,
+  "h": 3000
+ },
+ "thinker": {
+  "avif": "/site/img/thinker-640.avif 640w, /site/img/thinker-720.avif 720w, /site/img/thinker-828.avif 828w, /site/img/thinker-1080.avif 1002w",
+  "webp": "/site/img/thinker-640.webp 640w, /site/img/thinker-1080.webp 1002w",
+  "w": 1002,
+  "h": 680
+ }
+}

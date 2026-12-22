@@ -166,7 +166,7 @@ export default function AdminUsersPage() {
       <section className="glass p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">User registry</h2>
+            <h2 className="text-sm font-medium text-gray-900">User registry</h2>
             <p className="mt-1 text-xs leading-5 text-gray-500">
               Accounts, linked wallets, onboarding applications, review decisions, identity checks, sanctions screenings and
               notifications, with the wallets known to the ComplianceRegistry. Reading it asks your wallet for a signature.
@@ -178,7 +178,7 @@ export default function AdminUsersPage() {
               <button
                 type="button"
                 onClick={() => downloadCsv(`user-registry-${csvDateStamp()}.csv`, registryCsv(users, kyc.expiryByWallet))}
-                className="glass-pill px-3 py-1.5 text-xs font-semibold text-[color:var(--tint)]"
+                className="glass-pill px-3 py-1.5 text-xs font-medium text-[color:var(--tint)]"
               >
                 Export registry CSV
               </button>
@@ -187,7 +187,7 @@ export default function AdminUsersPage() {
               type="button"
               onClick={() => void loadRegistry()}
               disabled={load.kind === 'loading'}
-              className="glass-pill px-3 py-1.5 text-xs font-semibold text-[color:var(--tint)] disabled:opacity-40"
+              className="glass-pill px-3 py-1.5 text-xs font-medium text-[color:var(--tint)] disabled:opacity-40"
             >
               {load.kind === 'ready' ? 'Reload' : 'Load registry'}
             </button>
@@ -246,7 +246,7 @@ export default function AdminUsersPage() {
                         onClick={() => setSelectedKey(u.key)}
                         className={`cursor-pointer border-t border-gray-100 hover:bg-black/5 ${selectedKey === u.key ? 'bg-black/5' : ''}`}
                       >
-                        <td className="py-2 pr-3 font-semibold text-gray-900">{u.label}</td>
+                        <td className="py-2 pr-3 font-medium text-gray-900">{u.label}</td>
                         <td className="py-2 pr-3 text-gray-600">{u.account ? u.account.email : '—'}</td>
                         <td className="py-2 pr-3 font-mono text-gray-600">
                           {u.wallets.length === 0 ? '—' : `${u.wallets[0].slice(0, 8)}…${u.wallets[0].slice(-4)}`}

@@ -1,0 +1,43 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://www.nextblock.finance/blog/alternative-capital-147bn-entry-ticket#article",
+   "headline": "Alternative capital hit $147bn, and the entry ticket stayed put",
+   "description": "Gallagher Re puts non-life alternative reinsurance capital at a record $147bn at the end of June 2026. Why the smallest deal worth doing has not changed.",
+   "mainEntityOfPage": "https://www.nextblock.finance/blog/alternative-capital-147bn-entry-ticket",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "datePublished": "2026-09-22"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Research",
+     "item": "https://www.nextblock.finance/blog"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Alternative capital hit $147bn, and the entry ticket stayed put",
+     "item": "https://www.nextblock.finance/blog/alternative-capital-147bn-entry-ticket"
+    }
+   ]
+  }
+ ]
+}

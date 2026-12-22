@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/reinsurers/reporting#article",
+   "headline": "How does reporting work?",
+   "description": "How bordereaux, premium and claims are reported to a reinsurance vault: submission, a two-day dispute window, premium accounting and periodic reconciliation.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/reinsurers/reporting",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "How does reporting work?",
+     "item": "https://www.nextblock.finance/learn/reinsurers/reporting"
+    }
+   ]
+  }
+ ]
+}

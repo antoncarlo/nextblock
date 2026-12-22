@@ -34,14 +34,14 @@ export function NavOracleStatus() {
   return (
     <div className="mb-4 p-4 glass-tile">
       <div className="mb-2 flex items-center justify-between">
-        <h4 className="text-xs font-semibold text-gray-900">NAV Oracle (NextBlockLens)</h4>
+        <h4 className="text-xs font-medium text-gray-900">NAV Oracle (NextBlockLens)</h4>
         <DataSourceBadge
           source={available ? lensSourceToBadge(oracle.source) : 'unavailable'}
         />
       </div>
       {oracle !== undefined && lensDeployed ? (
         <div className="space-y-1">
-          <p className="font-mono-num text-sm font-semibold text-gray-900">
+          <p className="font-mono-num text-sm font-medium text-gray-900">
             {available ? `${formatUSDC(oracle.nav)} USDC` : '--'}
           </p>
           <p className="text-xs text-gray-500">

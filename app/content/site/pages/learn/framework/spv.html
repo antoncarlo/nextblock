@@ -1,0 +1,82 @@
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/cutaway-640.avif 640w, /site/img/cutaway-720.avif 720w, /site/img/cutaway-828.avif 828w, /site/img/cutaway-1080.avif 1080w, /site/img/cutaway-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/cutaway-1080.webp" srcset="/site/img/cutaway-640.webp 640w, /site/img/cutaway-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How does the vehicle work?</span></nav><h1>How does the vehicle work?</h1><p class="ans">The reinsurer owns a special purpose vehicle and contributes a share of its portfolio to it. NextBlock sets up and administers the vehicle, and a vault finances it. Investors hold an economic right to premium earned, minus claims and fees. They do not own the policies.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-steps">What are the steps?</a></li><li><a href="#how-does-it-compare-with-collateralized-reinsurance">How does it compare with collateralized reinsurance?</a></li><li><a href="#what-happens-if-nextblock-fails">What happens if NextBlock fails?</a></li></ul></aside><article class="rich"><p>NextBlock does not take ownership of reinsurance portfolios. The reinsurer keeps ownership of a dedicated special purpose vehicle, contributes the portfolio into it, and the NextBlock vault finances that vehicle. An investor's share is a pro rata economic right on the net cash flows of the vehicle: premium earned, minus claims paid, minus fees.</p>
+<h2 id="what-are-the-steps">What are the steps?</h2>
+<h3>Vehicle set up</h3>
+<p>NextBlock incorporates and administers an SPV on behalf of the reinsurer. The reinsurer is the owner. Set-up and administration costs are borne by NextBlock.</p>
+<h3>Contribution</h3>
+<p>The reinsurer contributes the defined share of its portfolio into the vehicle under a reinsurance agreement.</p>
+<h3>Registration</h3>
+<p>NextBlock registers the portfolio onchain with its economic terms and the hash of the document bundle. No personal or policyholder data goes onchain.</p>
+<h3>Financing</h3>
+<p>The vault allocates capacity to the portfolio. Premium flows in, claims flow out, and the net result accrues to the vault's investors.</p>
+<h2 id="how-does-it-compare-with-collateralized-reinsurance">How does it compare with collateralized reinsurance?</h2>
+<div class="tb c"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Traditional structure</th>
+<th>NextBlock structure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Feature">Risk carrier</td>
+<td data-l="Traditional structure">Licensed reinsurer or ILS fund vehicle</td>
+<td data-l="NextBlock structure">Licensed reinsurer, which keeps underwriting and claims</td>
+</tr>
+<tr>
+<td data-l="Feature">Vehicle</td>
+<td data-l="Traditional structure">Sidecar or cell set up per transaction by the investor side</td>
+<td data-l="NextBlock structure">SPV owned by the reinsurer, set up and administered by NextBlock</td>
+</tr>
+<tr>
+<td data-l="Feature">Capital source</td>
+<td data-l="Traditional structure">Fund investors through subscription documents</td>
+<td data-l="NextBlock structure">Whitelisted institutional investors through an ERC-4626 vault</td>
+</tr>
+<tr>
+<td data-l="Feature">Collateral holding</td>
+<td data-l="Traditional structure">Trust account at a commercial bank</td>
+<td data-l="NextBlock structure">USDC in vault contracts, ring-fenced per portfolio</td>
+</tr>
+<tr>
+<td data-l="Feature">Verification of collateral</td>
+<td data-l="Traditional structure">Trustee statements, usually quarterly</td>
+<td data-l="NextBlock structure">Balances and allocations verifiable onchain at any time</td>
+</tr>
+<tr>
+<td data-l="Feature">Premium and claims settlement</td>
+<td data-l="Traditional structure">Bank transfers and quarterly accounts</td>
+<td data-l="NextBlock structure">USDC transfers, attested bordereaux, periodic reconciliation</td>
+</tr>
+<tr>
+<td data-l="Feature">Investor reporting</td>
+<td data-l="Traditional structure">Quarterly NAV from the administrator</td>
+<td data-l="NextBlock structure">Net asset value derived from onchain vault accounting</td>
+</tr>
+<tr>
+<td data-l="Feature">Transfer of positions</td>
+<td data-l="Traditional structure">Bilateral, often not permitted</td>
+<td data-l="NextBlock structure">Transfers between whitelisted wallets, enforced by contract</td>
+</tr>
+<tr>
+<td data-l="Feature">Minimum economic size</td>
+<td data-l="Traditional structure">Often quoted around USD 100 million, with no published standard</td>
+<td data-l="NextBlock structure">No minimum. Small portfolios can share a vault</td>
+</tr>
+<tr>
+<td data-l="Feature">Operating hours</td>
+<td data-l="Traditional structure">Banking hours and trustee responsiveness</td>
+<td data-l="NextBlock structure">Continuous</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-happens-if-nextblock-fails">What happens if NextBlock fails?</h2>
+<p>The portfolio sits in the reinsurer's vehicle and the capital sits in the vault contracts, which keep running without NextBlock's servers. Someone still has to administer the vehicle and operate the roles. The vault documents will name a replacement administrator and set the wind-down steps. Before mainnet, administrative keys move to a multisig behind a timelock.</p>
+<p>The agreement between the vault and the vehicle is still being drafted with counsel. No vehicle exists yet.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="/learn/framework/segregation">Capital segregation</a></li>
+<li><a href="/learn/reinsurers/onboarding">The seven steps</a></li>
+<li><a href="/learn/reinsurers/regulatory">Which rules apply</a></li>
+<li><a href="/reinsurers">Overview for reinsurers</a></li>
+</ul></article></div>

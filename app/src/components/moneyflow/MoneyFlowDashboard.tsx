@@ -17,7 +17,7 @@ export function MoneyFlowDashboard({ vault }: { vault?: `0x${string}` }) {
     return (
       <div className="glass">
         <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-          <h3 className="text-sm font-semibold text-gray-900">Money Flow</h3>
+          <h3 className="text-sm font-medium text-gray-900">Money Flow</h3>
           <DataSourceBadge source="unavailable" />
         </div>
         <p className="px-4 py-8 text-center text-sm text-gray-500">
@@ -32,7 +32,7 @@ export function MoneyFlowDashboard({ vault }: { vault?: `0x${string}` }) {
   return (
     <div className="glass">
       <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-        <h3 className="text-sm font-semibold text-gray-900">Money Flow</h3>
+        <h3 className="text-sm font-medium text-gray-900">Money Flow</h3>
         <DataSourceBadge source="onchain" />
       </div>
 
@@ -83,7 +83,7 @@ function Card({ title, primary, children }: { title: string; primary: string; ch
   return (
     <div className="rounded-lg border border-gray-100 p-3">
       <p className="text-xs text-gray-500">{title}</p>
-      <p className="mb-2 text-lg font-semibold text-gray-900">{primary}</p>
+      <p className="mb-2 text-lg font-medium text-gray-900">{primary}</p>
       <div className="space-y-0.5">{children}</div>
     </div>
   );
@@ -93,7 +93,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   return (
     <div className="flex items-center justify-between text-xs">
       <span className="text-gray-500">{label}</span>
-      <span className={strong ? 'font-semibold text-gray-900' : 'text-gray-700'}>{value}</span>
+      <span className={strong ? 'font-medium text-gray-900' : 'text-gray-700'}>{value}</span>
     </div>
   );
 }

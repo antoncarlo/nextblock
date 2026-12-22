@@ -47,7 +47,7 @@ export function ReturnBreakdown({ parts }: { parts: ReturnParts }) {
       <ul className="mt-3 space-y-3">
         {steps.map((s) => (
           <li key={s.label} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 text-sm sm:grid-cols-[210px_1fr_190px]">
-            <span className={s.kind === 'total' ? 'font-semibold text-gray-900' : 'text-gray-800'}>
+            <span className={s.kind === 'total' ? 'font-medium text-gray-900' : 'text-gray-800'}>
               {s.label}
               <span className="block text-xs font-normal text-gray-500">{s.note}</span>
             </span>
@@ -64,7 +64,7 @@ export function ReturnBreakdown({ parts }: { parts: ReturnParts }) {
                 }}
               />
             </span>
-            <span className={`whitespace-nowrap text-right font-mono text-[13px] ${s.kind === 'total' ? 'font-semibold' : ''}`}>
+            <span className={`whitespace-nowrap text-right font-mono text-[13px] ${s.kind === 'total' ? 'font-medium' : ''}`}>
               {signedPct(ofBase(s.amount, base))}
               <span className="block text-xs font-normal text-gray-500">{formatUSDC(s.amount < 0n ? -s.amount : s.amount)}</span>
             </span>

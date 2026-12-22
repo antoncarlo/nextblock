@@ -1,0 +1,42 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://www.nextblock.finance/learn/reinsurers/documentation#article",
+   "headline": "Which documents do you need?",
+   "description": "The documents a reinsurer needs to cede a portfolio to a vault: treaty wording, exposure, loss triangles, bordereaux, solvency, vehicle and compliance files.",
+   "mainEntityOfPage": "https://www.nextblock.finance/learn/reinsurers/documentation",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.nextblock.finance/#organization"
+   },
+   "author": {
+    "@id": "https://www.nextblock.finance/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Learn",
+     "item": "https://www.nextblock.finance/learn"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Which documents do you need?",
+     "item": "https://www.nextblock.finance/learn/reinsurers/documentation"
+    }
+   ]
+  }
+ ]
+}

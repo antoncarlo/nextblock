@@ -56,7 +56,7 @@ export function VaultActivityTab({ vault }: { vault: `0x${string}` }) {
       <header className="flex items-start justify-between gap-3 px-5 pt-5">
         <div>
           <p className="section-label">Activity</p>
-          <h2 className="mt-1 text-gray-900" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22 }}>
+          <h2 className="mt-1 text-gray-900" style={{ fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif", fontSize: 22 }}>
             What happened to this vault
           </h2>
         </div>

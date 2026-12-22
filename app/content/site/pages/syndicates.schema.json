@@ -1,0 +1,33 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://www.nextblock.finance/syndicates#page",
+   "url": "https://www.nextblock.finance/syndicates",
+   "name": "Run a vault. Set its limits.",
+   "description": "A Syndicate sets the strategy of a reinsurance vault: the portfolios it accepts, their weight and their limits. It never holds the funds or handles claims.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.nextblock.finance/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://www.nextblock.finance/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Run a vault. Set its limits.",
+     "item": "https://www.nextblock.finance/syndicates"
+    }
+   ]
+  }
+ ]
+}

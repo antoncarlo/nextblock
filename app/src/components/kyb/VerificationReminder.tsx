@@ -24,7 +24,7 @@ export function VerificationReminder() {
             <AppIcon name="compliance" size={24} />
           </span>
           <p className="text-[13px] leading-relaxed text-[color:var(--ink-soft)]">
-            <strong className="block text-sm font-semibold text-[color:var(--ink)]">{verificationReminder(next)}</strong>
+            <strong className="block text-sm font-medium text-[color:var(--ink)]">{verificationReminder(next)}</strong>
             You can browse the site; actions that need an approved application stay locked until NextBlock approves it.
           </p>
         </div>

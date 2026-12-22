@@ -103,7 +103,7 @@ export function WhitelistPanel() {
 
       {/* Target + action */}
       <div className="p-4 glass-tile">
-        <label className="mb-1 block text-xs font-semibold text-gray-700">Institutional LP wallet</label>
+        <label className="mb-1 block text-xs font-medium text-gray-700">Institutional LP wallet</label>
         <input
           value={target}
           onChange={e => setTarget(e.target.value.trim())}
@@ -188,7 +188,7 @@ export function WhitelistPanel() {
         {/* Safe-ready calldata (always available; the only path for non-operators) */}
         {calldata && safe && (
           <details className="mt-2 rounded-lg bg-white p-2 text-xs">
-            <summary className="cursor-pointer font-semibold text-gray-700">
+            <summary className="cursor-pointer font-medium text-gray-700">
               Safe / Timelock calldata (KYC Operator via Safe)
             </summary>
             <p className="mt-1 break-all font-mono text-gray-700">to: {safe.to}</p>
@@ -215,7 +215,7 @@ function Card({ children }: { children: React.ReactNode }) {
 function Header() {
   return (
     <div className="mb-1 flex items-center justify-between">
-      <h3 className="text-sm font-semibold text-gray-900">LP Whitelist (ComplianceRegistry)</h3>
+      <h3 className="text-sm font-medium text-gray-900">LP Whitelist (ComplianceRegistry)</h3>
       <DataSourceBadge source="onchain" title="Whitelist read from ComplianceRegistry" />
     </div>
   );
@@ -223,7 +223,7 @@ function Header() {
 
 function Chip({ text, bg, color }: { text: string; bg: string; color: string }) {
   return (
-    <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: bg, color }}>
+    <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: bg, color }}>
       {text}
     </span>
   );
