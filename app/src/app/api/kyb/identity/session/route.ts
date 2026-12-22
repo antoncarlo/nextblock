@@ -144,7 +144,13 @@ export async function POST(request: NextRequest) {
       context: provider ? { httpStatus: (error as unknown as { status: number }).status } : undefined,
     });
     return NextResponse.json(
-      { error: provider ? 'the verification provider did not answer; retry later' : 'storage error' },
+      {
+        error: provider
+          ? `the verification provider refused the request (code ${(error as unknown as { status: number }).status}), retry later`
+          : error instanceof Error && error.name === 'TimeoutError'
+            ? 'the verification provider did not answer in time, retry later'
+            : 'storage error',
+      },
       { status: 502 },
     );
   }

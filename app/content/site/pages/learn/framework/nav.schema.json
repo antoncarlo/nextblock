@@ -5,7 +5,7 @@
    "@type": "Article",
    "@id": "https://www.nextblock.finance/learn/framework/nav#article",
    "headline": "How is the share value calculated?",
-   "description": "The NAV formula of a reinsurance vault: USDC held, minus unearned premium, claim reserves and fees. What each part means, and which figures are estimates.",
+   "description": "The NAV formula of a reinsurance vault, USDC held, minus unearned premium, claim reserves and fees. What each part means, and which figures are estimates.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/framework/nav",
    "inLanguage": "en",
    "publisher": {

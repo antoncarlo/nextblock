@@ -1,0 +1,35 @@
+/* The footer every page ends with, on the public site and in the application.
+   It stands on its own: no rule here depends on the page above it. */
+.nbf{--f-navy:#1b2a4a;--f-on:#b9c1de;--f-line:rgba(255,255,255,.16);--f-gold:#b08838;background:var(--f-navy);color:#fff;font-family:var(--font-plex),"IBM Plex Sans",Arial,sans-serif;font-size:15px;line-height:22px;padding:80px 0 0;overflow:hidden;-webkit-font-smoothing:antialiased}
+.nbf *{box-sizing:border-box}
+.nbf a{color:inherit;text-decoration:none}
+.nbf .nbf__wrap{max-width:1440px;margin:0 auto;padding:0 48px}
+.nbf .nbf__top{display:grid;grid-template-columns:minmax(260px,1.5fr) repeat(4,minmax(0,1fr));gap:48px 40px}
+.nbf .nbf__brand img{display:block;height:22px;width:auto}
+.nbf .nbf__by{display:block;margin-top:8px;font-size:12px;line-height:16px;color:var(--f-on)}
+.nbf .nbf__say{margin:24px 0 0;max-width:300px;color:var(--f-on)}
+.nbf .nbf__soc{display:flex;gap:10px;margin:28px 0 0;padding:0;list-style:none}
+.nbf .nbf__soc a{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--f-line);border-radius:999px;color:#fff;transition:background-color .2s,border-color .2s,color .2s}
+.nbf .nbf__soc a:hover{background:#fff;border-color:#fff;color:var(--f-navy)}
+.nbf .nbf__soc svg{width:18px;height:18px;display:block}
+.nbf .nbf__h{margin:0;font:600 13px/20px var(--font-plex),"IBM Plex Sans",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.nbf .nbf__col ul{list-style:none;margin:16px 0 0;padding:0}
+.nbf .nbf__col li a{display:inline-block;padding:6px 0;color:var(--f-on);transition:color .2s}
+.nbf .nbf__col li a:hover{color:#fff}
+.nbf .nbf__reach{display:flex;flex-wrap:wrap;gap:16px 56px;margin-top:56px;padding-top:28px;border-top:1px solid var(--f-line)}
+.nbf .nbf__reach div{min-width:0}
+.nbf .nbf__reach span{display:block;font-size:13px;line-height:20px;color:var(--f-on)}
+.nbf .nbf__reach a{display:inline-block;padding:4px 0;font-size:16px;line-height:24px;color:#fff;text-decoration:underline;text-decoration-color:var(--f-gold);text-underline-offset:5px;overflow-wrap:anywhere}
+.nbf .nbf__reach a:hover{text-decoration-color:#fff}
+.nbf .nbf__note{margin:32px 0 0;max-width:920px;font-size:13px;line-height:21px;color:var(--f-on)}
+.nbf .nbf__end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;margin-top:28px;font-size:13px;line-height:20px;color:var(--f-on)}
+.nbf .nbf__end ul{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;margin:0;padding:0}
+.nbf .nbf__end a{padding:6px 0;display:inline-block}
+.nbf .nbf__end a:hover{color:#fff}
+.nbf a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+.nbf .nbf__soc a:focus-visible{border-radius:999px}
+.nbf .nbf__scene{display:block;margin-top:24px}
+.nbf .nbf__scene img{display:block;width:100%;height:clamp(260px,34vw,560px);object-fit:cover;object-position:50% 48%;opacity:.62;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%)}
+@media(max-width:1100px){.nbf .nbf__top{grid-template-columns:repeat(4,minmax(0,1fr))}.nbf .nbf__lead{grid-column:1/-1}.nbf .nbf__say{max-width:520px}}
+@media(max-width:700px){.nbf{padding:56px 0 0}.nbf .nbf__wrap{padding:0 20px}.nbf .nbf__top{grid-template-columns:1fr 1fr;gap:36px 20px}.nbf .nbf__reach{margin-top:40px;gap:20px 32px;flex-direction:column}.nbf .nbf__end{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.nbf a{transition:none}}

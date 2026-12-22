@@ -5,7 +5,7 @@
    "@type": "Article",
    "@id": "https://www.nextblock.finance/blog/inside-nextblock-rwa-the-protocol-in-practice#article",
    "headline": "Inside the NextBlock protocol",
-   "description": "How the NextBlock protocol is designed to work, in plain words: the vault, the roles, the share value, claims and redemptions, and what is still being built.",
+   "description": "How the NextBlock protocol is designed to work, in plain words, the vault, the roles, the share value, claims and redemptions, and what is still being built.",
    "mainEntityOfPage": "https://www.nextblock.finance/blog/inside-nextblock-rwa-the-protocol-in-practice",
    "inLanguage": "en",
    "publisher": {

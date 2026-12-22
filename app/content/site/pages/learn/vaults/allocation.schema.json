@@ -5,7 +5,7 @@
    "@type": "Article",
    "@id": "https://www.nextblock.finance/learn/vaults/allocation#article",
    "headline": "How are limits enforced?",
-   "description": "How a reinsurance vault places capital: who proposes an allocation, what the contract checks, and the caps that stop one portfolio or cedent from dominating.",
+   "description": "How a reinsurance vault places capital, who proposes an allocation, what the contract checks, and the caps that stop one portfolio or cedent from dominating.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/vaults/allocation",
    "inLanguage": "en",
    "publisher": {

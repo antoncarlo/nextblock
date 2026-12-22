@@ -86,7 +86,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
       <h3 className="nb-h2">Concentration</h3>
       <p className="nb-card__lead">
         {breaches.length} {breaches.length === 1 ? 'bucket sits' : 'buckets sit'} above the monitored threshold. The
-        threshold is a share of the vault&apos;s investable base, and that base falls when investors redeem — so a
+        threshold is a share of the vault&apos;s investable base, and that base falls when investors redeem, so a
         position can pass this line without anything having been allocated to it.
       </p>
       <p className="nb-card__lead">

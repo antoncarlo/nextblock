@@ -5,7 +5,7 @@
    "@type": "TechArticle",
    "@id": "https://www.nextblock.finance/learn/security/oracles#article",
    "headline": "How is outside data checked?",
-   "description": "How outside data enters a reinsurance vault: valuations, bordereaux and claim assessments, the checks on each one, and why none of them can move funds.",
+   "description": "How outside data enters a reinsurance vault, valuations, bordereaux and claim assessments, the checks on each one, and why none of them can move funds.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/security/oracles",
    "inLanguage": "en",
    "publisher": {

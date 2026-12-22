@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { appMetadata } from '@/lib/site/app-metadata';
 import { WalletFrame } from '@/components/shared/WalletFrame';
+import { SiteFooter } from '@/components/site/SiteFooter';
 
 // The two families of the application, served from our own address.
 const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' });
@@ -35,6 +36,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <main className="nb-authpage">
         <WalletFrame>{children}</WalletFrame>
       </main>
+      <SiteFooter />
     </div>
   );
 }

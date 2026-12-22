@@ -7,6 +7,9 @@ import { PRIVACY_CONTACT_EMAIL } from '@/lib/legal/controller';
  */
 export const CONTACT_EMAIL = PRIVACY_CONTACT_EMAIL;
 
+/** The founder's direct address, published at his request on the contact page and in the footer. */
+export const FOUNDER_CONTACT = { name: 'Anton Carlo Santoro', email: 'antoncarlo@nextblock.finance' } as const;
+
 export interface ContactTopic {
   id: string;
   label: string;

@@ -5,8 +5,8 @@
    "@type": "FAQPage",
    "@id": "https://www.nextblock.finance/faq#page",
    "url": "https://www.nextblock.finance/faq",
-   "name": "Questions, answered.",
-   "description": "Short answers on NextBlock: what the vault share is, who can invest, how claims and redemptions work, which risks investors bear and what is live today.",
+   "name": "Questions, answered",
+   "description": "Short answers on NextBlock, what the vault share is, who can invest, how claims and redemptions work, which risks investors bear and what is live today.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://www.nextblock.finance/#website"
@@ -186,7 +186,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "Questions, answered.",
+     "name": "Questions, answered",
      "item": "https://www.nextblock.finance/faq"
     }
    ]

@@ -5,7 +5,7 @@
    "@type": "AboutPage",
    "@id": "https://www.nextblock.finance/about#page",
    "url": "https://www.nextblock.finance/about",
-   "name": "More capacity for sound risks.",
+   "name": "More capacity for sound risks",
    "description": "What NextBlock does, why it exists, what powered by Wavenure means, how NextBlock is paid and how to reach us with a portfolio or a question about a vault.",
    "inLanguage": "en",
    "isPartOf": {
@@ -27,7 +27,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "More capacity for sound risks.",
+     "name": "More capacity for sound risks",
      "item": "https://www.nextblock.finance/about"
     }
    ]

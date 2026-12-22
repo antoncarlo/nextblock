@@ -5,7 +5,7 @@
    "@type": "Article",
    "@id": "https://www.nextblock.finance/learn/liquidityproviders/redemptions#article",
    "headline": "How do redemptions work?",
-   "description": "How investors exit a reinsurance vault when capital backs live cover: request, window, pro rata payment and queue, with the price you get and the limits.",
+   "description": "How investors exit a reinsurance vault when capital backs live cover, request, window, pro rata payment and queue, with the price you get and the limits.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/liquidityproviders/redemptions",
    "inLanguage": "en",
    "publisher": {

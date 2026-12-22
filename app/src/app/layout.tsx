@@ -3,6 +3,7 @@ import './globals.css';
 import { siteFontVariables } from '@/lib/site/fonts';
 import { TrackerScript } from '@/components/analytics/TrackerScript';
 import { Analytics } from '@vercel/analytics/react';
+import { PageTop } from '@/components/shared/PageTop';
 
 const SITE = 'https://www.nextblock.finance';
 
@@ -29,6 +30,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         {/* The wallet and its libraries load only where they are used: the application, the sign-in pages and the console. */}
         {children}
+        <PageTop />
         {/* Internal analytics (renders nothing; sendBeacon fire-and-forget). */}
         <TrackerScript />
         {/* Vercel Web Analytics (owner-requested; complements the internal

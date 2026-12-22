@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 
 test('the home page shows its title and both actions at once', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Institutional capital for reinsurance, onchain.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Institutional capital for reinsurance, onchain');
   await expect(page.locator('.hero').getByRole('link', { name: 'Open app' })).toBeVisible();
   await expect(page.locator('.hero').getByRole('link', { name: 'Request access' })).toBeVisible();
   await expect(page.locator('h1')).toHaveCount(1);
@@ -81,7 +81,7 @@ test('an old documentation link with a # lands on its page', async ({ page }) =>
 test('a wrong address says so, with ways on', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist');
   await expect(page.locator('main').getByRole('link', { name: 'Back to home' })).toBeVisible();
 });
 
@@ -191,4 +191,64 @@ test('the e-mail sign-in page fits a phone and has its own title', async ({ page
   await page.goto('/auth');
   await expect(page).toHaveTitle('Sign In or Register | NextBlock');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('a page reached by a link opens from its top', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const link = page.locator('main a.lk[href="/how-it-works"]');
+  await link.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await link.click();
+  await expect(page).toHaveURL(/\/how-it-works$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  // From the footer of one page to the top of the next, and from the application back to the site.
+  await page.locator('footer a[href="/status"]').click();
+  await expect(page).toHaveURL(/\/status$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goto('/app');
+  await page.locator('footer a[href="/protocol"]').click();
+  await expect(page).toHaveURL(/\/protocol$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('the home scrolls at one pace: no section holds the page still', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const run = page.locator('.run');
+  const box = await run.boundingBox();
+  expect(box?.height ?? 0).toBeLessThan(1200);
+  expect(await page.locator('.run .hold').evaluate((el) => getComputedStyle(el).position)).not.toBe('sticky');
+});
+
+test('the wordmark stands alone in the header, and every page ends with the full footer', async ({ page }) => {
+  for (const path of ['/', '/faq', '/app/contact', '/privacy', '/app', '/app/transparency', '/auth']) {
+    await page.goto(path);
+    await expect(page.locator('header').first().locator('img[alt="NextBlock"]').first()).toBeVisible();
+    await expect(page.locator('header').first()).not.toContainText('Powered by Wavenure');
+    const footer = page.locator('footer.nbf');
+    await expect(footer).toHaveCount(1);
+    await expect(footer).toContainText('Powered by Wavenure');
+    await expect(footer.locator('a[href*="linkedin.com"]')).toBeVisible();
+    await expect(footer.locator('a[href="mailto:antoncarlo@nextblock.finance"]')).toBeVisible();
+  }
+});
+
+test('no title ends with a full stop', async ({ page }) => {
+  for (const path of ['/', '/about', '/faq', '/how-it-works', '/liquidity-providers', '/reinsurers', '/syndicates', '/protocol', '/status', '/market', '/learn', '/blog']) {
+    await page.goto(path);
+    const titles = await page.locator('main :is(h1, h2, h3)').allInnerTexts();
+    expect(titles.filter((t) => /[.:;]\s*$/.test(t))).toEqual([]);
+  }
+});
+
+test('a field shows one contour when it is written in', async ({ page }) => {
+  await page.goto('/app/contact');
+  const field = page.locator('.form [name="company"]');
+  await field.focus();
+  expect(await field.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+  await page.goto('/app/apply');
+  const first = page.locator('main input:not([type="checkbox"]):not([type="radio"])').first();
+  await first.focus();
+  expect(await first.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 });

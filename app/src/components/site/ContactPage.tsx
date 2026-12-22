@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CONTACT_EMAIL } from '@/lib/contact';
+import { CONTACT_EMAIL, FOUNDER_CONTACT } from '@/lib/contact';
 import type { SitePageEntry } from '@/lib/site/pages';
 import { ContactForm } from './ContactForm';
 import { SiteShell } from './SiteShell';
@@ -43,6 +43,14 @@ export function ContactPage({ page }: { page: SitePageEntry }) {
           <p>
             <a className="lk" href={`mailto:${CONTACT_EMAIL}`}>
               {CONTACT_EMAIL}
+            </a>
+          </p>
+        </section>
+        <section className="blk">
+          <h2>{FOUNDER_CONTACT.name}</h2>
+          <p>
+            <a className="lk" href={`mailto:${FOUNDER_CONTACT.email}`}>
+              {FOUNDER_CONTACT.email}
             </a>
           </p>
         </section>

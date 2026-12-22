@@ -139,7 +139,6 @@ export function SiteHeader({ current, path }: { current: SiteSection | null; pat
         <Link className="brand" href="/" aria-label="NextBlock, home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/nb/wordmark.svg" alt="NextBlock" width={141} height={20} />
-          <small>Powered by Wavenure</small>
         </Link>
         <nav ref={navRef} className={`nav${scripted ? ' js' : ''}${open ? ' any' : ''}`} aria-label="Main">
           <ul>
