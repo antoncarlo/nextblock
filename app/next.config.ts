@@ -73,6 +73,7 @@ const nextConfig: NextConfig = {
   // The old /docs#/group/page anchors never reach the server: /learn sends those visitors on.
   async redirects() {
     return [
+      { source: '/app/borrow', destination: '/app/lend', permanent: true },
       { source: '/docs', destination: '/learn', permanent: true },
       { source: '/learn/introduction/status', destination: '/status', permanent: true },
       { source: '/learn/introduction/gettingstarted', destination: '/learn', permanent: true },

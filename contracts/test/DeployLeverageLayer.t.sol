@@ -60,13 +60,18 @@ contract DeployLeverageLayerTest is Test, ProtocolRoleConstants {
         bool hadKyc = roles.hasRole(KYC_OPERATOR_ROLE, deployer);
 
         VaultFactory factory = stack.factory();
-        layer.runWithConfig(ANVIL_PK, market, factory);
+        address custodian = makeAddr("custodian");
+        layer.runWithConfig(ANVIL_PK, market, factory, custodian);
+
+        assertEq(market.bondReserve(), address(layer.reserve()), "the market knows its bond book");
+        assertEq(layer.reserve().custodian(), custodian);
+        assertEq(address(layer.reserve().pool()), address(layer.supplyVault()), "the vaults count one by one");
 
         ComplianceRegistry compliance = stack.compliance();
         assertTrue(compliance.canReceive(address(layer.supplyVault())), "the supply vault may lend");
         assertTrue(compliance.canReceive(address(layer.multiply())), "Multiply may hold and borrow");
         assertEq(address(other.idleVenue()), address(layer.supplyVault()), "a vault lends its free cash");
-        assertEq(other.idleMaxBps(), 8_000);
+        assertEq(other.idleMaxBps(), 2_500);
         assertEq(address(stack.vault().idleVenue()), address(0), "the collateral vault does not");
         assertEq(roles.hasRole(KYC_OPERATOR_ROLE, deployer), hadKyc, "the KYC role given back");
         assertEq(layer.multiply().targetLtvBps(), 5_000);
@@ -76,6 +81,13 @@ contract DeployLeverageLayerTest is Test, ProtocolRoleConstants {
         uint256 pk = 0xA11CE;
         VaultFactory factory = stack.factory();
         vm.expectRevert(abi.encodeWithSelector(DeployLeverageLayer.DeployLeverageLayer__NotOwner.selector, vm.addr(pk)));
-        layer.runWithConfig(pk, market, factory);
+        layer.runWithConfig(pk, market, factory, address(0));
+    }
+
+    function test_withoutACustodianThereIsNoBondBook() public {
+        VaultFactory factory = stack.factory();
+        layer.runWithConfig(ANVIL_PK, market, factory, address(0));
+        assertEq(market.bondReserve(), address(0));
+        assertEq(address(layer.reserve()), address(0));
     }
 }

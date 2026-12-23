@@ -920,9 +920,16 @@ contract InsuranceVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             revert InsuranceVault__UnauthorizedCaller(msg.sender);
         }
         IERC4626 venue = idleVenue;
-        if (assets == type(uint256).max) assets = venue.maxWithdraw(address(this));
-        // The venue refuses more than it can pay; a missing venue fails the call.
-        uint256 shares = venue.withdraw(assets, address(this), address(this));
+        uint256 shares;
+        // All of it goes by shares: by amount, the interest booked on the way would
+        // leave some behind, and a venue that holds any can never be replaced.
+        if (assets == type(uint256).max) {
+            shares = venue.maxRedeem(address(this));
+            assets = venue.redeem(shares, address(this), address(this));
+        } else {
+            // The venue refuses more than it can pay; a missing venue fails the call.
+            shares = venue.withdraw(assets, address(this), address(this));
+        }
         emit IdleDivested(assets, shares);
     }
 

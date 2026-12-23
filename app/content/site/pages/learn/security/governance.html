@@ -1,4 +1,4 @@
-<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Who controls the protocol?</span></nav><h1>Who controls the protocol?</h1><p class="ans">Each power belongs to a separate role, and the contracts check it on every action. On mainnet, administrative changes will need a multisig and a waiting period. Today the app shows a simulation run by one test key. A second version, with a two of three multisig and a 24-hour delay, is deployed and not yet used.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-roles">What are the roles?</a></li><li><a href="#how-will-changes-be-made">How will changes be made?</a></li><li><a href="#where-are-we-today">Where are we today?</a></li></ul></aside><article class="rich"><p>Authorization in NextBlock lives in one contract, ProtocolRoles. Every module checks permissions against it. Nothing in the website or the database can grant a power.</p>
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Who controls the protocol?</span></nav><h1>Who controls the protocol?</h1><p class="ans">Each power belongs to a separate role, and the contracts check it on every action. Administrative changes are designed to pass through a multisig and a timelock, so they are visible before they take effect.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-roles">What are the roles?</a></li><li><a href="#how-are-changes-made">How are changes made?</a></li></ul></aside><article class="rich"><p>Authorization in NextBlock lives in one contract, ProtocolRoles. Every module checks permissions against it. Nothing in the website or the database can grant a power.</p>
 <h2 id="what-are-the-roles">What are the roles?</h2>
 <div class="tb c"><table>
 <thead>
@@ -31,7 +31,7 @@
 </tr>
 <tr>
 <td data-l="Role">Claims check</td>
-<td data-l="Powers">Confirms that claim files are in order after the dispute window</td>
+<td data-l="Powers">Checks claim files after the dispute window and confirms the amount, in full or in part, or refuses the claim</td>
 <td data-l="Bounded by">Dispute window cannot be skipped</td>
 </tr>
 <tr>
@@ -61,17 +61,12 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="how-will-changes-be-made">How will changes be made?</h2>
-<p>In the governed version the Owner role and the role administrator are held by a timelock contract. A multisig Safe is its proposer, executor and canceller. Every risk-increasing action follows the same sequence, schedule, wait for the delay, execute. Pending operations are visible onchain during the delay.</p>
-<h2 id="where-are-we-today">Where are we today?</h2>
-<h3>Today, on the test network</h3>
-<p>The app shows a simulation version owned by one test key. The governed version has a multisig that needs two of three signatures and a 24-hour timelock. Test identities still hold the operating roles in both.</p>
-<h3>Before mainnet</h3>
-<p>The app moves to the governed version. Each operating role goes to a named holder with its own key. The final delay is fixed and published before launch.</p>
+<h2 id="how-are-changes-made">How are changes made?</h2>
+<p>The protocol is designed so that the Owner role and the role administrator are held by a timelock contract. A multisig Safe is its proposer, executor and canceller. Every risk-increasing action follows the same sequence, schedule, wait for the delay, execute. Pending operations are visible onchain during the delay.</p>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/learn/security/overview">Security overview</a></li>
-<li><a href="/status">Current status</a></li>
+<li><a href="/status">Network and contracts</a></li>
 <li><a href="/learn/vaults/allocation">Allocation and limits</a></li>
 <li><a href="/protocol">The protocol in short</a></li>
 </ul></article></div>

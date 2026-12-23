@@ -1,5 +1,5 @@
 /**
- * The areas of the application and the menu of each one. An investor sees four entries; a
+ * The areas of the application and the menu of each one. An investor sees five entries; a
  * workspace never more than five. A wallet sees a workspace only when it holds that role.
  * The operator console is not in any menu.
  *
@@ -29,7 +29,7 @@ export interface MenuGroup {
 
 /** The drawings of the menu, mapped to icons by the header. */
 export type MenuIcon =
-  | 'positions' | 'exits' | 'borrow' | 'statements' | 'access' | 'vaults' | 'claims' | 'proofs' | 'labels'
+  | 'positions' | 'exits' | 'lend' | 'borrow' | 'statements' | 'access' | 'vaults' | 'claims' | 'proofs' | 'labels'
   | 'how' | 'faq' | 'docs' | 'risks' | 'redemptions' | 'fees' | 'review' | 'decided' | 'new' | 'strategies'
   | 'investor' | 'syndicate' | 'reinsurer' | 'operator';
 
@@ -79,16 +79,27 @@ const MENUS: Record<Area, readonly MenuItem[]> = {
       ],
     },
     {
+      label: 'Lend',
+      href: '/app/lend',
+      groups: [
+        {
+          items: [
+            { label: 'Lend', href: '/app/lend', hint: 'Supply USDC and earn interest', icon: 'lend' },
+            { label: 'Borrow', href: '/app/lend?tab=borrow', hint: 'USDC against the shares you hold', icon: 'borrow' },
+            { label: 'How Lend works', href: '/learn/vaults/lending', hint: 'The market, its rules and its risks', icon: 'how' },
+          ],
+        },
+      ],
+    },
+    {
       label: 'Portfolio',
       href: '/app/portfolio',
-      also: ['/app/borrow'],
       groups: [
         {
           title: 'Your capital',
           items: [
             { label: 'Your positions', href: '/app/portfolio#positions', hint: 'Value, yield and actions', icon: 'positions', wallet: true },
             { label: 'Exit requests', href: '/app/portfolio#exit-requests', hint: 'The queue and the next settlement', icon: 'exits', wallet: true },
-            { label: 'Borrow', href: '/app/borrow', hint: 'USDC against the shares you hold', icon: 'borrow' },
           ],
         },
         {

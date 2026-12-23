@@ -27,6 +27,34 @@ export function getLendingMarketAddress(): `0x${string}` | undefined {
   return raw as `0x${string}`;
 }
 
+/** The factory every market of the generation is opened from; undefined when the record does not name it. */
+export function getLendingFactoryAddress(): `0x${string}` | undefined {
+  return NEXTBLOCK_OPTIONAL_ADDRESSES.lendingFactory;
+}
+
+/** The book of the government bonds of a market: what is open, and what each one earns. */
+export const BOND_RESERVE_ABI = [
+  { type: 'function', name: 'openBonds', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256[]' }] },
+  {
+    type: 'function',
+    name: 'getBond',
+    stateMutability: 'view',
+    inputs: [{ name: 'id', type: 'uint256' }],
+    outputs: [
+      {
+        type: 'tuple',
+        components: [
+          { name: 'cost', type: 'uint128' },
+          { name: 'face', type: 'uint128' },
+          { name: 'boughtAt', type: 'uint64' },
+          { name: 'maturity', type: 'uint64' },
+          { name: 'reference_', type: 'bytes32' },
+        ],
+      },
+    ],
+  },
+] as const;
+
 export const LENDING_MARKET_ABI = [
   // --- views ---
   { type: 'function', name: 'oracle', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
@@ -34,6 +62,14 @@ export const LENDING_MARKET_ABI = [
   { type: 'function', name: 'liqLtvBps', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'totalSupplyAssets', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'totalBorrowAssets', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  // Absent on markets deployed before the bond book: read, and left out when they fail.
+  { type: 'function', name: 'cash', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'bondAssets', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'bondReserve', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },
+  { type: 'function', name: 'totalSupplyShares', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'baseRatePerSecondWad', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'slopePerSecondWad', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
+  { type: 'function', name: 'protocolFeeBps', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'totalCollateral', stateMutability: 'view', inputs: [], outputs: [{ type: 'uint256' }] },
   { type: 'function', name: 'paused', stateMutability: 'view', inputs: [], outputs: [{ type: 'bool' }] },
   { type: 'function', name: 'collateralToken', stateMutability: 'view', inputs: [], outputs: [{ type: 'address' }] },

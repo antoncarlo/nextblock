@@ -20,7 +20,9 @@ through a wrapper that sets it for the child process only and redacts it from th
    Read back on the chain what matters: the fees of the first vault (`performanceFeeBps`,
    `hurdleBps`, `managementFeeBps`), `ClaimManager.claimsFeeBps`, `ProtocolRoles.treasury`.
 5. **Lending.** `DEPLOYMENT_RECORD=deployments/84532-sim.json FEE_RECIPIENT=<deployer> forge script script/DeployLendingLayer.s.sol --rpc-url ... --broadcast --slow`.
-6. **Free cash and Multiply.** `DEPLOYMENT_RECORD=deployments/84532-sim.json forge script script/DeployLeverageLayer.s.sol --rpc-url ... --broadcast --slow`.
+6. **Free cash, Multiply and the bond book.** `DEPLOYMENT_RECORD=deployments/84532-sim.json BOND_CUSTODIAN=<deployer> forge script script/DeployLeverageLayer.s.sol --rpc-url ... --broadcast --slow`.
+   The custodian is the account that receives the USDC of a bond purchase and returns it at maturity. It approves the BondReserve for USDC, never the market (the simulation does it by itself). On
+   the simulation the swarm replaces it with its own identity on the first pass that finds it different.
 7. **The simulation attester.** The deployer grants `keccak256("SIMULATION_ATTESTER_ROLE")` on
    ProtocolRoles to the identity `safe-signer-3` (`grantRole`).
 8. **Books.** From `packages/sim/`:

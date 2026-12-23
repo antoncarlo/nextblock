@@ -5,8 +5,8 @@
    "@type": "WebPage",
    "@id": "https://www.nextblock.finance/status#page",
    "url": "https://www.nextblock.finance/status",
-   "name": "What is live, and what is not",
-   "description": "What works on NextBlock today, what is still a test, and what must happen before real capital, network, external audit, governance, share value and legal structure.",
+   "name": "Network and contracts",
+   "description": "The network NextBlock runs on, the settlement asset, the contract addresses and where to check vault balances, governance and security reviews.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://www.nextblock.finance/#website"
@@ -24,7 +24,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "What is live, and what is not",
+     "name": "Network and contracts",
      "item": "https://www.nextblock.finance/status"
     }
    ]

@@ -11,11 +11,11 @@ export async function generateMetadata({ params }: { params: Promise<{ address: 
   const name = await vaultName(address.toLowerCase());
   const path = `/app/vault/${address}`;
   if (!name) {
-    return appMetadata('Reinsurance Vault | NextBlock', 'A NextBlock reinsurance vault on Base Sepolia: portfolios, share value, cash and claims, read from the chain.', { path });
+    return appMetadata('Reinsurance Vault | NextBlock', 'A NextBlock reinsurance vault, with its portfolios, share value, cash and claims, read from the chain.', { path });
   }
   return appMetadata(
     `${name}: Reinsurance Vault | NextBlock`,
-    `${name} is a reinsurance vault on NextBlock, on the Base Sepolia test network: its portfolios, share value, free cash and claims, read from the chain.`,
+    `${name} is a reinsurance vault on NextBlock, with its portfolios, share value, free cash and claims, read from the chain.`,
     { path, index: true },
   );
 }

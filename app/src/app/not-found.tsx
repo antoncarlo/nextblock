@@ -12,7 +12,7 @@ const WAYS_ON = [
   { href: '/how-it-works', label: 'How a vault works', hint: 'From portfolio to payment' },
   { href: '/learn', label: 'Learn', hint: 'Every guide in one place' },
   { href: '/faq', label: 'FAQ', hint: 'The questions we hear most' },
-  { href: '/status', label: 'Current status', hint: 'What is live today and what is not' },
+  { href: '/status', label: 'Network and contracts', hint: 'The network in use and where to check' },
   { href: '/app/contact', label: 'Contact', hint: 'Write to us' },
 ];
 

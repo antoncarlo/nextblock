@@ -11,6 +11,14 @@ import {ProtocolRoles, ProtocolRoleConstants} from "../ProtocolRoles.sol";
 import {IComplianceRegistry} from "../ComplianceRegistry.sol";
 import {NavShareOracle} from "./NavShareOracle.sol";
 
+/// @title IBondReserve
+/// @notice What the market asks of the book of its bonds.
+interface IBondReserve {
+    /// @notice What the open bonds are worth now, income earned so far included.
+    /// @return total USDC (6 decimals)
+    function value() external view returns (uint256 total);
+}
+
 /// @title LendingMarket
 /// @author Anton Carlo Santoro
 /// @notice Isolated, permissioned lending market in Morpho-Blue grammar: one
@@ -30,6 +38,12 @@ import {NavShareOracle} from "./NavShareOracle.sol";
 ///         `liqIncentiveBps` discount, with residual bad debt socialized to
 ///         suppliers. NAV is read from the guarded NavShareOracle: a stale/paused
 ///         feed freezes borrowing and collateral withdrawal.
+///
+///         USDC nobody borrows can be put in government bonds through a BondReserve
+///         named by governance. The bonds are part of what the lenders own: their
+///         income raises the supply book as it is earned, a loss lowers it. They are
+///         not cash: withdrawals and loans are paid from the USDC in the market, and
+///         wait for the bonds to be sold when it is not enough.
 contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -51,7 +65,7 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
         uint256 lltvBps; // max loan-to-value for borrowing
         uint256 liqLtvBps; // liquidation threshold (>= lltvBps)
         uint256 liqIncentiveBps; // liquidator bonus
-        uint256 protocolFeeBps; // fee on accrued interest
+        uint256 protocolFeeBps; // fee on accrued interest and on bond income
         uint256 supplyCap; // 0 = unlimited
         uint256 borrowCap; // 0 = unlimited
         address feeRecipient; // protocol fee sink
@@ -78,7 +92,7 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
     uint256 public liqLtvBps;
     /// @notice Liquidator bonus on seized collateral (bps).
     uint256 public liqIncentiveBps;
-    /// @notice Share of accrued interest taken as protocol fee (bps).
+    /// @notice Share of the interest and of the bond income taken as protocol fee (bps).
     uint256 public protocolFeeBps;
     /// @notice Max total supplied loan assets.
     uint256 public supplyCap;
@@ -112,6 +126,12 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
     uint256 public totalBorrowShares;
     /// @notice Borrow shares per borrower.
     mapping(address => uint256) public borrowShares;
+
+    // --- Government bonds ---
+    /// @notice Book of the bonds bought with the market's free USDC; zero when there is none.
+    address public bondReserve;
+    /// @notice Value of the bonds at the last accrual, part of `totalSupplyAssets`.
+    uint256 public bondAssets;
 
     // --- Accrual ---
     /// @notice Timestamp of the last interest accrual.
@@ -150,6 +170,16 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
     event CapsUpdated(uint256 supplyCap, uint256 borrowCap);
     /// @notice Emitted when the protocol fee is updated.
     event ProtocolFeeUpdated(uint256 protocolFeeBps);
+    /// @notice Emitted when governance names the book of the bonds.
+    event BondReserveSet(address indexed bondReserve);
+    /// @notice Emitted when free USDC goes to the custodian to buy bonds.
+    event BondsFunded(address indexed custodian, uint256 assets);
+    /// @notice Emitted when the USDC of a bond comes back, against its recorded value
+    ///         (incl. protocol fee shares on what exceeds it).
+    event BondsReturned(uint256 proceeds, uint256 bookValue, uint256 feeShares);
+    /// @notice Emitted when the value of the bonds changes: income earned (incl. protocol
+    ///         fee shares) or a write down.
+    event BondsRevalued(uint256 oldValue, uint256 newValue, uint256 feeShares);
 
     // --- Errors ---
     /// @notice Zero address/value or otherwise malformed parameters.
@@ -178,6 +208,10 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
     error LendingMarket__Unauthorized(address caller, bytes32 role);
     /// @notice Market is paused.
     error LendingMarket__Paused();
+    /// @notice The book of the bonds cannot change while it holds some.
+    error LendingMarket__BondsOpen(uint256 value);
+    /// @notice Only the BondReserve moves the bond money.
+    error LendingMarket__NotBondReserve(address caller);
 
     /// @notice Deploys an isolated market from explicit packed parameters.
     constructor(MarketParams memory p) {
@@ -219,9 +253,86 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
         _;
     }
 
+    modifier onlyBondReserve() {
+        if (msg.sender != bondReserve) revert LendingMarket__NotBondReserve(msg.sender);
+        _;
+    }
+
     modifier whenNotPaused() {
         if (paused) revert LendingMarket__Paused();
         _;
+    }
+
+    // --- Government bonds ---
+
+    /// @notice Names the book of the bonds. Only OWNER_ROLE, and only while the old one
+    ///         holds nothing. Zero removes it.
+    /// @param newReserve The BondReserve of this market, or zero
+    function setBondReserve(address newReserve) external onlyProtocolRole(OWNER_ROLE) {
+        _accrue();
+        if (bondAssets != 0) revert LendingMarket__BondsOpen(bondAssets);
+        bondReserve = newReserve;
+        emit BondReserveSet(newReserve);
+    }
+
+    /// @notice Sends free USDC out to buy bonds. Only the BondReserve, which checks how
+    ///         much must stay. Blocked by the Sentinel's pause.
+    /// @param assets USDC to send
+    /// @param to The custodian that buys the bonds
+    function releaseForBonds(uint256 assets, address to) external onlyBondReserve nonReentrant whenNotPaused {
+        if (assets > cash()) revert LendingMarket__InsufficientLiquidity();
+        bondAssets += assets;
+        emit BondsFunded(to, assets);
+        loanToken.safeTransfer(to, assets);
+    }
+
+    /// @notice Takes back the USDC of a bond matured or sold. Only the BondReserve, which
+    ///         has accrued first. What exceeds the recorded value is income of the
+    ///         lenders, what falls short is their loss. Open also while paused.
+    /// @dev The money is taken from the caller and from nobody else: whoever governance
+    ///      names as reserve, it can never reach the USDC that lenders approved here.
+    /// @param proceeds USDC returned, approved to this market by the BondReserve
+    /// @param bookValue Recorded value of the bond, now closed
+    function settleBonds(uint256 proceeds, uint256 bookValue) external onlyBondReserve nonReentrant {
+        bondAssets -= bookValue;
+        totalSupplyAssets = totalSupplyAssets + proceeds - bookValue;
+        uint256 feeShares = proceeds > bookValue ? _mintFee(proceeds - bookValue) : 0;
+        emit BondsReturned(proceeds, bookValue, feeShares);
+        if (proceeds != 0) loanToken.safeTransferFrom(msg.sender, address(this), proceeds);
+    }
+
+    /// @notice USDC in the market that nobody has borrowed and that is not in bonds: what
+    ///         withdrawals and new loans are paid from.
+    /// @return USDC (6 decimals)
+    function cash() public view returns (uint256) {
+        uint256 out = totalBorrowAssets + bondAssets;
+        return totalSupplyAssets > out ? totalSupplyAssets - out : 0;
+    }
+
+    /// @dev Books the change in value of the bonds since the last accrual.
+    function _syncBonds() internal {
+        address reserve = bondReserve;
+        if (reserve == address(0)) return;
+        uint256 old = bondAssets;
+        uint256 current = IBondReserve(reserve).value();
+        if (current == old) return;
+        bondAssets = current;
+        totalSupplyAssets = totalSupplyAssets + current - old;
+        uint256 feeShares = current > old ? _mintFee(current - old) : 0;
+        emit BondsRevalued(old, current, feeShares);
+    }
+
+    /// @dev Takes the protocol's share of `income`, already in the supply book, as new
+    ///      supply shares of the fee recipient. The same rate on loans and on bonds; a
+    ///      loss gives nothing back. Rounded down, in favour of the lenders.
+    function _mintFee(uint256 income) internal returns (uint256 feeShares) {
+        uint256 feeAssets = Math.mulDiv(income, protocolFeeBps, MAX_BPS);
+        if (feeAssets == 0) return 0;
+        feeShares = Math.mulDiv(
+            feeAssets, totalSupplyShares + VIRTUAL_SHARES, (totalSupplyAssets - feeAssets) + VIRTUAL_ASSETS
+        );
+        supplyShares[feeRecipient] += feeShares;
+        totalSupplyShares += feeShares;
     }
 
     // --- Emergency (Sentinel) ---
@@ -292,6 +403,7 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
 
     // --- Interest accrual (utilization-based linear IRM, simple interest per settle) ---
     function _accrue() internal {
+        _syncBonds();
         uint256 elapsed = block.timestamp - lastAccrued;
         if (elapsed == 0) return;
 
@@ -304,21 +416,7 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
                 totalBorrowAssets = borrowed + interest;
                 totalSupplyAssets += interest;
 
-                uint256 feeShares = 0;
-                if (protocolFeeBps != 0) {
-                    uint256 feeAssets = Math.mulDiv(interest, protocolFeeBps, MAX_BPS);
-                    if (feeAssets != 0) {
-                        // Mint fee shares to the recipient (dilutes lenders by the fee).
-                        feeShares = Math.mulDiv(
-                            feeAssets,
-                            totalSupplyShares + VIRTUAL_SHARES,
-                            (totalSupplyAssets - feeAssets) + VIRTUAL_ASSETS
-                        );
-                        supplyShares[feeRecipient] += feeShares;
-                        totalSupplyShares += feeShares;
-                    }
-                }
-                emit AccrueInterest(interest, feeShares);
+                emit AccrueInterest(interest, _mintFee(interest));
             }
         }
         lastAccrued = uint64(block.timestamp);
@@ -358,7 +456,7 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
             assets, totalSupplyShares + VIRTUAL_SHARES, totalSupplyAssets + VIRTUAL_ASSETS, Math.Rounding.Ceil
         );
         if (shares > supplyShares[msg.sender]) revert LendingMarket__InsufficientShares();
-        if (assets > totalSupplyAssets - totalBorrowAssets) revert LendingMarket__InsufficientLiquidity();
+        if (assets > cash()) revert LendingMarket__InsufficientLiquidity();
 
         supplyShares[msg.sender] -= shares;
         totalSupplyShares -= shares;
@@ -418,7 +516,7 @@ contract LendingMarket is ProtocolRoleConstants, ReentrancyGuard {
         totalBorrowAssets += assets;
 
         if (borrowCap != 0 && totalBorrowAssets > borrowCap) revert LendingMarket__BorrowCapExceeded(borrowCap);
-        if (totalBorrowAssets > totalSupplyAssets) revert LendingMarket__InsufficientLiquidity();
+        if (totalBorrowAssets + bondAssets > totalSupplyAssets) revert LendingMarket__InsufficientLiquidity();
         if (!_isHealthy(msg.sender, lltvBps)) revert LendingMarket__HealthFactorTooLow();
 
         loanToken.safeTransfer(to, assets);

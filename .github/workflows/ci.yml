@@ -330,13 +330,9 @@ jobs:
         run: forge coverage --report lcov --no-match-coverage "(test|script)"
 
       # Ratchet floor — raise when coverage improves, never lower.
-      # Measured 2026-07-08: 98.75% lines on contracts/src (1741/1763) after
-      # BranchCoverage.t.sol closed the reachable revert/edge branches. The
-      # remaining ~22 lines are deep defensive branches (256-entry queue caps,
-      # expiry-pruning swaps) whose tests would be pathological loops — see
-      # the audit-prep invariants catalogue for why they are safe.
+      # Measured 2026-12-23: 100% of the lines of contracts/src (3964/3964).
       - name: Line-coverage floor (contracts/src)
-        run: node scripts/check-coverage.mjs contracts/lcov.info 98
+        run: node scripts/check-coverage.mjs contracts/lcov.info 100
 
   slither:
     name: slither

@@ -75,9 +75,9 @@ export default function TransparencyPage() {
       href: navOracle ? explorerAddress(chain, navOracle) : null,
       external: true,
     },
-    { title: 'Security audits', note: 'Not audited yet', href: '/learn/security/audits', external: false },
+    { title: 'Security audits', note: 'Reports and testing', href: '/learn/security/audits', external: false },
     { title: 'Network', note: NETWORKS[chain]!, href: claimManager ? explorerAddress(chain, claimManager)?.replace(/\/address\/.*$/, '') ?? null : null, external: true },
-    { title: 'Status of the protocol', note: 'What is live today and what is not', href: '/status', external: false },
+    { title: 'Network and contracts', note: 'The network in use and where to check', href: '/status', external: false },
     { title: 'NAV methodology', note: 'How the share value is computed', href: '/learn/framework/nav', external: false },
   ];
 

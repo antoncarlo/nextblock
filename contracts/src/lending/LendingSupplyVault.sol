@@ -88,10 +88,7 @@ contract LendingSupplyVault is ERC4626 {
     /// @notice USDC the market can pay out now, plus what this vault holds.
     /// @return USDC (6 decimals)
     function liquidity() public view returns (uint256) {
-        uint256 supplied = market.totalSupplyAssets();
-        uint256 borrowed = market.totalBorrowAssets();
-        uint256 free = supplied > borrowed ? supplied - borrowed : 0;
-        return IERC20(asset()).balanceOf(address(this)) + free;
+        return IERC20(asset()).balanceOf(address(this)) + market.cash();
     }
 
     // --- Limits ---

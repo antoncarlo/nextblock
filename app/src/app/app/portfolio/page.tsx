@@ -7,19 +7,16 @@ import { Intro, Figures } from '@/components/nb/Intro';
 import { Bar, Empty, Status } from '@/components/nb/ui';
 import { Reveal } from '@/components/nb/Reveal';
 import { useSignIn } from '@/components/nb/SignIn';
-import { BorrowSheet } from '@/components/portfolio/BorrowSheet';
 import { ExitRequests } from '@/components/portfolio/ExitRequests';
 import { MultiplySheet } from '@/components/portfolio/MultiplySheet';
 import { PastPremiumPanel } from '@/components/portfolio/PastPremiumPanel';
 import { sharesText } from '@/components/portfolio/SheetParts';
 import { Statements } from '@/components/portfolio/Statements';
 import { WithdrawSheet, type WithdrawTarget } from '@/components/portfolio/WithdrawSheet';
-import { getLendingMarketAddress } from '@/config/lending';
 import { getMultiplyAddress, MULTIPLY_ABI, MULTIPLY_SHARE_DECIMALS } from '@/config/multiply';
-import { useBorrowCapacity } from '@/hooks/useBorrowCapacity';
+import { useLoans } from '@/hooks/useLoans';
 import { useComplianceStatus } from '@/hooks/useComplianceStatus';
 import { useHoldings, type HeldVault } from '@/hooks/useHoldings';
-import { useLendingMarket } from '@/hooks/useLendingMarket';
 import { useLpPositions, type LpPosition } from '@/hooks/useLpPositions';
 import { useMarketVaults } from '@/hooks/useMarketVaults';
 import { usePortfolioSummary } from '@/hooks/usePortfolioSummary';
@@ -98,13 +95,11 @@ function Portfolio({ wallet }: { wallet: `0x${string}` }) {
   const strategies = useStrategyHoldings(wallet);
   const market = useMarketVaults(vaults.map((v) => v.position.address));
   const access = useComplianceStatus();
-  const borrow = useBorrowCapacity();
-  const lending = useLendingMarket(getLendingMarketAddress());
+  const borrow = useLoans();
   const multiply = useMultiplyPosition(wallet);
   const { activity } = useWalletActivity();
 
   const [withdrawing, setWithdrawing] = useState<WithdrawTarget | null>(null);
-  const [borrowing, setBorrowing] = useState<LpPosition | null>(null);
   const [multiplying, setMultiplying] = useState<LpPosition | null>(null);
 
   const rowOf = (address: string): MarketRow | undefined => market.rows.find((r) => same(r.address, address));
@@ -114,14 +109,13 @@ function Portfolio({ wallet }: { wallet: `0x${string}` }) {
   };
   const refresh = () => {
     positions.refetch();
-    lending.refetch();
     multiply.refetch();
   };
 
-  const loan = borrow.available && (borrow.collateralShares > 0n || borrow.borrowed > 0n);
+  const { loans } = borrow;
   const leveraged = multiply.shares > 0n;
   const unreadable = positions.all.filter((p) => p.unreadable).length;
-  const nothingHeld = !loading && !strategies.loading && vaults.length === 0 && strategies.holdings.length === 0 && !loan && !leveraged;
+  const nothingHeld = !loading && !strategies.loading && vaults.length === 0 && strategies.holdings.length === 0 && loans.length === 0 && !leveraged;
 
   const exposure = lookThrough([...holdings, ...viaStrategies.holdings], 'lineOfBusiness');
   const onRisk = exposure.reduce((sum, e) => sum + e.value, 0n);
@@ -213,10 +207,10 @@ function Portfolio({ wallet }: { wallet: `0x${string}` }) {
                             <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={() => setWithdrawing({ position: v.position, free: row?.freeBuffer ?? null, tvl: row?.tvl ?? null })}>
                               Withdraw
                             </button>
-                            {lending.available && same(lending.collateralToken, v.position.address) && (
-                              <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={() => setBorrowing(v.position)}>
+                            {borrow.accepted.some((a) => same(a, v.position.address)) && (
+                              <Link href={'/app/lend?tab=borrow&market=' + v.position.address} className="nb-btn nb-btn--secondary nb-btn--sm">
                                 Borrow
-                              </button>
+                              </Link>
                             )}
                             {multiply.open && same(multiply.vault, v.position.address) && (
                               <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={() => setMultiplying(v.position)}>
@@ -252,46 +246,46 @@ function Portfolio({ wallet }: { wallet: `0x${string}` }) {
                       </li>
                     ))}
 
-                    {loan && (
-                      <li className="nb-pos">
+                    {loans.map((loan) => (
+                      <li key={loan.market} className="nb-pos">
                         <div>
                           <h3 className="nb-pos__name">Loan</h3>
-                          <p className="nb-hint nb-num">Against {sharesText(borrow.collateralShares)} shares posted as collateral</p>
+                          <p className="nb-hint nb-num">Against {sharesText(loan.collateralShares)} shares posted as collateral</p>
                         </div>
                         <dl className="nb-pos__figs">
                           <div>
                             <dt>Borrowed</dt>
-                            <dd>{formatDollars(borrow.borrowed)}</dd>
+                            <dd>{formatDollars(loan.borrowed)}</dd>
                           </div>
                           <div>
                             <dt>Collateral value</dt>
-                            <dd>{borrow.collateralValue == null ? 'Not read' : formatDollars(borrow.collateralValue)}</dd>
+                            <dd>{loan.collateralValue == null ? 'Not read' : formatDollars(loan.collateralValue)}</dd>
                           </div>
                           <div>
                             <dt>Loan to value</dt>
-                            <dd>{borrow.collateralValue != null && borrow.collateralValue > 0n ? formatShare(Number((borrow.borrowed * 10_000n) / borrow.collateralValue) / 10_000) : 'Not read'}</dd>
+                            <dd>{loan.collateralValue != null && loan.collateralValue > 0n ? formatShare(Number((loan.borrowed * 10_000n) / loan.collateralValue) / 10_000) : 'Not read'}</dd>
                           </div>
                         </dl>
-                        {borrow.collateralValue != null && borrow.collateralValue > 0n && (
+                        {loan.collateralValue != null && loan.collateralValue > 0n && (
                           <div className="nb-sheet__meter" style={{ marginTop: 0 }}>
                             <Bar
-                              value={Number((borrow.borrowed * 10_000n) / borrow.collateralValue) / 100}
-                              mark={[Number(borrow.lltvBps) / 100, Number(borrow.liqLtvBps) / 100]}
-                              tone={borrow.isHealthy === false ? 'gold' : 'navy'}
+                              value={Number((loan.borrowed * 10_000n) / loan.collateralValue) / 100}
+                              mark={[Number(loan.lltvBps) / 100, Number(loan.liqLtvBps) / 100]}
+                              tone={loan.isHealthy === false ? 'gold' : 'navy'}
                             />
                             <p className="nb-sheet__marks">
-                              <span>Limit {(Number(borrow.lltvBps) / 100).toFixed(0)}%</span>
-                              <span>Liquidation {(Number(borrow.liqLtvBps) / 100).toFixed(0)}%</span>
+                              <span>Limit {(Number(loan.lltvBps) / 100).toFixed(0)}%</span>
+                              <span>Liquidation {(Number(loan.liqLtvBps) / 100).toFixed(0)}%</span>
                             </p>
                           </div>
                         )}
                         <div className="nb-pos__actions">
-                          <Link href="/app/borrow" className="nb-btn nb-btn--secondary nb-btn--sm">
+                          <Link href={'/app/lend?tab=borrow&market=' + loan.market} className="nb-btn nb-btn--secondary nb-btn--sm">
                             Manage loan
                           </Link>
                         </div>
                       </li>
-                    )}
+                    ))}
 
                     {leveraged && (
                       <li className="nb-pos">
@@ -385,7 +379,6 @@ function Portfolio({ wallet }: { wallet: `0x${string}` }) {
       </div>
 
       <WithdrawSheet target={withdrawing} onClose={() => setWithdrawing(null)} onDone={refresh} />
-      <BorrowSheet position={borrowing} onClose={() => setBorrowing(null)} onDone={refresh} />
       <MultiplySheet position={multiplying} onClose={() => setMultiplying(null)} onDone={refresh} />
     </>
   );

@@ -274,7 +274,7 @@ function Builder() {
           {step === 4 && (
             <Panel label="Step 5 of 5" title="Simulation" aside={<OriginChip origin="MODELLED" />}>
               <div className="nb-notice">
-                <p className="font-medium text-gray-800">The simulation is run by the risk model, which is not connected yet.</p>
+                <p className="font-medium text-gray-800">The simulation is run by the risk model.</p>
                 <p className="mt-1 text-gray-600">
                   It applies the strategy to the history of premiums and claims of the eligible vaults and adds stochastic and
                   catastrophe scenarios: simulated NAV band, distribution of yearly returns, worst events. Nothing of it is shown

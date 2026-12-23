@@ -1,6 +1,6 @@
-<div class="intro"><picture><source type="image/avif" srcset="/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/shipyard-1080.webp" srcset="/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">What does Wavenure do?</span></nav><h1>What does Wavenure do?</h1><p class="ans">Wavenure is the AI risk engine that powers NextBlock. It is developed by a separate company connected to one of our founders. It is built to estimate expected losses, capital needs and reserves for a reinsurance portfolio. Its figures inform decisions. They cannot approve a portfolio, move capital or pay a claim. It is not connected yet.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-does-it-estimate">What does it estimate?</a></li><li><a href="#can-it-make-decisions">Can it make decisions?</a></li><li><a href="#how-are-its-results-checked">How are its results checked?</a></li></ul></aside><article class="rich"><p>Wavenure is the risk engine NextBlock is built to use to price and monitor reinsurance portfolios. It is developed by Wavenure, a company that already provides risk and portfolio analytics to banks and insurance companies in Italy.</p>
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/shipyard-640.avif 640w, /site/img/shipyard-720.avif 720w, /site/img/shipyard-828.avif 828w, /site/img/shipyard-1080.avif 1080w, /site/img/shipyard-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/shipyard-1080.webp" srcset="/site/img/shipyard-640.webp 640w, /site/img/shipyard-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">What does Wavenure do?</span></nav><h1>What does Wavenure do?</h1><p class="ans">Wavenure is the AI risk engine that powers NextBlock, developed by a separate company connected to one of our founders. It is designed to estimate expected losses, capital needs and reserves for a reinsurance portfolio. Its figures inform decisions, and they cannot approve a portfolio, move capital or pay a claim.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-does-it-estimate">What does it estimate?</a></li><li><a href="#can-it-make-decisions">Can it make decisions?</a></li><li><a href="#how-are-its-results-checked">How are its results checked?</a></li></ul></aside><article class="rich"><p>Wavenure is the risk engine NextBlock is designed to use to price and monitor reinsurance portfolios. It is developed by Wavenure, a company that already provides risk and portfolio analytics to banks and insurance companies in Italy.</p>
 <h2 id="what-does-it-estimate">What does it estimate?</h2>
-<p>Given a portfolio's exposure data, loss history and treaty terms, Wavenure estimates the following.</p>
+<p>Given a portfolio's exposure data, loss history and treaty terms, Wavenure is designed to estimate the following.</p>
 <ul>
 <li>Expected loss, recorded for each portfolio at approval</li>
 <li>Solvency Capital Requirement, the capital a portfolio needs to withstand a severe year</li>
@@ -8,17 +8,17 @@
 <li>Loss ratio trends, claims paid over premium earned, monitored over time</li>
 <li>Concentration, exposure by geography, peril, line of business and cedent</li>
 </ul>
-<p>Wavenure also produces inputs for net asset value attestations and advisory assessments of submitted claims.</p>
+<p>Wavenure is also designed to produce inputs for net asset value attestations and advisory assessments of submitted claims.</p>
 <h2 id="can-it-make-decisions">Can it make decisions?</h2>
 <p>No. Its outputs enter the protocol only through adapter contracts, and none of those contracts can approve a portfolio, allocate capital or pay a claim. People with separate roles approve portfolios and claims, and caps in the contracts bound every amount.</p>
 <p>If a model is wrong, the resulting loss is an underwriting loss, disclosed as such and bounded by allocation caps and the buffer. Accountability sits with identified roles, not with a model.</p>
 <h2 id="how-are-its-results-checked">How are its results checked?</h2>
-<p>Wavenure outputs will be checked against the loss triangles and pricing supplied by the reinsurer and, where available, against catastrophe model output. The Syndicate can override any output. Counterparties can ask for the model documentation under a confidentiality agreement.</p>
-<p>Today no figure in the app comes from Wavenure. A signed and scheduled feed is required before mainnet.</p>
+<p>Wavenure outputs are designed to be checked against the loss triangles and pricing supplied by the reinsurer and, where available, against catastrophe model output. The Syndicate can override any output. Counterparties can ask for the model documentation under a confidentiality agreement.</p>
+<p>Wavenure figures are designed to enter the protocol through a signed and scheduled feed.</p>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/learn/framework/nav">How share value is calculated</a></li>
 <li><a href="/learn/security/oracles">How external data is protected</a></li>
 <li><a href="/about">About NextBlock</a></li>
-<li><a href="/status">Current status</a></li>
+<li><a href="/status">Network and contracts</a></li>
 </ul></article></div>

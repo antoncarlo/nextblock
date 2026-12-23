@@ -38,7 +38,8 @@ export const NEXTBLOCK_ADDRESSES = {
 } as const;
 
 /** Contracts deployed after the generation; a key is absent until its deploy. */
-export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<"lendingMarket" | "lendingSupplyVault" | "multiplyVault" | "poolListing" | "redemptionQueue" | "strategyFactory" | "trancheFactory", `0x${string}`>> = {
+export const NEXTBLOCK_OPTIONAL_ADDRESSES: Partial<Record<"bondReserve" | "lendingFactory" | "lendingMarket" | "lendingSupplyVault" | "multiplyVault" | "poolListing" | "redemptionQueue" | "strategyFactory" | "trancheFactory", `0x${string}`>> = {
+  lendingFactory: "0xA58B24200d8DA6112e451e2c59607e2B155E20dE",
   lendingMarket: "0x37BcB9915fb19eFE997E361cbb656f0f0D78b496",
   lendingSupplyVault: "0x153FE2df31ab00CA5CD3Cd46035F7290c05d2B3B",
   multiplyVault: "0xa0809BF7408d5ceD3846922E0cA06454981785a8",

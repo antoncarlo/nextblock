@@ -5,7 +5,7 @@
    "@type": "TechArticle",
    "@id": "https://www.nextblock.finance/learn/security/governance#article",
    "headline": "Who controls the protocol?",
-   "description": "Who can do what in the NextBlock protocol, each role, its powers and its limits, how changes are delayed, and which test version is in use today.",
+   "description": "Who can do what in the NextBlock protocol, each role, its powers and its limits, and how changes pass through a multisig and a timelock.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/security/governance",
    "inLanguage": "en",
    "publisher": {

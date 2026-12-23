@@ -98,7 +98,7 @@ const A = {
   vaults: abi('VaultFactory'), registry: abi('ComplianceRegistry'), portfolios: abi('PortfolioRegistry'),
   distributor: abi('PremiumDistributor'), allocator: abi('VaultAllocator'), claims: abi('ClaimManager'), ai: abi('AIAssessor'),
   tranches: abi('TrancheFactory'), tranche: abi('TrancheVault'), pool: abi('TranchePool'), listing: abi('PoolListing'),
-  roles: abi('ProtocolRoles'), nav: abi('NavOracle'), market: abi('LendingMarket'), multiply: abi('MultiplyVault'),
+  roles: abi('ProtocolRoles'), nav: abi('NavOracle'), market: abi('LendingMarket'), multiply: abi('MultiplyVault'), reserve: abi('BondReserve'),
   priceOracle: [{ type: 'function', name: 'priceCollateralUSDC', stateMutability: 'view', inputs: [{ name: 'shares', type: 'uint256' }], outputs: [{ name: '', type: 'uint256' }] }] as Abi,
   ledger: [{ type: 'function', name: 'syncHolder', stateMutability: 'nonpayable', inputs: [{ name: 'token', type: 'address' }, { name: 'holder', type: 'address' }], outputs: [] }] as Abi,
 };
@@ -139,6 +139,8 @@ function derive(kind: string, i: number): Address {
 const PERSONALITIES = ['whale', 'steady', 'trader', 'panic', 'yield', 'junior', 'senior', 'strategist'] as const;
 const LPS = Array.from({ length: N_LPS }, (_, i) => ({ address: derive('lp', i), kind: PERSONALITIES[i % PERSONALITIES.length]! }));
 const ATTACKERS = Array.from({ length: N_ATTACKERS }, (_, i) => ({ address: derive('attacker', i), screened: i % 3 !== 2 }));
+/** The bank that holds the government bonds of the lending market. */
+const CUSTODIAN = derive('custodian', 0);
 const wallets = new Map<string, ReturnType<typeof createWalletClient>>();
 function wallet(a: Address) {
   const k = a.toLowerCase();
@@ -531,8 +533,10 @@ const MARKET = dep.lendingMarket && !/^0x0+$/.test(dep.lendingMarket) ? (dep.len
 /** Where the vaults lend their free cash, and the leveraged position: absent on older generations. */
 const SUPPLY = dep.lendingSupplyVault && !/^0x0+$/.test(dep.lendingSupplyVault) ? (dep.lendingSupplyVault as Address) : null;
 const MULTIPLY = dep.multiplyVault && !/^0x0+$/.test(dep.multiplyVault) ? (dep.multiplyVault as Address) : null;
-/** Most of a vault's free capital lent in the market. */
-const IDLE_MAX_BPS = 8_000n;
+/** The book of the government bonds: absent on older generations. */
+const RESERVE = dep.bondReserve && !/^0x0+$/.test(dep.bondReserve) ? (dep.bondReserve as Address) : null;
+/** Most of a vault's free capital lent in the market: the owner's starting limit. */
+const IDLE_MAX_BPS = 2_500n;
 
 /**
  * The free cash of every vault at work: a vault without a venue gets the supply vault
@@ -550,6 +554,10 @@ async function freeCashAtWork() {
     if (venue === null) continue;
     if (venue === ZERO) {
       if (!(await act(ID.owner, 'idle-venue', v, A.vault, 'setIdleVenue', [SUPPLY, IDLE_MAX_BPS], short(v))).ok) continue;
+    } else if ((await read<bigint>(v, A.vault, 'idleMaxBps')) !== IDLE_MAX_BPS && venue.toLowerCase() === SUPPLY.toLowerCase()) {
+      // A vault opened under another limit: what it lent comes back, then goes out within the new one.
+      if (!(await act(ID.owner, 'idle-limit', v, A.vault, 'setIdleVenue', [SUPPLY, IDLE_MAX_BPS], short(v))).ok) continue;
+      if ((await read<bigint>(v, A.vault, 'idleInvested')) > 0n && !(await act(ID.allocator, 'idle-divest', v, A.vault, 'divestIdle', [maxUint256], short(v))).ok) continue;
     }
     const room = await read<bigint>(v, A.vault, 'idleRoom').catch(() => 0n);
     if (room >= 1_000n * D) await act(ID.allocator, 'idle-invest', v, A.vault, 'investIdle', [room], `${fmt(room)} of ${short(v)} lent`);
@@ -584,10 +592,88 @@ async function market() {
   }
   return marketInfo;
 }
-/** USDC the market can pay out now. */
+/** USDC the market can pay out now: neither borrowed nor in bonds. */
 async function marketCash(): Promise<bigint> {
-  const [s, b] = await Promise.all([read<bigint>(MARKET!, A.market, 'totalSupplyAssets'), read<bigint>(MARKET!, A.market, 'totalBorrowAssets')]);
-  return s > b ? s - b : 0n;
+  const [s, b, bonds] = await Promise.all([
+    read<bigint>(MARKET!, A.market, 'totalSupplyAssets'), read<bigint>(MARKET!, A.market, 'totalBorrowAssets'),
+    RESERVE ? read<bigint>(MARKET!, A.market, 'bondAssets') : 0n,
+  ]);
+  return s > b + bonds ? s - b - bonds : 0n;
+}
+
+/** A US Treasury bill at the price of its latest auction. */
+interface Bill { cusip: string; auction: string; days: number; price: number }
+const BILL_TERMS = [28, 56, 91];
+let bills: Bill[] | null = null;
+/**
+ * The latest auction with a price for the 4, 8 and 13-week bills, from the Treasury's
+ * public data. No price, no purchase: a rate is never made up here.
+ */
+async function latestBills(): Promise<Bill[]> {
+  if (bills) return bills;
+  const url = 'https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query'
+    + '?fields=cusip,security_term,auction_date,issue_date,maturity_date,price_per100&filter=security_type:eq:Bill&sort=-auction_date&page[size]=60';
+  const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error(`Treasury data answered ${r.status}`);
+  const rows = ((await r.json()) as { data: Record<string, string>[] }).data;
+  bills = [];
+  for (const days of BILL_TERMS) {
+    const row = rows.find((x) => x.security_term === `${days / 7}-Week` && Number(x.price_per100) > 0);
+    if (row) bills.push({ cusip: row.cusip!, auction: row.auction_date!, days, price: Number(row.price_per100) });
+  }
+  return bills;
+}
+
+/** Smallest purchase worth making, and how many bonds are kept open at most. */
+const MIN_PURCHASE = 100_000n * D;
+const MOST_BONDS = 24;
+/**
+ * The desk of the bonds. The custodian returns what has matured; under a tenth of the
+ * deposits in cash, bonds are sold at their recorded value until the cash is back at a
+ * fifth; above the level the contract asks for, the rest buys the next bill in turn.
+ */
+async function bondDesk() {
+  if (!RESERVE || !MARKET) return;
+  await topUp([CUSTODIAN]);
+  let open = (await read<readonly bigint[]>(RESERVE, A.reserve, 'openBonds')).slice();
+  if ((await read<Address>(RESERVE, A.reserve, 'custodian')).toLowerCase() !== CUSTODIAN.toLowerCase()) {
+    if (open.length || !(await act(ID.owner, 'bond-custodian', RESERVE, A.reserve, 'setCustodian', [CUSTODIAN], short(CUSTODIAN))).ok) return;
+  }
+  const settle = async (id: bigint, amount: bigint, why: string) => {
+    await cash(CUSTODIAN, amount);
+    await allow(CUSTODIAN, RESERVE);
+    if ((await act(CUSTODIAN, why, RESERVE, A.reserve, 'settle', [id, amount], `bond ${id}: ${fmt(amount)} back in the market`)).ok) open = open.filter((x) => x !== id);
+  };
+  const now = (await pub.getBlock()).timestamp;
+  for (const id of open.slice()) {
+    const b = await read<{ face: bigint; maturity: bigint }>(RESERVE, A.reserve, 'getBond', [id]);
+    if (b.maturity <= now) await settle(id, b.face, 'bond-matured');
+  }
+  let missing = await read<bigint>(RESERVE, A.reserve, 'saleNeeded');
+  for (const id of open.slice().sort((a, b) => Number(a - b))) {
+    if (missing === 0n) break;
+    const v = await read<bigint>(RESERVE, A.reserve, 'bondValue', [id]);
+    await settle(id, v, 'bond-sold');
+    missing = missing > v ? missing - v : 0n;
+  }
+  if (REGIME === 'bank-run' || open.length >= MOST_BONDS) return;
+  const byAddress = (xs: Address[]) => [...new Map(xs.map((x) => [x.toLowerCase(), x])).values()].sort((a, b) => (BigInt(a) < BigInt(b) ? -1 : 1));
+  const lenders = byAddress([...LPS.map((l) => l.address), who('lp-whale'), await read<Address>(MARKET, A.market, 'feeRecipient')]);
+  const holders = byAddress(world.vaults);
+  const required = await read<bigint>(RESERVE, A.reserve, 'requiredCash', [lenders, holders]);
+  const free = await marketCash();
+  // A little less than allowed: interest moves the level between this read and the purchase.
+  const cost = free > required ? ((free - required) * 98n) / 100n : 0n;
+  if (cost < MIN_PURCHASE) return;
+  const list = await latestBills().catch((e: unknown) => {
+    note(ID.allocator, 'bond-buy', false, `no price: ${e instanceof Error ? e.message : String(e)}`);
+    return [] as Bill[];
+  });
+  if (!list.length) return;
+  const bill = list[Number(await read<bigint>(RESERVE, A.reserve, 'nextBondId')) % list.length]!;
+  const face = (cost * 100_000_000n) / BigInt(Math.round(bill.price * 1_000_000));
+  const trade = keccak256(toHex(`US Treasury bill ${bill.cusip}, auction ${bill.auction}, price ${bill.price}`));
+  await act(ID.allocator, 'bond-buy', RESERVE, A.reserve, 'buy', [cost, face, now + BigInt(bill.days * 86_400), trade, lenders, holders], `${fmt(cost)} in ${bill.days / 7}-week bills at ${bill.price}`);
 }
 /**
  * One move on the lending market. Lenders supply USDC or take some back (more in a run
@@ -1334,7 +1420,12 @@ async function invariants() {
       read<bigint>(dep.usdc, A.usdc, 'balanceOf', [MARKET]), read<bigint>(marketInfo.collateral, A.vault, 'balanceOf', [MARKET]),
     ]);
     if (tb > ts) findings.push({ severity: 'P0', title: 'lending: more borrowed than supplied', detail: `${tb} > ${ts}` });
-    if (bal + tb + D < ts) findings.push({ severity: 'P0', title: 'lending: cash not backed', detail: `balance ${bal} + borrowed ${tb} < supplied ${ts}` });
+    const tbonds = RESERVE ? await read<bigint>(MARKET, A.market, 'bondAssets') : 0n;
+    if (bal + tb + tbonds + D < ts) findings.push({ severity: 'P0', title: 'lending: cash not backed', detail: `balance ${bal} + borrowed ${tb} + bonds ${tbonds} < supplied ${ts}` });
+    if (RESERVE) {
+      const late = await read<bigint>(RESERVE, A.reserve, 'overdueBond');
+      if (late !== 0n) findings.push({ severity: 'P1', title: 'bond past maturity and not returned', detail: `bond ${late}` });
+    }
     if (coll < tc) findings.push({ severity: 'P0', title: 'lending: collateral not backed', detail: `${coll} < ${tc}` });
   }
   for (const s of world.strategies) {
@@ -1386,6 +1477,7 @@ async function main() {
     world = await readWorld();
     await payPremium();
     await freeCashAtWork();
+    await bondDesk();
     await multiplyAtTarget();
   } catch (e) {
     note(ID.owner, 'ladder', false, `stopped: ${(e instanceof Error ? e.message : String(e)).split('\n')[0]}`);

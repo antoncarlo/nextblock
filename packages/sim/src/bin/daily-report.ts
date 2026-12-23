@@ -64,7 +64,7 @@ const A = {
   vault: abi('InsuranceVault'), strategy: abi('StrategyVault'), strategies: abi('StrategyFactory'), vaults: abi('VaultFactory'),
   registry: abi('ComplianceRegistry'), portfolios: abi('PortfolioRegistry'), distributor: abi('PremiumDistributor'),
   claims: abi('ClaimManager'), queue: abi('RedemptionQueue'), tranches: abi('TrancheFactory'), pool: abi('TranchePool'),
-  market: abi('LendingMarket'), multiply: abi('MultiplyVault'),
+  market: abi('LendingMarket'), multiply: abi('MultiplyVault'), reserve: abi('BondReserve'),
 };
 /** Every event of every protocol contract, one ABI to read any log. */
 const ALL_EVENTS: Abi = (() => {
@@ -317,7 +317,10 @@ async function main() {
     supplied: number; borrowed: number; utilization: number; aprBorrow: number; collateralShares: string; collateralToken: string;
     lltvBps: number; liqLtvBps: number; positions: { who: string; label: string; debt: number; healthy: boolean }[];
     day: Record<string, { count: number; amount: number }>;
+    /** The government bonds bought with idle deposits; absent on generations without the bond book. */
+    bonds?: { value: number; open: number; overdue: boolean };
   } = null;
+  const RESERVE = dep.bondReserve && !/^0x0+$/.test(dep.bondReserve) ? (dep.bondReserve as Address) : null;
   if (MARKET) {
     const [ts, tb, tc, ct, slope, base, lltv, liq] = await Promise.all([
       read<bigint>(MARKET, A.market, 'totalSupplyAssets'), read<bigint>(MARKET, A.market, 'totalBorrowAssets'), read<bigint>(MARKET, A.market, 'totalCollateral'),
@@ -349,6 +352,11 @@ async function main() {
     lending = {
       supplied: usd(ts), borrowed: usd(tb), utilization: util, aprBorrow: perSecond * 365 * 86_400, collateralShares: tc.toString(), collateralToken: ct,
       lltvBps: Number(lltv), liqLtvBps: Number(liq), positions, day,
+      ...(RESERVE && { bonds: {
+        value: usd(await read<bigint>(MARKET, A.market, 'bondAssets')),
+        open: (await read<readonly bigint[]>(RESERVE, A.reserve, 'openBonds')).length,
+        overdue: (await read<bigint>(RESERVE, A.reserve, 'overdueBond')) !== 0n,
+      } }),
     };
   }
 
@@ -631,6 +639,7 @@ async function main() {
     md.push(`Garanzia: quote di ${nameOf(L.collateralToken)}. Prestito fino al ${L.lltvBps / 100}% del valore della garanzia, liquidazione oltre il ${L.liqLtvBps / 100}%.`, '');
     md.push('| Depositato | Prestato | Utilizzo | Tasso annuo sui prestiti | Posizioni aperte | Posizioni a rischio |', '|---:|---:|---:|---:|---:|---:|');
     md.push(`| ${money(L.supplied)} | ${money(L.borrowed)} | ${pct(L.utilization).replace('+', '')} | ${pct(L.aprBorrow).replace('+', '')} | ${L.positions.length} | ${L.positions.filter((p) => !p.healthy).length} |`, '');
+    if (L.bonds) md.push(`Titoli di Stato: ${money(L.bonds.value)} in ${L.bonds.open} acquisti aperti${L.bonds.overdue ? ', **uno scaduto e non ancora incassato**' : ''}. Banca e acquisti sono simulati.`, '');
     md.push('| Movimenti del giorno | Numero | Importo |', '|---|---:|---:|');
     for (const [k, t] of [['Supply', 'Depositi dei prestatori'], ['Withdraw', 'Ritiri dei prestatori'], ['CollateralDeposited', 'Garanzie depositate (quote)'], ['Borrow', 'Prestiti'], ['Repay', 'Rimborsi'], ['CollateralWithdrawn', 'Garanzie ritirate (quote)'], ['Liquidate', 'Liquidazioni'], ['BadDebtRealized', 'Crediti inesigibili']] as const) {
       const v = d(k);
