@@ -135,6 +135,91 @@
  },
  {
   "type": "error",
+  "name": "BondReserve__BondOverdue",
+  "inputs": [
+   {
+    "name": "id",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__BondsOpen",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__CashTooLow",
+  "inputs": [
+   {
+    "name": "cashAfter",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "required",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__InvalidParams",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__ListNotSorted",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__TooManyBonds",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__Unauthorized",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__UnknownBond",
+  "inputs": [
+   {
+    "name": "id",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BondReserve__YieldTooHigh",
+  "inputs": [
+   {
+    "name": "income",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "limit",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
   "name": "BordereauOracle__AssertionNotFound",
   "inputs": [
    {
@@ -1439,6 +1524,17 @@
  },
  {
   "type": "error",
+  "name": "LendingMarket__BondsOpen",
+  "inputs": [
+   {
+    "name": "value",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
   "name": "LendingMarket__BorrowCapExceeded",
   "inputs": [
    {
@@ -1477,6 +1573,17 @@
   "type": "error",
   "name": "LendingMarket__NoDebt",
   "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "LendingMarket__NotBondReserve",
+  "inputs": [
+   {
+    "name": "caller",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
  },
  {
   "type": "error",

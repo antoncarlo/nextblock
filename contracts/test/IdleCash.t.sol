@@ -285,6 +285,27 @@ contract IdleCashTest is IdleCashSetup {
         assertEq(usdc.balanceOf(company), 700_000e6);
     }
 
+    /// @dev Found on 23 December 2026: bringing back "everything" by amount left a few
+    ///      units of share behind, and a venue that holds any can never be replaced.
+    function testFuzz_afterBringingAllBackTheVenueCanChange(uint256 amount, uint256 time) public {
+        amount = bound(amount, 1e6, 400_000e6);
+        time = bound(time, 1, 60 days);
+        _invest(amount);
+        usdc.mint(lp, 700_000e6);
+        vm.startPrank(lp);
+        usdc.approve(address(market), 700_000e6);
+        market.supply(700_000e6);
+        vm.stopPrank();
+        _borrow(300_000e6);
+        vm.warp(block.timestamp + time);
+        vm.prank(allocatorKey);
+        vault.divestIdle(type(uint256).max);
+        assertEq(venue.balanceOf(address(vault)), 0, "nothing left behind");
+        LendingSupplyVault next = new LendingSupplyVault(market, address(factory));
+        vm.prank(governance);
+        vault.setIdleVenue(address(next), MAX_BPS);
+    }
+
     function test_whatTheMarketCannotPayCannotLeave() public {
         _invest(400_000e6);
         // Borrowers take almost all the market has.

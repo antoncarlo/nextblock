@@ -50,6 +50,7 @@ const CONTRACTS = [
   'TrancheVault',
   'TranchePool',
   'LendingSupplyVault',
+  'BondReserve',
   'MultiplyVault',
 ];
 

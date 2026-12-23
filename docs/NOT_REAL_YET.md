@@ -58,6 +58,7 @@ subgraph manifest at the record (`indexer/scripts/point-manifest.mjs`).
 | Document storage | The pipeline keeps the file in a private bucket and pins only a manifest on IPFS. Nothing has been uploaded in production: 0 portfolio documents, 0 bordereaux, 0 claim evidence files, no storage object | A Pinata key on Vercel, then one real upload by a cedant |
 | PEP and adverse media | Commercial datasets | A licence with a provider, wired into the existing adapter slot |
 | The legal wrapper and the risk underneath | The vehicle that holds the treaty, and a treaty to hold | Counsel and a cedant; no code makes this real |
+| Government bonds bought with the idle cash of the lending market | The accounting is built and tested (`BondReserve`, not deployed yet). On the simulation the bank account is a wallet and the purchases are simulated at the prices of the US Treasury auctions; no bond is bought | A bank and a segregated account, the vehicle it is held in, counsel's answer on the authorisation needed, and confirmation of the 10% level below which bonds are sold (20% in cash at purchase is decided) |
 
 ## 4. Open, and buildable without anyone's permission
 

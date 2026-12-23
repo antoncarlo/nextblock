@@ -351,9 +351,7 @@ contract MultiplyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         uint256 cap = targetDebt < nowMax ? targetDebt : nowMax;
         if (cap <= debt) return 0;
         uint256 room = cap - debt;
-        uint256 supplied = market.totalSupplyAssets();
-        uint256 borrowed = market.totalBorrowAssets();
-        uint256 liquid = supplied > borrowed ? supplied - borrowed : 0;
+        uint256 liquid = market.cash();
         return room < liquid ? room : liquid;
     }
 
