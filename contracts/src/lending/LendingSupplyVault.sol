@@ -15,6 +15,12 @@ interface IVaultRegistry {
     function isVault(address vault) external view returns (bool);
 }
 
+/// @notice Where a NextBlock vault lends its free cash.
+interface IIdleLender {
+    /// @notice The venue of its free cash, or zero.
+    function idleVenue() external view returns (address venue);
+}
+
 /// @title LendingSupplyVault
 /// @author Anton Carlo Santoro
 /// @custom:security-contact info@nextblock.finance
@@ -22,8 +28,9 @@ interface IVaultRegistry {
 ///         NextBlock vaults can lend their free cash there and earn the interest the
 ///         borrowers pay. Only vaults made by the NextBlock factory deposit, each for
 ///         itself, and never the vault whose shares are the market's collateral: its
-///         own cash would be lent against its own shares. The shares do not move
-///         between holders.
+///         own cash would be lent against its own shares. Nor a vault the collateral
+///         vault already lends to, directly or through others: each would then be worth
+///         what the other is worth. The shares do not move between holders.
 /// @dev The supply vault must be eligible as a lender in the ComplianceRegistry,
 ///      like any lender of the market. The position is valued from the market's
 ///      supply book; interest is accrued in the market before every deposit and
@@ -35,6 +42,9 @@ contract LendingSupplyVault is ERC4626 {
     /// @dev Matches the market's virtual supply shares and assets.
     uint256 internal constant MARKET_VIRTUAL_SHARES = 1e6;
     uint256 internal constant MARKET_VIRTUAL_ASSETS = 1;
+
+    /// @notice The most vaults followed from one loan to the next. A longer chain is refused.
+    uint256 public constant MAX_CHAIN = 8;
 
     /// @notice The market lent to.
     LendingMarket public immutable market;
@@ -91,11 +101,47 @@ contract LendingSupplyVault is ERC4626 {
         return IERC20(asset()).balanceOf(address(this)) + market.cash();
     }
 
+    // --- One way only ---
+
+    /// @notice The vault whose shares guarantee what is lent here.
+    /// @return The collateral of the market
+    function collateral() public view returns (address) {
+        return address(market.collateralToken());
+    }
+
+    /// @notice True when what `receiver` would lend here comes back to it: it is the
+    ///         collateral vault, or one that vault lends to, directly or through others.
+    /// @param receiver A vault
+    /// @return Whether it may not lend here
+    function lendsBackTo(address receiver) public view returns (bool) {
+        address next = collateral();
+        for (uint256 i = 0; i < MAX_CHAIN; ++i) {
+            if (next == receiver) return true;
+            next = _lendsAgainst(next);
+            if (next == address(0)) return false;
+        }
+        return true;
+    }
+
+    /// @dev The vault against whose shares `lender` lends now, or zero.
+    function _lendsAgainst(address lender) internal view returns (address) {
+        // A collateral made elsewhere, such as the shares of a strategy, lends nowhere.
+        if (!factory.isVault(lender)) return address(0);
+        address venue = IIdleLender(lender).idleVenue();
+        if (venue == address(0) || IERC20(venue).balanceOf(lender) == 0) return address(0);
+        // slither-disable-next-line calls-loop
+        try LendingSupplyVault(venue).collateral() returns (address against) {
+            return against;
+        } catch {
+            return address(0);
+        }
+    }
+
     // --- Limits ---
 
     /// @inheritdoc ERC4626
     function maxDeposit(address receiver) public view override returns (uint256) {
-        if (!factory.isVault(receiver) || receiver == address(market.collateralToken()) || market.paused()) return 0;
+        if (!factory.isVault(receiver) || market.paused() || lendsBackTo(receiver)) return 0;
         uint256 cap = market.supplyCap();
         if (cap == 0) return type(uint256).max;
         uint256 supplied = market.totalSupplyAssets();

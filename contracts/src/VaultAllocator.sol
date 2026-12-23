@@ -6,6 +6,7 @@ import {PortfolioRegistry} from "./PortfolioRegistry.sol";
 import {InsuranceVault} from "./InsuranceVault.sol";
 import {NavOracle} from "./NavOracle.sol";
 import {VaultFactory} from "./VaultFactory.sol";
+import {ITreatyDesk} from "./treaty/ITreatyDesk.sol";
 
 /// @title VaultAllocator
 /// @author Anton Carlo Santoro
@@ -107,6 +108,11 @@ contract VaultAllocator is ProtocolRoleConstants {
     /// @notice Vault registry used to aggregate cedant exposure (0 = per-vault only).
     VaultFactory public vaultFactory;
 
+    /// @notice The desk of the vaults that carry one treaty each (0 = none). It fills such a
+    ///         vault right before its line is written, whole, and lets the line go only once
+    ///         the treaty is closed. Other vaults are not touched.
+    ITreatyDesk public treatyDesk;
+
     /// @notice Monotonic id of the next proposal.
     uint256 public nextProposalId;
     mapping(uint256 => AllocationProposal) private _proposals;
@@ -136,6 +142,8 @@ contract VaultAllocator is ProtocolRoleConstants {
     event VaultFactorySet(address indexed vaultFactory);
     /// @notice Emitted when the advisory NAV oracle is set or disabled.
     event NavOracleSet(address indexed navOracle);
+    /// @notice Emitted when the treaty desk is set.
+    event TreatyDeskSet(address indexed treatyDesk);
     /// @notice Emitted when the proposal TTL changes.
     event ProposalTtlUpdated(uint64 ttl);
 
@@ -252,6 +260,13 @@ contract VaultAllocator is ProtocolRoleConstants {
         emit NavOracleSet(navOracle_);
     }
 
+    /// @notice Set the desk of the treaty vaults. Only OWNER_ROLE.
+    /// @param treatyDesk_ The TreatyDesk, or zero
+    function setTreatyDesk(address treatyDesk_) external onlyProtocolRole(OWNER_ROLE) {
+        treatyDesk = ITreatyDesk(treatyDesk_);
+        emit TreatyDeskSet(treatyDesk_);
+    }
+
     /// @notice Update the proposal TTL within the documented bounds.
     function setProposalTtl(uint64 ttl) external onlyProtocolRole(OWNER_ROLE) {
         if (ttl < PROPOSAL_TTL_FLOOR || ttl > PROPOSAL_TTL_CEILING) revert VaultAllocator__InvalidParams();
@@ -330,13 +345,18 @@ contract VaultAllocator is ProtocolRoleConstants {
             revert VaultAllocator__ProposalExpired(proposalId, p.expiresAt);
         }
 
+        ITreatyDesk desk = treatyDesk;
         if (p.isDeallocation) {
             p.status = ProposalStatus.EXECUTED;
+            // The line of a treaty is released only once the treaty is closed.
+            if (address(desk) != address(0)) desk.beforeDeallocation(p.vault, p.portfolioId);
             InsuranceVault(p.vault).deallocateFromPortfolio(p.portfolioId, p.amount);
         } else {
             // Re-validate eligibility, concentration and oracle guards at execution time.
             _checkAllocationGuards(p.vault, p.portfolioId, p.amount);
             p.status = ProposalStatus.EXECUTED;
+            // A treaty vault is filled here, or the whole call fails.
+            if (address(desk) != address(0)) desk.beforeAllocation(p.vault, p.portfolioId, p.amount);
             InsuranceVault(p.vault).allocateToPortfolio(p.portfolioId, p.amount);
         }
 

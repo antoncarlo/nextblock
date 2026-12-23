@@ -749,6 +749,19 @@
   },
   {
     "type": "function",
+    "name": "setTreatyDesk",
+    "inputs": [
+      {
+        "name": "treatyDesk_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "setVaultFactory",
     "inputs": [
       {
@@ -759,6 +772,19 @@
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "treatyDesk",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract ITreatyDesk"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -933,6 +959,19 @@
         "type": "uint64",
         "indexed": false,
         "internalType": "uint64"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "TreatyDeskSet",
+    "inputs": [
+      {
+        "name": "treatyDesk",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
       }
     ],
     "anonymous": false
