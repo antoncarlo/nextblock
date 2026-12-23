@@ -447,6 +447,24 @@
   },
   {
     "type": "function",
+    "name": "bindTreaties",
+    "inputs": [
+      {
+        "name": "desk",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "terms",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "cancelDeposit",
     "inputs": [],
     "outputs": [
@@ -457,6 +475,19 @@
       }
     ],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "capitalTerms",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract ICapitalTerms"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -489,6 +520,25 @@
       },
       {
         "name": "sharesReturned",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "claimTreatyRefund",
+    "inputs": [
+      {
+        "name": "treatyId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "assets",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -1146,6 +1196,25 @@
   },
   {
     "type": "function",
+    "name": "recallTreaty",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "epochId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "redeem",
     "inputs": [
       {
@@ -1294,6 +1363,24 @@
   },
   {
     "type": "function",
+    "name": "stayInTreaty",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "shares",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "symbol",
     "inputs": [],
     "outputs": [
@@ -1409,6 +1496,19 @@
       }
     ],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "treatyDesk",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract ITreatyDesk"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
@@ -1811,6 +1911,88 @@
   },
   {
     "type": "event",
+    "name": "TreatiesBound",
+    "inputs": [
+      {
+        "name": "treatyDesk",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "capitalTerms",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "TreatyCommitted",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "assets",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "TreatyRefunded",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "treatyId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "assets",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "TreatyStay",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "shares",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "VaultHeld",
     "inputs": [
       {
@@ -2053,6 +2235,11 @@
   },
   {
     "type": "error",
+    "name": "Strategy__AlreadyBound",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "Strategy__BufferFloor",
     "inputs": [
       {
@@ -2166,6 +2353,17 @@
   {
     "type": "error",
     "name": "Strategy__NotAVault",
+    "inputs": [
+      {
+        "name": "vault",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "Strategy__NotRaising",
     "inputs": [
       {
         "name": "vault",

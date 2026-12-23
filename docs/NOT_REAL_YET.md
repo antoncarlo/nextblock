@@ -65,5 +65,6 @@ subgraph manifest at the record (`indexer/scripts/point-manifest.mjs`).
 | What | State today | What it takes |
 |---|---|---|
 | EU and UK sanctions lists | Built on `feat/eu-uk-sanctions`: the EU consolidated (FSF XML) and UK Sanctions List (FCDO XML) join OFAC and UN; checked live, 92,416 names in about 8 s on a cold load | Merge the branch; move this row to section 1 |
+| Treaties and the terms of the capital | `TreatyDesk`, `CapitalTerms`, one market per vault and the screens are built and tested, not deployed. The site says nothing of them. See [TREATIES.md](TREATIES.md) | A new generation (the allocator and the strategies change), handlers in the subgraph, then the texts of the site |
 | Partner pools | `PoolListing` and `ExternalPoolVault` are built and tested on a fork, not deployed. No reinsurance pool on Base can be listed as it is: see [PARTNER_POOLS.md](PARTNER_POOLS.md). `AdapterRegistry` is deployed, empty and unused | A partner, a deployment, the screens |
 | Base mainnet (8453) | Every guard, the address book, the subgraph and the keepers accept Base Sepolia only | Deferred by the owner (2026-12-10) until the legal side exists |

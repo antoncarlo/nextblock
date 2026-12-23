@@ -44,6 +44,8 @@ const ABIS = [
   ['ADAPTER_REGISTRY_ABI', 'AdapterRegistry'],
   ['STRATEGY_FACTORY_ABI', 'StrategyFactory'],
   ['STRATEGY_VAULT_ABI', 'StrategyVault'],
+  ['TREATY_DESK_ABI', 'TreatyDesk'],
+  ['CAPITAL_TERMS_ABI', 'CapitalTerms'],
   ['NEXTBLOCK_LENS_ABI', 'NextBlockLens'],
 ];
 
