@@ -11,6 +11,8 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 import {IComplianceRegistry} from "../ComplianceRegistry.sol";
 import {ProtocolRoles, ProtocolRoleConstants} from "../ProtocolRoles.sol";
+import {ICapitalTerms} from "../treaty/ICapitalTerms.sol";
+import {ITreatyDesk} from "../treaty/ITreatyDesk.sol";
 
 /// @title IStrategyLedger
 /// @notice The protocol ShareTimeLedger, told of every nbST movement as for any vault.
@@ -220,6 +222,13 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     /// @notice End of the current release of lockedProfit.
     uint64 public profitUnlockEnd;
 
+    /// @notice The desk that raises the capital of treaty vaults; zero when the strategy
+    ///         buys only vaults already open.
+    ITreatyDesk public treatyDesk;
+    /// @notice The contract that keeps the terms of the capital; zero when every holder has
+    ///         the same terms. Once named, money enters only through it.
+    ICapitalTerms public capitalTerms;
+
     /// @notice Vaults currently held (bounded by mandate.maxVaults).
     address[] internal _heldVaults;
     /// @notice Position per vault.
@@ -251,6 +260,14 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     event DepositSettled(address indexed receiver, uint256 assets, uint256 shares);
     /// @notice A waiting deposit went back to its receiver.
     event DepositCancelled(address indexed receiver, uint256 assets);
+    /// @notice The treaty desk and the capital terms were named.
+    event TreatiesBound(address indexed treatyDesk, address indexed capitalTerms);
+    /// @notice USDC committed to the raise of a treaty vault.
+    event TreatyCommitted(address indexed vault, uint256 assets);
+    /// @notice The strategy stays in a treaty vault for the year being raised.
+    event TreatyStay(address indexed vault, uint256 shares);
+    /// @notice USDC came back from a raise that was not completed.
+    event TreatyRefunded(address indexed vault, uint256 indexed treatyId, uint256 assets);
     /// @notice Fees were accrued and minted.
     event FeesAccrued(uint256 managementShares, uint256 performanceShares, uint256 highWaterMark);
 
@@ -286,6 +303,10 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     error Strategy__DepositsWait();
     /// @notice No waiting deposit for this receiver.
     error Strategy__NoPendingDeposit(address receiver);
+    /// @notice Capital with terms backs only treaties: the vault is not raising for one.
+    error Strategy__NotRaising(address vault);
+    /// @notice The treaty desk is named once, before any nbST exists.
+    error Strategy__AlreadyBound();
     /// @notice More cash asked than the strategy has booked.
     error Strategy__InsufficientCash(uint256 asked, uint256 available);
 
@@ -374,6 +395,20 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         emit FundingFailed(assets);
     }
 
+    /// @notice Name the desk of the treaty vaults and the contract that keeps the terms of
+    ///         the capital. Once, by OWNER_ROLE, before any nbST exists: whoever comes in
+    ///         knows the terms it comes in on.
+    /// @param desk The TreatyDesk
+    /// @param terms The CapitalTerms of this strategy, or zero for one set of terms for all
+    function bindTreaties(address desk, address terms) external {
+        if (!protocolRoles.hasRole(OWNER_ROLE, msg.sender)) revert Strategy__Unauthorized(msg.sender);
+        if (desk == address(0)) revert Strategy__InvalidParams();
+        if (address(treatyDesk) != address(0) || totalSupply() != 0) revert Strategy__AlreadyBound();
+        treatyDesk = ITreatyDesk(desk);
+        capitalTerms = ICapitalTerms(terms);
+        emit TreatiesBound(desk, terms);
+    }
+
     // --- Syndicate orders ---
 
     // slither-disable-start reentrancy-no-eth
@@ -384,12 +419,14 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     // (NAV after fees, the epoch id, the USDC received).
 
     /// @notice Increase: subscribe `assets` USDC into `vault`'s open capacity.
-    ///         Within the mandate no timelock applies.
+    ///         Within the mandate no timelock applies. While the vault raises the
+    ///         capital of a treaty the USDC goes to the raise: the shares come when the
+    ///         vault is full, or the USDC comes back.
     /// @param vault A NextBlock InsuranceVault
     /// @param assets USDC to subscribe
     /// @param overrideReason Empty when the vault fits the strategy; otherwise the
     ///        reason for buying against the compatibility check, disclosed on-chain
-    /// @return shares nbRV received
+    /// @return shares nbRV received now (zero when the USDC went to a raise)
     function allocate(address vault, uint256 assets, string calldata overrideReason)
         external
         nonReentrant
@@ -425,9 +462,53 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
 
         _idleAccounted -= assets;
 
+        ITreatyDesk desk = treatyDesk;
+        if (address(desk) != address(0) && desk.raisingOf(vault) != 0) {
+            IERC20(asset()).forceApprove(address(desk), assets);
+            desk.commit(vault, assets);
+            emit TreatyCommitted(vault, assets);
+            if (address(capitalTerms) != address(0)) capitalTerms.onCommit(vault, assets);
+            return 0;
+        }
+        if (address(capitalTerms) != address(0)) revert Strategy__NotRaising(vault);
+
         IERC20(asset()).forceApprove(vault, assets);
         shares = IERC4626(vault).deposit(assets, address(this));
         emit Allocated(vault, assets, shares);
+    }
+
+    /// @notice Stay in a treaty vault for the year it is raising for, with `shares`.
+    /// @param vault A held treaty vault
+    /// @param shares nbRV that stay
+    function stayInTreaty(address vault, uint256 shares) external nonReentrant onlySyndicate whenNotPaused {
+        if (!positions[vault].held || address(treatyDesk) == address(0)) revert Strategy__InvalidParams();
+        treatyDesk.stay(vault, shares);
+        emit TreatyStay(vault, shares);
+        if (address(capitalTerms) != address(0)) {
+            capitalTerms.onCommit(vault, IERC4626(vault).convertToAssets(shares));
+        }
+    }
+
+    /// @notice Book the USDC of a raise that was not completed. Anyone may call it.
+    /// @param treatyId The treaty
+    /// @return assets USDC back in the strategy's cash
+    function claimTreatyRefund(uint256 treatyId) external nonReentrant returns (uint256 assets) {
+        if (address(treatyDesk) == address(0)) revert Strategy__InvalidParams();
+        address vault;
+        (vault, assets) = treatyDesk.refund(treatyId);
+        // Already in the price through positionValue: booking it moves nothing.
+        _idleAccounted += assets;
+        emit TreatyRefunded(vault, treatyId, assets);
+        if (IERC20(vault).balanceOf(address(this)) == 0) _release(vault);
+    }
+
+    /// @notice Bring back the capital of a closed treaty that does not stay for another
+    ///         year: its shares go to the vault's queue. Anyone may call it.
+    /// @param vault A held treaty vault
+    /// @return epochId The queue epoch of the request
+    function recallTreaty(address vault) external nonReentrant returns (uint256 epochId) {
+        if (address(treatyDesk) == address(0)) revert Strategy__InvalidParams();
+        return _requestReduce(vault, treatyDesk.freeShares(vault, address(this)));
     }
 
     /// @notice Reduce/Exit: lodge `shares` nbRV of `vault` in the vault's
@@ -440,6 +521,11 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (msg.sender != syndicate && !protocolRoles.hasRole(SENTINEL_ROLE, msg.sender)) {
             revert Strategy__Unauthorized(msg.sender);
         }
+        return _requestReduce(vault, shares);
+    }
+
+    /// @dev Lodges shares in the vault's queue.
+    function _requestReduce(address vault, uint256 shares) internal returns (uint256 epochId) {
         Position storage pos = positions[vault];
         if (!pos.held || shares == 0) revert Strategy__InvalidParams();
         if (pos.requestOpen) revert Strategy__RequestOpen(vault, pos.epochId);
@@ -552,6 +638,8 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
             }
         }
         value += v.convertToAssets(shares);
+        // USDC waiting in a raise is worth what it is.
+        if (address(treatyDesk) != address(0)) value += treatyDesk.pendingOf(vault, address(this));
     }
 
     /// @notice Immediate deposits: open in Funding and Live, to screened receivers,
@@ -567,6 +655,7 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
         if (status != Status.Funding && status != Status.Live) return 0;
         if (status == Status.Funding && block.timestamp > fundingDeadline) return 0;
         if (_entriesPaused() || !registry.canReceive(receiver)) return 0;
+        if (address(capitalTerms) != address(0) && receiver != address(capitalTerms)) return 0;
         uint256 assets = totalAssets() + totalPendingDeposits;
         return assets >= _mandate.hardCap ? 0 : _mandate.hardCap - assets;
     }
@@ -781,6 +870,7 @@ contract StrategyVault is ERC4626, ReentrancyGuard, ProtocolRoleConstants {
     function _release(address vault) internal {
         Position storage pos = positions[vault];
         if (!pos.held || pos.requestOpen) return;
+        if (address(treatyDesk) != address(0) && treatyDesk.pendingOf(vault, address(this)) != 0) return;
         pos.held = false;
         uint256 n = _heldVaults.length;
         for (uint256 i = 0; i < n; i++) {

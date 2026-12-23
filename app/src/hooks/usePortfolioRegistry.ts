@@ -107,16 +107,25 @@ interface RawPortfolio {
  * that fail are skipped rather than shown as invented rows.
  */
 export function useAllPortfolios() {
-  const { portfolioRegistry } = useAddresses();
-  const deployed = isDeployed(portfolioRegistry);
   const { data: count } = usePortfolioCount();
   const n = count !== undefined ? Number(count as bigint) : 0;
+  return usePortfoliosById(Array.from({ length: n }, (_, i) => BigInt(i)));
+}
 
-  const contracts = Array.from({ length: n }, (_, i) => ({
+/**
+ * The portfolios with these ids, newest first. The registry only grows, so a page about one
+ * vault reads the few the vault is on, not the whole registry.
+ */
+export function usePortfoliosById(ids: readonly bigint[]) {
+  const { portfolioRegistry } = useAddresses();
+  const deployed = isDeployed(portfolioRegistry);
+  const n = ids.length;
+
+  const contracts = ids.map((id) => ({
     address: portfolioRegistry,
     abi: PORTFOLIO_REGISTRY_ABI,
     functionName: 'getPortfolio' as const,
-    args: [BigInt(i)] as const,
+    args: [id] as const,
   }));
 
   const read = useReadContracts({

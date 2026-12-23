@@ -48,6 +48,8 @@ export default function TransparencyPage() {
   const loading = addresses.isLoading || rowsLoading;
   const failed = Boolean(addresses.error);
   const totals = marketTotals(rows);
+  // As on the Market: a sum that leaves a vault out is not the total, so it is not shown.
+  const complete = totals.total > 0 && totals.read === totals.total;
   const ranked = useMemo(() => largestVaults(rows), [rows]);
   const onCover = portfolios.filter((p) => p.status === PortfolioStatus.ACTIVE).length;
   const claimsOnRecord = typeof claimCount.data === 'bigint' ? Number(claimCount.data) : null;
@@ -87,7 +89,7 @@ export default function TransparencyPage() {
         <h1 className="nb-title">Transparency</h1>
         <Figures
           items={[
-            { label: 'In vaults', value: loading ? 'Reading' : totals.tvl === null ? 'Not read' : formatUSDCCompact(totals.tvl) },
+            { label: 'In vaults', value: loading ? 'Reading' : totals.tvl === null || !complete ? 'Not read' : formatUSDCCompact(totals.tvl) },
             { label: 'Vaults', value: loading ? 'Reading' : String(vaults.length) },
             { label: 'Portfolios on cover', value: String(onCover) },
             { label: 'Claims on record', value: claimsOnRecord === null ? 'Not read' : String(claimsOnRecord) },
