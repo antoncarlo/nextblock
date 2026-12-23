@@ -54,6 +54,8 @@ assert.ok(csv[3]!.endsWith(',10.00,,,20,3'), 'a figure not read is left empty, n
 // Same source as the Market.
 const page = read('../src/app/app/transparency/page.tsx');
 const market = read('../src/components/market/MarketScreen.tsx');
+// A total that leaves a vault out is not shown as the total.
+assert.match(page, /totals\.read === totals\.total/);
 for (const hook of ['useVaultAddresses(', 'useMarketVaults(', 'marketTotals(']) {
   assert.ok(page.includes(hook) && market.includes(hook), 'both pages use ' + hook);
 }

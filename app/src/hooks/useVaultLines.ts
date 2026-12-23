@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useReadContract, useReadContracts } from 'wagmi';
 import { INSURANCE_VAULT_ABI, VAULT_ALLOCATOR_ABI } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
-import { useAllPortfolios, usePortfolioCount, type PortfolioView } from '@/hooks/usePortfolioRegistry';
+import { useAllPortfolios, usePortfolioCount, usePortfoliosById, type PortfolioView } from '@/hooks/usePortfolioRegistry';
 import type { AllocationProposalView } from '@/lib/vault/lines';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
@@ -21,7 +21,7 @@ export interface VaultLine {
 }
 
 export interface VaultLinesData {
-  /** Every portfolio in the registry, with this vault's position on it. */
+  /** This vault's position on every portfolio in the registry; without proposals, only on those it holds. */
   lines: VaultLine[];
   /** Those the vault holds a line on, or has underwritten. */
   held: VaultLine[];
@@ -63,7 +63,28 @@ export function useVaultLines(
   // A list of vaults needs each vault's lines, not its proposals: those reads are left out.
   const proposalsFrom = withProposals ? allocator : undefined;
 
-  const { portfolios, isLoading: portfoliosLoading, isError: portfoliosFailed, refetch: refetchPortfolios } = useAllPortfolios();
+  // The vault keeps the list of the portfolios it ever took a line on, which is also what
+  // `underwrites` answers from: nothing it holds, or was paid for, is outside it. Only the
+  // console, which writes new lines, needs the rest of the registry.
+  const allocatedRead = useReadContract({
+    address: vaultAddress,
+    abi: INSURANCE_VAULT_ABI,
+    functionName: 'getAllocatedPortfolios',
+    query: { enabled: Boolean(vaultAddress), refetchInterval: 30_000 },
+  });
+  const countOfAll = usePortfolioCount();
+  const ids = useMemo(
+    () =>
+      withProposals
+        ? Array.from({ length: Number(countOfAll.data ?? 0n) }, (_, i) => BigInt(i))
+        : ((allocatedRead.data ?? []) as readonly bigint[]),
+    [withProposals, countOfAll.data, allocatedRead.data],
+  );
+  const idsRead = withProposals ? countOfAll : allocatedRead;
+  const { portfolios, isLoading: rowsLoading, isError: rowsFailed, refetch: refetchPortfolios } = usePortfoliosById(ids);
+  const portfoliosLoading = idsRead.isLoading || rowsLoading;
+  // A portfolio that did not come back is missing from the rows: the book would be short.
+  const portfoliosFailed = idsRead.isError || rowsFailed || (!rowsLoading && portfolios.length < ids.length);
 
   // Three reads per portfolio, decoded in this order below.
   const perPortfolio = useReadContracts({
@@ -148,6 +169,7 @@ export function useVaultLines(
     isLoading: portfoliosLoading || perPortfolio.isLoading || capacityRead.isLoading,
     isUnavailable: portfoliosFailed || perPortfolio.isError || capacityRead.isError || anyLineReadFailed,
     refetch: () => {
+      void idsRead.refetch();
       refetchPortfolios();
       void perPortfolio.refetch();
       void capacityRead.refetch();
