@@ -10,6 +10,7 @@ import { useLensVaultDashboard, LensDataStatus } from '@/hooks/useNextBlockLens'
 import { VaultLinesPanel } from '@/components/vault/VaultLinesPanel';
 import { VaultFeesPanel } from '@/components/vault/VaultFeesPanel';
 import { ConcentrationPanel } from '@/components/vault/ConcentrationPanel';
+import { OpenTreatyPanel } from '@/components/treaty/OpenTreatyPanel';
 import { PremiumRoutePanel } from '@/components/portfolio/PremiumRoutePanel';
 import { Figures, Intro } from '@/components/nb/Intro';
 import { useSignIn } from '@/components/nb/SignIn';
@@ -111,6 +112,9 @@ export default function ManageVaultPage() {
 
         {/* Binding a portfolio to its vault is the Syndicate's half of the premium route. */}
         {(isSyndicate || access.isCurator) && <PremiumRoutePanel mode="curator" />}
+
+        {/* The desk checks the syndicate role on chain, so only its holders see the form. */}
+        {access.isCurator && <OpenTreatyPanel vault={vaultAddress} />}
 
         {/* Fees accrue for the life of the vault; collecting them is governance's. */}
         <VaultFeesPanel vaultAddress={vaultAddress} managementFeeBps={feeBps} isOwner={access.isOwner} />

@@ -26,6 +26,8 @@ import { useStrategyHistory } from "@/hooks/useStrategyHistory";
 import { TrackRecordPanel } from "@/components/strategy/TrackRecordPanel";
 import { StrategyActivityPanel } from "@/components/strategy/StrategyActivityPanel";
 import { useProtocolAccess } from "@/hooks/useProtocolAccess";
+import { useCapitalTermsAddress } from "@/hooks/useTreaties";
+import { TermsPanel } from "@/components/treaty/TermsPanel";
 
 const TABS: readonly PageTab[] = [
   { id: "overview", label: "Overview" },
@@ -242,8 +244,12 @@ function YourPosition({ d, strategy }: { d: ReturnType<typeof useStrategy>; stra
   const withdraw = useStrategyWrite();
   const queueApprove = useStrategyWrite();
   const request = useStrategyWrite();
+  const terms = useCapitalTermsAddress(strategy);
   const u = d.user;
   if (!user) return <Notice text="Connect your wallet to see and change your position." />;
+  if (terms === undefined) return <Notice text="Reading the terms of the strategy." />;
+  // A strategy with terms takes and returns money only through them.
+  if (terms) return <TermsPanel strategy={strategy} terms={terms} user={user} />;
 
   const assets = amount ? parseUSDC(amount) : 0n;
   // Strategies of the current code take money at any time (depositRoom); the first

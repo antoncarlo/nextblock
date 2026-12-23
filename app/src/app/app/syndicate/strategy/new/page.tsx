@@ -44,7 +44,7 @@ function Builder() {
 
   const [step, setStep] = useState(0);
   const [g, setG] = useState({ name: "", symbol: "nbST-", softCap: "", hardCap: "", fundingDays: "30", mgmt: "0", perf: "10", floor: "20", feeRecipient: "" });
-  const [risk, setRisk] = useState({ maxWeight: "35", maxVaults: "6" });
+  const [risk, setRisk] = useState({ maxWeight: "40", maxVaults: "6" });
   const [sheet, setSheet] = useState<Sheet>({
     appetite: { targetLossRatio: "", apyMin: "", apyMax: "", maxPmlPerEvent: "" },
     universe: { lines: [], jurisdictions: [], perils: "", verification: ["On-chain", "Oracle"], minCedantRating: "" },

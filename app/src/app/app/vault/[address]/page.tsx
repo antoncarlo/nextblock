@@ -11,10 +11,12 @@ import { Badge, Bar, Crumb, Empty, LoadError, SourceLabel, Status } from '@/comp
 import { Reveal } from '@/components/nb/Reveal';
 import { CoverTimeline } from '@/components/vault/CoverTimeline';
 import { DepositPanel, VAULT_RISKS } from '@/components/vault/DepositPanel';
+import { TreatyPanel } from '@/components/treaty/TreatyPanel';
 import { VaultDedicationNotice } from '@/components/vault/VaultDedicationNotice';
 import { WatchButton } from '@/components/ui/Watch';
 import { useExitHold } from '@/components/deposit/ExitHoldNotice';
 import { useVaultInfoSafe } from '@/hooks/useVaultData';
+import { useTreaties } from '@/hooks/useTreaties';
 import { useVaultLines, type VaultLine } from '@/hooks/useVaultLines';
 import { useVaultFigures } from '@/hooks/useVaultFigures';
 import { useVaultYield } from '@/hooks/useVaultYield';
@@ -70,6 +72,9 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
   const fee = useVaultPerformanceFee(vault);
   const access = useProtocolAccess();
   const hold = useExitHold(vault);
+  const treaties = useTreaties(vault, user);
+  // In its first raise a vault takes money only for the treaty, and there is nothing to withdraw.
+  const firstRaise = treaties.rows.some((r) => r.status === 'raising' && r.previous === 0n);
 
   const raw = info.data as unknown as [string, `0x${string}`, bigint, bigint, bigint, bigint, bigint] | undefined;
   const manager = raw?.[1];
@@ -263,7 +268,8 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
         </div>
 
         <aside className="nb-side">
-          <DepositPanel vault={vault} name={name} navText={navText} now={now} />
+          <TreatyPanel vault={vault} user={user} now={now} rows={treaties.rows} refetch={treaties.refetch} />
+          {!firstRaise && <DepositPanel vault={vault} name={name} navText={navText} now={now} />}
           <BorrowNote vault={vault} />
         </aside>
       </div>

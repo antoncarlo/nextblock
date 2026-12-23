@@ -18,6 +18,7 @@ import { STRATEGY_FACTORY, useFactoryVaults, useStrategy, useStrategySheet, useS
 import { useAllPortfolios } from "@/hooks/usePortfolioRegistry";
 import { useOrderDrafts } from "@/hooks/useOrderDrafts";
 import { isEmptyOrder, orderDraftKey } from "@/lib/strategy/orderDraft";
+import { StrategyTreaties } from "@/components/treaty/StrategyTreaties";
 import { StrategyActivityPanel } from "@/components/strategy/StrategyActivityPanel";
 import {
   REFUSAL_TEXT,
@@ -105,6 +106,7 @@ function Workspace({ params }: { params: Promise<{ address: string }> }) {
           {tab === "sheet" && <Sheet strategy={strategy} sheetHash={m?.sheetHash} />}
           {tab === "activity" && <StrategyActivityPanel strategy={strategy} />}
           {tab === "allocation" && <Positions d={d} onPick={setTarget} selected={target} />}
+          {tab === "allocation" && <StrategyTreaties strategy={strategy} positions={d.positions} isSyndicate={isSyndicate} onDone={d.refetch} />}
           {tab === "publish" && <Publication d={d} strategy={strategy} isSyndicate={isSyndicate} />}
         </div>
         <aside>{(tab === "pipeline" || tab === "allocation") && <OrderTicket d={d} strategy={strategy} target={target} isSyndicate={isSyndicate} />}</aside>

@@ -1354,6 +1354,49 @@
     color: var(--nb-navy);
   }
 
+  /* The terms of the capital: one choice per row, name and weight. */
+  .nb-terms {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .nb-term {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--nb-line);
+    border-radius: 12px;
+    font: 500 15px/1.3 var(--nb-sans);
+    color: var(--nb-ink);
+    cursor: pointer;
+  }
+
+  .nb-term input {
+    accent-color: var(--nb-navy);
+  }
+
+  .nb-term:has(input:checked) {
+    border-color: var(--nb-navy);
+    background: var(--nb-ground);
+  }
+
+  .nb-term:has(input:focus-visible) {
+    outline: 2px solid var(--nb-navy);
+    outline-offset: 2px;
+  }
+
+  .nb-term__weight {
+    margin-left: auto;
+    font-weight: 400;
+    color: var(--nb-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
   .nb-control {
     display: inline-flex;
     align-items: center;
