@@ -6,7 +6,7 @@
    "@id": "https://www.nextblock.finance/app/transparency#page",
    "url": "https://www.nextblock.finance/app/transparency",
    "name": "Transparency",
-   "description": "Balances, share value, capital set aside, claims and contract addresses for every NextBlock vault, read directly from the Base Sepolia test network.",
+   "description": "Balances, share value, capital set aside, claims and contract addresses for every NextBlock vault, read directly from the chain.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://www.nextblock.finance/#website"

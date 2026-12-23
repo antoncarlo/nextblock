@@ -16,6 +16,7 @@ import {
   needsApproval,
   parseAmount,
 } from '../src/lib/lending/flow.ts';
+import { bondIncomePerSecond, lendApy, suppliedAssets, YEAR_SECONDS } from '../src/lib/lending/figures.ts';
 
 // Amounts: USDC has 6 decimals, vault shares 18.
 assert.equal(parseAmount('10000', 6), 10_000_000_000n);
@@ -73,5 +74,21 @@ assert.match(panel, /timeout: RECEIPT_TIMEOUT_MS/);
 assert.match(panel, /status !== 'success'/);
 assert.match(panel, /client\.call\(/, 'the action is simulated before the wallet is asked to sign');
 assert.match(panel, /depositCollateral/);
+
+// What lenders earn. 1,000,000 supplied, half of it lent at 10% a year, a tenth to the platform.
+const perSecond = (yearly: number) => BigInt(Math.round((yearly / YEAR_SECONDS) * 1e18));
+const market = { supplied: 1_000_000_000_000n, borrowed: 500_000_000_000n, baseRatePerSecondWad: perSecond(0.1), slopePerSecondWad: 0n, protocolFeeBps: 1_000n, bondIncome: 0 };
+assert.ok(Math.abs(lendApy(market) - Math.expm1(0.045)) < 1e-6, 'half lent at 10%, less a tenth');
+assert.equal(lendApy({ ...market, borrowed: 0n }), 0, 'nothing lent, nothing earned');
+assert.equal(lendApy({ ...market, supplied: 0n, borrowed: 0n }), 0, 'an empty market divides by nothing');
+// A bond bought at 98 that pays 100 in 90 days earns 2 over 90 days, then nothing.
+const bond = { cost: 98_000_000n, face: 100_000_000n, boughtAt: 0n, maturity: 7_776_000n };
+assert.equal(bondIncomePerSecond([bond], 100), 2_000_000 / 7_776_000);
+assert.equal(bondIncomePerSecond([bond], 7_776_000), 0, 'a bond past its maturity earns nothing more');
+assert.equal(bondIncomePerSecond([{ ...bond, face: 98_000_000n }], 100), 0, 'a bond written down earns nothing');
+assert.ok(lendApy({ ...market, bondIncome: bondIncomePerSecond([bond], 100) }) > lendApy(market), 'the bonds add to what lenders earn');
+// Shares of the supply book, with the virtual share and asset of the contract.
+assert.equal(suppliedAssets(0n, 1_000n, 0n), 0n);
+assert.equal(suppliedAssets(1_000_000n * 100n, 100n, 100n * 1_000_000n), 100n);
 
 console.log('lending-flow smoke: ok');

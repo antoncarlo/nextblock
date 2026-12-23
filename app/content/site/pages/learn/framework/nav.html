@@ -1,5 +1,5 @@
-<div class="intro"><picture><source type="image/avif" srcset="/site/img/cutaway-640.avif 640w, /site/img/cutaway-720.avif 720w, /site/img/cutaway-828.avif 828w, /site/img/cutaway-1080.avif 1080w, /site/img/cutaway-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/cutaway-1080.webp" srcset="/site/img/cutaway-640.webp 640w, /site/img/cutaway-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How is the share value calculated?</span></nav><h1>How is the share value calculated?</h1><p class="ans">Net asset value is the USDC in the vault, minus premium not yet earned, minus claims confirmed and not yet paid, minus accrued fees. Divide it by the shares in issue and you get the share value. It comes from the vault's own accounts, and the operator cannot type it in.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-is-the-formula">What is the formula?</a></li><li><a href="#what-do-external-estimates-add">What do external estimates add?</a></li><li><a href="#what-does-this-value-not-show">What does this value not show?</a></li></ul></aside><article class="rich"><h2 id="what-is-the-formula">What is the formula?</h2>
-<p>NAV = USDC held by the vault minus unearned premium reserve minus pending claim reserves minus accrued fees</p>
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/cutaway-640.avif 640w, /site/img/cutaway-720.avif 720w, /site/img/cutaway-828.avif 828w, /site/img/cutaway-1080.avif 1080w, /site/img/cutaway-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/cutaway-1080.webp" srcset="/site/img/cutaway-640.webp 640w, /site/img/cutaway-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How is the share value calculated?</span></nav><h1>How is the share value calculated?</h1><p class="ans">Net asset value is the USDC in the vault, including any amount lent in the lending market, minus premium not yet earned, claims confirmed and not yet paid, and accrued fees. Divided by the shares in issue, it gives the share value. It comes from the vault's own accounts, and the operator cannot type it in.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-is-the-formula">What is the formula?</a></li><li><a href="#what-do-external-estimates-add">What do external estimates add?</a></li><li><a href="#what-does-this-value-not-show">What does this value not show?</a></li></ul></aside><article class="rich"><h2 id="what-is-the-formula">What is the formula?</h2>
+<p>NAV = USDC held or lent by the vault minus unearned premium reserve minus pending claim reserves minus accrued fees</p>
 <p>NAV per share = NAV ÷ nbUSDC in issue</p>
 <div class="tb c"><table>
 <thead>
@@ -11,8 +11,8 @@
 </thead>
 <tbody>
 <tr>
-<td data-l="Component">USDC held</td>
-<td data-l="Source">Vault token balance, including allocated capacity</td>
+<td data-l="Component">USDC held or lent</td>
+<td data-l="Source">Vault token balance, including allocated capacity, plus the current value of what is lent in the lending market</td>
 <td data-l="Update">Every transaction</td>
 </tr>
 <tr>
@@ -27,21 +27,21 @@
 </tr>
 <tr>
 <td data-l="Component">Accrued fees</td>
-<td data-l="Source">Management fee accrual, origination and claims fees, any crystallized performance fee</td>
+<td data-l="Source">Management fee, and performance fee above the hurdle, until they are collected</td>
 <td data-l="Update">Continuous</td>
 </tr>
 </tbody>
 </table></div>
-<p>Sending USDC directly to the vault does not raise the share value, and no outside service can set it.</p>
+<p>No outside service can set the share value.</p>
 <h2 id="what-do-external-estimates-add">What do external estimates add?</h2>
-<p>Alongside the accounting value, the protocol is built to store estimates from Wavenure, a second view of the vault's value, risk scores and reserve estimates such as Incurred But Not Reported losses. The oracle accepts updates only from the Oracle role and applies two guards.</p>
+<p>Alongside the accounting value, the protocol is designed to store estimates from Wavenure, a second view of the vault's value, risk scores and reserve estimates such as Incurred But Not Reported losses. The oracle accepts updates only from the Oracle role and applies two guards.</p>
 <ul>
 <li>Staleness guard. Inputs older than the configured window are rejected, and modules that depend on them stop acting on them.</li>
 <li>Deviation guard. If an attested value moves beyond the configured bound, the oracle pauses automatically and the Sentinel reviews the anomaly before activity resumes.</li>
 </ul>
-<p>These estimates never move funds. The feed is not active today.</p>
+<p>These estimates never move funds.</p>
 <h2 id="what-does-this-value-not-show">What does this value not show?</h2>
-<p>It does not include losses that have happened and have not been reported yet. In reinsurance those can be large, and they are always an estimate. Until the Wavenure feed is connected and checked, treat the share value as an accounting figure, not as an actuarial valuation.</p>
+<p>It does not include losses that have happened and have not been reported yet, which in reinsurance can be large and are always an estimate. The share value is therefore an accounting figure, not an actuarial valuation.</p>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/learn/vaults/wavenure">What Wavenure does</a></li>

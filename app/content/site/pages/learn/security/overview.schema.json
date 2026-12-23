@@ -5,7 +5,7 @@
    "@type": "TechArticle",
    "@id": "https://www.nextblock.finance/learn/security/overview#article",
    "headline": "How is the protocol protected?",
-   "description": "How the NextBlock protocol limits the damage of a lost key, a bad data feed or a single operator, what is tested, and what has not been audited yet.",
+   "description": "How the NextBlock protocol limits the damage of a lost key, a bad data feed or a single operator, what is tested and how reviews are published.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/security/overview",
    "inLanguage": "en",
    "publisher": {

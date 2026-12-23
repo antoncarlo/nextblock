@@ -165,6 +165,38 @@ test('the footer carries the current handle, year and the risk page', async ({ p
   await expect(page.getByText(`© ${new Date().getFullYear()} NextBlock`)).toBeVisible();
 });
 
+test('the footer has its four groups, on two columns on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('footer .nbf__h')).toHaveText(['Products', 'Solutions', 'Resources', 'Company']);
+  const first = await page.locator('footer .nbf__col').first().locator('a').evaluateAll((links) =>
+    links.slice(0, 2).map((a) => {
+      const box = a.getBoundingClientRect();
+      return { left: box.left, top: box.top, height: box.height };
+    }),
+  );
+  expect(first[0].top).toBe(first[1].top);
+  expect(first[1].left).toBeGreaterThan(first[0].left);
+  expect(first[0].height).toBeGreaterThanOrEqual(44);
+});
+
+test('Borrow is now a side of Lend: the old address leads there and each tab has its link', async ({ page }) => {
+  await page.goto('/app/borrow');
+  await expect(page).toHaveURL(/\/app\/lend$/);
+  await expect(page).toHaveTitle('Lend and Borrow USDC, NextBlock');
+  await expect(page.locator('h1')).toHaveText('Lend');
+  await expect(page.getByRole('tab')).toHaveText(['Lend', 'Borrow']);
+  await expect(page.getByRole('tab', { name: 'Lend' })).toHaveAttribute('aria-selected', 'true');
+  // The list comes from the factory on Base: one row for each market, with its figures.
+  const row = page.getByRole('row').nth(1);
+  await expect(row).toContainText('%');
+  await expect(row.getByRole('button', { name: /^Lend in the market of/ })).toBeVisible();
+  await page.goto('/app/lend?tab=borrow');
+  await expect(page.getByRole('tab', { name: 'Borrow' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Borrow USDC' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Post collateral' }).first()).toBeVisible();
+});
+
 test('the Market sends its title and the vault names before any script runs', async ({ request }) => {
   const html = await (await request.get('/app')).text();
   expect(html).toContain('Reinsurance vaults</h1>');

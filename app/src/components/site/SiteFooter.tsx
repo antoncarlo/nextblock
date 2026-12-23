@@ -83,8 +83,8 @@ export function SiteFooter({ credit }: { /** A line the page owes, such as the c
           </div>
         </div>
         <p className="nbf__note">
-          Information only. Not an offer or solicitation. NextBlock runs on a test network with test money and accepts no real funds today. Vault shares are for institutions and other qualified
-          investors that pass verification, and investors bear the loss when claims exceed premium.
+          Information only, not an offer or solicitation. Vault shares are for institutions and other qualified investors that pass verification, and investors bear the loss when claims exceed
+          premium. Network: Base Sepolia testnet.
         </p>
         <div className="nbf__end">
           <span>© {COPYRIGHT_YEAR} NextBlock</span>

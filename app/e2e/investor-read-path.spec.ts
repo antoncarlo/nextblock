@@ -86,10 +86,10 @@ test('vault Portfolios, Risk and Activity tabs read the registry and the index, 
   await expect(page.getByText(/offset against premium|premium still owed/i)).toHaveCount(0);
 });
 
-test('a visitor without a role sees the four investor entries, and only those', async ({ page }) => {
+test('a visitor without a role sees the five investor entries, and only those', async ({ page }) => {
   await page.goto('/app');
   const nav = page.locator('header nav');
-  await expect(nav.locator(':scope > a, :scope > .nb-navgroup > button')).toHaveText(['Market', 'Portfolio', 'Transparency', 'Docs']);
+  await expect(nav.locator(':scope > a, :scope > .nb-navgroup > button')).toHaveText(['Market', 'Lend', 'Portfolio', 'Transparency', 'Docs']);
   const market = nav.getByRole('button', { name: 'Market', exact: true });
   await expect(market).toHaveAttribute('data-current', 'true');
   // Passing over an entry opens its panel, and the next one takes its place.
@@ -97,6 +97,8 @@ test('a visitor without a role sees the four investor entries, and only those', 
   await expect(open).toHaveCount(0);
   await market.hover();
   await expect(open.locator('.nb-navcard__title')).toHaveText(['Vaults', 'Strategies', 'Get access']);
+  await nav.getByRole('button', { name: 'Lend', exact: true }).hover();
+  await expect(open.locator('.nb-navpanel__title')).toHaveText(['Lend', 'Borrow', 'How Lend works']);
   await nav.getByRole('button', { name: 'Transparency', exact: true }).hover();
   await expect(open).toHaveCount(1);
   await expect(open.locator('.nb-navpanel__title')).toHaveText(['Vaults', 'Claims', 'Contracts and audits', 'How to read the labels']);
@@ -120,8 +122,7 @@ test('Portfolio in the menu opens Sign in for a visitor without a wallet', async
   await page.goto('/app');
   const nav = page.locator('header nav');
   await nav.getByRole('button', { name: 'Portfolio', exact: true }).hover();
-  // Borrowing starts from what is held, so it sits beside the positions.
-  await expect(nav.locator('.nb-navgroup[data-open="true"] .nb-navpanel__title')).toHaveText(['Your positions', 'Exit requests', 'Borrow', 'Statements', 'Your access']);
+  await expect(nav.locator('.nb-navgroup[data-open="true"] .nb-navpanel__title')).toHaveText(['Your positions', 'Exit requests', 'Statements', 'Your access']);
   await nav.getByRole('link', { name: /^Your positions/ }).click();
   await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
   await expect(page).toHaveURL(/\/app$/);
@@ -189,7 +190,7 @@ test('transparency states the vaults, the claims record and the proofs', async (
 
   await expect(page.getByRole('heading', { name: 'Claims record' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Proofs' })).toBeVisible();
-  await expect(page.getByText('Not audited yet')).toBeVisible();
+  await expect(page.getByText('Reports and testing')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'How to read the labels' })).toBeVisible();
 });
 

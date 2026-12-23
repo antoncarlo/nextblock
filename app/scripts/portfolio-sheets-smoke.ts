@@ -64,17 +64,18 @@ assert.match(seq, /timeout: RECEIPT_TIMEOUT_MS/, 'the wait is bounded');
 assert.match(seq, /status !== 'success'/, 'a reverted receipt is a failure');
 assert.ok(!/isSuccess/.test(seq), 'a fetched receipt is not a successful transaction');
 
-const sheets = ['WithdrawSheet', 'BorrowSheet', 'MultiplySheet'].map((n) => [n, read('../src/components/portfolio/' + n + '.tsx')] as const);
+const sheets = ['WithdrawSheet', 'MultiplySheet'].map((n) => [n, read('../src/components/portfolio/' + n + '.tsx')] as const);
 for (const [name, src] of sheets) {
   assert.ok(src.includes('useTxSequence('), name + ' sends through the checked sequence');
   assert.ok(src.includes('variant="sheet"'), name + ' is a side sheet');
   assert.ok(!/useWriteContract\(|isSuccess/.test(src), name + ' has no unchecked write');
 }
-const borrow = sheets[1]![1];
+// The loan is taken on the Lend page: the panel there keeps the same rules.
+const borrow = read('../src/components/lending/LendingMarketPanel.tsx');
 assert.ok(borrow.includes('liqLtvBps') && borrow.includes('lltvBps'), 'the limits of the loan are read from the market');
 assert.ok(!/70%|80%/.test(borrow), 'no limit is written by hand');
 assert.ok(borrow.includes('type="checkbox"'), 'the risk of the loan is confirmed');
-assert.ok(sheets[2]![1].includes('type="checkbox"'), 'the risk of leverage is confirmed');
+assert.ok(sheets[1]![1].includes('type="checkbox"'), 'the risk of leverage is confirmed');
 
 // What the investor reads: no contract, role or function name, and nothing of premium owed.
 const dash = new RegExp('[' + String.fromCharCode(8211) + String.fromCharCode(8212) + ']');

@@ -27,7 +27,7 @@ export const VAULT_RISKS = [
   { title: 'Claims reduce value', body: 'A paid claim lowers the share price. You can lose capital.' },
   { title: 'Exits can wait', body: 'Above the free cash, exits join a weekly queue. They pause while a claim is open.' },
   { title: 'Not a bank deposit', body: 'The vault share is not a stablecoin and is not insured.' },
-  { title: 'Contracts', body: 'Deployed on the Base Sepolia testnet and not audited yet.' },
+  { title: 'Contracts', body: 'Smart contracts can contain errors. Network: Base Sepolia testnet.' },
 ] as const;
 
 const DEPOSIT_RISKS = [

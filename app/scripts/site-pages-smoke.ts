@@ -42,8 +42,8 @@ check('every page states its own address', badCanonical.length === 0, badCanonic
 
 // --- each page ----------------------------------------------------------------------------
 // Pages of the application and the legal pages are routes of their own.
-const routes = new Set(['/app', '/app/apply', '/app/transparency', '/privacy', '/terms']);
-const redirected = ['/docs', '/learn/introduction/status', '/learn/introduction/gettingstarted', '/learn/legal/terms', '/learn/legal/privacy'];
+const routes = new Set(['/app', '/app/lend', '/app/portfolio', '/app/apply', '/app/transparency', '/privacy', '/terms']);
+const redirected = ['/app/borrow', '/docs', '/learn/introduction/status', '/learn/introduction/gettingstarted', '/learn/legal/terms', '/learn/legal/privacy'];
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const problems: Record<string, string[]> = { h1: [], title: [], links: [], images: [], alt: [], schema: [], preview: [], anchors: [], viaRedirect: [] };
 for (const page of pages) {
@@ -97,7 +97,7 @@ check('the home page says who NextBlock is', /"@type":\s*"Organization"/.test(ho
 // --- the menu and the footer lead to pages ------------------------------------------------
 const nav = read('src/lib/site/nav.ts');
 const navLinks = [...nav.matchAll(/href: '([^']+)'/g)].map((m) => m[1]).filter((href) => href.startsWith('/'));
-const deadNav = [...new Set(navLinks)].filter((href) => !paths.has(href.split('#')[0]) && !routes.has(href.split('#')[0]));
+const deadNav = [...new Set(navLinks)].filter((href) => !paths.has(href.split(/[?#]/)[0]) && !routes.has(href.split(/[?#]/)[0]));
 check('the menu and the footer have their entries', navLinks.length >= 30, `${navLinks.length}`);
 check('each one is a page that exists', deadNav.length === 0, deadNav.join(' '));
 const header = read('src/components/site/SiteHeader.tsx');

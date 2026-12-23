@@ -78,6 +78,22 @@
 <td>RedemptionQueue</td>
 <td>Periodic-window, pro rata exit queue with escrowed shares</td>
 </tr>
+<tr>
+<td>PastPremiumPool, ShareTimeLedger</td>
+<td>Premium that arrives late goes to whoever held the shares in the days it pays for</td>
+</tr>
+<tr>
+<td>StrategyVault, StrategyFactory</td>
+<td>Strategies that hold shares of several vaults under a mandate fixed at creation</td>
+</tr>
+<tr>
+<td>TranchePool, TrancheVault, TrancheFactory</td>
+<td>Senior and junior classes on one vault, where the junior class takes losses first</td>
+</tr>
+<tr>
+<td>ExternalPoolVault, PoolListing</td>
+<td>Listed pools of other protocols, assessed by a Syndicate and approved by governance</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="claims-and-data">Claims and data</h2>
@@ -106,6 +122,10 @@
 <td>Optimistic attestations of premium, policy and claims bordereaux</td>
 </tr>
 <tr>
+<td>UmaBordereauOracle</td>
+<td>The same attestations with a bond, settled through the UMA optimistic oracle</td>
+</tr>
+<tr>
 <td>AIAssessor</td>
 <td>Advisory claim assessment store, unable to approve or pay</td>
 </tr>
@@ -123,6 +143,10 @@
 <tr>
 <td>LendingMarket, LendingMarketFactory, LendingSupplyVault</td>
 <td>Permissioned isolated lending markets using nbUSDC as collateral</td>
+</tr>
+<tr>
+<td>BondReserve</td>
+<td>Book of the government bonds bought with the idle USDC of a lending market, with the cash that must stay available. Holds no funds</td>
 </tr>
 <tr>
 <td>NavShareOracle</td>

@@ -13,7 +13,7 @@ import { usePublicClient } from 'wagmi';
  *   - For a reverted receipt wagmi does not return the receipt at all: it replays
  *     the call and throws. `data` stays undefined, so code that waited for `data`
  *     to call it done kept spinning forever, and `status === 'reverted'` was never
- *     seen. This is how the Borrow page hung after a refused supply.
+ *     seen. This is how the lending page hung after a refused supply.
  *
  * This hook asks viem directly, which returns the receipt whatever its status, and
  * bounds the wait. It never conflates the outcomes:

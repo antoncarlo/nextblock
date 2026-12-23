@@ -2,7 +2,7 @@
  * Smoke: the areas of the application and their menus.
  * Runs under `node --experimental-strip-types`, no network.
  *
- * An investor sees four entries, a workspace never more than five, and a wallet sees a
+ * An investor sees five entries, a workspace never more than five, and a wallet sees a
  * workspace only when it holds that role. Every entry leads to a page that exists.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ function check(name: string, cond: boolean, detail = ''): void {
 }
 
 const investor = menuFor('investor');
-check('the investor menu is Market, Portfolio, Transparency, Docs', investor.map((i) => i.label).join(', ') === 'Market, Portfolio, Transparency, Docs');
+check('the investor menu is Market, Lend, Portfolio, Transparency, Docs', investor.map((i) => i.label).join(', ') === 'Market, Lend, Portfolio, Transparency, Docs');
 for (const area of ['syndicate', 'reinsurer'] as const) {
   check(`the ${area} workspace has at most five entries`, menuFor(area).length >= 1 && menuFor(area).length <= 5);
   check(`a ${area} panel always offers a choice`, menuFor(area).filter((i) => i.groups).every((i) => childrenOf(i).length > 1));
@@ -43,11 +43,11 @@ check(
 check('a panel entry says what is there', investor.flatMap(childrenOf).every((c) => c.hint.length > 10));
 check('Market is lit on a vault page, and not on Portfolio', isActive(market, '/app/vault/0xabc') && isActive(market, '/app') && !isActive(market, '/app/portfolio'));
 check(
-  'borrowing starts from what is held: it is under Portfolio',
-  childrenOf(investor[1]).some((c) => c.href === '/app/borrow') && !childrenOf(market).some((c) => c.href === '/app/borrow') && isActive(investor[1], '/app/borrow') && !isActive(market, '/app/borrow'),
+  'lending is an entry of its own, with its two sides',
+  childrenOf(investor[1]).slice(0, 2).map((c) => c.href).join(' ') === '/app/lend /app/lend?tab=borrow' && isActive(investor[1], '/app/lend') && !isActive(market, '/app/lend') && !isActive(investor[2], '/app/lend'),
 );
-check('a leveraged vault belongs with the strategies, under Market', isActive(market, '/app/multiply') && !isActive(investor[1], '/app/multiply'));
-check('Docs is never lit: it is outside the application', !isActive(investor[3], '/learn'));
+check('a leveraged vault belongs with the strategies, under Market', isActive(market, '/app/multiply') && !isActive(investor[2], '/app/multiply'));
+check('Docs is never lit: it is outside the application', !isActive(investor[4], '/learn'));
 
 // Every entry, and every area home, leads to a page that exists.
 const appDir = fileURLToPath(new URL('../src/app/', import.meta.url));

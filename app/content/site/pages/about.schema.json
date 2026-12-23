@@ -5,8 +5,8 @@
    "@type": "AboutPage",
    "@id": "https://www.nextblock.finance/about#page",
    "url": "https://www.nextblock.finance/about",
-   "name": "More capacity for sound risks",
-   "description": "What NextBlock does, why it exists, what powered by Wavenure means, how NextBlock is paid and how to reach us with a portfolio or a question about a vault.",
+   "name": "The infrastructure for onchain reinsurance",
+   "description": "NextBlock builds the infrastructure for onchain reinsurance, where reinsurers, Syndicates and institutional investors work under the same rules on Base.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://www.nextblock.finance/#website"
@@ -27,7 +27,7 @@
     {
      "@type": "ListItem",
      "position": 2,
-     "name": "More capacity for sound risks",
+     "name": "The infrastructure for onchain reinsurance",
      "item": "https://www.nextblock.finance/about"
     }
    ]

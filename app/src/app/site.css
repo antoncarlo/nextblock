@@ -168,3 +168,11 @@ blockquote{margin:0;background:#fff;border:1px solid var(--line);border-radius:8
 /* The opening of the home: while the ship engraves itself the finished picture stays hidden.
    The class is set before the first paint, and only when the opening is about to play. */
 .nb-cut .nbs .hero .eng img{opacity:0}
+/* Phones: the ship follows the buttons and long words wrap, also when the browser translates the page. */
+@media (max-width: 900px) {
+  .nbs .hero { display: flex; flex-direction: column; }
+  .nbs .hero .wrap { width: 100%; min-height: 0; padding-bottom: 0; }
+  .nbs .hero .eng { position: relative; order: 2; top: auto; right: auto; align-self: flex-end; flex: none; width: 620px; margin: -36px -20px 0 0; }
+  .nbs .mk .wrap { width: 100%; min-width: 0; }
+  .nbs .fig b { white-space: normal; font-size: clamp(44px, 14vw, 60px); line-height: 1.1; }
+}

@@ -5,7 +5,7 @@
    "@type": "Article",
    "@id": "https://www.nextblock.finance/learn/vaults/wavenure#article",
    "headline": "What does Wavenure do?",
-   "description": "What the Wavenure risk engine is built to estimate for reinsurance portfolios, why its figures are only advisory, and what is not connected to NextBlock yet.",
+   "description": "What the Wavenure risk engine is designed to estimate for reinsurance portfolios, how its results are checked and why its figures stay advisory.",
    "mainEntityOfPage": "https://www.nextblock.finance/learn/vaults/wavenure",
    "inLanguage": "en",
    "publisher": {

@@ -1,39 +1,12 @@
-<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How is outside data checked?</span></nav><h1>How is outside data checked?</h1><p class="ans">Three kinds of outside data can enter the protocol, valuation estimates, bordereaux and claim assessments. Each one is checked for age, unusual changes or disputes. None of them can move money by itself. The valuation and claim assessment feeds are not connected today.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#valuation-estimates">Valuation estimates</a></li><li><a href="#bordereaux">Bordereaux</a></li><li><a href="#claim-assessments">Claim assessments</a></li><li><a href="#external-risk-pools">External risk pools</a></li><li><a href="#what-is-still-missing">What is still missing?</a></li></ul></aside><article class="rich"><p>External data enters NextBlock through three channels, attested risk and valuation inputs, bordereau attestations and claim assessments. None of them can move funds on its own.</p>
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">How is outside data checked?</span></nav><h1>How is outside data checked?</h1><p class="ans">Three kinds of outside data can enter the protocol, namely valuation estimates, bordereaux and claim assessments. Each one is checked for age, unusual changes or disputes, and none of them can move money by itself.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#valuation-estimates">Valuation estimates</a></li><li><a href="#bordereaux">Bordereaux</a></li><li><a href="#claim-assessments">Claim assessments</a></li><li><a href="#external-risk-pools">External risk pools</a></li></ul></aside><article class="rich"><p>External data enters NextBlock through three channels, attested risk and valuation inputs, bordereau attestations and claim assessments. None of them can move funds on its own.</p>
 <h2 id="valuation-estimates">Valuation estimates</h2>
 <p>Stores attested net asset value and risk inputs published by the Oracle role from Wavenure outputs. The publisher uses a canonical serialization and authenticated submission, and fails closed when inputs are incomplete. Staleness and deviation guards reject old data and pause automatically on anomalies until the Sentinel has reviewed them.</p>
 <h2 id="bordereaux">Bordereaux</h2>
 <p>Records premium, policy and claims bordereaux as optimistic attestations. Each attestation carries a two-day liveness window during which the Sentinel can dispute it. Disputes are resolved by an authorised operator. Attestations have no direct economic effect. They document what was reported and when.</p>
 <h2 id="claim-assessments">Claim assessments</h2>
-<p>Stores advisory claim assessments, a score, an anomaly flag, a recommendation and the hash of the source data. The contract is structurally unable to approve or trigger a payout.</p>
+<p>Stores advisory claim assessments, a score, an anomaly flag, a recommendation and the hash of the source data. The contract is structurally unable to approve or trigger a payout. An unusual score freezes the claim until people have reviewed it.</p>
 <h2 id="external-risk-pools">External risk pools</h2>
 <p>Holds an allowlist of optional adapters for external risk pools. Adapters must be activated through governance, cannot forward calls into core modules and cannot bypass vault accounting.</p>
-<h2 id="what-is-still-missing">What is still missing?</h2>
-<div class="tb c"><table>
-<thead>
-<tr>
-<th>Safeguard</th>
-<th>Today</th>
-<th>Target</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td data-l="Safeguard">Wavenure feed</td>
-<td data-l="Today">Not connected</td>
-<td data-l="Target">Signed, scheduled feed</td>
-</tr>
-<tr>
-<td data-l="Safeguard">Bordereau assertions</td>
-<td data-l="Today">Dispute window without bonds in the version in use. A version with bonds is deployed and not yet used</td>
-<td data-l="Target">Bonded assertions on an optimistic oracle</td>
-</tr>
-<tr>
-<td data-l="Safeguard">Second attestor</td>
-<td data-l="Today">Not active</td>
-<td data-l="Target">Independent second signer on valuation inputs</td>
-</tr>
-</tbody>
-</table></div>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/learn/framework/nav">How share value is calculated</a></li>

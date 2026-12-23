@@ -1,5 +1,4 @@
-<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Has NextBlock been audited?</span></nav><h1>Has NextBlock been audited?</h1><p class="ans">No. NextBlock has not had an external security audit. An independent review and a public audit contest are planned before mainnet, and no real deposit will be accepted before they are complete. Automated tests and static analysis run on every change, but they do not replace an audit.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-is-planned">What is planned?</a></li><li><a href="#what-is-already-tested">What is already tested?</a></li></ul></aside><article class="rich"><p>NextBlock has not yet completed an external security audit. The repository states this openly, and no mainnet deposit will be accepted before the audit is complete.</p>
-<h2 id="what-is-planned">What is planned?</h2>
+<div class="intro"><picture><source type="image/avif" srcset="/site/img/lighthouse-640.avif 640w, /site/img/lighthouse-720.avif 720w, /site/img/lighthouse-828.avif 828w, /site/img/lighthouse-1080.avif 1080w, /site/img/lighthouse-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/lighthouse-1080.webp" srcset="/site/img/lighthouse-640.webp 640w, /site/img/lighthouse-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">Audits and testing</span></nav><h1>Audits and testing</h1><p class="ans">An independent security firm will review the protocol and a public audit contest will follow, both before mainnet, and the reports will be published on this page. Automated tests and static analysis run on every change.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#which-reviews-are-carried-out">Which reviews are carried out?</a></li><li><a href="#what-is-already-tested">What is already tested?</a></li></ul></aside><article class="rich"><h2 id="which-reviews-are-carried-out">Which reviews are carried out?</h2>
 <div class="tb c"><table>
 <thead>
 <tr>
@@ -35,15 +34,15 @@
 <ul>
 <li>Unit, revert, fuzz, integration, governance, fork and invariant tests, run on every change</li>
 <li>Invariant properties including USDC conservation, unearned premium bounds, allocation and coverage caps, claim reserve solvency and the absence of custody outside the vault</li>
-<li>Continuous integration with a 95% coverage floor, static analysis that fails on high severity findings and a gas regression ratchet</li>
+<li>Continuous integration with a 100% line coverage floor, static analysis that fails on findings of medium severity and above and a gas regression ratchet</li>
 <li>Complete NatSpec documentation of the public contract surface, enforced in CI</li>
 <li>Maintained audit preparation and handoff documents in the repository</li>
 </ul>
-<p>Reports will be published on this page. The test results are in the <a href="https://github.com/antoncarlo/nextblock" target="_blank" rel="noopener noreferrer">public repository</a>.</p>
+<p>The test results are in the <a href="https://github.com/antoncarlo/nextblock" target="_blank" rel="noopener noreferrer">public repository</a>.</p>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/learn/security/overview">Security overview</a></li>
 <li><a href="/learn/security/disclosure">Report a vulnerability</a></li>
-<li><a href="/status">Current status</a></li>
+<li><a href="/status">Network and contracts</a></li>
 <li><a href="/learn/technical/modules">Contract modules</a></li>
 </ul></article></div>

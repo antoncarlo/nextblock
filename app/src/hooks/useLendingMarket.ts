@@ -2,6 +2,7 @@
 
 import { useAccount, useReadContracts } from 'wagmi';
 import { LENDING_MARKET_ABI } from '@/config/lending';
+import { suppliedAssets } from '@/lib/lending/figures';
 
 export interface LendingMarketData {
   /** True only when a market address is configured and its reads resolved. */
@@ -11,12 +12,17 @@ export interface LendingMarketData {
   liqLtvBps: bigint;
   totalSupplyAssets: bigint;
   totalBorrowAssets: bigint;
+  /** USDC neither borrowed nor in bonds: what loans and withdrawals are paid from. */
+  cash: bigint;
+  /** Value of the government bonds bought with idle USDC; undefined when the market has no bond book. */
+  bondAssets?: bigint;
   totalCollateral: bigint;
   /** Utilization in basis points (borrow / supply). */
   utilizationBps: number;
   collateralToken?: `0x${string}`;
   // Connected-wallet position
-  userSupplyShares: bigint;
+  /** What the wallet lent, interest included, in USDC. */
+  userSupplied: bigint;
   userCollateral: bigint;
   userDebt: bigint;
   userHealthy: boolean;
@@ -58,6 +64,9 @@ export function useLendingMarket(market?: `0x${string}`): LendingMarketData {
       { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'totalCollateral' },
       { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'paused' },
       { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'collateralToken' },
+      { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'cash' },
+      { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'bondAssets' },
+      { address: mkAddr, abi: LENDING_MARKET_ABI, functionName: 'totalSupplyShares' },
     ],
     query: { enabled: !!market },
   });
@@ -87,10 +96,17 @@ export function useLendingMarket(market?: `0x${string}`): LendingMarketData {
     liqLtvBps: asBig(m[1]),
     totalSupplyAssets,
     totalBorrowAssets,
+    cash:
+      m[7]?.status === 'success'
+        ? asBig(m[7])
+        : totalSupplyAssets > totalBorrowAssets
+          ? totalSupplyAssets - totalBorrowAssets
+          : 0n,
+    bondAssets: m[8]?.status === 'success' ? asBig(m[8]) : undefined,
     totalCollateral: asBig(m[4]),
     utilizationBps,
     collateralToken: asAddr(m[6]),
-    userSupplyShares: asBig(u[0]),
+    userSupplied: suppliedAssets(asBig(u[0]), totalSupplyAssets, asBig(m[9])),
     userCollateral: asBig(u[1]),
     userDebt: asBig(u[2]),
     userHealthy: u.length > 0 ? asBool(u[3]) : true,

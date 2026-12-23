@@ -5,8 +5,8 @@ import schema from '../../../../content/site/app/transparency.schema.json';
 
 export const metadata: Metadata = pageMetadata(
   '/app/transparency',
-  'Vault Transparency: Balances and Claims | NextBlock',
-  "Balances, share value, capital set aside, claims and contract addresses for every NextBlock vault, read directly from the Base Sepolia test network.",
+  'Vault Transparency, Balances and Claims | NextBlock',
+  "Balances, share value, capital set aside, claims and contract addresses for every NextBlock vault, read directly from the chain.",
   'logbook',
 );
 

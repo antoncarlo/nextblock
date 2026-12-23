@@ -9,8 +9,8 @@ import schema from '../../../content/site/app/market.schema.json';
 
 export const metadata: Metadata = pageMetadata(
   '/app',
-  'NextBlock App: Reinsurance Vaults on Base Sepolia',
-  'Browse NextBlock reinsurance vaults on the Base Sepolia test network: portfolios, share value, limits and terms. Connect a verified wallet to try a deposit.',
+  'NextBlock App, Reinsurance Vaults on Base',
+  'Browse NextBlock reinsurance vaults, with their portfolios, share value, limits and terms, and connect a verified wallet to deposit.',
   'port',
 );
 

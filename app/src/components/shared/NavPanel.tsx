@@ -4,12 +4,12 @@ import type { MouseEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight, BookOpen, CalendarClock, CircleHelp, ClipboardCheck, Coins, FileCheck, FileText, HandCoins, Landmark, Layers, ListChecks,
-  LogOut, Plus, Receipt, Route, Shapes, ShieldCheck, SlidersHorizontal, Tags, TriangleAlert, Wallet, Wrench, type LucideIcon,
+  LogOut, PiggyBank, Plus, Receipt, Route, Shapes, ShieldCheck, SlidersHorizontal, Tags, TriangleAlert, Wallet, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { AREA_HINTS, AREA_LABELS, type Area, type MenuChild, type MenuGroup, type MenuIcon } from '@/lib/nav/areas';
 
 const ICONS: Record<MenuIcon, LucideIcon> = {
-  positions: Wallet, exits: CalendarClock, borrow: HandCoins, statements: FileText, access: ShieldCheck, vaults: Layers, claims: FileCheck,
+  positions: Wallet, exits: CalendarClock, lend: PiggyBank, borrow: HandCoins, statements: FileText, access: ShieldCheck, vaults: Layers, claims: FileCheck,
   proofs: ShieldCheck, labels: Tags, how: Route, faq: CircleHelp, docs: BookOpen, risks: TriangleAlert, redemptions: LogOut, fees: Receipt,
   review: ClipboardCheck, decided: ListChecks, new: Plus, strategies: Shapes, investor: Coins, syndicate: SlidersHorizontal, reinsurer: Landmark,
   operator: Wrench,

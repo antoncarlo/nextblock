@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { appMetadata } from '@/lib/site/app-metadata';
 
 export const metadata: Metadata = appMetadata(
-  "Borrow Against Vault Shares | NextBlock",
-  "Post the shares of a NextBlock vault as collateral and borrow USDC against them, in a market open only to verified wallets.",
+  'Lend and Borrow USDC, NextBlock',
+  'Supply USDC and earn interest, or borrow USDC against the vault shares you hold, in lending markets open only to verified wallets.',
+  { path: '/app/lend', index: true },
 );
 
 /** The page itself runs in the browser; its title and description are set here. */

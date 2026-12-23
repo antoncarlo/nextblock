@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useAccount, useChainId, usePublicClient, useReadContracts, useSendTransaction, useWriteContract } from 'wagmi';
 import { decodeErrorResult, encodeFunctionData, erc20Abi, formatUnits, type Hex } from 'viem';
 import { useLendingMarket } from '@/hooks/useLendingMarket';
@@ -11,6 +11,7 @@ import {
   NAV_SHARE_ORACLE_ABI,
 } from '@/config/lending';
 import { formatUSDC } from '@/lib/formatting';
+import { loanFigures } from '@/lib/portfolio/sheets';
 import { TxSteps, type TxStep } from '@/components/nb/TxSteps';
 import { Bar, Empty, Status } from '@/components/nb/ui';
 import { useSignIn } from '@/components/nb/SignIn';
@@ -30,7 +31,17 @@ import {
 interface LendingMarketPanelProps {
   /** Deployed LendingMarket address, or undefined when not yet deployed. */
   marketAddress?: `0x${string}`;
+  /** Name of the vault whose shares are the collateral. */
+  vaultName?: string | null;
+  /** The tab that is open: who lends, or who borrows. */
+  side: MarketSide;
+  /** True while an action is under way, so the page keeps this market in place. */
+  onBusyChange?: (busy: boolean) => void;
 }
+
+export type MarketSide = 'lend' | 'borrow';
+
+const FIRST_ACTION: Record<MarketSide, LendingAction> = { lend: 'supply', borrow: 'depositCollateral' };
 
 type Hash = `0x${string}`;
 
@@ -103,7 +114,7 @@ function withRevertName(err: unknown): unknown {
  * step ends in a confirmed receipt or a message saying what failed; none waits
  * without limit.
  */
-export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
+export function LendingMarketPanel({ marketAddress, vaultName, side: asked, onBusyChange }: LendingMarketPanelProps) {
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const client = usePublicClient({ chainId: LENDING_CHAIN_ID });
@@ -111,10 +122,11 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   const { writeContractAsync } = useWriteContract();
   const { sendTransactionAsync } = useSendTransaction();
 
-  const [action, setAction] = useState<LendingAction>('depositCollateral');
+  const [action, setAction] = useState<LendingAction>(FIRST_ACTION[asked]);
   const [amount, setAmount] = useState('');
   const [step, setStep] = useState<Step>({ phase: 'idle' });
-  const [side, setSide] = useState<'borrow' | 'lend'>('borrow');
+  const [side, setSide] = useState<MarketSide>(asked);
+  const [accepted, setAccepted] = useState(false);
   // Whether this run started with an approval: the allowance changes once it is confirmed.
   const [withApproval, setWithApproval] = useState(false);
   const { openSignIn } = useSignIn();
@@ -146,7 +158,7 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
       { address: loanToken ?? ZERO_ADDR, abi: erc20Abi, functionName: 'balanceOf', args: [user] },
       { address: collateralToken ?? ZERO_ADDR, abi: erc20Abi, functionName: 'allowance', args: [user, mkAddr] },
       { address: collateralToken ?? ZERO_ADDR, abi: erc20Abi, functionName: 'balanceOf', args: [user] },
-      { address: oracleAddr ?? ZERO_ADDR, abi: NAV_SHARE_ORACLE_ABI, functionName: 'tryPriceCollateralUSDC', args: [ONE_SHARE] },
+      { address: oracleAddr ?? ZERO_ADDR, abi: NAV_SHARE_ORACLE_ABI, functionName: 'tryPriceCollateralUSDC', args: [market.userCollateral > 0n ? market.userCollateral : ONE_SHARE] },
     ],
     query: { enabled: !!marketAddress && !!address && !!complianceAddr && !!loanToken && !!collateralToken && !!oracleAddr },
   });
@@ -157,8 +169,16 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   const collBalance = wallet?.[4]?.status === 'success' ? wallet[4].result : undefined;
   const price = wallet?.[5]?.status === 'success' ? wallet[5].result : undefined;
   const priced = price ? price[0] : undefined;
+  const collateralValue = market.userCollateral === 0n ? 0n : price && price[0] ? price[1] : null;
 
   const busy = ['approve-sign', 'approve-wait', 'check', 'action-sign', 'action-wait'].includes(step.phase);
+  useEffect(() => onBusyChange?.(busy), [busy, onBusyChange]);
+
+  // The tab of the page decides the side. An action under way keeps its own until it ends.
+  if (asked !== side && !busy) {
+    setSide(asked);
+    choose(FIRST_ACTION[asked]);
+  }
   const ineligible = spec.needsEligibility && canReceive === false;
   const unpriced = action === 'borrow' && priced === false;
   const allowance = spec.pulls === 'loan' ? loanAllowance : spec.pulls === 'collateral' ? collAllowance : undefined;
@@ -227,6 +247,16 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
     }
   }
 
+  // What the loan would be with the amount written, against the shares already posted.
+  const loan = loanFigures({
+    collateralValue: collateralValue ?? 0n,
+    debt: market.userDebt,
+    amount: action === 'borrow' ? parsed : 0n,
+    lltvBps: market.lltvBps,
+    liqLtvBps: market.liqLtvBps,
+    cash: market.cash,
+  });
+
   const unit = spec.unit === 'USDC' ? 'USDC' : SHARE_SYMBOL;
   const fmt = (raw: bigint) => (spec.unit === 'USDC' ? formatUSDC(raw) : formatShares(raw));
   /** The most this action can take from what the wallet or the position holds, when that is known here. */
@@ -237,6 +267,14 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
         ? market.userCollateral
         : action === 'supply'
           ? loanBalance
+          : action === 'withdraw'
+            ? market.userSupplied < market.cash
+              ? market.userSupplied
+              : market.cash
+          : action === 'borrow'
+            ? collateralValue === null
+              ? undefined
+              : loan.maxBorrow
           : action === 'repay'
             ? loanBalance === undefined
               ? undefined
@@ -245,11 +283,20 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
                 : market.userDebt
             : undefined;
   const ceilingLabel =
-    action === 'depositCollateral' || action === 'supply' ? 'In wallet' : action === 'withdrawCollateral' ? 'Posted' : action === 'repay' ? 'You can repay' : null;
+    action === 'depositCollateral' || action === 'supply'
+      ? 'In wallet'
+      : action === 'withdrawCollateral'
+        ? 'Posted'
+        : action === 'repay'
+          ? 'You can repay'
+          : action === 'withdraw'
+            ? 'You can withdraw'
+            : 'Up to';
 
   function choose(next: LendingAction) {
     setAction(next);
     setAmount('');
+    setAccepted(false);
     setStep({ phase: 'idle' });
   }
 
@@ -257,8 +304,8 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   if (!marketAddress || !market.available) {
     return (
       <section className="nb-card nb-narrow">
-        <Empty title="The lending market is not open on this network yet">
-          <p className="nb-hint">Once it opens, you post {SHARE_SYMBOL} as collateral and borrow USDC here.</p>
+        <Empty title="We could not read this market">
+          <p className="nb-hint">Its figures come from the contract on Base. Reload the page to ask again.</p>
         </Empty>
         <Notes />
       </section>
@@ -266,23 +313,24 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
   }
 
   const pct = (bps: bigint | number) => `${(Number(bps) / 100).toFixed(0)}%`;
-  const available = market.totalSupplyAssets - market.totalBorrowAssets;
   const used = Number(market.utilizationBps) / 100;
-  const blocked = wrongChain || parsed <= 0n || busy || ineligible || unpriced || (market.paused && spec.needsEligibility);
+  const overLoan = action === 'borrow' && parsed > 0n && collateralValue !== null && loan.over;
+  const blocked =
+    wrongChain || parsed <= 0n || busy || ineligible || unpriced || overLoan || (action === 'borrow' && !accepted) || (market.paused && spec.needsEligibility);
 
   return (
     <div className="nb-cols">
       <div className="nb-stack">
-        <section className="nb-card" aria-labelledby="lend-market">
+        <section className="nb-card" id="market-details" aria-labelledby="lend-market">
           <div className="nb-card__head">
             <h2 id="lend-market" className="nb-h2">
-              The market
+              {vaultName ?? 'The market'}
             </h2>
             {market.paused && <Status tone="danger">Paused</Status>}
           </div>
           <div className="nb-meter">
             <p>
-              <span>Lent out</span>
+              <span>Utilization</span>
               <strong>
                 {pct(market.utilizationBps)} of {formatUSDC(market.totalSupplyAssets)}
               </strong>
@@ -298,9 +346,15 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
               <dt>Borrowed</dt>
               <dd className="nb-num">{formatUSDC(market.totalBorrowAssets)}</dd>
             </div>
+            {market.bondAssets !== undefined && (
+              <div>
+                <dt>In government bonds</dt>
+                <dd className="nb-num">{formatUSDC(market.bondAssets)}</dd>
+              </div>
+            )}
             <div>
-              <dt>Free to borrow</dt>
-              <dd className="nb-num">{formatUSDC(available)}</dd>
+              <dt>Available to borrow</dt>
+              <dd className="nb-num">{formatUSDC(market.cash)}</dd>
             </div>
             <div>
               <dt>Most you can borrow</dt>
@@ -323,6 +377,10 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
             </div>
             <dl className="nb-rows nb-rows--split">
               <div>
+                <dt>Supplied by you</dt>
+                <dd className="nb-num">{formatUSDC(market.userSupplied)}</dd>
+              </div>
+              <div>
                 <dt>Collateral posted</dt>
                 <dd className="nb-num">
                   {formatShares(market.userCollateral)} {SHARE_SYMBOL}
@@ -339,47 +397,21 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
               <div>
                 <dt>USDC in wallet</dt>
                 <dd className="nb-num">{loanBalance === undefined ? 'Not read' : formatUSDC(loanBalance)}</dd>
-              </div>
-              {market.userSupplyShares > 0n && (
-                <div>
-                  <dt>Supplied by you</dt>
-                  <dd>Yes, withdraw it on the Lend side</dd>
-                </div>
-              )}
-            </dl>
+              </div>            </dl>
           </section>
         )}
 
       </div>
 
       <section className="nb-card nb-side nb-dpanel" aria-labelledby="lend-act">
-        <h2 id="lend-act" className="nb-sr">
-          Borrow or lend
+        <h2 id="lend-act" className="nb-h3">
+          {side === 'lend' ? 'Lend USDC' : 'Borrow USDC'}
         </h2>
-        <div className="nb-seg nb-seg--block" role="group" aria-label="Side of the market">
-          <button
-            type="button"
-            aria-pressed={side === 'borrow'}
-            disabled={busy}
-            onClick={() => {
-              setSide('borrow');
-              choose('depositCollateral');
-            }}
-          >
-            Borrow
-          </button>
-          <button
-            type="button"
-            aria-pressed={side === 'lend'}
-            disabled={busy}
-            onClick={() => {
-              setSide('lend');
-              choose('supply');
-            }}
-          >
-            Lend
-          </button>
-        </div>
+        {busy && asked !== side && (
+          <p className="nb-hint" role="status">
+            This action finishes first, then the other tab opens.
+          </p>
+        )}
 
         <div className="nb-chips nb-chips--flush" role="group" aria-label="Action">
           {ACTION_ORDER.filter((a) => (side === 'lend') === (a === 'supply' || a === 'withdraw')).map((a) => (
@@ -438,8 +470,46 @@ export function LendingMarketPanel({ marketAddress }: LendingMarketPanelProps) {
             Borrowing is closed until a current value is published for the vault behind the collateral.
           </p>
         )}
+        {isConnected && action === 'borrow' && !unpriced && market.userCollateral === 0n && (
+          <p className="nb-notice" role="status">
+            Post shares of the vault as collateral first. What you can borrow depends on their value.
+          </p>
+        )}
+        {isConnected && action === 'borrow' && market.userCollateral > 0n && collateralValue !== null && (
+          <div className="nb-sheet__meter">
+            <p>
+              <span>Loan to value</span>
+              <strong>{loan.ltvBps === null ? 'Not read' : pct(loan.ltvBps)}</strong>
+            </p>
+            <Bar value={loan.ltvBps === null ? 0 : loan.ltvBps / 100} mark={[Number(market.lltvBps) / 100, Number(market.liqLtvBps) / 100]} />
+            <p className="nb-sheet__marks">
+              <span>Limit {pct(market.lltvBps)}</span>
+              <span>Liquidation {pct(market.liqLtvBps)}</span>
+            </p>
+          </div>
+        )}
+        {isConnected && overLoan && market.userCollateral > 0n && (
+          <p className="nb-notice nb-notice--danger" role="alert">
+            This is more than can be borrowed against your collateral now.
+          </p>
+        )}
+        {isConnected && action === 'borrow' && market.userCollateral > 0n && (
+          <label className="nb-check nb-check--boxed">
+            <input type="checkbox" checked={accepted} disabled={busy} onChange={(e) => setAccepted(e.target.checked)} />
+            <span>I understand my shares can be sold if the loan to value reaches {pct(market.liqLtvBps)}.</span>
+          </label>
+        )}
 
-        <StepStatus step={step} twoSteps={withApproval} label={ACTION_SHORT[action]} chainId={LENDING_CHAIN_ID} />
+        <StepStatus step={step} twoSteps={withApproval} label={ACTION_SHORT[action]}
+          chainId={LENDING_CHAIN_ID}
+          next={
+            step.phase === 'done' && action === 'depositCollateral' ? (
+              <button type="button" className="nb-btn nb-btn--secondary nb-btn--block" onClick={() => choose('borrow')}>
+                Go on to borrow
+              </button>
+            ) : null
+          }
+        />
 
         {!isConnected ? (
           <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={openSignIn}>
@@ -471,7 +541,7 @@ const ACTION_SHORT: Record<LendingAction, string> = {
 };
 
 /** The steps of one action as they go, and what went wrong in plain words. */
-function StepStatus({ step, twoSteps, label, chainId }: { step: Step; twoSteps: boolean; label: string; chainId: number }) {
+function StepStatus({ step, twoSteps, label, chainId, next }: { step: Step; twoSteps: boolean; label: string; chainId: number; next?: ReactNode }) {
   if (step.phase === 'idle') return null;
   const hash = 'hash' in step ? step.hash : undefined;
   const approving = step.phase === 'approve-sign' || step.phase === 'approve-wait';
@@ -501,6 +571,7 @@ function StepStatus({ step, twoSteps, label, chainId }: { step: Step; twoSteps: 
           {step.message}
         </p>
       )}
+      {next}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { useLpPositions } from '@/hooks/useLpPositions';
 import { useRedemptionQueue } from '@/hooks/useRedemptionQueue';
 import { useWalletActivity } from '@/hooks/useWalletActivity';
 import { useNowSeconds } from '@/hooks/useNowSeconds';
-import { useBorrowCapacity } from '@/hooks/useBorrowCapacity';
+import { useLoans } from '@/hooks/useLoans';
 import { annualisedReturn, gainSinceFirstDeposit, historyUsable, portfolioTotal } from '@/lib/portfolio/figures';
 
 const ZERO = '0x0000000000000000000000000000000000000000' as const;
@@ -37,7 +37,7 @@ export function usePortfolioSummary(): PortfolioSummary {
   const positions = useLpPositions();
   const queue = useRedemptionQueue(getRedemptionQueueAddress());
   const activity = useWalletActivity();
-  const borrow = useBorrowCapacity();
+  const borrow = useLoans();
   const vault = queue.vault ?? ZERO;
   const now = Number(useNowSeconds());
 

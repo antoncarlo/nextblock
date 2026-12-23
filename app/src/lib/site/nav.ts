@@ -60,7 +60,7 @@ export const SITE_NAV: SiteNavEntry[] = [
       {
         heading: 'What you can check',
         links: [
-          { label: 'Status', href: '/status', hint: 'What is live and what is not', icon: 'activity' },
+          { label: 'Network', href: '/status', hint: 'The network in use and the contracts', icon: 'activity' },
           { label: 'Transparency', href: '/app/transparency', hint: 'Vault figures, from the contracts', icon: 'eye' },
           { label: 'Security', href: '/learn/security/overview', hint: 'How powers and limits are set', icon: 'shield' },
         ],
@@ -130,22 +130,36 @@ export const SITE_SOCIAL = [
 
 export const SITE_FOOTER: SiteFooterColumn[] = [
   {
-    heading: 'Product',
+    heading: 'Products',
     links: [
-      { label: 'How it works', href: '/how-it-works' },
-      { label: 'Protocol', href: '/protocol' },
+      { label: 'Vaults', href: '/app?view=vaults' },
+      { label: 'Strategies', href: '/app?view=strategies' },
+      { label: 'Lend', href: '/app/lend' },
+      { label: 'Portfolio', href: '/app/portfolio' },
       { label: 'Transparency', href: '/app/transparency' },
-      { label: 'Status', href: '/status' },
     ],
   },
   {
-    heading: 'Learn',
+    heading: 'Solutions',
     links: [
-      { label: 'What is tokenized reinsurance?', href: '/learn/introduction/tokenized-reinsurance' },
+      { label: 'Investors', href: '/liquidity-providers' },
+      { label: 'Reinsurers', href: '/reinsurers' },
+      { label: 'Syndicates', href: '/syndicates' },
+      { label: 'Request access', href: '/app/apply' },
+    ],
+  },
+  {
+    heading: 'Resources',
+    links: [
+      { label: 'How it works', href: '/how-it-works' },
+      { label: 'Protocol', href: '/protocol' },
+      { label: 'Learn', href: '/learn' },
       { label: 'Market', href: '/market' },
+      { label: 'Market notes', href: '/blog' },
       { label: 'FAQ', href: '/faq' },
       { label: 'Glossary', href: '/learn/technical/glossary' },
-      { label: 'Research', href: '/blog' },
+      { label: 'Security', href: '/learn/security/overview' },
+      { label: 'Audits', href: '/learn/security/audits' },
     ],
   },
   {
@@ -153,13 +167,7 @@ export const SITE_FOOTER: SiteFooterColumn[] = [
     links: [
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/app/contact' },
-      { label: 'Request access', href: '/app/apply' },
-      { label: 'Open app', href: '/app' },
-    ],
-  },
-  {
-    heading: 'Legal',
-    links: [
+      { label: 'Network', href: '/status' },
       { label: 'Risks', href: '/learn/legal/risks' },
       { label: 'Important notice', href: '/learn/legal/notice' },
       { label: 'Privacy', href: '/privacy' },

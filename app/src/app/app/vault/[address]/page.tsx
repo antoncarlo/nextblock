@@ -23,8 +23,7 @@ import { useVaultPerformanceFee } from '@/hooks/useVaultPerformanceFee';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { useOfferingTerms } from '@/hooks/useOfferingTerms';
 import { useEnsName } from '@/hooks/useEns';
-import { useLendingMarket } from '@/hooks/useLendingMarket';
-import { getLendingMarketAddress } from '@/config/lending';
+import { useLendingMarkets } from '@/hooks/useLendingMarkets';
 import { useNowSeconds } from '@/hooks/useNowSeconds';
 import { performanceFeeShort } from '@/lib/fees/performance';
 import { engravingForLine } from '@/lib/nb/engravings';
@@ -452,10 +451,10 @@ function VaultSkeleton() {
   );
 }
 
-/** Shown only on the vault whose shares the lending market takes as collateral. */
+/** Shown only on a vault whose shares a lending market takes as collateral. */
 function BorrowNote({ vault }: { vault: `0x${string}` }) {
-  const lending = useLendingMarket(getLendingMarketAddress());
-  if (!lending.available || !lending.collateralToken || lending.collateralToken.toLowerCase() !== vault.toLowerCase()) return null;
+  const { rows } = useLendingMarkets();
+  if (!rows.some((r) => r.vault.toLowerCase() === vault.toLowerCase())) return null;
   return (
     <section className="nb-card nb-borrownote" aria-labelledby="borrow-note">
       <h2 id="borrow-note" className="nb-h3">
@@ -465,8 +464,8 @@ function BorrowNote({ vault }: { vault: `0x${string}` }) {
         The shares of this vault are accepted as collateral. Once you hold them you can borrow USDC against them and
         keep the position.
       </p>
-      <Link href="/app/borrow" className="nb-link">
-        See the terms of the loan
+      <Link href={'/app/lend?tab=borrow&market=' + vault} className="nb-btn nb-btn--secondary nb-btn--sm">
+        Borrow
       </Link>
     </section>
   );
