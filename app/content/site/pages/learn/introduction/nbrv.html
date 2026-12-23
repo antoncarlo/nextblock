@@ -2,11 +2,11 @@
 <p>Every vault issues its own share series. Shares from one vault are not fungible with shares from another, because each vault finances a different set of portfolios with a different risk profile.</p>
 <h2 id="how-does-its-value-change">How does its value change?</h2>
 <p>nbUSDC is a yield-bearing, NAV priced share. Its value rises as ceded premiums are earned over the coverage period and as lending and bond income accrues, and it falls when claims are reserved or paid. Yield accrues through the share price, so there are no distributions to claim and no rebasing of balances.</p>
-<p>NextBlock treats nbUSDC as a security. The design follows from that assumption. The share is restricted, it can only be held by and transferred between wallets whitelisted in the protocol's ComplianceRegistry, and it is offered to institutional investors only.</p>
+<p>NextBlock treats nbUSDC as a security, and the design follows from that assumption. The share is restricted, it can only be held by and transferred between wallets whitelisted in the protocol's ComplianceRegistry, and it is offered to institutional investors only.</p>
 <h2 id="is-nbusdc-a-stablecoin">Is nbUSDC a stablecoin?</h2>
 <p>No. nbUSDC is not redeemable one-to-one for USDC, even though the symbol contains the letters USDC. Those letters name the asset the vault holds, not a fixed price. nbUSDC is also not a governance token, it carries no voting rights over the protocol, and it does not earn emissions, points or liquidity incentives. NextBlock does not issue a utility, staking or governance token.</p>
 <h2 id="who-can-hold-or-receive-it">Who can hold or receive it?</h2>
-<p>The whitelist check is part of the token contract. Every mint, transfer and burn of nbUSDC calls the ComplianceRegistry, which verifies that whoever receives the shares is whitelisted, with a KYC that has not expired, or is an approved venue, and that neither address is blocked. If one condition fails, the transaction reverts onchain. An investor whose KYC has expired cannot receive more shares but can still redeem. The check is in the contract, so no website or app can bypass it.</p>
+<p>The whitelist check is part of the token contract. Every mint, transfer and burn of nbUSDC calls the ComplianceRegistry, which verifies that whoever receives the shares is whitelisted, with a KYC that has not expired, or is an approved venue, and that neither address is blocked. If one condition fails, the transaction reverts onchain, and since the check is in the contract, no website or app can bypass it. An investor whose KYC has expired cannot receive more shares but can still redeem.</p>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/learn/framework/nav">How net asset value is calculated</a></li>

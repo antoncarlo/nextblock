@@ -38,7 +38,7 @@
 </table></div>
 <h2 id="what-are-the-steps">What are the steps?</h2>
 <h3>Request</h3>
-<p>The investor submits a redemption request for a number of nbUSDC. The shares move into escrow in the RedemptionQueue and stop being transferable.</p>
+<p>The investor submits a redemption request for a number of nbUSDC, and the shares move into escrow in the RedemptionQueue and stop being transferable.</p>
 <h3>Window settlement</h3>
 <p>At the end of each redemption window, a keeper settles the epoch. The protocol measures the liquidity available in the vault buffer and the total shares requested. If a claim against the vault is waiting for a decision, settlement waits too, so that nobody leaves the loss to those who stay.</p>
 <h3>Pro rata fill</h3>

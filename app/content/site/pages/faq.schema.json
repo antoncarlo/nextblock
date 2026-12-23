@@ -113,7 +113,7 @@
      "name": "What size of portfolio fits?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "There is no minimum and no maximum. Several small portfolios can share one vault and add up to a larger one. Eligibility"
+      "text": "There is no minimum and no maximum, and several small portfolios can share one vault and add up to a larger one. Eligibility"
      }
     },
     {
@@ -121,7 +121,7 @@
      "name": "Do I keep control of claims?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. You assess each loss and file it with its documents within 15 days. After a dispute window, a separate Claims Committee checks the file against the cover and confirms the amount, and the vault pays."
+      "text": "Yes. You assess each loss and file it with its documents within 15 days. After a dispute window, a separate role checks the file against the cover and confirms the amount, and the vault pays."
      }
     },
     {

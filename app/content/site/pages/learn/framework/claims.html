@@ -7,9 +7,9 @@
 <h3>Dispute window</h3>
 <p>Every claim waits for a dispute window before it can be paid, which lasts 24 hours for parametric claims and three days for the others, unless governance sets a longer one. During the window the Sentinel can freeze or dispute the claim. While a claim is waiting for a decision, no capital leaves the vault.</p>
 <h3>Document check</h3>
-<p>After the window, the Claims Committee, a role separate from the Syndicate and from the investors, checks that the documents are complete and that the claim falls within the cover and the capital set aside. It can confirm the claim in full, confirm a lower amount or refuse it. The confirmed amount is then reserved in vault accounting and a soulbound ClaimReceipt is minted.</p>
+<p>After the window, a role separate from the Syndicate and from the investors checks that the documents are complete and that the claim falls within the cover and the capital set aside. It can confirm the claim in full, confirm a lower amount or refuse it. The confirmed amount is then reserved in vault accounting and a soulbound ClaimReceipt is minted.</p>
 <h3>Payment</h3>
-<p>The vault pays the confirmed amount in USDC to the reinsurer, less the claims fee, with a design target of 24 hours from confirmation. The amount can never exceed the capacity allocated to the portfolio. The ClaimReceipt is burned at payout.</p>
+<p>The vault pays the confirmed amount in USDC to the reinsurer, less the claims fee, with a design target of 24 hours from confirmation. The amount can never exceed the capacity allocated to the portfolio, and the ClaimReceipt is burned at payout.</p>
 <h3>Record</h3>
 <p>Every claim leaves a permanent trail, the portfolio registration, the evidence hash, the assessment, any dispute, the confirmation, the receipt and the payout transaction.</p>
 <h3>Dispute resolution</h3>
@@ -18,7 +18,7 @@
 <h3>Capital discipline</h3>
 <p>The vault does not borrow, and the capital set aside for claims is not invested. It keeps a liquidity buffer of at least 10%, and payouts cannot exceed the capital set aside.</p>
 <h3>Pricing before exposure</h3>
-<p>Every portfolio carries an expected loss, recorded at approval. Capacity is not allocated to a portfolio that has not been priced.</p>
+<p>Every portfolio carries an expected loss, recorded at approval, and capacity is not allocated to a portfolio that has not been priced.</p>
 <h3>Diversification</h3>
 <p>Concentration limits apply by portfolio and by cedent, and vaults can combine lines of business and jurisdictions within those limits.</p>
 <h3>Transparent risk</h3>

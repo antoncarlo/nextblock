@@ -7,7 +7,7 @@
 <li>Source of funds and source of wealth where required</li>
 <li>Sanctions, politically exposed persons and adverse media screening</li>
 </ul>
-<p>Individuals cannot invest in their own name. There is no retail access to NextBlock vaults.</p>
+<p>Individuals cannot invest in their own name, and there is no retail access to NextBlock vaults.</p>
 <h2 id="how-is-approval-enforced">How is approval enforced?</h2>
 <p>Approved participants have one or more wallets whitelisted in the ComplianceRegistry, each with a jurisdiction code and a KYC expiry date. The contract checks these entries whenever a wallet receives shares, by deposit or by transfer. When verification expires, the wallet cannot receive shares until the participant renews it, but it can still redeem. A wallet the Sentinel has blocked can do neither.</p>
 <h2 id="what-do-reinsurers-and-syndicates-add">What do reinsurers and Syndicates add?</h2>
@@ -15,7 +15,7 @@
 <h2 id="how-often-is-screening-repeated">How often is screening repeated?</h2>
 <p>NextBlock screens participants against applicable sanctions lists at onboarding and on a recurring schedule, checks jurisdictions and monitors whether activity matches the information given at onboarding. Where requirements are not met, NextBlock can refuse onboarding, and the Sentinel can block an address onchain.</p>
 <h2 id="where-is-the-data-kept">Where is the data kept?</h2>
-<p>Identity documents are held offchain in access-controlled storage. Onchain records contain only whitelist status, expiry and a jurisdiction code.</p>
+<p>Identity documents are held offchain in access-controlled storage, while onchain records contain only whitelist status, expiry and a jurisdiction code.</p>
 <h2 id="read-next">Read next</h2>
 <ul>
 <li><a href="/app/apply">Request access</a></li>
