@@ -2,6 +2,7 @@
 
 Un file per giornata (ora di Roma), scritto ogni notte da sim-daily-report.yml.
 
+- [2026-12-24](daily/2026-12-24.md) · [movimenti CSV](daily/2026-12-24-movimenti.csv) · [dati JSON](daily/2026-12-24.json)
 - [2026-12-23](daily/2026-12-23.md) · [movimenti CSV](daily/2026-12-23-movimenti.csv) · [dati JSON](daily/2026-12-23.json)
 - [2026-12-22](daily/2026-12-22.md) · [movimenti CSV](daily/2026-12-22-movimenti.csv) · [dati JSON](daily/2026-12-22.json)
 - [2026-12-21](daily/2026-12-21.md) · [movimenti CSV](daily/2026-12-21-movimenti.csv) · [dati JSON](daily/2026-12-21.json)
