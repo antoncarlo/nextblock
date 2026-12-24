@@ -125,7 +125,7 @@
     {
      "@type": "DefinedTerm",
      "name": "Syndicate",
-     "description": "Sets the strategy of a vault, which portfolios it accepts and within which limits. It does not underwrite the policies"
+     "description": "Sets the strategy of a vault, which portfolios it accepts and within which limits, without underwriting the policies"
     },
     {
      "@type": "DefinedTerm",
@@ -140,7 +140,7 @@
     {
      "@type": "DefinedTerm",
      "name": "Wavenure",
-     "description": "Risk engine developed by a separate company. It gives an opinion and cannot move funds"
+     "description": "Risk engine developed by a separate company, which gives an opinion and cannot move funds"
     }
    ]
   },
