@@ -12,6 +12,7 @@ import { useExitHold } from '@/components/deposit/ExitHoldNotice';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import { useUSDCBalance, useMaxWithdraw } from '@/hooks/useVaultData';
 import { useDepositFlow } from '@/hooks/useDepositFlow';
+import { useExitCadence } from '@/hooks/useExitCadence';
 import { useWithdrawFlow } from '@/hooks/useWithdrawFlow';
 import { useLensLPStatus, LensDataStatus } from '@/hooks/useNextBlockLens';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
@@ -22,21 +23,24 @@ import { explorerTx, plainTxError } from '@/lib/nb/tx';
 const ZERO = '0x0000000000000000000000000000000000000000' as const;
 
 /** The same five risks on the vault's Risk tab and, with the last two reworded, before a deposit. */
-export const VAULT_RISKS = [
+export const vaultRisks = (cadence: string | null) => [
   { title: 'Returns vary', body: 'The yield is an estimate and changes while cover runs.' },
   { title: 'Claims reduce value', body: 'A paid claim lowers the share price. You can lose capital.' },
-  { title: 'Exits can wait', body: 'Above the free cash, exits join a weekly queue. They pause while a claim is open.' },
+  { title: 'Exits can wait', body: `Above the free cash, exits join the ${cadence ?? 'exit'} queue. They pause while a claim is open.` },
   { title: 'Not a bank deposit', body: 'The vault share is not a stablecoin and is not insured.' },
   { title: 'Contracts', body: 'Smart contracts can contain errors. Network: Base Sepolia testnet.' },
-] as const;
+];
 
-const DEPOSIT_RISKS = [
-  { icon: TrendingUp, ...VAULT_RISKS[0] },
-  { icon: AlertTriangle, ...VAULT_RISKS[1] },
-  { icon: Clock, ...VAULT_RISKS[2] },
-  { icon: Landmark, title: 'Not a bank deposit', body: `${SHARE_SYMBOL} is a vault share, not a stablecoin, and it is not insured.` },
-  { icon: ShieldCheck, title: 'Approved investors only', body: 'Offered to qualified investors under the Bahamas DARE Act.' },
-] as const;
+const depositRisks = (cadence: string | null) => {
+  const [returns, claims, exits] = vaultRisks(cadence);
+  return [
+    { icon: TrendingUp, ...returns },
+    { icon: AlertTriangle, ...claims },
+    { icon: Clock, ...exits },
+    { icon: Landmark, title: 'Not a bank deposit', body: `${SHARE_SYMBOL} is a vault share, not a stablecoin, and it is not insured.` },
+    { icon: ShieldCheck, title: 'Approved investors only', body: 'For institutions and other qualified investors that pass verification.' },
+  ];
+};
 
 const usdc = (amount: bigint) => (Number(amount) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
@@ -64,6 +68,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
   const notApproved = complianceRead && lp !== undefined && (!lp.whitelisted || lp.blocked || lp.kycExpired);
   const maxWithdraw = (positionRead ? lp.maxWithdraw : directMax.data) ?? 0n;
   const hold = useExitHold(vault);
+  const cadence = useExitCadence([vault]);
 
   const amount = parseUSDC(text);
   const wallet = balance.data;
@@ -139,7 +144,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         </div>
         {isConnected && amount > 0n && overMax && (
           <p className="nb-error" role="alert">
-            {mode === 'deposit' ? 'More than the USDC in your wallet.' : 'More than can be paid now. Larger exits join the weekly queue from your Portfolio.'}
+            {mode === 'deposit' ? 'More than the USDC in your wallet.' : `More than can be paid now. Larger exits join the ${cadence ?? 'exit'} queue from your Portfolio.`}
           </p>
         )}
       </div>
@@ -157,7 +162,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         </div>
         <div>
           <dt>Exit</dt>
-          <dd>At once to the floor, then weekly</dd>
+          <dd>At once to the floor, then {cadence ? `${cadence} windows` : 'by queue'}</dd>
         </div>
       </dl>
 
@@ -236,6 +241,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         open={reviewing}
         onClose={closeReview}
         name={name}
+        cadence={cadence}
         amount={amount}
         receive={shares !== null ? `${shares} ${SHARE_SYMBOL}` : null}
         flow={deposit}
@@ -253,6 +259,7 @@ function DepositSheet({
   open,
   onClose,
   name,
+  cadence,
   amount,
   receive,
   flow,
@@ -261,6 +268,8 @@ function DepositSheet({
   open: boolean;
   onClose: () => void;
   name: string;
+  /** how often the queue of the vault pays, as read from it; null when not read */
+  cadence: string | null;
   amount: bigint;
   receive: string | null;
   flow: ReturnType<typeof useDepositFlow>;
@@ -301,7 +310,7 @@ function DepositSheet({
       {!started ? (
         <>
           <ul className="nb-dsheet__risks">
-            {DEPOSIT_RISKS.map((risk) => (
+            {depositRisks(cadence).map((risk) => (
               <li key={risk.title}>
                 <span className="nb-dsheet__icon" aria-hidden="true">
                   <risk.icon size={18} />

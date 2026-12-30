@@ -69,17 +69,17 @@ export function payerDedicationRefusal(
 
 export const DEDICATION_REFUSAL_TEXT: Record<DedicationRefusal, string> = {
   'foreign-portfolio':
-    'This vault is dedicated to one company. Only portfolios of that company can be bound to it, and this portfolio belongs to another.',
+    'This vault is dedicated to one Reinsurer. Only portfolios of that Reinsurer can be bound to it, and this portfolio belongs to another.',
   'not-the-company':
-    'The vault of this portfolio is dedicated to one company, and only that company pays premium into it. This wallet is not that company.',
+    'The vault of this portfolio is dedicated to one Reinsurer, and only that Reinsurer pays premium into it. This wallet is not that Reinsurer.',
 };
 
 /** What investors must read on a dedicated vault. */
 export const DEDICATED_EXPOSURE_NOTICE =
-  'All the capital this vault commits backs portfolios of one company. The limits that spread a shared vault across portfolios and companies (40% per portfolio, 60% per company) do not apply here. The absolute ceilings set by governance still do.';
+  'All the capital this vault commits backs portfolios of one Reinsurer. The limits that spread a shared vault across portfolios and Reinsurers (40% per portfolio, 60% per Reinsurer) do not apply here. The absolute ceilings set by governance still do.';
 
 export const SHARED_VAULT_NOTE =
-  'This vault can back portfolios of several companies, within the concentration limits of the protocol.';
+  'This vault can back portfolios of several Reinsurers, within the concentration limits of the protocol.';
 
 /** The vaults dedicated to this wallet, in the order given. */
 export function vaultsDedicatedTo(
@@ -98,8 +98,8 @@ export function describeDedicationError(message: string): string | null {
   if (has('NotDedicatedCedant')) return DEDICATION_REFUSAL_TEXT['foreign-portfolio'];
   if (has('NotDedicatedPayer')) return DEDICATION_REFUSAL_TEXT['not-the-company'];
   if (has('CedantIsCurator')) {
-    return 'The company a vault is dedicated to cannot also be an Underwriting Curator: whoever cedes the risk does not approve it.';
+    return 'The Reinsurer a vault is dedicated to cannot also be an Underwriting Curator: whoever cedes the risk does not approve it.';
   }
-  if (has('NotACedant')) return 'A vault can be dedicated only to an address that holds the authorised cedant role.';
+  if (has('NotACedant')) return 'A vault can be dedicated only to an address that holds the authorised Reinsurer role.';
   return null;
 }

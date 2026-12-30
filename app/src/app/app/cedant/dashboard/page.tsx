@@ -68,7 +68,7 @@ export default function CedantDashboardPage() {
   if (!isConnected) {
     return (
       <div className="nb-wrap nb-body nb-narrow">
-        <h1 className="nb-title mb-3">Company record</h1>
+        <h1 className="nb-title mb-3">Reinsurer record</h1>
         <p className="text-sm text-gray-500">Sign in with the company&apos;s wallet to see its record.</p>
       </div>
     );
@@ -77,7 +77,7 @@ export default function CedantDashboardPage() {
   if (record.state === 'locked') {
     return (
       <div className="nb-wrap nb-body nb-narrow">
-        <h1 className="nb-title mb-3">Company record</h1>
+        <h1 className="nb-title mb-3">Reinsurer record</h1>
         <CedantRecordGate message={record.message} signing={signing} onUnlock={() => void unlock()} />
       </div>
     );
@@ -85,9 +85,9 @@ export default function CedantDashboardPage() {
   if (record.state === 'none') {
     return (
       <div className="nb-wrap nb-body nb-narrow">
-        <h1 className="nb-title mb-3">Company record</h1>
+        <h1 className="nb-title mb-3">Reinsurer record</h1>
         <div className="card-institutional p-5 text-sm text-gray-700">
-          No cedant application found for this wallet.{' '}
+          No Reinsurer application found for this wallet.{' '}
           <Link href="/app/cedant/onboard" className="font-medium underline">
             Start onboarding
           </Link>
@@ -105,7 +105,7 @@ export default function CedantDashboardPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6 lg:px-8">
       <header>
-        <h1 className="nb-title">Company record</h1>
+        <h1 className="nb-title">Reinsurer record</h1>
         <p className="mt-1 text-sm text-gray-500">
           {a.companyName} · {a.jurisdiction}
         </p>

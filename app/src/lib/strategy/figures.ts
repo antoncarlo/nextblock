@@ -190,7 +190,7 @@ export const REFUSAL_TEXT: Record<OrderRefusal, string> = {
   'not-live': 'The strategy is not live yet. Orders open once it has collected the amount it needs to start.',
   zero: 'Enter an amount.',
   'not-a-vault': 'Not a NextBlock vault.',
-  'vault-held': 'The vault is paused or has a claim awaiting a decision.',
+  'vault-held': 'The vault is paused or has an open claim.',
   'too-many-vaults': 'The strategy already holds as many vaults as its terms allow.',
   'max-weight': 'Above the most the terms allow in one vault.',
   'buffer-floor': 'Free cash would fall below the floor set in the terms.',
@@ -439,7 +439,7 @@ export interface PipelineFitResult {
  * Fits: an Increase goes through now, up to max. No model figure enters the chip.
  */
 export function pipelineFit(i: PipelineFitInput): PipelineFitResult {
-  if (i.vaultHeld) return { fit: 'blocked', reason: 'The vault is paused or has a claim awaiting a decision.', max: 0n };
+  if (i.vaultHeld) return { fit: 'blocked', reason: 'The vault is paused or has an open claim.', max: 0n };
   if (i.open === 0n) return { fit: 'blocked', reason: 'The vault takes no deposit from this strategy now.', max: 0n };
   if (!i.held && i.heldCount >= i.mandate.maxVaults) {
     return { fit: 'blocked', reason: 'The strategy already holds as many vaults as its terms allow.', max: 0n };

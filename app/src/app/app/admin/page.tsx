@@ -161,7 +161,7 @@ export default function AdminPage() {
           <p style={{ fontFamily: 'inherit', fontSize: '13px', color: '#5A5A5A', lineHeight: 1.7, margin: 0 }}>
             Phase 9: frontend whitelists were removed. Authorization is managed exclusively
             on-chain via <code style={{ background: '#F3F4F6', padding: '1px 4px', borderRadius: '3px' }}>ProtocolRoles</code> (Underwriting
-            Curator, Cedant/Reinsurer, Claims Committee, Sentinel, Allocator, Oracle, KYC Operator)
+            Curator, Reinsurer, Claims Committee, Sentinel, Allocator, Oracle, KYC Operator)
             and <code style={{ background: '#F3F4F6', padding: '1px 4px', borderRadius: '3px' }}>ComplianceRegistry</code> (LP
             whitelist, KYC expiry, jurisdiction, block flags). Grant or revoke roles with the
             protocol owner wallet through the contracts; this dashboard reflects on-chain state only.

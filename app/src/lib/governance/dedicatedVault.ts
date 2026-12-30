@@ -73,9 +73,9 @@ export function dedicatedVaultFormError(
     return 'The share name, its symbol and the name of the vault are all needed.';
   }
   const company = form.company.trim();
-  if (!/^0x[0-9a-fA-F]{40}$/.test(company)) return 'The company is a 0x address of 40 hex characters.';
+  if (!/^0x[0-9a-fA-F]{40}$/.test(company)) return 'The Reinsurer is a 0x address of 40 hex characters.';
   if (!isAddress(company, { strict: true })) {
-    return 'The address of the company fails its checksum: check for a mistyped character.';
+    return 'The address of the Reinsurer fails its checksum: check for a mistyped character.';
   }
   if (/^0x0{40}$/.test(company)) return 'A vault cannot be dedicated to the zero address.';
   const buffer = percentToBps(form.bufferPercent);
@@ -85,10 +85,10 @@ export function dedicatedVaultFormError(
   const fee = percentToBps(form.managementFeePercent);
   if (fee === null || fee > MAX_MANAGEMENT_FEE_BPS) return 'The management fee is between 0% and 10% a year.';
   if (roles?.isCedant === false) {
-    return 'This address does not hold the authorised cedant role. Grant it first: the factory refuses a company that is not a cedant.';
+    return 'This address does not hold the authorised Reinsurer role. Grant it first: the factory refuses an address without it.';
   }
   if (roles?.isCurator === true) {
-    return 'This address is also an Underwriting Curator. The company a vault is dedicated to cannot approve portfolios: the factory refuses it.';
+    return 'This address is also an Underwriting Curator. The Reinsurer a vault is dedicated to cannot approve portfolios: the factory refuses it.';
   }
   return null;
 }

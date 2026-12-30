@@ -74,10 +74,10 @@ export function DedicatedVaultPanel() {
 
   return (
     <section className="p-5 glass">
-      <h3 className="text-sm font-medium text-gray-900">Create a vault dedicated to one company</h3>
+      <h3 className="text-sm font-medium text-gray-900">Create a vault dedicated to one Reinsurer</h3>
       <p className="mt-0.5 max-w-2xl text-xs leading-5 text-gray-500">
-        A dedicated vault takes the portfolios of one company and premium from that company only. It is
-        created with no Syndicate. Approving the company&apos;s portfolios and claims stays with the
+        A dedicated vault takes the portfolios of one Reinsurer and premium from that Reinsurer only. It is
+        created with no Syndicate. Approving the Reinsurer&apos;s portfolios and claims stays with the
         curators, the committee and the Sentinel. To create a shared vault, a Syndicate uses the vault
         set-up page instead.
       </p>
@@ -96,7 +96,7 @@ export function DedicatedVaultPanel() {
           <input className={FIELD} value={form.vaultName} onChange={set('vaultName')} placeholder="Company Re" />
         </label>
         <label className="block">
-          <span className={LABEL}>Company (cedant address)</span>
+          <span className={LABEL}>Reinsurer address</span>
           <input className={FIELD} value={form.company} onChange={set('company')} placeholder="0x…" />
         </label>
         <label className="block">
@@ -116,7 +116,7 @@ export function DedicatedVaultPanel() {
 
       {companyReadable && isCedant === true && isCurator === false && (
         <p className="mt-3 p-2 text-xs glass-note glass-note-ok" role="status">
-          This address holds the authorised cedant role and is not a curator.
+          This address holds the authorised Reinsurer role and is not a curator.
         </p>
       )}
       {touched && problem && (
@@ -126,7 +126,7 @@ export function DedicatedVaultPanel() {
       )}
 
       <p className="mt-3 p-3 text-xs leading-5 glass-note glass-note-warn">
-        The company a vault is dedicated to can never be changed, and a dedicated vault never becomes a
+        The Reinsurer a vault is dedicated to can never be changed, and a dedicated vault never becomes a
         shared one. In a dedicated vault the percentage concentration limits do not apply: only the
         absolute ceilings protect the investors, so set them before capital is committed.
       </p>

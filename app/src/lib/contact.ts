@@ -48,7 +48,7 @@ export const CONTACT_TOPICS: ContactTopic[] = [
     audience: 'Reinsurers',
     include: [
       'Name, domicile and regulator of the vehicle',
-      'Who controls the wallet that will hold the cedant role',
+      'Who controls the wallet that will hold the Reinsurer role',
       'Trust or collateral arrangements already in place',
       'Documents you can share under NDA',
     ],

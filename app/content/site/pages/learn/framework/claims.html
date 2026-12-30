@@ -1,11 +1,11 @@
 <div class="intro"><picture><source type="image/avif" srcset="/site/img/cutaway-640.avif 640w, /site/img/cutaway-720.avif 720w, /site/img/cutaway-828.avif 828w, /site/img/cutaway-1080.avif 1080w, /site/img/cutaway-1440.avif 1440w" sizes="(max-width:900px) 64vw, 48vw"><img class="pic"  alt="" src="/site/img/cutaway-1080.webp" srcset="/site/img/cutaway-640.webp 640w, /site/img/cutaway-1080.webp 1080w" sizes="(max-width:900px) 64vw, 48vw" width="2048" height="2048" fetchpriority="high" decoding="async"></picture><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn">Learn</a> / <span aria-current="page">What happens when a claim is paid?</span></nav><h1>What happens when a claim is paid?</h1><p class="ans">The reinsurer files the claim with its supporting documents and, when everything is in order, the vault reserves the amount and pays it in USDC, up to the capital set aside for that portfolio. The share value falls at the reserve, and investors bear the loss, with no external backstop. A claim is never paid with the capital of another vault.</p></div></div><div class="wrap doc"><aside class="toc"><b>On this page</b><ul><li><a href="#what-are-the-steps">What are the steps?</a></li><li><a href="#what-limits-the-loss">What limits the loss?</a></li></ul></aside><article class="rich"><h2 id="what-are-the-steps">What are the steps?</h2>
 <p>The reinsurer assesses the loss, and NextBlock provides the infrastructure. The protocol records each step, leaves time to dispute the claim and pays it when the documents are in order.</p>
 <h3>Notification</h3>
-<p>The reinsurer submits the claim through the ClaimManager with the claimed amount and the hash of its evidence file, within 15 days of the loss. The evidence is stored privately and linked to the portfolio.</p>
+<p>The reinsurer submits the claim through the ClaimManager with the claimed amount and the hash of its evidence file, at any time while the cover is in force, or within 15 days of the loss once it has ended. The evidence is stored privately and linked to the portfolio.</p>
 <h3>Advisory assessment</h3>
 <p>Wavenure is designed to review the claim against the policy terms, the portfolio's allocated capacity and its loss history, and to record a score. The assessment cannot decide or pay a claim, but an unusual score freezes it until people have looked at it.</p>
 <h3>Dispute window</h3>
-<p>Every claim waits for a dispute window before it can be paid, which lasts 24 hours for parametric claims and three days for the others, unless governance sets a longer one. During the window the Sentinel can freeze or dispute the claim. While a claim is waiting for a decision, no capital leaves the vault.</p>
+<p>Every claim waits for a dispute window before it can be paid, which lasts 24 hours for parametric claims and three days for the others, unless governance sets a longer one. During the window the Sentinel can freeze or dispute the claim. While a claim is open, no capital leaves the vault.</p>
 <h3>Document check</h3>
 <p>After the window, a role separate from the Syndicate and from the investors checks that the documents are complete and that the claim falls within the cover and the capital set aside. It can confirm the claim in full, confirm a lower amount or refuse it. The confirmed amount is then reserved in vault accounting and a soulbound ClaimReceipt is minted.</p>
 <h3>Payment</h3>
@@ -20,7 +20,7 @@
 <h3>Pricing before exposure</h3>
 <p>Every portfolio carries an expected loss, recorded at approval, and capacity is not allocated to a portfolio that has not been priced.</p>
 <h3>Diversification</h3>
-<p>Concentration limits apply by portfolio and by cedent, and vaults can combine lines of business and jurisdictions within those limits.</p>
+<p>Concentration limits apply by portfolio and by reinsurer, and vaults can combine lines of business and jurisdictions within those limits.</p>
 <h3>Transparent risk</h3>
 <p>Investors bear the underwriting risk, with no external backstop, and NextBlock states this plainly in every vault's terms.</p>
 <h2 id="read-next">Read next</h2>

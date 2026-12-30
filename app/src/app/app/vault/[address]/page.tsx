@@ -10,11 +10,12 @@ import { NbTable, TableSkeleton, type NbColumn } from '@/components/nb/Table';
 import { Badge, Bar, Crumb, Empty, LoadError, SourceLabel, Status } from '@/components/nb/ui';
 import { Reveal } from '@/components/nb/Reveal';
 import { CoverTimeline } from '@/components/vault/CoverTimeline';
-import { DepositPanel, VAULT_RISKS } from '@/components/vault/DepositPanel';
+import { DepositPanel, vaultRisks } from '@/components/vault/DepositPanel';
 import { TreatyPanel } from '@/components/treaty/TreatyPanel';
 import { VaultDedicationNotice } from '@/components/vault/VaultDedicationNotice';
 import { WatchButton } from '@/components/ui/Watch';
 import { useExitHold } from '@/components/deposit/ExitHoldNotice';
+import { useExitCadence } from '@/hooks/useExitCadence';
 import { useVaultInfoSafe } from '@/hooks/useVaultData';
 import { useTreaties } from '@/hooks/useTreaties';
 import { useVaultLines, type VaultLine } from '@/hooks/useVaultLines';
@@ -72,6 +73,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
   const fee = useVaultPerformanceFee(vault);
   const access = useProtocolAccess();
   const hold = useExitHold(vault);
+  const cadence = useExitCadence([vault]);
   const treaties = useTreaties(vault, user);
   // In its first raise a vault takes money only for the treaty, and there is nothing to withdraw.
   const firstRaise = treaties.rows.some((r) => r.status === 'raising' && r.previous === 0n);
@@ -156,7 +158,7 @@ function VaultDetail({ params }: { params: Promise<{ address: string }> }) {
             <section className="nb-card">
               <h2 className="nb-h2">Risks</h2>
               <ul className="nb-risks">
-                {VAULT_RISKS.map((risk) => (
+                {vaultRisks(cadence).map((risk) => (
                   <li key={risk.title}>
                     <strong>{risk.title}</strong>
                     <span>{risk.body}</span>

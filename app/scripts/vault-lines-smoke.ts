@@ -78,7 +78,7 @@ assert.equal(usdcAmountText(1n), '0.000001');
 
 // --- a refusal is said in words, whichever contract refused ---
 assert.match(describeLineRefusal('execution reverted: VaultAllocator__PortfolioConcentrationExceeded(3, 5, 4)'), /single portfolio may hold/);
-assert.match(describeLineRefusal('VaultAllocator__CedantConcentrationExceeded'), /single cedant may hold/);
+assert.match(describeLineRefusal('VaultAllocator__CedantConcentrationExceeded'), /single Reinsurer may hold/);
 assert.match(describeLineRefusal('VaultAllocator__OracleBlocked(0x…)'), /NAV feed/);
 assert.match(describeLineRefusal('InsuranceVault__AllocationExceedsCapacity(1, 0)'), /liquidity buffer/);
 assert.match(describeLineRefusal('InsuranceVault__AllocationExceedsCoverage(1, 2, 1)'), /cover of the portfolio/);

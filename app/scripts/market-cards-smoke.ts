@@ -151,7 +151,7 @@ assert.equal(lineList(['Aviation', 'Casualty', 'Property Cat', 'D&O']), 'Aviatio
   assert.equal(c.tvl, 5_000_000n);
   assert.deepEqual(c.lines, under.lines, 'the lines are those of the vault under it');
   const lost = leverageCard({ address: '0x00000000000000000000000000000000000000aa', vault: null, totalAssets: null, targetLtvBps: null }, [under]);
-  assert.equal(lost.name, 'Leveraged vault');
+  assert.equal(lost.name, 'Multiply');
   assert.equal(lost.leverage, null);
   assert.equal(lost.tvl, null);
 }

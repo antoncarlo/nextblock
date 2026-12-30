@@ -48,7 +48,7 @@ export function useReinsurerName(viewer: `0x${string}` | undefined, reinsurer: `
           state: 'closed',
           message:
             response.status === 403
-              ? 'Only a Syndicate can read the company name.'
+              ? 'Only a Syndicate can read the Reinsurer name.'
               : 'The name could not be read. Try again.',
         });
         return;

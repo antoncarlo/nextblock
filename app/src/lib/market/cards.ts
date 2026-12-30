@@ -133,7 +133,7 @@ export function leverageCard(m: LeveragedVault, vaults: readonly MarketRow[]): M
     kind: 'leverage',
     address: m.address,
     href: '/app/multiply',
-    name: under ? (multiple === null ? `${under.name}, leveraged` : `${under.name} ${multipleText(multiple)}`) : 'Leveraged vault',
+    name: under ? (multiple === null ? `${under.name}, leveraged` : `${under.name} ${multipleText(multiple)}`) : 'Multiply',
     lines: under ? under.lines : null,
     holds: null,
     status: under ? VAULT_STATUS[under.status] : VAULT_STATUS.unknown,

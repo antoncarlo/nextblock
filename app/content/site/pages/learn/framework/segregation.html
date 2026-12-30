@@ -3,7 +3,7 @@
 <p>Each vault is a separate contract with its own USDC balance, its own shares and its own allocations. The VaultFactory creates independent instances, and no function pays a claim on one vault with the capital of another.</p>
 <p>The one link is lending. Where its terms allow it, a vault can lend part of its free cash in the lending market of another vault, never in its own, up to a limit set for each vault in the contract. It shares the losses of that market with the other lenders. Capital that backs portfolios, claim reserves and premium not yet earned are never lent.</p>
 <h2 id="between-portfolios">Between portfolios</h2>
-<p>Inside a vault, capacity is allocated per portfolio. A claim can only be paid from the capacity allocated to the portfolio it belongs to, and never above that amount. Concentration limits cap how much of a shared vault a single portfolio or a single cedent can use.</p>
+<p>Inside a vault, capacity is allocated per portfolio. A claim can only be paid from the capacity allocated to the portfolio it belongs to, and never above that amount. Concentration limits cap how much of a shared vault a single portfolio or a single reinsurer can use.</p>
 <h2 id="between-risk-and-cash">Between risk and cash</h2>
 <p>The liquidity buffer is never allocated to risk, because it exists to settle redemptions, and it cannot be drawn below its floor by allocation.</p>
 <h2 id="between-the-protocol-and-nextblock">Between the protocol and NextBlock</h2>

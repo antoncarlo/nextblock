@@ -19,16 +19,17 @@ import { leverageCard, mainLines, multipleText, searchCards, sortCards, strategy
 import { verifiedFigures } from '@/lib/strategy/sheet';
 import { formatShare, shortAddress } from '@/lib/nb/format';
 import { formatUSDCCompact } from '@/lib/formatting';
+import { useExitCadence } from '@/hooks/useExitCadence';
 import { useLeveragedVault } from '@/hooks/useLeveragedVault';
 
-const HOW_IT_WORKS = [
+const howItWorks = (cadence: string | null) => [
   {
     question: 'Where does the yield come from?',
     answer: 'From the premium reinsurers pay for cover. It is earned day by day while cover runs, and a paid claim reduces it.',
   },
   {
     question: 'How do exits work?',
-    answer: "You exit at once from the vault's free cash, down to its floor. Larger requests join a weekly queue and are paid pro rata.",
+    answer: `You exit at once from the vault's free cash, down to its floor. Larger requests join the ${cadence ?? 'exit'} queue and are paid pro rata.`,
   },
   {
     question: 'Single vault or basket?',
@@ -36,7 +37,7 @@ const HOW_IT_WORKS = [
   },
   {
     question: 'Who manages a vault?',
-    answer: 'A Syndicate: an approved underwriting firm that chooses which portfolios the vault covers.',
+    answer: 'A Syndicate, an approved firm that chooses which portfolios the vault covers and sets its limits.',
   },
 ] as const;
 
@@ -80,6 +81,7 @@ function Market() {
   const [watchedOnly, setWatchedOnly] = useState(false);
 
   const leveragedVault = useLeveragedVault();
+  const cadence = useExitCadence(vaults);
 
   const loading = addresses.isLoading || rowsLoading;
   const failed = Boolean(addresses.error);
@@ -220,7 +222,7 @@ function Market() {
           <h2 className="nb-h2" style={{ marginBottom: 20 }}>
             How it works
           </h2>
-          <Accordion items={HOW_IT_WORKS} />
+          <Accordion items={howItWorks(cadence)} />
         </section>
 
         <p className="nb-muted" style={{ margin: '32px 0 0', fontSize: 15 }}>

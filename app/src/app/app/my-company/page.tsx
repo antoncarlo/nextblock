@@ -120,13 +120,13 @@ function Overview() {
 
           <Reveal as="section" index={4} className="nb-card" aria-labelledby="record">
             <h2 id="record" className="nb-h2 nb-h2--side" style={{ marginBottom: 8 }}>
-              Company record
+              Reinsurer record
             </h2>
             <p className="nb-hint" style={{ margin: '0 0 16px' }}>
               Your application, its status and the bordereaux you sent.
             </p>
             <Link href="/app/cedant/dashboard" className="nb-link">
-              Open the company record
+              Open the Reinsurer record
             </Link>
           </Reveal>
         </aside>

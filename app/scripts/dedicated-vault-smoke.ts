@@ -68,7 +68,7 @@ assert.equal(payerDedicationRefusal(dedicated, undefined), null);
 for (const key of ['foreign-portfolio', 'not-the-company'] as const) {
   assert.ok(DEDICATION_REFUSAL_TEXT[key].length > 40, key);
 }
-assert.match(DEDICATED_EXPOSURE_NOTICE, /one company/);
+assert.match(DEDICATED_EXPOSURE_NOTICE, /one Reinsurer/);
 assert.match(DEDICATED_EXPOSURE_NOTICE, /absolute ceilings/);
 
 // --- the vaults of a company ---
@@ -82,7 +82,7 @@ assert.deepEqual(vaultsDedicatedTo(list, undefined), []);
 
 // --- refusals of the contracts, in words ---
 assert.match(describeDedicationError('PremiumDistributor__NotDedicatedCedant(3, 0x…, 0x…)')!, /belongs to another/);
-assert.match(describeDedicationError('PremiumDistributor__NotDedicatedPayer(0x…, 0x…)')!, /only that company pays/);
+assert.match(describeDedicationError('PremiumDistributor__NotDedicatedPayer(0x…, 0x…)')!, /only that Reinsurer pays/);
 assert.match(describeDedicationError('InsuranceVault__CedantIsCurator(0x…)')!, /Curator/);
 assert.match(describeDedicationError('VaultFactory__NotACedant(0x…)')!, /cedant role/);
 assert.equal(describeDedicationError('something else'), null);
