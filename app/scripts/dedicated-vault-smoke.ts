@@ -84,7 +84,7 @@ assert.deepEqual(vaultsDedicatedTo(list, undefined), []);
 assert.match(describeDedicationError('PremiumDistributor__NotDedicatedCedant(3, 0x…, 0x…)')!, /belongs to another/);
 assert.match(describeDedicationError('PremiumDistributor__NotDedicatedPayer(0x…, 0x…)')!, /only that Reinsurer pays/);
 assert.match(describeDedicationError('InsuranceVault__CedantIsCurator(0x…)')!, /Curator/);
-assert.match(describeDedicationError('VaultFactory__NotACedant(0x…)')!, /cedant role/);
+assert.match(describeDedicationError('VaultFactory__NotACedant(0x…)')!, /Reinsurer role/);
 assert.equal(describeDedicationError('something else'), null);
 assert.match(describeBindingError('PremiumDistributor__NotDedicatedCedant(3, 0x…, 0x…)'), /belongs to another/);
 
@@ -116,7 +116,7 @@ assert.match(dedicatedVaultFormError({ ...form, bufferPercent: '9.99' })!, /10% 
 assert.match(dedicatedVaultFormError({ ...form, bufferPercent: '101' })!, /10% and 100%/);
 assert.match(dedicatedVaultFormError({ ...form, managementFeePercent: '10.01' })!, /0% and 10%/);
 assert.equal(dedicatedVaultFormError({ ...form, bufferPercent: '10', managementFeePercent: '10' }), null, 'the bounds are allowed');
-assert.match(dedicatedVaultFormError(form, { isCedant: false })!, /cedant role/);
+assert.match(dedicatedVaultFormError(form, { isCedant: false })!, /Reinsurer role/);
 assert.match(dedicatedVaultFormError(form, { isCedant: true, isCurator: true })!, /Curator/);
 assert.equal(dedicatedVaultFormError(form, { isCedant: true, isCurator: false }), null);
 assert.equal(dedicatedVaultFormError(form, {}), null, 'roles not read yet do not block: the factory decides');

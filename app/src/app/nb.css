@@ -4563,3 +4563,12 @@
 .nb-app :is(.nb-control--search, .nb-amount) input:focus-visible {
   box-shadow: none;
 }
+
+/* The plain header holds the full wordmark and two links on one row. On a narrow phone it keeps
+   room for a wider fallback face, shown until Inter has loaded. */
+@media (max-width: 400px) {
+  .nb-app .nb-header:has(.nb-nav--plain) .nb-wordmark__full {
+    width: 132px;
+    height: auto;
+  }
+}
