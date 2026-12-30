@@ -3,14 +3,14 @@
 <p>There is one market for each vault that is accepted as collateral, and the markets stay separate. A market takes only the shares of its own vault as collateral and lends only USDC. Each one has its own limits and its own interest, and the <a href="/app/lend">Lend page</a> lists them all.</p>
 <p>Every lender and every borrower must pass the same compliance checks as the vault, because vault shares cannot move to a wallet that is not whitelisted.</p>
 <h2 id="how-does-lending-work">How does lending work?</h2>
-<p>An investor chooses a market and supplies USDC. It earns the interest paid by those who borrow and the income of the government bonds held by that market, after a platform fee. The rate rises and falls with the share of the deposits that is borrowed, so it is not fixed in advance.</p>
+<p>An investor chooses a market and supplies USDC. It earns the interest paid by those who borrow, after a platform fee. The rate rises and falls with the share of the deposits that is borrowed, so it is not fixed in advance.</p>
 <p>A withdrawal is paid from the USDC in the market. When most of it is lent or invested, it can wait until loans are repaid or bonds are sold.</p>
 <h2 id="how-does-borrowing-work">How does borrowing work?</h2>
 <p>An investor deposits nbUSDC as collateral and borrows USDC up to a loan-to-value limit set for the market. Collateral is valued through a guarded net asset value per share that checks for stale or abnormal data before it is used.</p>
 <h2 id="how-does-multiply-work">How does Multiply work?</h2>
 <p>Multiply takes USDC, buys shares of one vault, uses them as collateral, borrows USDC and buys more shares, up to a fixed loan-to-value. At 2x, a 20% loss of the vault is about a 40% loss of the position, before interest. An exit can wait if the vault has no free cash.</p>
 <h2 id="what-happens-to-capital-nobody-borrows">What happens to capital nobody borrows?</h2>
-<p>It is invested in government bonds that mature within three months, held in a segregated bank account, and the income, minus a platform fee, goes to the lenders of the market. At least 20% of the market's deposits stays in USDC when bonds are bought, so that lenders can withdraw and new loans can be paid out.</p>
+<p>It is designed to be invested in government bonds that mature within three months, held in a segregated bank account. Bond purchases are in testing and are not active yet. Once they are, the income, minus a platform fee, goes to the lenders of the market, and at least 20% of the market's deposits stays in USDC when bonds are bought, so that lenders can withdraw and new loans can be paid out.</p>
 <h2 id="can-a-vault-lend-its-own-cash">Can a vault lend its own cash?</h2>
 <p>Where its terms allow it, a vault can lend part of its free cash in the markets of other vaults, never in its own. The limit is a share of the free cash and is set for each vault in the contract. Capital that backs portfolios, claim reserves and premium not yet earned are never lent. A vault that lends shares the losses of that market.</p>
 <h2 id="what-can-go-wrong">What can go wrong?</h2>

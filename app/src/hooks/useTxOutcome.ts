@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { usePublicClient } from 'wagmi';
+import { useMarketRefresh } from './useMarketRefresh';
 
 /**
  * What actually happened to a transaction.
@@ -46,11 +47,17 @@ export const TX_RECEIPT_TIMEOUT_MS = 180_000;
 
 export function useTxOutcome(hash: `0x${string}` | undefined): TxOutcome {
   const client = usePublicClient();
+  const refreshMarket = useMarketRefresh();
 
   const { data, error, isError } = useQuery({
     queryKey: ['tx-outcome', client?.chain?.id, hash],
     enabled: Boolean(hash && client),
-    queryFn: () => client!.waitForTransactionReceipt({ hash: hash!, timeout: TX_RECEIPT_TIMEOUT_MS }),
+    queryFn: async () => {
+      const receipt = await client!.waitForTransactionReceipt({ hash: hash!, timeout: TX_RECEIPT_TIMEOUT_MS });
+      // The new figures of what was touched are shown at once; the outcome does not wait for them.
+      refreshMarket(receipt);
+      return receipt;
+    },
     retry: false,
     staleTime: Infinity,
     refetchOnWindowFocus: false,

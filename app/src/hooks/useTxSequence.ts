@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useAccount, usePublicClient, useSendTransaction } from 'wagmi';
 import { decodeErrorResult, type Abi, type Hex } from 'viem';
+import { useMarketRefresh } from '@/hooks/useMarketRefresh';
 import { RECEIPT_TIMEOUT_MS } from '@/lib/lending/flow';
 
 export interface SequenceCall {
@@ -66,6 +67,7 @@ export function useTxSequence(chainId: number, errorAbis: readonly Abi[] = []): 
   const { address } = useAccount();
   const client = usePublicClient({ chainId });
   const { sendTransactionAsync } = useSendTransaction();
+  const refreshMarket = useMarketRefresh();
   const [status, setStatus] = useState<TxSequence['status']>('idle');
   const [steps, setSteps] = useState<SequenceStep[]>([]);
   const [failure, setFailure] = useState<SequenceFailure | null>(null);
@@ -95,6 +97,7 @@ export function useTxSequence(chainId: number, errorAbis: readonly Abi[] = []): 
             setStatus('failed');
             return false;
           }
+          refreshMarket(receipt);
           mark(i, { state: 'done' });
         } catch (err) {
           mark(i, { state: 'failed' });
@@ -111,7 +114,7 @@ export function useTxSequence(chainId: number, errorAbis: readonly Abi[] = []): 
       setStatus('done');
       return true;
     },
-    [address, chainId, client, errorAbis, sendTransactionAsync],
+    [address, chainId, client, errorAbis, refreshMarket, sendTransactionAsync],
   );
 
   const reset = useCallback(() => {

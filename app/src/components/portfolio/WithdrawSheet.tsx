@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { useAccount, useChainId, useReadContract } from 'wagmi';
+import { useAccount, useChainId, useReadContract, useReadContracts } from 'wagmi';
 import { encodeFunctionData, erc20Abi, type Abi } from 'viem';
 import { NbDialog } from '@/components/nb/Dialog';
 import { Bar } from '@/components/nb/ui';
@@ -60,6 +60,21 @@ function WithdrawBody({ titleId, target, onClose, onDone }: { titleId: string; t
   const queueIsThisVault = Boolean(queueAddress) && q.available && q.vault?.toLowerCase() === vault.toLowerCase();
   const hasQueue = queueIsThisVault && !q.paused;
 
+  // What the wallet holds here and what the vault pays at once, read from the vault when the
+  // sheet opens and again before anything is signed. Until then, what the page had.
+  const live = useReadContracts({
+    allowFailure: false,
+    contracts: [
+      { address: vault, abi: INSURANCE_VAULT_ABI, functionName: 'balanceOf', args: [address ?? vault] },
+      { address: vault, abi: INSURANCE_VAULT_ABI, functionName: 'maxRedeem', args: [address ?? vault] },
+    ],
+    query: { enabled: Boolean(address), staleTime: 0 },
+  });
+  const held = live.data?.[0] ?? position.shares;
+  const payable = live.data?.[1] ?? position.instantRedeemable;
+  const [checking, setChecking] = useState(false);
+  const [changed, setChanged] = useState<string | null>(null);
+
   const amount = parseUSDC(text);
   const converted = useReadContract({
     address: vault,
@@ -69,8 +84,8 @@ function WithdrawBody({ titleId, target, onClose, onDone }: { titleId: string; t
     query: { enabled: amount > 0n && !all },
   });
   const overValue = !all && amount > position.valueUsdc;
-  const asked = all ? position.shares : overValue ? 0n : typeof converted.data === 'bigint' ? (converted.data > position.shares ? position.shares : converted.data) : 0n;
-  const plan = exitPlan(asked, position.shares, position.instantRedeemable, hasQueue);
+  const asked = all ? held : overValue ? 0n : typeof converted.data === 'bigint' ? (converted.data > held ? held : converted.data) : 0n;
+  const plan = exitPlan(asked, held, payable, hasQueue);
   // What is said in dollars follows the amount typed; the split follows the shares.
   const total = all ? position.valueUsdc : overValue ? 0n : amount;
   const nowValue = partValue(plan.now, asked, total);
@@ -93,27 +108,42 @@ function WithdrawBody({ titleId, target, onClose, onDone }: { titleId: string; t
   const reading = amount > 0n && !all && !overValue && converted.isLoading;
 
   const start = async () => {
-    if (!address || asked <= 0n || blocked) return;
+    if (!address || asked <= 0n || blocked || checking) return;
+    setChecking(true);
+    setChanged(null);
+    const now = await live.refetch().finally(() => setChecking(false));
+    if (now.isError || !now.data) {
+      setChanged('The vault did not answer. Nothing was sent. Try again in a moment.');
+      return;
+    }
+    // What is signed is the split of this moment. The free cash moves by a hair at every block;
+    // when it moved by more, the new split is shown before it is signed.
+    const again = exitPlan(asked, now.data[0], now.data[1], hasQueue);
+    const moved = again.now > plan.now ? again.now - plan.now : plan.now - again.now;
+    if (again.over || again.stranded > 0n || moved * 200n > asked) {
+      setChanged('The free cash of the vault has changed. Check the amounts, then confirm again.');
+      return;
+    }
     const calls: SequenceCall[] = [];
-    if (plan.now > 0n) {
+    if (again.now > 0n) {
       calls.push({
         label: 'Withdraw from free cash',
         to: vault,
-        data: encodeFunctionData({ abi: INSURANCE_VAULT_ABI, functionName: 'redeem', args: [plan.now, address, address] }),
+        data: encodeFunctionData({ abi: INSURANCE_VAULT_ABI, functionName: 'redeem', args: [again.now, address, address] }),
       });
     }
-    if (plan.queued > 0n && queueAddress) {
-      if (allowance < plan.queued) {
+    if (again.queued > 0n && queueAddress) {
+      if (allowance < again.queued) {
         calls.push({
           label: 'Allow the queue to hold your shares',
           to: vault,
-          data: encodeFunctionData({ abi: erc20Abi, functionName: 'approve', args: [queueAddress, plan.queued] }),
+          data: encodeFunctionData({ abi: erc20Abi, functionName: 'approve', args: [queueAddress, again.queued] }),
         });
       }
       calls.push({
         label: 'Join the exit queue',
         to: queueAddress,
-        data: encodeFunctionData({ abi: REDEMPTION_QUEUE_ABI, functionName: 'requestRedemption', args: [plan.queued] }),
+        data: encodeFunctionData({ abi: REDEMPTION_QUEUE_ABI, functionName: 'requestRedemption', args: [again.queued] }),
       });
     }
     await seq.run(calls);
@@ -217,14 +247,20 @@ function WithdrawBody({ titleId, target, onClose, onDone }: { titleId: string; t
         </>
       )}
 
+      {changed && !started && (
+        <p className="nb-notice nb-sheet__gap" role="status">
+          {changed}
+        </p>
+      )}
+
       <div className="nb-sheet__foot">
         {seq.status === 'done' || seq.status === 'failed' ? (
           <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={onClose}>
             {seq.status === 'done' ? 'Done' : 'Close'}
           </button>
         ) : (
-          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={asked <= 0n || blocked || started || reading} onClick={() => void start()}>
-            {started ? 'Withdrawing' : shownAmount > 0n ? 'Withdraw ' + usdcText(shownAmount) + ' USDC' : 'Withdraw'}
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={asked <= 0n || blocked || started || reading || checking} onClick={() => void start()}>
+            {started ? 'Withdrawing' : checking ? 'Reading the vault' : shownAmount > 0n ? 'Withdraw ' + usdcText(shownAmount) + ' USDC' : 'Withdraw'}
           </button>
         )}
       </div>

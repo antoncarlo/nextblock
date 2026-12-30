@@ -81,6 +81,11 @@ const nextConfig: NextConfig = {
       { source: '/learn/legal/privacy', destination: '/privacy', permanent: true },
     ];
   },
+  // The server reads the published strategy sheets to state their expected return.
+  outputFileTracingIncludes: {
+    '/app': ['./public/strategy-sheets/*.json'],
+    '/api/market': ['./public/strategy-sheets/*.json'],
+  },
   async headers() {
     return [
       {

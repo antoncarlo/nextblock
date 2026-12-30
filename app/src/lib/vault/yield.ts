@@ -99,6 +99,22 @@ export interface VaultYield {
   timingFromPayments: boolean;
 }
 
+/** The payments of a line; with none recorded, one payment at the start of the cover. */
+const paymentsOf = (l: YieldLineInput): readonly PremiumCollection[] =>
+  l.collections ?? (l.premiumReceived > 0n ? [{ t: l.inception, amount: l.premiumReceived }] : []);
+
+/**
+ * The vault's unearned premium at `now`, from the figure read at `readAt`: it goes down as the
+ * covers run, and nothing else moves it until the vault has another event.
+ */
+export function unearnedLater(input: { lines: readonly YieldLineInput[]; unearned: bigint; readAt: number; now: number }): bigint {
+  const { lines, unearned, readAt, now } = input;
+  if (now <= readAt) return unearned;
+  const at = (t: number) => lines.reduce((sum, l) => sum + unearnedAt(paymentsOf(l), l.inception, l.expiry, t), 0n);
+  const then = at(readAt);
+  return then === 0n ? unearned : (unearned * at(now)) / then;
+}
+
 /**
  * The yield the premium already received will give, if no claim is paid. `unearnedOnChain` is
  * the vault's own UPR (`getVaultAccounting`): it is authoritative, and the split by line is
@@ -112,8 +128,7 @@ export function vaultYield(input: {
 }): VaultYield {
   const { now, capital, unearnedOnChain } = input;
   const est = input.lines.map((l) => {
-    const collections = l.collections ?? (l.premiumReceived > 0n ? [{ t: l.inception, amount: l.premiumReceived }] : []);
-    const raw = l.expiry > now ? unearnedAt(collections, l.inception, l.expiry, now) : 0n;
+    const raw = l.expiry > now ? unearnedAt(paymentsOf(l), l.inception, l.expiry, now) : 0n;
     return { l, raw: raw > l.premiumReceived ? l.premiumReceived : raw };
   });
   const estTotal = est.reduce((s, e) => s + e.raw, 0n);

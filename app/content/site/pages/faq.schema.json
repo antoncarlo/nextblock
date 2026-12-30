@@ -137,7 +137,7 @@
      "name": "Can NextBlock move my funds?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The USDC that backs reinsurance portfolios sits in the vault contracts and moves only along the paths they define, and administrative changes are designed to pass through a multisig and a timelock. Government bonds bought with the idle capital of the lending market are held in a segregated bank account. Network and contracts"
+      "text": "The USDC that backs reinsurance portfolios sits in the vault contracts and moves only along the paths they define, and administrative changes are designed to pass through a multisig and a timelock. Government bonds bought with the idle capital of the lending market are designed to be held in a segregated bank account. Bond purchases are in testing and are not active yet. Network and contracts"
      }
     },
     {

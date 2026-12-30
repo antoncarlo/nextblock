@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAccount, useChainId, usePublicClient, useReadContracts, useSendTransaction, useWriteContract } from 'wagmi';
 import { decodeErrorResult, encodeFunctionData, erc20Abi, formatUnits, type Hex } from 'viem';
+import { useMarketRefresh } from '@/hooks/useMarketRefresh';
 import { useLendingMarket } from '@/hooks/useLendingMarket';
 import {
   COMPLIANCE_CAN_RECEIVE_ABI,
@@ -118,6 +119,7 @@ export function LendingMarketPanel({ marketAddress, vaultName, side: asked, onBu
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const client = usePublicClient({ chainId: LENDING_CHAIN_ID });
+  const refreshMarket = useMarketRefresh();
   const market = useLendingMarket(marketAddress);
   const { writeContractAsync } = useWriteContract();
   const { sendTransactionAsync } = useSendTransaction();
@@ -237,6 +239,7 @@ export function LendingMarketPanel({ marketAddress, vaultName, side: asked, onBu
         fail({ kind: 'reverted', step: 'action' }, hash, 'action');
         return;
       }
+      refreshMarket(receipt);
       setStep({ phase: 'done', hash });
       setAmount('');
     } catch (err) {

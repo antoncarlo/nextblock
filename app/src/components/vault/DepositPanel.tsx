@@ -57,11 +57,14 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
   const [mode, setMode] = useState<Mode>('deposit');
   const [text, setText] = useState('');
   const [reviewing, setReviewing] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [changed, setChanged] = useState<string | null>(null);
   const amountId = useId();
 
   const balance = useUSDCBalance(address);
   const directMax = useMaxWithdraw(vault, address);
-  const { data: lp, lensDeployed } = useLensLPStatus(vault, address);
+  const lpStatus = useLensLPStatus(vault, address);
+  const { data: lp, lensDeployed } = lpStatus;
   const positionRead = lensDeployed && lp !== undefined && lp.vaultStatus === LensDataStatus.AVAILABLE;
   const complianceRead = lensDeployed && lp !== undefined && lp.complianceStatus === LensDataStatus.AVAILABLE;
   // The chain decides who may deposit. When it has already said no, the panel leads to Get access.
@@ -90,12 +93,33 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
 
   const max = mode === 'deposit' ? wallet ?? 0n : maxWithdraw;
   const overMax = amount > max;
-  const busy = withdraw.state === 'WITHDRAWING';
+  const busy = withdraw.state === 'WITHDRAWING' || checking;
+
+  // Money moves only on figures read now: this vault is asked again before anything is signed.
+  const check = async (go: () => void) => {
+    setChecking(true);
+    setChanged(null);
+    try {
+      if (mode === 'deposit') {
+        const [held, quoted] = await Promise.all([balance.refetch(), quote.refetch()]);
+        if (held.data === undefined || held.isError || typeof quoted.data !== 'bigint' || quoted.isError) setChanged('The vault did not answer. Try again in a moment.');
+        else if (amount <= held.data) go();
+      } else {
+        const [free] = await Promise.all([directMax.refetch(), lpStatus.refetch()]);
+        if (typeof free.data !== 'bigint' || free.isError) setChanged('The vault did not answer. Try again in a moment.');
+        else if (amount > free.data) setChanged(`The free cash of the vault has changed. Now ${usdc(free.data)} USDC can be paid at once.`);
+        else go();
+      }
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const choose = (next: Mode) => {
     if (next === mode) return;
     setMode(next);
     setText('');
+    setChanged(null);
     withdraw.reset();
   };
 
@@ -135,7 +159,10 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
             placeholder="0"
             value={text}
             disabled={busy}
-            onChange={(e) => setText(e.target.value.replace(/[^0-9.,]/g, ''))}
+            onChange={(e) => {
+              setChanged(null);
+              setText(e.target.value.replace(/[^0-9.,]/g, ''));
+            }}
           />
           <span className="nb-amount__unit">USDC</span>
           <button type="button" className="nb-max" disabled={!isConnected || max <= 0n || busy} onClick={() => setText((Number(max) / 1e6).toString())}>
@@ -194,6 +221,12 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         </>
       )}
 
+      {changed && (
+        <p className="nb-notice" role="status">
+          {changed}
+        </p>
+      )}
+
       {!isConnected ? (
         <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={openSignIn}>
           Sign in
@@ -204,8 +237,8 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
             Get access
           </Link>
         ) : (
-          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax} onClick={() => setReviewing(true)}>
-            Review deposit
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax || checking} onClick={() => void check(() => setReviewing(true))}>
+            {checking ? 'Reading the vault' : 'Review deposit'}
           </button>
         )
       ) : withdraw.state === 'SUCCESS' ? (
@@ -220,8 +253,8 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
           Done
         </button>
       ) : (
-        <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax || hold.held || busy} onClick={withdraw.startWithdraw}>
-          {withdraw.state === 'ERROR' ? 'Try again' : busy ? 'Withdrawing' : 'Withdraw'}
+        <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax || hold.held || busy} onClick={() => void check(withdraw.startWithdraw)}>
+          {checking ? 'Reading the vault' : withdraw.state === 'ERROR' ? 'Try again' : busy ? 'Withdrawing' : 'Withdraw'}
         </button>
       )}
 

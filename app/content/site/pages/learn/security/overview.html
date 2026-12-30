@@ -17,7 +17,7 @@
 <p>Share price, premium earning and claim reserves derive from contract logic and the block clock. No outside service can set the value of a share.</p>
 <h2 id="how-do-the-contracts-protect-funds">How do the contracts protect funds?</h2>
 <h3>Capital in the contracts</h3>
-<p>The USDC that backs reinsurance portfolios sits in vault contracts and moves only through defined paths. Government bonds bought with the idle capital of the lending market are held in a segregated bank account. The registries, allocator and oracles hold no funds.</p>
+<p>The USDC that backs reinsurance portfolios sits in vault contracts and moves only through defined paths. Government bonds bought with the idle capital of the lending market are designed to be held in a segregated bank account. Bond purchases are in testing and are not active yet. The registries, allocator and oracles hold no funds.</p>
 <h3>Immutable contracts</h3>
 <p>Contracts are not upgradeable through proxies. A change of logic means deploying a new generation through the factory under the timelock, with a published runbook, rather than silently replacing code behind an existing address.</p>
 <h3>Compliance in the contract</h3>

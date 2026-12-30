@@ -6,8 +6,8 @@ import { Badge, Bar, Status } from '@/components/nb/ui';
 import { Reveal } from '@/components/nb/Reveal';
 import { WatchButton } from '@/components/ui/Watch';
 import { coverForLine } from '@/lib/nb/covers';
-import { formatMonth, formatShare, lineList } from '@/lib/nb/format';
-import { mainLines, multipleText, type MarketCard } from '@/lib/market/cards';
+import { formatMonth, formatShare, lineList, shortAddress } from '@/lib/nb/format';
+import { mainLines, multipleText, yieldText, type MarketCard } from '@/lib/market/cards';
 import { formatUSDCCompact } from '@/lib/formatting';
 
 /**
@@ -23,7 +23,7 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
   const viewLabel = card.kind === 'vault' ? 'vault' : leveraged ? 'Multiply' : 'strategy';
   const holds = card.holds === null ? null : `${card.holds} ${noun}${card.holds === 1 ? '' : 's'}`;
   const sub = [card.lines && card.lines.length > 0 ? lineList(card.lines) : null, holds].filter(Boolean).join(' · ');
-  const name = card.name || 'Unnamed';
+  const name = card.name || shortAddress(card.address);
 
   return (
     <Reveal as="article" index={index} className="nb-vcard">
@@ -58,7 +58,7 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
           </p>
         ) : (
           <p className="nb-vcard__yield">
-            <strong>{card.expectedYield === null ? 'Not read' : formatShare(card.expectedYield, 2)}</strong>
+            <strong>{yieldText(card)}</strong>
             <span>Expected yield</span>
           </p>
         )}
@@ -74,7 +74,7 @@ export function VaultCard({ card, index, syndicate, eager }: { card: MarketCard;
           </div>
           <div>
             <dt>Main lines</dt>
-            <dd>{mainLines(card.lines) ?? 'None yet'}</dd>
+            <dd>{mainLines(card.lines) ?? 'Not read'}</dd>
           </div>
         </dl>
 

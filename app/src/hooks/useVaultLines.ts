@@ -4,7 +4,8 @@ import { useMemo } from 'react';
 import { useReadContract, useReadContracts } from 'wagmi';
 import { INSURANCE_VAULT_ABI, VAULT_ALLOCATOR_ABI } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
-import { useAllPortfolios, usePortfolioCount, usePortfoliosById, type PortfolioView } from '@/hooks/usePortfolioRegistry';
+import { useMarketSnapshot } from '@/hooks/useMarketSnapshot';
+import { usePortfolioCount, usePortfoliosById, type PortfolioView } from '@/hooks/usePortfolioRegistry';
 import type { AllocationProposalView } from '@/lib/vault/lines';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
@@ -191,54 +192,26 @@ export function linesOfBusiness(held: VaultLine[]): string[] {
 
 /**
  * For each vault of a list, how many portfolios it is on risk for: those it holds a line
- * on, or has underwritten.
+ * on, or has underwritten. From the ready copy of the Market.
  *
- * A vault is in the map only when every one of its reads came back. A vault that is
- * missing was not read, which is not the same as holding nothing.
+ * A vault whose lines were not read is missing from the map, which is not the same as
+ * holding nothing.
  */
 export function usePortfolioCounts(vaults: readonly `0x${string}`[] | undefined): {
   counts: Map<string, number>;
   isLoading: boolean;
 } {
-  const list = useMemo(() => vaults ?? [], [vaults]);
-  const registryCount = usePortfolioCount();
-  const { portfolios, isLoading: portfoliosLoading, isError: portfoliosFailed } = useAllPortfolios();
-  const expected = typeof registryCount.data === 'bigint' ? Number(registryCount.data) : undefined;
-  // Every portfolio the registry counts must have been read, or the count would be short.
-  const registryRead = expected !== undefined && !portfoliosFailed && portfolios.length === expected;
-
-  const reads = useReadContracts({
-    allowFailure: true,
-    contracts: list.flatMap((vault) =>
-      portfolios.flatMap((p) => [
-        { address: vault, abi: INSURANCE_VAULT_ABI, functionName: 'portfolioAllocation' as const, args: [p.portfolioId] as const },
-        { address: vault, abi: INSURANCE_VAULT_ABI, functionName: 'underwrites' as const, args: [p.portfolioId] as const },
-      ]),
-    ),
-    query: { enabled: registryRead && list.length > 0 && portfolios.length > 0, refetchInterval: 30_000 },
-  });
-
-  const perVault = portfolios.length * 2;
+  const { vault, snapshot, isLoading } = useMarketSnapshot();
   const counts = useMemo(() => {
     const out = new Map<string, number>();
-    if (!registryRead) return out;
-    if (perVault === 0) {
-      list.forEach((vault) => out.set(vault.toLowerCase(), 0));
-      return out;
+    for (const address of vaults ?? []) {
+      const e = vault(address);
+      if (!e?.allocated || e.lines.some((l) => l.amount === null || l.underwrites === null)) continue;
+      out.set(address.toLowerCase(), e.lines.filter((l) => l.amount! > 0n || l.underwrites).length);
     }
-    const data = reads.data as Read[] | undefined;
-    if (!data) return out;
-    list.forEach((vault, v) => {
-      const slice = data.slice(v * perVault, (v + 1) * perVault);
-      if (slice.length < perVault || slice.some((r) => r?.status !== 'success')) return;
-      let held = 0;
-      for (let i = 0; i < perVault; i += 2) {
-        if (asBig(slice[i]) > 0n || slice[i + 1]?.result === true) held += 1;
-      }
-      out.set(vault.toLowerCase(), held);
-    });
     return out;
-  }, [list, registryRead, perVault, reads.data]);
-
-  return { counts, isLoading: registryCount.isLoading || portfoliosLoading || reads.isLoading };
+    // `vault` looks into the snapshot, and changes only with it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vaults, snapshot]);
+  return { counts, isLoading };
 }

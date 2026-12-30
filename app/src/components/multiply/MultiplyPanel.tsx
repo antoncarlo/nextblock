@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useAccount, useChainId, usePublicClient, useReadContracts, useWriteContract } from 'wagmi';
 import { decodeErrorResult, erc20Abi, formatUnits, type Hex } from 'viem';
+import { useMarketRefresh } from '@/hooks/useMarketRefresh';
 import { MULTIPLY_ABI, MULTIPLY_CHAIN_ID, MULTIPLY_SHARE_DECIMALS } from '@/config/multiply';
 import { formatUSDC } from '@/lib/formatting';
 import { TxSteps, type TxStep } from '@/components/nb/TxSteps';
@@ -131,6 +132,8 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
   const closed = maxIn === 0n;
   const willApprove = mode === 'deposit' && parsed > 0n && (allowance === undefined || allowance < parsed);
 
+  const refreshMarket = useMarketRefresh();
+
   async function run() {
     if (!multiply || !address || !client || busy) return;
     let last: Hash | undefined;
@@ -166,6 +169,7 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
           setStep({ phase: 'failed', message: 'The deposit was refused on chain. Nothing was deposited.', hash: h, at: 'action' });
           return;
         }
+        refreshMarket(r);
         setStep({ phase: 'done', hash: h });
         setAmount('');
       } else {
@@ -185,6 +189,7 @@ export function MultiplyPanel({ address: multiply }: { address?: `0x${string}` }
           setStep({ phase: 'failed', message: 'The withdrawal was refused on chain. Nothing was taken out.', hash: h, at: 'action' });
           return;
         }
+        refreshMarket(r);
         setStep({ phase: 'done', hash: h });
       }
     } catch (err) {

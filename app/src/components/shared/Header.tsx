@@ -76,7 +76,9 @@ export function Header() {
   const showAreas = areas.length > 1 || showConsole;
 
   useEffect(() => {
-    const onScroll = () => setCompact(window.scrollY > 8);
+    // The compact header is 16px shorter, and the browser moves the page by as much to keep its
+    // place. With one threshold that move crosses it back, and the page shakes without end.
+    const onScroll = () => setCompact((now) => (now ? window.scrollY > 4 : window.scrollY > 24));
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

@@ -1937,6 +1937,16 @@
     animation: nb-rise 180ms var(--nb-ease);
   }
 
+  /* When the figures below were last known to be current. */
+  .nb-updated {
+    min-height: 20px;
+    margin: 0 0 12px;
+    color: var(--nb-ink-muted);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: right;
+  }
+
   .nb-vgrid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

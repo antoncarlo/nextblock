@@ -2,17 +2,17 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { useChainId, useReadContracts } from 'wagmi';
+import { useChainId } from 'wagmi';
 import { ChevronRight } from 'lucide-react';
+import { UpdatedAt } from '@/components/nb/UpdatedAt';
 import { Reveal } from '@/components/nb/Reveal';
 import { Intro, Figures } from '@/components/nb/Intro';
 import { NbTable, TableSkeleton, type NbColumn } from '@/components/nb/Table';
 import { Empty, LoadError } from '@/components/nb/ui';
-import { NAV_ORACLE_ABI } from '@/config/contracts';
 import { useAddresses } from '@/hooks/useAddresses';
 import { CLAIM_STATUS_LABEL, useAllClaims, useClaimCount, type ClaimView } from '@/hooks/useClaimLifecycle';
 import { useMarketVaults } from '@/hooks/useMarketVaults';
-import { PortfolioStatus, useAllPortfolios } from '@/hooks/usePortfolioRegistry';
+import { useMarketSnapshot } from '@/hooks/useMarketSnapshot';
 import { useVaultAddresses } from '@/hooks/useVaultData';
 import { marketTotals, type MarketRow } from '@/lib/market/figures';
 import { freeCashShare, largestVaults, vaultsCsv } from '@/lib/transparency/record';
@@ -34,14 +34,14 @@ const LABELS = [
 
 /**
  * The protocol seen from outside. The vaults and their total are the Market's own rows,
- * read through the same hooks, so the two pages always state the same figure.
+ * taken from the same ready copy, so the two pages always state the same figure.
  */
 export default function TransparencyPage() {
   const chainId = useChainId();
   const addresses = useVaultAddresses();
   const vaults = useMemo(() => ((addresses.data ?? []) as readonly `0x${string}`[]).slice(), [addresses.data]);
   const { rows, isLoading: rowsLoading } = useMarketVaults(vaults);
-  const { portfolios } = useAllPortfolios();
+  const { snapshot } = useMarketSnapshot();
   const claimCount = useClaimCount();
   const { navOracle, vaultFactory, claimManager } = useAddresses();
 
@@ -51,25 +51,20 @@ export default function TransparencyPage() {
   // As on the Market: a sum that leaves a vault out is not the total, so it is not shown.
   const complete = totals.total > 0 && totals.read === totals.total;
   const ranked = useMemo(() => largestVaults(rows), [rows]);
-  const onCover = portfolios.filter((p) => p.status === PortfolioStatus.ACTIVE).length;
+  const onCover = snapshot?.onCover ?? null;
   const claimsOnRecord = typeof claimCount.data === 'bigint' ? Number(claimCount.data) : null;
   const nameOf = (vault: string) => rows.find((r) => r.address.toLowerCase() === vault.toLowerCase())?.name || shortAddress(vault);
 
   // A vault has an attestation when the oracle answers for it; a refusal is "none", never zero.
-  const attestations = useReadContracts({
-    allowFailure: true,
-    contracts: vaults.map((v) => ({ address: navOracle, abi: NAV_ORACLE_ABI, functionName: 'getNav' as const, args: [v] as const })),
-    query: { enabled: Boolean(navOracle) && vaults.length > 0, refetchInterval: 60_000 },
-  });
-  const attested = (attestations.data ?? []).filter((r) => r.status === 'success').length;
+  const attested = (snapshot?.vaults ?? []).filter((v) => v.attested).length;
 
   const chain = NETWORKS[chainId] ? chainId : HOME_CHAIN;
   const proofs = [
     { title: 'Contracts', note: 'Addresses on ' + (chain === 8453 ? 'Base' : 'Base Sepolia'), href: vaultFactory ? explorerAddress(chain, vaultFactory) : null, external: true },
     {
       // With no attestation the honest statement is where the share value comes from.
-      title: !attestations.isLoading && attested === 0 ? 'Share value' : 'NAV attestations',
-      note: attestations.isLoading
+      title: !loading && attested === 0 ? 'Share value' : 'NAV attestations',
+      note: loading
         ? 'Reading'
         : attested === 0
           ? "Computed from the vault's own accounts. No independent attestation yet."
@@ -91,7 +86,7 @@ export default function TransparencyPage() {
           items={[
             { label: 'In vaults', value: loading ? 'Reading' : totals.tvl === null || !complete ? 'Not read' : formatUSDCCompact(totals.tvl) },
             { label: 'Vaults', value: loading ? 'Reading' : String(vaults.length) },
-            { label: 'Portfolios on cover', value: String(onCover) },
+            { label: 'Portfolios on cover', value: loading ? 'Reading' : onCover === null ? 'Not read' : onCover.toLocaleString('en-US') },
             { label: 'Claims on record', value: claimsOnRecord === null ? 'Not read' : String(claimsOnRecord) },
           ]}
         />
@@ -99,6 +94,7 @@ export default function TransparencyPage() {
 
       <div className="nb-wrap nb-body nb-cols" data-track-section="transparency">
         <div className="nb-stack">
+          {snapshot && <UpdatedAt at={snapshot.checkedAt} />}
           <VaultsCard rows={ranked} unread={rows.length - ranked.length} loading={loading} failed={failed} />
           <ClaimsCard nameOf={nameOf} total={claimsOnRecord} />
         </div>

@@ -15,7 +15,8 @@ import { ModelPending } from "@/components/ui/ModelPending";
 import { AmountInput } from "@/components/deposit/AmountInput";
 import { Facts, Panel, StatusPill, StrategyHero, TxNote, pct } from "@/components/strategy/StrategyUi";
 import { STRATEGY_FACTORY, useFactoryVaults, useStrategy, useStrategySheet, useStrategyWrite, type StrategyDetail } from "@/hooks/useStrategies";
-import { useAllPortfolios } from "@/hooks/usePortfolioRegistry";
+import { useMarketSnapshot } from "@/hooks/useMarketSnapshot";
+import { linesHeld } from "@/lib/market/snapshot";
 import { useOrderDrafts } from "@/hooks/useOrderDrafts";
 import { isEmptyOrder, orderDraftKey } from "@/lib/strategy/orderDraft";
 import { StrategyTreaties } from "@/components/treaty/StrategyTreaties";
@@ -157,15 +158,7 @@ function usePipeline(strategy: Addr): { rows: PipelineRow[]; isLoading: boolean 
   });
   const r2 = (second.data ?? []) as Read[];
   // The lines of each vault on every portfolio: who and where it covers.
-  const { portfolios } = useAllPortfolios();
-  const third = useReadContracts({
-    allowFailure: true,
-    contracts: vaults.flatMap((v) =>
-      portfolios.map((pf) => ({ address: v, abi: INSURANCE_VAULT_ABI, functionName: "portfolioAllocation" as const, args: [pf.portfolioId] as const })),
-    ),
-    query: { enabled: vaults.length > 0 && portfolios.length > 0, refetchInterval: 60_000 },
-  });
-  const r3 = (third.data ?? []) as Read[];
+  const { vault: copyOf } = useMarketSnapshot();
   const rows = vaults.map((v, i) => {
     const at = (k: number) => r1[i * 5 + k];
     const ok = (x: Read) => x?.status === "success";
@@ -178,14 +171,7 @@ function usePipeline(strategy: Addr): { rows: PipelineRow[]; isLoading: boolean 
       tvl: ok(at(1)) ? (at(1)!.result as bigint) : null,
       open: ok(at(2)) ? (at(2)!.result as bigint) : null,
       held: paused === null || claimHeld === null ? null : paused || claimHeld,
-      exposure: third.isSuccess
-        ? exposureSummary(
-            portfolios.map((pf, j) => {
-              const x = r3[i * portfolios.length + j];
-              return { line: x?.status === "success" ? (x.result as bigint) : 0n, cedant: pf.cedant, jurisdiction: pf.jurisdiction };
-            }),
-          )
-        : null,
+      exposure: copyOf(v) ? exposureSummary(linesHeld(copyOf(v))) : null,
     };
   });
   return { rows, isLoading: isLoading || first.isLoading };

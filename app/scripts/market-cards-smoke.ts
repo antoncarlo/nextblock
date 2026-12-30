@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { leverageCard, mainLines, multipleText, searchCards, sortCards, strategyCard, targetMultiple, vaultCard } from '../src/lib/market/cards.ts';
+import { leverageCard, mainLines, multipleText, searchCards, sortCards, strategyCard, targetMultiple, vaultCard, yieldText } from '../src/lib/market/cards.ts';
 import { coverForLine } from '../src/lib/nb/covers.ts';
 import { formatDay, formatDollars, formatMonth, formatShare, lineList, shortAddress } from '../src/lib/nb/format.ts';
 import type { MarketRow } from '../src/lib/market/figures.ts';
@@ -109,6 +109,9 @@ assert.equal(mainLines(['Aviation', 'Casualty', 'Property cat', 'Marine', 'Cyber
 assert.equal(mainLines(['Aviation']), 'Aviation');
 assert.equal(mainLines([]), 'None yet');
 assert.equal(mainLines(null), null);
+assert.equal(yieldText({ kind: 'vault', expectedYield: 0.1234, tvl: 1n }), '12.34%');
+assert.equal(yieldText({ kind: 'vault', expectedYield: null, tvl: 0n }), 'None yet', 'an empty vault was read');
+assert.equal(yieldText({ kind: 'vault', expectedYield: null, tvl: null }), 'Not read');
 
 // Sorting: largest first, unread last. Searching: name, address, Syndicate.
 {

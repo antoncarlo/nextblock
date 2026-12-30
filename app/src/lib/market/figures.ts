@@ -9,7 +9,7 @@
  * Author: Anton Carlo Santoro
  */
 
-import { vaultYield } from '../vault/yield.ts';
+import { unearnedLater, vaultYield } from '../vault/yield.ts';
 
 export type MarketStatus = 'live' | 'curation' | 'paused' | 'unknown';
 
@@ -89,6 +89,8 @@ export interface MarketReads {
   parametric?: Map<bigint, boolean | null>;
   /** Seconds; needed for the expected yield. */
   now?: number;
+  /** When the figures were read, seconds: the premium earned since then is worked out. Absent: just now. */
+  readAt?: number;
 }
 
 /**
@@ -155,7 +157,8 @@ function premiumOf(r: MarketReads): { yield: ReturnType<typeof vaultYield>; cove
     lines.push({ portfolioId: id, line, premiumReceived: premium, inception: p.inception, expiry: p.expiry, collections: null });
   }
   const coverUntil = lines.reduce<number | null>((max, l) => (max === null || l.expiry > max ? l.expiry : max), null);
-  return { yield: vaultYield({ lines, unearnedOnChain: r.accounting[1]!, capital: r.info[2] as bigint, now: r.now }), coverUntil };
+  const unearned = r.readAt === undefined ? r.accounting[1]! : unearnedLater({ lines, unearned: r.accounting[1]!, readAt: r.readAt, now: r.now });
+  return { yield: vaultYield({ lines, unearnedOnChain: unearned, capital: r.info[2] as bigint, now: r.now }), coverUntil };
 }
 
 /** Parametric, assessed or both, over the portfolios the vault holds a line on. */
