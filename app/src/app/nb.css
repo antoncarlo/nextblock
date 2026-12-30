@@ -29,8 +29,8 @@
 
 @layer components {
   .nb-app {
-    --nb-sans: var(--font-system);
-    --nb-display: var(--font-system);
+    --nb-sans: var(--font-text);
+    --nb-display: var(--font-text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -1135,7 +1135,7 @@
     padding: 0 9px;
     border: 1px solid var(--nb-line);
     border-radius: 999px;
-    font: 500 11px/1 var(--nb-sans);
+    font: 500 11px/1 var(--font-code);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--nb-ink-muted);
@@ -4527,9 +4527,9 @@
   color: var(--nb-danger, #9b2c2c);
 }
 
-/* Addresses and references are set in the text face, with figures of equal width. */
+/* Addresses and references are set in the mono face, with figures of equal width. */
 .nb-app :is(code, .font-mono) {
-  font-family: inherit;
+  font-family: var(--font-code);
   font-variant-numeric: tabular-nums;
 }
 
@@ -4565,7 +4565,7 @@
 }
 
 /* The plain header holds the full wordmark and two links on one row. On a narrow phone it keeps
-   room for a wider fallback face, shown until Inter has loaded. */
+   room for a wider fallback face, shown until Geist has loaded. */
 @media (max-width: 400px) {
   .nb-app .nb-header:has(.nb-nav--plain) .nb-wordmark__full {
     width: 132px;

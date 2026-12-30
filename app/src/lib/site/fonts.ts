@@ -1,9 +1,9 @@
-import { Inter } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 
-// One family for the whole product. Apple devices show their own system face, San Francisco,
-// whose licence does not allow serving it from a website. Every other device gets Inter,
-// served from our own address. It is not preloaded, so Apple devices do not need to download it.
-// The order of the families is set once, in --font-system (globals.css).
-export const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap', preload: false });
+// One family for the whole product, on every device, and its mono companion for small labels,
+// dates and codes. Both are served from our own address. The mono is not preloaded: it is never
+// the first thing read. The families are named once, in --font-text and --font-code (globals.css).
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap', preload: false });
 
-export const siteFontVariables = inter.variable;
+export const siteFontVariables = `${geist.variable} ${geistMono.variable}`;
