@@ -2,6 +2,8 @@
 @import "./nb.css";
 
 :root {
+  /* San Francisco on Apple devices, Inter everywhere else. */
+  --font-system: -apple-system, BlinkMacSystemFont, var(--font-inter), 'Inter', system-ui, 'Segoe UI', Arial, sans-serif;
   --background: #f8fafc;
   --foreground: #0f172a;
 }
@@ -14,7 +16,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-plex), 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font-system);
 }
 
 /* Monospace for numbers */
@@ -92,7 +94,7 @@ body {
 @layer base {
   body {
     @apply antialiased;
-    font-family: var(--font-plex), 'IBM Plex Sans', system-ui, sans-serif;
+    font-family: var(--font-system);
     font-weight: 400;
     line-height: 1.7;
     background-color: var(--bg-primary);
@@ -100,17 +102,17 @@ body {
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
-    font-weight: 400;
+    font-family: var(--font-system);
+    font-weight: 600;
     color: var(--text-heading);
   }
   
   h1 {
-    letter-spacing: -0.01em;
+    letter-spacing: -0.022em;
   }
   
   h2 {
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   
   h3, h4, h5, h6 {
@@ -120,7 +122,7 @@ body {
 
 @layer utilities {
   .section-label {
-    font-family: var(--font-plex), 'IBM Plex Sans', system-ui, sans-serif;
+    font-family: var(--font-system);
     font-weight: 500;
     font-size: 13px;
     letter-spacing: 0.12em;
@@ -129,13 +131,13 @@ body {
   }
   
   .stat-number {
-    font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
-    font-weight: 400;
+    font-family: var(--font-system);
+    font-weight: 600;
     color: var(--accent-navy);
   }
   
   .logo-text {
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-system);
     font-weight: 600;
     font-size: 18px;
     letter-spacing: 0.15em;
@@ -475,7 +477,7 @@ body {
     padding: 10px 22px;
     border-radius: 999px;
     border: 1px solid transparent;
-    font-family: var(--font-plex), 'IBM Plex Sans', system-ui, sans-serif;
+    font-family: var(--font-system);
     font-size: 14px;
     font-weight: 600;
     line-height: 1.35;

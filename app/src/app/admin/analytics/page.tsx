@@ -371,7 +371,7 @@ export default async function AnalyticsPage() {
 
 function Shell({ children, heading = true }: { children: React.ReactNode; heading?: boolean }) {
   return (
-    <div className="app-backdrop" style={{ minHeight: '100vh', padding: '28px 20px', fontFamily: "var(--font-plex), 'IBM Plex Sans', system-ui, sans-serif" }}>
+    <div className="app-backdrop" style={{ minHeight: '100vh', padding: '28px 20px', fontFamily: 'var(--font-system)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         {heading && (
           <h1 style={{ color: NAVY, fontSize: 22, fontWeight: 800, margin: '0 0 20px' }}>

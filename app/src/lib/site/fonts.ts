@@ -1,7 +1,9 @@
-import { IBM_Plex_Sans, Playfair_Display } from 'next/font/google';
+import { Inter } from 'next/font/google';
 
-// Served from our own address: the two families of the site, the same as the application.
-export const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' });
-export const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400'], variable: '--font-playfair', display: 'swap' });
+// One family for the whole product. Apple devices show their own system face, San Francisco,
+// whose licence does not allow serving it from a website. Every other device gets Inter,
+// served from our own address. It is not preloaded, so Apple devices do not need to download it.
+// The order of the families is set once, in --font-system (globals.css).
+export const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap', preload: false });
 
-export const siteFontVariables = `${plex.variable} ${playfair.variable}`;
+export const siteFontVariables = inter.variable;
