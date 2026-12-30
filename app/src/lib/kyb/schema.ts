@@ -29,7 +29,7 @@ export type KybApplicantType = (typeof KYB_APPLICANT_TYPES)[number];
 /** Human-readable role labels for the reviewer UI + notifications. Keeps the
  *  raw enum values ('cedant'/'curator'/'lp') out of operator-facing surfaces. */
 export const KYB_APPLICANT_TYPE_LABELS: Record<KybApplicantType, string> = {
-  cedant: 'Reinsurer (Cedant)',
+  cedant: 'Reinsurer',
   curator: 'Syndicate',
   lp: 'Institutional Investor',
 };

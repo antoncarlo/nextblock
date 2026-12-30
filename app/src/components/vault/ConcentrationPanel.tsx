@@ -29,7 +29,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
       <div className="nb-card">
         <h3 className="nb-h2">Concentration</h3>
         <p className="nb-card__lead nb-card__lead--last">
-          This vault is dedicated to one company, so the percentage limits per portfolio and per company do not
+          This vault is dedicated to one Reinsurer, so the percentage limits per portfolio and per Reinsurer do not
           apply to it. Its exposure is bounded by the absolute ceilings set by governance, which the allocation
           is checked against every time a line is written.
         </p>
@@ -112,7 +112,7 @@ export function ConcentrationPanel({ vaultAddress }: { vaultAddress?: `0x${strin
                     ? 'Portfolio and Reinsurer'
                     : b.portfolioBreached
                       ? 'Portfolio'
-                      : 'Cedant'}
+                      : 'Reinsurer'}
                 </td>
                 <td className="nb-right nb-num">
                   {formatUSDC(b.portfolioExcess > b.cedantExcess ? b.portfolioExcess : b.cedantExcess)}

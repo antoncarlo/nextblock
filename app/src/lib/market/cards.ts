@@ -5,6 +5,7 @@
  * A figure that was not read stays null and its block is left out of the card: nothing is
  * filled in.
  */
+import { formatShare } from '../nb/format.ts';
 import { freeBufferShare, type MarketRow, type MarketSort } from './figures.ts';
 import type { StrategyRow } from '../strategy/figures.ts';
 
@@ -133,7 +134,7 @@ export function leverageCard(m: LeveragedVault, vaults: readonly MarketRow[]): M
     kind: 'leverage',
     address: m.address,
     href: '/app/multiply',
-    name: under ? (multiple === null ? `${under.name}, leveraged` : `${under.name} ${multipleText(multiple)}`) : 'Leveraged vault',
+    name: under ? (multiple === null ? `${under.name}, leveraged` : `${under.name} ${multipleText(multiple)}`) : 'Multiply',
     lines: under ? under.lines : null,
     holds: null,
     status: under ? VAULT_STATUS[under.status] : VAULT_STATUS.unknown,
@@ -151,6 +152,13 @@ export function mainLines(lines: readonly string[] | null): string | null {
   if (lines === null) return null;
   if (lines.length === 0) return 'None yet';
   return lines.length === 1 ? lines[0] : `${lines[0]} +${lines.length - 1}`;
+}
+
+/** The expected yield as shown. A vault with no capital was read: it has no yield to state yet. */
+export function yieldText(c: Pick<MarketCard, 'kind' | 'expectedYield' | 'tvl'>): string {
+  if (c.expectedYield !== null) return formatShare(c.expectedYield, 2);
+  if (c.kind === 'leverage') return 'Not stated';
+  return c.tvl === 0n ? 'None yet' : 'Not read';
 }
 
 /** Free text over the name, the address and the Syndicate (its name when one is published). */

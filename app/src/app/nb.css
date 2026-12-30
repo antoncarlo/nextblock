@@ -29,8 +29,8 @@
 
 @layer components {
   .nb-app {
-    --nb-sans: var(--font-plex), 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --nb-serif: var(--font-playfair), 'Playfair Display', Georgia, serif;
+    --nb-sans: var(--font-text);
+    --nb-display: var(--font-text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -53,8 +53,8 @@
 
   .nb-app :where(h1, h2, h3, h4, h5, h6) {
     font-family: var(--nb-sans);
-    font-weight: 500;
-    letter-spacing: 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--nb-ink);
   }
 
@@ -897,18 +897,18 @@
 
   .nb-title {
     margin: 0;
-    font-family: var(--nb-serif);
-    font-weight: 400;
+    font-family: var(--nb-display);
+    font-weight: 600;
     font-size: 44px;
-    line-height: 1.18;
-    letter-spacing: 0;
+    line-height: 1.12;
+    letter-spacing: -0.022em;
     color: inherit;
     text-wrap: balance;
   }
 
   .nb-app .nb-title {
-    font-family: var(--nb-serif);
-    font-weight: 400;
+    font-family: var(--nb-display);
+    font-weight: 600;
     color: inherit;
   }
 
@@ -1135,7 +1135,7 @@
     padding: 0 9px;
     border: 1px solid var(--nb-line);
     border-radius: 999px;
-    font: 500 11px/1 var(--nb-sans);
+    font: 500 11px/1 var(--font-code);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--nb-ink-muted);
@@ -1167,7 +1167,8 @@
 
   .nb-h2 {
     margin: 0;
-    font: 400 26px/34px var(--nb-serif);
+    font: 600 26px/34px var(--nb-display);
+    letter-spacing: -0.015em;
     color: var(--nb-ink);
   }
 
@@ -1808,10 +1809,11 @@
 
   .nb-dialog__title {
     margin: 0;
-    font-family: var(--nb-serif);
-    font-weight: 400;
+    font-family: var(--nb-display);
+    font-weight: 600;
     font-size: 32px;
-    line-height: 1.25;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
     color: var(--nb-ink);
   }
 
@@ -1820,8 +1822,8 @@
   }
 
   .nb-app .nb-dialog__title {
-    font-family: var(--nb-serif);
-    font-weight: 400;
+    font-family: var(--nb-display);
+    font-weight: 600;
   }
 
   .nb-icon-btn {
@@ -1933,6 +1935,16 @@
     padding: 20px;
     box-shadow: 0 24px 60px rgba(4, 17, 49, 0.18);
     animation: nb-rise 180ms var(--nb-ease);
+  }
+
+  /* When the figures below were last known to be current. */
+  .nb-updated {
+    min-height: 20px;
+    margin: 0 0 12px;
+    color: var(--nb-ink-muted);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: right;
   }
 
   .nb-vgrid {
@@ -2322,7 +2334,8 @@
 
   .nb-tl__sign {
     margin: 6px 0 0;
-    font: 400 56px/1.15 var(--nb-serif);
+    font: 600 56px/1.15 var(--nb-display);
+    letter-spacing: -0.025em;
     font-variant-numeric: lining-nums tabular-nums;
     color: #ffffff;
   }
@@ -2598,7 +2611,8 @@
 
   .nb-pos__name {
     margin: 0 0 4px;
-    font: 500 20px/1.3 var(--nb-serif);
+    font: 600 20px/1.3 var(--nb-display);
+    letter-spacing: -0.01em;
     color: var(--nb-ink);
     text-wrap: balance;
   }
@@ -3907,7 +3921,7 @@
   display: grid;
   place-items: center;
   color: #ffd83a;
-  font: 700 96px/1 var(--nb-serif, 'Playfair Display', serif);
+  font: 700 96px/1 var(--nb-display);
   letter-spacing: -0.03em;
 }
 
@@ -4275,7 +4289,8 @@
 }
 
 .nb-app .nb-navcard__title {
-  font: 400 28px/36px var(--nb-serif);
+  font: 600 28px/36px var(--nb-display);
+  letter-spacing: -0.015em;
 }
 
 .nb-app .nb-navcard__hint {
@@ -4376,7 +4391,8 @@
     padding: 18px 0;
     border-radius: 0;
     color: #ffffff !important;
-    font: 400 32px/40px var(--nb-serif);
+    font: 600 32px/40px var(--nb-display);
+    letter-spacing: -0.02em;
   }
 
   .nb-app .nb-nav .nb-navgroup__button[data-current='true']::after,
@@ -4521,9 +4537,9 @@
   color: var(--nb-danger, #9b2c2c);
 }
 
-/* Addresses and references are set in the text face, with figures of equal width. */
+/* Addresses and references are set in the mono face, with figures of equal width. */
 .nb-app :is(code, .font-mono) {
-  font-family: inherit;
+  font-family: var(--font-code);
   font-variant-numeric: tabular-nums;
 }
 
@@ -4556,4 +4572,13 @@
 
 .nb-app :is(.nb-control--search, .nb-amount) input:focus-visible {
   box-shadow: none;
+}
+
+/* The plain header holds the full wordmark and two links on one row. On a narrow phone it keeps
+   room for a wider fallback face, shown until Geist has loaded. */
+@media (max-width: 400px) {
+  .nb-app .nb-header:has(.nb-nav--plain) .nb-wordmark__full {
+    width: 132px;
+    height: auto;
+  }
 }

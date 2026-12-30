@@ -113,10 +113,10 @@ export function describeLineRefusal(message: string): string {
     return 'This would take the portfolio past the share of the vault a single portfolio may hold.';
   }
   if (has('CedantConcentrationExceeded')) {
-    return 'This would take the cedant past the share of the vault a single cedant may hold.';
+    return 'This would take the Reinsurer past the share of the vault a single Reinsurer may hold.';
   }
   if (has('PortfolioExposureCapExceeded')) return 'This would take the portfolio past its absolute exposure ceiling.';
-  if (has('CedantExposureCapExceeded')) return 'This would take the cedant past its absolute exposure ceiling.';
+  if (has('CedantExposureCapExceeded')) return 'This would take the Reinsurer past its absolute exposure ceiling.';
   if (has('OracleBlocked')) {
     return 'New lines are blocked for this vault: its NAV feed is paused, flagged or out of date.';
   }

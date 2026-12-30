@@ -239,11 +239,11 @@ function BindPortfolioToVault({
 
       {dedication.kind === 'dedicated' && (
         <p className="mt-3 p-2 nb-notice" role="status">
-          This vault is dedicated to one company (
+          This vault is dedicated to one Reinsurer (
           <span className="nb-num" title={dedication.company}>
             {shortenAddress(dedication.company as `0x${string}`)}
           </span>
-          ). Only that company&apos;s approved portfolios are listed: a portfolio of another company cannot
+          ). Only that Reinsurer&apos;s approved portfolios are listed: a portfolio of another Reinsurer cannot
           be bound to it.
           {offered.length === 0 && ' It has no approved portfolio yet.'}
         </p>

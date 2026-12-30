@@ -1,6 +1,6 @@
 /* The footer every page ends with, on the public site and in the application.
    It stands on its own: no rule here depends on the page above it. */
-.nbf{--f-navy:#1b2a4a;--f-on:#b9c1de;--f-line:rgba(255,255,255,.16);--f-gold:#b08838;background:var(--f-navy);color:#fff;font-family:var(--font-plex),"IBM Plex Sans",Arial,sans-serif;font-size:15px;line-height:22px;padding:80px 0 0;overflow:hidden;-webkit-font-smoothing:antialiased}
+.nbf{--f-navy:#1b2a4a;--f-on:#b9c1de;--f-line:rgba(255,255,255,.16);--f-gold:#b08838;background:var(--f-navy);color:#fff;font-family:var(--font-text);font-size:15px;line-height:22px;padding:80px 0 0;overflow:hidden;-webkit-font-smoothing:antialiased}
 .nbf *{box-sizing:border-box}
 .nbf a{color:inherit;text-decoration:none}
 .nbf .nbf__wrap{max-width:1440px;margin:0 auto;padding:0 48px}
@@ -12,7 +12,7 @@
 .nbf .nbf__soc a{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--f-line);border-radius:999px;color:#fff;transition:background-color .2s,border-color .2s,color .2s}
 .nbf .nbf__soc a:hover{background:#fff;border-color:#fff;color:var(--f-navy)}
 .nbf .nbf__soc svg{width:18px;height:18px;display:block}
-.nbf .nbf__h{margin:0;font:600 13px/20px var(--font-plex),"IBM Plex Sans",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.nbf .nbf__h{margin:0;font:500 13px/20px var(--font-code);letter-spacing:.04em;text-transform:uppercase;color:#fff}
 .nbf .nbf__col ul{list-style:none;margin:16px 0 0;padding:0}
 .nbf .nbf__col li a{display:inline-block;padding:6px 0;color:var(--f-on);transition:color .2s}
 .nbf .nbf__col li a:hover{color:#fff}
@@ -31,5 +31,5 @@
 .nbf .nbf__scene{display:block;margin-top:24px}
 .nbf .nbf__scene img{display:block;width:100%;height:clamp(260px,34vw,560px);object-fit:cover;object-position:50% 48%;opacity:.62;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%)}
 @media(max-width:1100px){.nbf .nbf__top{grid-template-columns:repeat(4,minmax(0,1fr))}.nbf .nbf__lead{grid-column:1/-1}.nbf .nbf__say{max-width:520px}}
-@media(max-width:700px){.nbf{padding:56px 0 0}.nbf .nbf__wrap{padding:0 20px}.nbf .nbf__top{grid-template-columns:minmax(0,1fr);gap:0}.nbf .nbf__lead{padding-bottom:32px}.nbf .nbf__col{padding:24px 0;border-top:1px solid var(--f-line)}.nbf .nbf__h{font:500 22px/28px var(--font-playfair),"Playfair Display",Georgia,serif;letter-spacing:0;text-transform:none}.nbf .nbf__col ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:8px}.nbf .nbf__col li a{display:flex;align-items:center;min-height:44px}.nbf .nbf__reach{margin-top:0;padding-top:24px;gap:20px 32px;flex-direction:column}.nbf .nbf__end{flex-direction:column}}
+@media(max-width:700px){.nbf{padding:56px 0 0}.nbf .nbf__wrap{padding:0 20px}.nbf .nbf__top{grid-template-columns:minmax(0,1fr);gap:0}.nbf .nbf__lead{padding-bottom:32px}.nbf .nbf__col{padding:24px 0;border-top:1px solid var(--f-line)}.nbf .nbf__h{font:600 22px/28px var(--font-text);letter-spacing:-.015em;text-transform:none}.nbf .nbf__col ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:8px}.nbf .nbf__col li a{display:flex;align-items:center;min-height:44px}.nbf .nbf__reach{margin-top:0;padding-top:24px;gap:20px 32px;flex-direction:column}.nbf .nbf__end{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.nbf a{transition:none}}

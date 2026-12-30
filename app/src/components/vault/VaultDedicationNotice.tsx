@@ -19,10 +19,10 @@ export function VaultDedicationNotice({ vaultAddress }: { vaultAddress: `0x${str
   return (
     <section className="nb-card" data-vault-dedication={dedication.kind}>
       <div className="nb-card__head">
-        <h2 className="nb-h2">{isDedicated ? 'Dedicated to one company' : 'Shared between companies'}</h2>
+        <h2 className="nb-h2">{isDedicated ? 'Dedicated to one Reinsurer' : 'Shared between Reinsurers'}</h2>
         {isDedicated && (
           <span className="nb-muted nb-num" style={{ fontSize: 14 }} title={dedication.company}>
-            Company {shortAddress(dedication.company)}
+            Reinsurer {shortAddress(dedication.company)}
           </span>
         )}
       </div>

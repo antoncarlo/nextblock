@@ -103,9 +103,7 @@ export function ExitHoldNotice({ hold }: { hold: ExitHold }) {
         {hold.openClaims > 1n
           ? `${hold.openClaims.toString()} claims on this vault are`
           : 'a claim on this vault is'}{' '}
-        awaiting a decision. While a loss is being decided nobody can
-        leave ahead of the others. Withdrawals reopen as soon as the claim is approved or
-        rejected
+        open. While a claim is open nobody can leave ahead of the others. Withdrawals reopen as soon as it is closed
         {hold.holdUntil > 0n ? `, and after ${formatDate(hold.holdUntil)} at the latest.` : '.'}
       </p>
     );

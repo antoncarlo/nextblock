@@ -223,8 +223,8 @@ function SubmitClaimForm({ actions }: { actions: Actions }) {
             How it is decided
           </label>
           <select id="claim-path" className="nb-input" value={chosenType} onChange={(e) => setClaimType(Number(e.target.value) as ClaimType)}>
-            <option value={ClaimType.NON_PARAMETRIC}>Ordinary: assessment, then a challenge window</option>
-            {parametricAllowed && <option value={ClaimType.PARAMETRIC}>Parametric: objective trigger, one day to challenge</option>}
+            <option value={ClaimType.NON_PARAMETRIC}>Ordinary: assessment, then a dispute window</option>
+            {parametricAllowed && <option value={ClaimType.PARAMETRIC}>Parametric: objective trigger, one day to dispute</option>}
           </select>
         </div>
         <div className="nb-field nb-field--wide">
@@ -322,7 +322,7 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
   const committeeCanApprove =
     access.isCommittee &&
     !claim.frozen &&
-    // Every claim waits its challenge window; a parametric one needs no assessment.
+    // Every claim waits its dispute window; a parametric one needs no assessment.
     claim.disputeWindowElapsed &&
     (claim.claimType === ClaimType.PARAMETRIC
       ? claim.status === ClaimStatus.SUBMITTED || claim.status === ClaimStatus.ASSESSED
@@ -442,7 +442,7 @@ function ClaimRow({ claim, access, actions }: { claim: ClaimView; access: Access
           value={reason}
           onChange={setReason}
           disabled={pending}
-          onSubmit={() => actions.rejectClaim(claim.claimId, reason.trim() || 'committee rejection')}
+          onSubmit={() => actions.rejectClaim(claim.claimId, reason.trim() || 'claim documents not accepted')}
         />
       )}
     </li>

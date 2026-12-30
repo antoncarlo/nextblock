@@ -165,5 +165,5 @@ export const PREMIUM_TEXT = {
   afterTheEnd:
     'The cover of this portfolio has ended. A premium paid now is all for the days already covered: after the fees, it is set aside and paid in USDC to who held the shares of the vault during the cover. None of it enters the vault.',
   offsetNote:
-    'The cedant still owes premium on this portfolio. A claim is paid less what is owed; the part kept is treated as premium received.',
+    'The Reinsurer still owes premium on this portfolio. A claim is paid less what is owed; the part kept is treated as premium received.',
 } as const;

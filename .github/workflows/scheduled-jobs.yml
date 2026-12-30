@@ -75,6 +75,13 @@ jobs:
       # workflow when the app itself is unwell. What it stops is an alarm
       # firing every time a shared public RPC has a bad minute — the kind
       # that trains people to ignore the mail, which is worse than no alarm.
+      # The Market is one copy for every visitor, checked when it is asked for. Asking here
+      # keeps it ready when nobody visits. The last good copy stays if this one fails, so a
+      # failure is a notice, not an alarm.
+      - name: Keep the Market copy ready
+        run: |
+          curl -sS --fail --max-time 60 -o /dev/null "$APP_URL/api/market" \
+            || echo "::notice::the Market copy was not refreshed this time"
       - name: Refresh in-app notifications
         run: bash .github/scripts/cron-post.sh "$APP_URL/api/notifications/refresh" "${{ secrets.CRON_SECRET }}"
       - name: Refresh claims audit trail

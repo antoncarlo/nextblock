@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useAccount, useChainId, useWaitForTransactionReceipt, useWriteContract } from 'wagmi';
 import { VAULT_FACTORY_ABI } from '@/config/contracts';
+import { useMarketRefreshOn } from '@/hooks/useMarketRefresh';
 import { useAddresses } from '@/hooks/useAddresses';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { Intro } from '@/components/nb/Intro';
@@ -60,6 +61,7 @@ export default function CreateVaultPage() {
 
   const { writeContract, data: txHash, isPending, error: writeError, reset } = useWriteContract();
   const { isLoading: isConfirming, data: receipt } = useWaitForTransactionReceipt({ hash: txHash });
+  useMarketRefreshOn(receipt);
   // Success is what the receipt's status says: a reverted transaction has a receipt too.
   const isConfirmed = receipt?.status === 'success';
   const isReverted = receipt?.status === 'reverted';

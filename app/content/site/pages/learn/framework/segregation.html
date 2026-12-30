@@ -3,11 +3,11 @@
 <p>Each vault is a separate contract with its own USDC balance, its own shares and its own allocations. The VaultFactory creates independent instances, and no function pays a claim on one vault with the capital of another.</p>
 <p>The one link is lending. Where its terms allow it, a vault can lend part of its free cash in the lending market of another vault, never in its own, up to a limit set for each vault in the contract. It shares the losses of that market with the other lenders. Capital that backs portfolios, claim reserves and premium not yet earned are never lent.</p>
 <h2 id="between-portfolios">Between portfolios</h2>
-<p>Inside a vault, capacity is allocated per portfolio. A claim can only be paid from the capacity allocated to the portfolio it belongs to, and never above that amount. Concentration limits cap how much of a shared vault a single portfolio or a single cedent can use.</p>
+<p>Inside a vault, capacity is allocated per portfolio. A claim can only be paid from the capacity allocated to the portfolio it belongs to, and never above that amount. Concentration limits cap how much of a shared vault a single portfolio or a single reinsurer can use.</p>
 <h2 id="between-risk-and-cash">Between risk and cash</h2>
 <p>The liquidity buffer is never allocated to risk, because it exists to settle redemptions, and it cannot be drawn below its floor by allocation.</p>
 <h2 id="between-the-protocol-and-nextblock">Between the protocol and NextBlock</h2>
-<p>The USDC that backs reinsurance portfolios sits in the vault contracts and moves only along paths the contracts define, deposit, allocation, premium, claim payout, fee collection and redemption. Government bonds bought with the idle capital of the lending market are held in a segregated bank account, separate from NextBlock's own assets. The PortfolioRegistry, the allocator and the oracles hold no funds at all.</p>
+<p>The USDC that backs reinsurance portfolios sits in the vault contracts and moves only along paths the contracts define, deposit, allocation, premium, claim payout, fee collection and redemption. Government bonds bought with the idle capital of the lending market are designed to be held in a segregated bank account, separate from NextBlock's own assets. Bond purchases are in testing and are not active yet. The PortfolioRegistry, the allocator and the oracles hold no funds at all.</p>
 <h2 id="what-enforces-it">What enforces it?</h2>
 <ul>
 <li>Automated tests check on every build that USDC is conserved, no share is minted without backing, unearned premium stays within bounds, allocations respect caps and claim reserves remain solvent</li>

@@ -1,4 +1,3 @@
-import { IBM_Plex_Sans, Playfair_Display } from 'next/font/google';
 import { Header } from '@/components/shared/Header';
 import { AutoDisconnect } from '@/components/shared/AutoDisconnect';
 import { ActiveRoleProvider } from '@/components/shared/WalletRoleIndicator';
@@ -10,10 +9,6 @@ import { SignInProvider } from '@/components/nb/SignIn';
 import { WalletFrame } from '@/components/shared/WalletFrame';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
-// Served from our own address: the two families of the application.
-const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' });
-const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400'], variable: '--font-playfair', display: 'swap' });
-
 export default function AppLayout({
   children,
 }: {
@@ -22,7 +17,7 @@ export default function AppLayout({
   return (
     <WalletFrame>
     <ActiveRoleProvider>
-      <div className={`nb-app ${plex.variable} ${playfair.variable}`}>
+      <div className="nb-app">
         <SignInProvider>
           <AutoDisconnect />
           <Header />

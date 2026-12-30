@@ -55,7 +55,7 @@ export default function CedantOnboardPage() {
     <>
       <Intro image="reinsurer">
         <BackLink href="/app/apply">Back to Get access</BackLink>
-        <h1 className="nb-title">Company profile</h1>
+        <h1 className="nb-title">Reinsurer profile</h1>
         <p className="nb-lead">
           Tell us about the company and the business it cedes. NextBlock verifies the company and screens it against
           sanctions lists, then a Syndicate opens a vault for your portfolios.

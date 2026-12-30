@@ -584,7 +584,7 @@ function CompletionGuide({ applicantType }: { applicantType: KybApplicantType })
   const copy: Record<KybApplicantType, { needs: string; why: string }> = {
     cedant: {
       needs: 'AUTHORIZED_CEDANT_ROLE on ProtocolRoles',
-      why: 'A cedant is recognised by the role. Whitelisting also matters if this address is to receive claim payouts, but the role is what opens submission.',
+      why: 'A Reinsurer is recognised by the role. Whitelisting also matters if this address is to receive claim payouts, but the role is what opens submission.',
     },
     curator: {
       needs: 'UNDERWRITING_CURATOR_ROLE on ProtocolRoles',

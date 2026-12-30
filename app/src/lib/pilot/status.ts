@@ -100,7 +100,7 @@ export interface RoleTrack {
 }
 
 export const ROLE_TRACKS: readonly RoleTrack[] = [
-  { key: 'CEDANT', label: 'Company / Cedant', description: 'Submit portfolios and claims.', route: '/app/my-company', flag: 'isCedant' },
+  { key: 'CEDANT', label: 'Reinsurer', description: 'Submit portfolios and claims.', route: '/app/my-company', flag: 'isCedant' },
   { key: 'CURATOR', label: 'Curator / Underwriting', description: 'Review, approve and activate portfolios; resolve claims.', route: '/app/syndicates/dashboard', flag: 'isCurator' },
   { key: 'ASSET_MANAGER', label: 'Asset Manager / Vault Manager', description: 'Vault strategy oversight (allocation UI ships in a later branch).', route: '/app/syndicates/dashboard', flag: 'isCurator' },
   { key: 'COMMITTEE', label: 'Committee Member', description: 'Off-chain claim approval path.', route: '/app/admin', flag: 'isCommittee' },

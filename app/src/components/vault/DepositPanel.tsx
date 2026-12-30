@@ -12,6 +12,7 @@ import { useExitHold } from '@/components/deposit/ExitHoldNotice';
 import { INSURANCE_VAULT_ABI } from '@/config/contracts';
 import { useUSDCBalance, useMaxWithdraw } from '@/hooks/useVaultData';
 import { useDepositFlow } from '@/hooks/useDepositFlow';
+import { useExitCadence } from '@/hooks/useExitCadence';
 import { useWithdrawFlow } from '@/hooks/useWithdrawFlow';
 import { useLensLPStatus, LensDataStatus } from '@/hooks/useNextBlockLens';
 import { SHARE_SYMBOL } from '@/lib/disclosure';
@@ -22,21 +23,24 @@ import { explorerTx, plainTxError } from '@/lib/nb/tx';
 const ZERO = '0x0000000000000000000000000000000000000000' as const;
 
 /** The same five risks on the vault's Risk tab and, with the last two reworded, before a deposit. */
-export const VAULT_RISKS = [
+export const vaultRisks = (cadence: string | null) => [
   { title: 'Returns vary', body: 'The yield is an estimate and changes while cover runs.' },
   { title: 'Claims reduce value', body: 'A paid claim lowers the share price. You can lose capital.' },
-  { title: 'Exits can wait', body: 'Above the free cash, exits join a weekly queue. They pause while a claim is open.' },
+  { title: 'Exits can wait', body: `Above the free cash, exits join the ${cadence ?? 'exit'} queue. They pause while a claim is open.` },
   { title: 'Not a bank deposit', body: 'The vault share is not a stablecoin and is not insured.' },
   { title: 'Contracts', body: 'Smart contracts can contain errors. Network: Base Sepolia testnet.' },
-] as const;
+];
 
-const DEPOSIT_RISKS = [
-  { icon: TrendingUp, ...VAULT_RISKS[0] },
-  { icon: AlertTriangle, ...VAULT_RISKS[1] },
-  { icon: Clock, ...VAULT_RISKS[2] },
-  { icon: Landmark, title: 'Not a bank deposit', body: `${SHARE_SYMBOL} is a vault share, not a stablecoin, and it is not insured.` },
-  { icon: ShieldCheck, title: 'Approved investors only', body: 'Offered to qualified investors under the Bahamas DARE Act.' },
-] as const;
+const depositRisks = (cadence: string | null) => {
+  const [returns, claims, exits] = vaultRisks(cadence);
+  return [
+    { icon: TrendingUp, ...returns },
+    { icon: AlertTriangle, ...claims },
+    { icon: Clock, ...exits },
+    { icon: Landmark, title: 'Not a bank deposit', body: `${SHARE_SYMBOL} is a vault share, not a stablecoin, and it is not insured.` },
+    { icon: ShieldCheck, title: 'Approved investors only', body: 'For institutions and other qualified investors that pass verification.' },
+  ];
+};
 
 const usdc = (amount: bigint) => (Number(amount) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
@@ -53,17 +57,21 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
   const [mode, setMode] = useState<Mode>('deposit');
   const [text, setText] = useState('');
   const [reviewing, setReviewing] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [changed, setChanged] = useState<string | null>(null);
   const amountId = useId();
 
   const balance = useUSDCBalance(address);
   const directMax = useMaxWithdraw(vault, address);
-  const { data: lp, lensDeployed } = useLensLPStatus(vault, address);
+  const lpStatus = useLensLPStatus(vault, address);
+  const { data: lp, lensDeployed } = lpStatus;
   const positionRead = lensDeployed && lp !== undefined && lp.vaultStatus === LensDataStatus.AVAILABLE;
   const complianceRead = lensDeployed && lp !== undefined && lp.complianceStatus === LensDataStatus.AVAILABLE;
   // The chain decides who may deposit. When it has already said no, the panel leads to Get access.
   const notApproved = complianceRead && lp !== undefined && (!lp.whitelisted || lp.blocked || lp.kycExpired);
   const maxWithdraw = (positionRead ? lp.maxWithdraw : directMax.data) ?? 0n;
   const hold = useExitHold(vault);
+  const cadence = useExitCadence([vault]);
 
   const amount = parseUSDC(text);
   const wallet = balance.data;
@@ -85,12 +93,33 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
 
   const max = mode === 'deposit' ? wallet ?? 0n : maxWithdraw;
   const overMax = amount > max;
-  const busy = withdraw.state === 'WITHDRAWING';
+  const busy = withdraw.state === 'WITHDRAWING' || checking;
+
+  // Money moves only on figures read now: this vault is asked again before anything is signed.
+  const check = async (go: () => void) => {
+    setChecking(true);
+    setChanged(null);
+    try {
+      if (mode === 'deposit') {
+        const [held, quoted] = await Promise.all([balance.refetch(), quote.refetch()]);
+        if (held.data === undefined || held.isError || typeof quoted.data !== 'bigint' || quoted.isError) setChanged('The vault did not answer. Try again in a moment.');
+        else if (amount <= held.data) go();
+      } else {
+        const [free] = await Promise.all([directMax.refetch(), lpStatus.refetch()]);
+        if (typeof free.data !== 'bigint' || free.isError) setChanged('The vault did not answer. Try again in a moment.');
+        else if (amount > free.data) setChanged(`The free cash of the vault has changed. Now ${usdc(free.data)} USDC can be paid at once.`);
+        else go();
+      }
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const choose = (next: Mode) => {
     if (next === mode) return;
     setMode(next);
     setText('');
+    setChanged(null);
     withdraw.reset();
   };
 
@@ -130,7 +159,10 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
             placeholder="0"
             value={text}
             disabled={busy}
-            onChange={(e) => setText(e.target.value.replace(/[^0-9.,]/g, ''))}
+            onChange={(e) => {
+              setChanged(null);
+              setText(e.target.value.replace(/[^0-9.,]/g, ''));
+            }}
           />
           <span className="nb-amount__unit">USDC</span>
           <button type="button" className="nb-max" disabled={!isConnected || max <= 0n || busy} onClick={() => setText((Number(max) / 1e6).toString())}>
@@ -139,7 +171,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         </div>
         {isConnected && amount > 0n && overMax && (
           <p className="nb-error" role="alert">
-            {mode === 'deposit' ? 'More than the USDC in your wallet.' : 'More than can be paid now. Larger exits join the weekly queue from your Portfolio.'}
+            {mode === 'deposit' ? 'More than the USDC in your wallet.' : `More than can be paid now. Larger exits join the ${cadence ?? 'exit'} queue from your Portfolio.`}
           </p>
         )}
       </div>
@@ -157,7 +189,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         </div>
         <div>
           <dt>Exit</dt>
-          <dd>At once to the floor, then weekly</dd>
+          <dd>At once to the floor, then {cadence ? `${cadence} windows` : 'by queue'}</dd>
         </div>
       </dl>
 
@@ -189,6 +221,12 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         </>
       )}
 
+      {changed && (
+        <p className="nb-notice" role="status">
+          {changed}
+        </p>
+      )}
+
       {!isConnected ? (
         <button type="button" className="nb-btn nb-btn--primary nb-btn--block" onClick={openSignIn}>
           Sign in
@@ -199,8 +237,8 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
             Get access
           </Link>
         ) : (
-          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax} onClick={() => setReviewing(true)}>
-            Review deposit
+          <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax || checking} onClick={() => void check(() => setReviewing(true))}>
+            {checking ? 'Reading the vault' : 'Review deposit'}
           </button>
         )
       ) : withdraw.state === 'SUCCESS' ? (
@@ -215,8 +253,8 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
           Done
         </button>
       ) : (
-        <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax || hold.held || busy} onClick={withdraw.startWithdraw}>
-          {withdraw.state === 'ERROR' ? 'Try again' : busy ? 'Withdrawing' : 'Withdraw'}
+        <button type="button" className="nb-btn nb-btn--primary nb-btn--block" disabled={amount <= 0n || overMax || hold.held || busy} onClick={() => void check(withdraw.startWithdraw)}>
+          {checking ? 'Reading the vault' : withdraw.state === 'ERROR' ? 'Try again' : busy ? 'Withdrawing' : 'Withdraw'}
         </button>
       )}
 
@@ -236,6 +274,7 @@ export function DepositPanel({ vault, name, navText, now }: { vault: `0x${string
         open={reviewing}
         onClose={closeReview}
         name={name}
+        cadence={cadence}
         amount={amount}
         receive={shares !== null ? `${shares} ${SHARE_SYMBOL}` : null}
         flow={deposit}
@@ -253,6 +292,7 @@ function DepositSheet({
   open,
   onClose,
   name,
+  cadence,
   amount,
   receive,
   flow,
@@ -261,6 +301,8 @@ function DepositSheet({
   open: boolean;
   onClose: () => void;
   name: string;
+  /** how often the queue of the vault pays, as read from it; null when not read */
+  cadence: string | null;
   amount: bigint;
   receive: string | null;
   flow: ReturnType<typeof useDepositFlow>;
@@ -301,7 +343,7 @@ function DepositSheet({
       {!started ? (
         <>
           <ul className="nb-dsheet__risks">
-            {DEPOSIT_RISKS.map((risk) => (
+            {depositRisks(cadence).map((risk) => (
               <li key={risk.title}>
                 <span className="nb-dsheet__icon" aria-hidden="true">
                   <risk.icon size={18} />

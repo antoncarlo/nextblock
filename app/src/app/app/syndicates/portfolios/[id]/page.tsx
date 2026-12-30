@@ -9,7 +9,7 @@ import { WorkspaceGate } from '@/components/workspace/Gate';
 import { ActionNotice, Field, PortfolioStatus, portfolioName } from '@/components/workspace/parts';
 import { usePortfolioActions } from '@/hooks/usePortfolioActions';
 import { usePortfolioDocument } from '@/hooks/usePortfolioDocument';
-import { STRUCTURE_LABEL, useAllPortfolios, type PortfolioView } from '@/hooks/usePortfolioRegistry';
+import { STRUCTURE_LABEL, usePortfoliosById, type PortfolioView } from '@/hooks/usePortfolioRegistry';
 import { usePremiumStanding } from '@/hooks/usePremiumStanding';
 import { useReinsurerName } from '@/hooks/useReinsurerName';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
@@ -31,8 +31,9 @@ export default function PortfolioReviewPage({ params }: { params: Promise<{ id: 
 }
 
 function Review({ id }: { id: string }) {
-  const { portfolios, isLoading, refetch } = useAllPortfolios();
-  const portfolio = /^\d+$/.test(id) ? portfolios.find((p) => p.portfolioId.toString() === id) : undefined;
+  // One portfolio is read, not the whole registry.
+  const { portfolios, isLoading, refetch } = usePortfoliosById(/^\d+$/.test(id) ? [BigInt(id)] : []);
+  const portfolio = portfolios.find((p) => p.portfolioId.toString() === id);
 
   if (!portfolio) {
     return (
@@ -122,11 +123,11 @@ function Found({ portfolio: p, refetch }: { portfolio: PortfolioView; refetch: (
                   </a>
                   {mayReadName && company.result.state === 'closed' && (
                     <button type="button" className="nb-btn nb-btn--secondary nb-btn--sm" onClick={() => void company.show()} disabled={company.signing}>
-                      {company.signing ? 'Check your wallet' : 'Show the company name'}
+                      {company.signing ? 'Check your wallet' : 'Show the Reinsurer name'}
                     </button>
                   )}
                   {company.result.state === 'loading' && <span className="nb-sub">Reading the name</span>}
-                  {company.result.state === 'none' && <span className="nb-sub">No company name on record for this wallet</span>}
+                  {company.result.state === 'none' && <span className="nb-sub">No Reinsurer name on record for this wallet</span>}
                   {company.result.state === 'closed' && company.result.message && (
                     <span role="alert" className="nb-sub nb-reinsurer__error">
                       {company.result.message}

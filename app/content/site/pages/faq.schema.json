@@ -65,7 +65,7 @@
      "name": "Where does the return come from?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "From the premium of the reinsurance portfolios in the vault, earned over the cover period, plus the income from the government bonds in which the idle capital of the lending market is invested, minus claims and fees. How it is built"
+      "text": "From the premium of the reinsurance portfolios in the vault, earned over the cover period, minus claims and fees. It goes to whoever holds the vault shares, through the share value. How it is built"
      }
     },
     {
@@ -73,7 +73,7 @@
      "name": "What return should I expect?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "NextBlock publishes no expected return. Each vault's documents set out its assumptions, and a year with large claims can end in a loss."
+      "text": "The app shows an expected yield for each vault. It is an estimate based on the premium already received, before the management fee and assuming no claims, so it is not a promise. The return belongs to whoever holds the vault shares and reaches them through the share value, and a year with large claims can end in a loss."
      }
     },
     {
@@ -89,7 +89,7 @@
      "name": "How do I redeem?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "You send a request, and it settles at the next window from the cash the vault keeps liquid. If requests exceed that cash, all are paid in the same proportion, and the shares that were not paid come back to you for a new request. Exits stop while a claim is waiting for a decision. Redemptions"
+      "text": "You can withdraw at once from the vault's free cash, down to its floor. A larger request joins the redemption queue and is paid at the next window. If requests exceed the cash available, everyone is paid the same proportion, and the shares that were not paid come back to you. Exits stop while a claim is open. Redemptions"
      }
     },
     {
@@ -121,7 +121,7 @@
      "name": "Do I keep control of claims?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. You assess each loss and file it with its documents within 15 days. After a dispute window, a separate role checks the file against the cover and confirms the amount, and the vault pays."
+      "text": "Yes. You assess each loss and file it with its documents at any time while the cover is in force, or within 15 days of the loss once it has ended. After a dispute window, a separate role checks the file against the cover and confirms the amount, and the vault pays."
      }
     },
     {
@@ -137,7 +137,7 @@
      "name": "Can NextBlock move my funds?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The USDC that backs reinsurance portfolios sits in the vault contracts and moves only along the paths they define, and administrative changes are designed to pass through a multisig and a timelock. Government bonds bought with the idle capital of the lending market are held in a segregated bank account. Network and contracts"
+      "text": "The USDC that backs reinsurance portfolios sits in the vault contracts and moves only along the paths they define, and administrative changes are designed to pass through a multisig and a timelock. Government bonds bought with the idle capital of the lending market are designed to be held in a segregated bank account. Bond purchases are in testing and are not active yet. Network and contracts"
      }
     },
     {

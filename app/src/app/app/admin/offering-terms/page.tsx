@@ -143,7 +143,7 @@ export default function OfferingTermsPage() {
     <div style={{ minHeight: '100vh', backgroundColor: '#FAFAF8', padding: '40px 32px' }}>
       <div className="mx-auto" style={{ maxWidth: 720 }}>
         <p className="section-label" style={{ marginBottom: 4 }}>Curator console</p>
-        <h1 style={{ fontFamily: "var(--font-playfair), 'Playfair Display', Georgia, serif", fontSize: 26, fontWeight: 400, color: '#0F1218', marginBottom: 8 }}>
+        <h1 style={{ fontFamily: 'var(--font-text)', fontSize: 26, fontWeight: 600, color: '#0F1218', marginBottom: 8 }}>
           Vault offering terms
         </h1>
         <p style={{ fontFamily: 'inherit', fontSize: 13, color: '#6B7280', marginBottom: 28, lineHeight: 1.6 }}>

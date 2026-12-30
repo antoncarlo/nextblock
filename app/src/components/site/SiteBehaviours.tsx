@@ -8,7 +8,8 @@ import { engraveShip } from '@/components/home/engraving';
  * What moves on the public site, and nothing else: on the first visit of a session the ship of the
  * home engraves itself and its lanterns light, without ever covering the page; it then drifts a
  * little slower than the page, and the three steps of "How does NextBlock work?" change as the section
- * passes, at the same pace as the rest of the page. A page reached by a link opens from its top. Links inside the written pages move between pages without a reload.
+ * passes, at the same pace as the rest of the page. The market figures count up to their value the first
+ * time they are reached. A page reached by a link opens from its top. Links inside the written pages move between pages without a reload.
  * With reduced motion everything stays still and readable.
  * Author: Anton Carlo Santoro
  */
@@ -97,6 +98,53 @@ export function SiteBehaviours({ path }: { path: string }) {
         window.addEventListener('scroll', onScroll, { passive: true });
         cleanups.push(() => window.removeEventListener('scroll', onScroll));
       }
+    }
+
+    // The written figure is the final one: search engines, readers without scripts and reduced motion see it as it is.
+    const figures = Array.from(main.querySelectorAll<HTMLElement>('.fig b'));
+    if (figures.length > 0 && !calm && 'IntersectionObserver' in window) {
+      const running = new Map<Element, () => void>();
+      // Set to zero as its first edge shows, counted once nearly all of it is in view.
+      const prepare = (figure: HTMLElement) => {
+        const text = figure.lastChild;
+        const written = text?.textContent ?? '';
+        const target = Number(/^\d+/.exec(written)?.[0]);
+        if (!text || !target) return null;
+        const unit = written.replace(/^\d+/, '');
+        text.textContent = `0${unit}`;
+        let frame = 0;
+        let start: number | null = null;
+        const step = (now: number) => {
+          start ??= now;
+          const done = Math.min(1, (now - start) / 1400);
+          text.textContent = done < 1 ? `${Math.round(target * (1 - (1 - done) ** 4))}${unit}` : written;
+          if (done < 1) frame = window.requestAnimationFrame(step);
+        };
+        running.set(figure, () => {
+          window.cancelAnimationFrame(frame);
+          text.textContent = written;
+        });
+        return () => {
+          frame = window.requestAnimationFrame(step);
+        };
+      };
+      const ready = new Map<Element, (() => void) | null>();
+      const seen = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            if (!ready.has(entry.target)) ready.set(entry.target, prepare(entry.target as HTMLElement));
+            if (entry.intersectionRatio < 0.9) return;
+            seen.unobserve(entry.target);
+            ready.get(entry.target)?.();
+          }),
+        { threshold: [0, 0.9] },
+      );
+      figures.forEach((figure) => seen.observe(figure));
+      cleanups.push(() => {
+        seen.disconnect();
+        running.forEach((stop) => stop());
+      });
     }
 
     return () => cleanups.forEach((cleanup) => cleanup());

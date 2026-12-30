@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAccount, useChainId, usePublicClient, useWriteContract } from 'wagmi';
 import { parseEventLogs } from 'viem';
 import { VAULT_ALLOCATOR_ABI } from '@/config/contracts';
+import { useMarketRefresh } from '@/hooks/useMarketRefresh';
 import { useVaultLines, type VaultLine } from '@/hooks/useVaultLines';
 import { useProtocolAccess } from '@/hooks/useProtocolAccess';
 import { useNowSeconds } from '@/hooks/useNowSeconds';
@@ -153,6 +154,7 @@ function AllocationConsole({
   const chainId = useChainId();
   const access = useProtocolAccess();
   const publicClient = usePublicClient();
+  const refreshMarket = useMarketRefresh();
   const { writeContractAsync } = useWriteContract();
 
   const [portfolioId, setPortfolioId] = useState('');
@@ -196,6 +198,7 @@ function AllocationConsole({
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     // A mined transaction is not a successful one: a revert is mined too.
     if (receipt.status !== 'success') throw new Error('The transaction was mined and reverted. Nothing changed.');
+    refreshMarket(receipt);
     return receipt;
   }
 

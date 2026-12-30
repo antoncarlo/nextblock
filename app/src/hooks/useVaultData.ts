@@ -1,13 +1,14 @@
 "use client";
 
+import { useMemo } from "react";
 import { useReadContract, useReadContracts } from "wagmi";
 import { erc20Abi } from 'viem';
 import {
-  VAULT_FACTORY_ABI,
   INSURANCE_VAULT_ABI,
 } from "@/config/contracts";
 import { POLL_INTERVAL } from "@/config/constants";
 import { useAddresses } from "./useAddresses";
+import { useMarketSnapshot } from "./useMarketSnapshot";
 
 /**
  * Vault info returned from getVaultInfo().
@@ -32,20 +33,12 @@ export interface VaultInfo {
 }
 
 /**
- * Fetch the list of vault addresses from the VaultFactory.
+ * The vaults of the VaultFactory, in its order, from the ready copy of the Market.
  */
-export function useVaultAddresses() {
-  const addresses = useAddresses();
-  return useReadContract({
-    address: addresses.vaultFactory,
-    abi: VAULT_FACTORY_ABI,
-    functionName: "getVaults",
-    query: {
-      refetchInterval: POLL_INTERVAL,
-      enabled:
-        addresses.vaultFactory !== "0x0000000000000000000000000000000000000000",
-    },
-  });
+export function useVaultAddresses(): { data: readonly `0x${string}`[] | undefined; isLoading: boolean; error: boolean; refetch: () => void } {
+  const { snapshot, isLoading, failed, refetch } = useMarketSnapshot();
+  const data = useMemo(() => snapshot?.vaults.map((v) => v.address), [snapshot]);
+  return { data, isLoading, error: failed, refetch };
 }
 
 /**

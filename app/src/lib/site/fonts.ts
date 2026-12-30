@@ -1,7 +1,9 @@
-import { IBM_Plex_Sans, Playfair_Display } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 
-// Served from our own address: the two families of the site, the same as the application.
-export const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' });
-export const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400'], variable: '--font-playfair', display: 'swap' });
+// One family for the whole product, on every device, and its mono companion for small labels,
+// dates and codes. Both are served from our own address. The mono is not preloaded: it is never
+// the first thing read. The families are named once, in --font-text and --font-code (globals.css).
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap', preload: false });
 
-export const siteFontVariables = `${plex.variable} ${playfair.variable}`;
+export const siteFontVariables = `${geist.variable} ${geistMono.variable}`;

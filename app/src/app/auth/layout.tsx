@@ -1,13 +1,8 @@
-import { IBM_Plex_Sans, Playfair_Display } from 'next/font/google';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { appMetadata } from '@/lib/site/app-metadata';
 import { WalletFrame } from '@/components/shared/WalletFrame';
 import { SiteFooter } from '@/components/site/SiteFooter';
-
-// The two families of the application, served from our own address.
-const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-plex', display: 'swap' });
-const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400'], variable: '--font-playfair', display: 'swap' });
 
 export const metadata: Metadata = appMetadata(
   'Sign In or Register | NextBlock',
@@ -20,7 +15,7 @@ export const metadata: Metadata = appMetadata(
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`nb-app ${plex.variable} ${playfair.variable}`}>
+    <div className="nb-app">
       <header className="nb-header nb-on-navy">
         <div className="nb-wrap nb-header__row">
           <Link href="/" aria-label="NextBlock home" className="nb-wordmark">

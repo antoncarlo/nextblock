@@ -95,9 +95,9 @@ function StrategyDetail({ params }: { params: Promise<{ address: string }> }) {
       />
       {r?.exitsHeld && (
         <div className="nb-notice nb-notice--page">
-          A vault this strategy holds has a claim awaiting a decision (or is paused). Until it is decided nobody leaves the
+          A vault this strategy holds has an open claim (or is paused). While the claim is open nobody leaves the
           strategy and the syndicate buys nothing in that vault. You can still put money in: it waits apart, outside the price,
-          and becomes nbST after the decision, so the claim is neither your loss nor your gain.
+          and becomes nbST once the claim is closed, so the claim is neither your loss nor your gain.
         </div>
       )}
       <PageTabs tabs={tabs} />
